@@ -1,0 +1,319 @@
+[
+  {
+    "id": "posix/msgctl",
+    "since": "POSIX.1-2001",
+    "summary": "Performs control operations on a System V message queue.",
+    "params": [
+      {
+        "name": "msqid",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Message queue identifier returned by msgget."
+      },
+      {
+        "name": "cmd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Control command: IPC_STAT, IPC_SET, IPC_RMID (and Linux-specific IPC_INFO/MSG_STAT/MSG_INFO)."
+      },
+      {
+        "name": "buf",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "Pointer to msqid_ds for IPC_STAT (output) / IPC_SET (input); ignored and may be NULL for IPC_RMID."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success (some Linux-specific info commands return a value); -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EACCES, EFAULT, EINVAL, EPERM."
+    },
+    "errno": [
+      "EACCES",
+      "EFAULT",
+      "EINVAL",
+      "EPERM"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "buf"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls msgctl syscall (or ipc multiplexed syscall on some architectures); the kernel looks up the queue by msqid in the IPC namespace, checks permissions/ownership, and performs IPC_STAT copy-out, IPC_SET validation/update (msg_perm.uid/gid/mode, msg_qbytes limited by MSGMNB/capability), or IPC_RMID removal waking waiters. Some commands return values in buf or as syscall result.",
+    "pitfalls": [
+      "IPC_RMID marks the queue for destruction; blocked msgrcv/msgsnd wake with EIDRM, and further ops fail EINVAL",
+      "IPC_SET can raise msg_qbytes only up to MSGMNB unless CAP_SYS_RESOURCE",
+      "msqid_ds contains user/group/time fields with kernel-internal padding; copy carefully",
+      "SysV IPC is per IPC namespace (containers) and global state with limited number of queues",
+      "msqid reuse after removal can confuse stale IDs"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/msgget",
+      "posix/msgrcv",
+      "posix/msgsnd"
+    ],
+    "tags": [
+      "posix",
+      "ipc",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/msgget",
+    "since": "POSIX.1-2001",
+    "summary": "Creates or obtains a System V message queue identifier.",
+    "params": [
+      {
+        "name": "key",
+        "dir": "in",
+        "nullable": false,
+        "desc": "IPC key (from ftok) or IPC_PRIVATE to create a private queue."
+      },
+      {
+        "name": "msgflg",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Permission bits in the low 9 bits plus IPC_CREAT and optionally IPC_EXCL."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the message queue identifier (nonnegative) on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EACCES, EEXIST (IPC_CREAT|IPC_EXCL on existing key), ENOENT (no queue for key without IPC_CREAT), ENOSPC (MSGMNI limit), EINVAL."
+    },
+    "errno": [
+      "EACCES",
+      "EEXIST",
+      "ENOENT",
+      "ENOSPC"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls msgget syscall; the kernel searches the IPC namespace for a queue with key, checks permissions if found, or allocates a new queue when IPC_CREAT is set (failing ENOSPC at MSGMNI). New queue mode/uid/gid come from msgflg and caller credentials; mode bits are masked to 0777 and are not affected by umask on Linux.",
+    "pitfalls": [
+      "IPC_PRIVATE always creates a new queue and cannot be used to open an existing one; the returned ID must be passed to children via fork/inheritance or IPC",
+      "IPC_CREAT without IPC_EXCL opens an existing queue; use IPC_EXCL or IPC_STAT to detect creation.",
+      "Permissions in msgflg include owner/group/other bits in low 9; umask behavior differs from files",
+      "Queues persist until IPC_RMID or system reboot/IPC namespace teardown"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/ftok",
+      "posix/msgctl",
+      "posix/msgsnd",
+      "posix/msgrcv"
+    ],
+    "tags": [
+      "posix",
+      "ipc",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/msgrcv",
+    "since": "POSIX.1-2001",
+    "summary": "Receives a message from a System V message queue.",
+    "params": [
+      {
+        "name": "msqid",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Message queue identifier."
+      },
+      {
+        "name": "msgp",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Buffer receiving the message: starts with a long mtype followed by msgsz bytes of mtext."
+      },
+      {
+        "name": "msgsz",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of bytes of message text to store in msgp (not including the mtype long)."
+      },
+      {
+        "name": "msgtyp",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Message selection: 0 first message; >0 first message of that type; <0 lowest type <= |msgtyp| (Linux/POSIX)."
+      },
+      {
+        "name": "msgflg",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Flags: IPC_NOWAIT (do not block), MSG_NOERROR (truncate message > msgsz instead of E2BIG), MSG_EXCEPT/MSG_COPY (Linux extensions)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the number of bytes of message text copied into msgp on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: E2BIG (message larger than msgsz without MSG_NOERROR), EACCES (no read permission), EAGAIN (IPC_NOWAIT and no matching message), EFAULT, EIDRM (queue removed), EINTR, EINVAL (invalid msqid/msgtyp/msgsz), ENOMSG."
+    },
+    "errno": [
+      "E2BIG",
+      "EACCES",
+      "EAGAIN",
+      "EFAULT",
+      "EIDRM",
+      "EINTR",
+      "EINVAL",
+      "ENOMSG"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "msgp"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls msgrcv syscall; the kernel scans the queue in FIFO order for the first message satisfying msgtyp (or type selection), checks msgsz and MSG_NOERROR (truncating if allowed and discarding remainder), copies mtype and mtext to msgp, unlinks the message and wakes blocked msgsnd waiters if space freed. If no suitable message and no IPC_NOWAIT, it blocks interruptibly.",
+    "pitfalls": [
+      "msgp must have space for a long mtype plus msgsz bytes; msgsz limits only mtext",
+      "If message is larger than msgsz and MSG_NOERROR is not set, msgrcv fails E2BIG without consuming the message",
+      "Messages are type+length framed; msgrcv copies mtype plus mtext, with msgsz limiting only mtext.",
+      "msgtyp negative selects lowest type <= |msgtyp| (not highest); behavior differs for MSG_COPY on Linux",
+      "Not async-signal-safe; block can be interrupted EINTR or EIDRM"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/msgsnd",
+      "posix/msgctl",
+      "posix/msgget"
+    ],
+    "tags": [
+      "posix",
+      "ipc",
+      "out-param",
+      "bounds-checked",
+      "blocking"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/msgsnd",
+    "since": "POSIX.1-2001",
+    "summary": "Sends a message to a System V message queue.",
+    "params": [
+      {
+        "name": "msqid",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Message queue identifier."
+      },
+      {
+        "name": "msgp",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Message buffer: begins with a positive long mtype followed by msgsz bytes of mtext."
+      },
+      {
+        "name": "msgsz",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size in bytes of the message text (must be between 0 and MSGMAX; does not include the leading long)."
+      },
+      {
+        "name": "msgflg",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Flags: IPC_NOWAIT (fail EAGAIN instead of blocking when queue full); other flags invalid for msgsnd."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EACCES, EAGAIN (queue full and IPC_NOWAIT), EFAULT, EIDRM, EINTR, EINVAL."
+    },
+    "errno": [
+      "EACCES",
+      "EAGAIN",
+      "EFAULT",
+      "EIDRM",
+      "EINTR",
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls msgsnd syscall; the kernel validates msqid, mtype > 0 and msgsz <= MSGMAX, checks queue byte limit msg_qbytes (blocking or EAGAIN if full), allocates a message structure, copies the mtype/mtext from msgp and appends it to the queue, waking msgrcv waiters.",
+    "pitfalls": [
+      "mtype must be > 0 (long) at the start of msgp; mtext length is msgsz",
+      "Message queue capacity is limited (msg_qbytes/MSGMNB); blocking sends can deadlock if no reader",
+      "msgsz > MSGMAX or mtype <= 0 returns EINVAL",
+      "Messages are copied; caller can reuse buffer after return",
+      "Not async-signal-safe"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/msgrcv",
+      "posix/msgctl",
+      "posix/msgget"
+    ],
+    "tags": [
+      "posix",
+      "ipc",
+      "blocking",
+      "bounds-checked"
+    ],
+    "reviewed": true
+  }
+]

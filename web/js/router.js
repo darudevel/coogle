@@ -1,4 +1,11 @@
-/* router.js - hash routing for Coogle (#q=<query>, #e=<id>).
+/* router.js - hash routing for Coogle.
+ *
+ * Routes:
+ *   ''           -> home
+ *   '#q=<query>' -> search results (percent-encoded query)
+ *   '#e=<id>'    -> entry detail (percent-encoded id)
+ *   '#pairs'     -> lifetime pairs page
+ *   '#dangerous' -> dangerous functions page
  *
  * Classic script; attaches to window.Coogle.router. Uses only relative URLs
  * and works from file://. Queries and ids are percent-encoded; '+' is left
@@ -9,6 +16,9 @@
 
     var Coogle = root.Coogle = root.Coogle || {};
 
+    var PAIRS_HASH = '#pairs';
+    var DANGEROUS_HASH = '#dangerous';
+
     function safeDecode(s) {
         try {
             return decodeURIComponent(s);
@@ -18,7 +28,12 @@
         }
     }
 
-    /* parseHash: '#q=...' -> search, '#e=...' -> detail, anything else -> home. */
+    function emptyRoute(view, raw) {
+        return { view: view, q: '', id: '', raw: raw || '' };
+    }
+
+    /* parseHash: '#q=...' -> search, '#e=...' -> detail, '#pairs' -> pairs,
+     * '#dangerous' -> dangerous, anything else -> home. */
     function parseHash(hash) {
         var raw = hash;
         if (raw === undefined || raw === null) {
@@ -26,12 +41,13 @@
         }
         raw = String(raw);
         if (raw.charAt(0) === '#') raw = raw.slice(1);
-        if (raw === '') {
-            return { view: 'home', q: '', id: '', raw: '' };
-        }
+        if (raw === '') return emptyRoute('home', '');
+        var low = raw.toLowerCase();
+        if (low === 'pairs') return emptyRoute('pairs', raw);
+        if (low === 'dangerous') return emptyRoute('dangerous', raw);
         var eq = raw.indexOf('=');
         if (eq < 0) {
-            return { view: 'home', q: '', id: '', raw: raw };
+            return emptyRoute('home', raw);
         }
         var key = raw.slice(0, eq).toLowerCase();
         var val = raw.slice(eq + 1);
@@ -41,7 +57,7 @@
         if (key === 'e') {
             return { view: 'detail', q: '', id: safeDecode(val), raw: raw };
         }
-        return { view: 'home', q: '', id: '', raw: raw };
+        return emptyRoute('home', raw);
     }
 
     /* buildSearchHash: '#q=' + percent-encoded query. */
@@ -85,6 +101,8 @@
     }
 
     Coogle.router = {
+        PAIRS_HASH: PAIRS_HASH,
+        DANGEROUS_HASH: DANGEROUS_HASH,
         parseHash: parseHash,
         buildSearchHash: buildSearchHash,
         buildDetailHash: buildDetailHash,

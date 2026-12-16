@@ -1,0 +1,228 @@
+[
+  {
+    "id": "posix/iconv_open",
+    "since": "POSIX.1-2001",
+    "summary": "Allocates a conversion descriptor for converting between two character encodings.",
+    "params": [
+      {
+        "name": "tocode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Target encoding name such as \"UTF-8\", \"ISO-8859-1\" or \"//TRANSLIT\" variants."
+      },
+      {
+        "name": "fromcode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Source encoding name such as \"UTF-8\" or \"WCHAR_T\"."
+      }
+    ],
+    "returns": {
+      "desc": "Conversion descriptor (iconv_t) usable with iconv and freed by iconv_close, or (iconv_t)-1 on failure.",
+      "ownership": "owned",
+      "on_error": "Returns (iconv_t)-1 and sets errno EINVAL for unsupported conversion or ENOMEM; EMFILE/ENFILE if resources are exhausted."
+    },
+    "errno": [
+      "EINVAL",
+      "ENOMEM",
+      "EMFILE",
+      "ENFILE"
+    ],
+    "memory": {
+      "allocates": {
+        "what": "iconv conversion descriptor and conversion state",
+        "free_with": "posix/iconv_close"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "per-descriptor conversion state and module data (initial shift state)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Resolves the target and source encoding names through libc's gconv/module tables (glibc loads gconv modules; musl has built-in UTF-8, Latin-1, UTF-16/32, WCHAR and ASCII converters, others fail) and allocates an iconv_t descriptor with initial shift state. Encoding names are matched case-insensitively with aliases; `//TRANSLIT`/`//IGNORE` suffix behavior is glibc-specific. POSIX.1-2001.",
+    "pitfalls": [
+      "Check for (iconv_t)-1 and errno EINVAL when an encoding is not built in (especially musl or Windows)",
+      "Always free descriptors with iconv_close; do not free() iconv_t",
+      "A descriptor keeps conversion state; create separate descriptors per thread—don't share one simultaneously",
+      "Windows CRT has no iconv (Win32 API uses MultiByteToWideChar/WideCharToMultiByte)"
+    ],
+    "example": "iconv_t cd = iconv_open(\"UTF-8\", \"ISO-8859-1\");\nif (cd == (iconv_t)-1) { perror(\"iconv_open\"); return 1; }\n/* ... */\niconv_close(cd);",
+    "see_also": [
+      "posix/iconv",
+      "posix/iconv_close"
+    ],
+    "tags": [
+      "posix",
+      "conversion",
+      "encoding",
+      "unicode",
+      "allocates",
+      "ownership-transfer",
+      "handle",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/iconv",
+    "since": "POSIX.1-2001",
+    "summary": "Converts a buffer of characters from one encoding to another.",
+    "params": [
+      {
+        "name": "cd",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Conversion descriptor from iconv_open; its shift state is updated."
+      },
+      {
+        "name": "inbuf",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "Pointer to source buffer pointer; updated to first unconverted byte. May be NULL or point to NULL to reset conversion state."
+      },
+      {
+        "name": "inbytesleft",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to number of source bytes remaining; decremented as consumed."
+      },
+      {
+        "name": "outbuf",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to destination buffer pointer; updated past last written byte."
+      },
+      {
+        "name": "outbytesleft",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to number of destination bytes remaining; decremented as written."
+      }
+    ],
+    "returns": {
+      "desc": "Number of non-reversible conversions performed during this call, or (size_t)-1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns (size_t)-1 and sets errno: E2BIG (output buffer full), EILSEQ (invalid multibyte sequence), EINVAL (incomplete sequence at end), EBADF (invalid descriptor)."
+    },
+    "errno": [
+      "E2BIG",
+      "EILSEQ",
+      "EINVAL",
+      "EBADF"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "cd",
+        "inbuf",
+        "inbytesleft",
+        "outbuf",
+        "outbytesleft"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Converts bytes from *inbuf up to *inbytesleft bytes to the target encoding, writing to *outbuf within *outbytesleft; updates both pointers and remaining counts. Stateful encodings keep shift state in cd; calling with inbuf==NULL or *inbuf==NULL resets cd to initial state. On E2BIG, retry after enlarging/clearing output; on EILSEQ advance past the bad input if skipping. glibc also supports //TRANSLIT//IGNORE and gconv modules; musl implements built-in UTF-8/UTF-16/UTF-32/Latin-1/WCHAR conversions. POSIX.1-2001.",
+    "pitfalls": [
+      "Input/output pointers and remaining-byte counts must be valid size_t*/char* addresses",
+      "On error, *inbuf/*outbuf and counts reflect partial progress; loop until input consumed",
+      "E2BIG is not fatal—make room in output and continue",
+      "Do not share one iconv_t across concurrent threads without locking; each descriptor has mutable state",
+      "Windows lacks iconv; use MultiByteToWideChar/WideCharToMultiByte"
+    ],
+    "example": "iconv_t cd = iconv_open(\"UTF-8\", \"ISO-8859-1\");\nchar in[] = \"caf\\xE9\";\nchar out[32];\nchar *ip = in, *op = out;\nsize_t il = 4, ol = sizeof out;\nif (iconv(cd, &ip, &il, &op, &ol) == (size_t)-1) perror(\"iconv\");\niconv_close(cd);",
+    "see_also": [
+      "posix/iconv_open",
+      "posix/iconv_close"
+    ],
+    "tags": [
+      "posix",
+      "conversion",
+      "encoding",
+      "unicode",
+      "mutates-input",
+      "out-param",
+      "errno",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/iconv_close",
+    "since": "POSIX.1-2001",
+    "summary": "Frees an iconv conversion descriptor.",
+    "params": [
+      {
+        "name": "cd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Conversion descriptor returned by iconv_open."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno EBADF for an invalid descriptor."
+    },
+    "errno": [
+      "EBADF"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Releases the conversion state and module data of cd allocated by iconv_open and frees the descriptor. Do not use cd afterward. Returns 0 on success or -1 on error (EBADF). POSIX.1-2001.",
+    "pitfalls": [
+      "Do not use or close a descriptor twice; do not free() it directly",
+      "Close descriptors before unloading dynamically loaded gconv modules",
+      "Do not close a descriptor while another thread is using it in iconv"
+    ],
+    "example": "iconv_close(cd);",
+    "see_also": [
+      "posix/iconv_open",
+      "posix/iconv"
+    ],
+    "tags": [
+      "posix",
+      "conversion",
+      "frees",
+      "handle",
+      "errno"
+    ],
+    "reviewed": true
+  }
+]

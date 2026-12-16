@@ -45,7 +45,9 @@
     "memory": {
       "allocates": false,
       "frees": false,
-      "mutates": ["lpNumberOfCharsWritten"],
+      "mutates": [
+        "lpNumberOfCharsWritten"
+      ],
       "hidden_state": "console screen buffer contents, cursor position and text attributes",
       "returns_ptr_into": null,
       "pair": null
@@ -57,7 +59,10 @@
       "bounds_checked": false,
       "deprecated": false,
       "dangerous": false,
-      "alternatives": ["win32/WriteFile", "win32/WriteConsoleA"]
+      "alternatives": [
+        "win32/WriteFile",
+        "win32/WriteConsoleA"
+      ]
     },
     "implementation": "Sends the UTF-16 buffer to the console host (conhost or the pseudoconsole/conpty) through the console driver; the host renders glyphs using the selected font and console code page, handles control characters, and interprets Virtual Terminal sequences if ENABLE_VIRTUAL_TERMINAL_PROCESSING is set on the output handle. It works only for handles referring to a real console screen buffer; if standard output has been redirected to a file or pipe, the call fails with ERROR_INVALID_HANDLE and WriteFile should be used instead. Surrogate pairs (non-BMP characters) occupy two UTF-16 code units each.",
     "pitfalls": [
@@ -69,8 +74,1842 @@
       "Console writes may be partial or fail on host shutdown; check the written count"
     ],
     "example": "HANDLE out = GetStdHandle(STD_OUTPUT_HANDLE);\nconst wchar_t *msg = L\"Hello, console!\\n\";\nDWORD n = 0;\nif (out != INVALID_HANDLE_VALUE && out != NULL)\n    WriteConsoleW(out, msg, (DWORD)wcslen(msg), &n, NULL);",
-    "see_also": ["win32/GetStdHandle", "win32/WriteFile", "win32/CreateFileW", "win32/GetLastError"],
-    "tags": ["windows", "console", "output", "unicode", "wide-char", "handle"],
-    "reviewed": false
+    "see_also": [
+      "win32/GetStdHandle",
+      "win32/WriteFile",
+      "win32/CreateFileW",
+      "win32/GetLastError"
+    ],
+    "tags": [
+      "windows",
+      "console",
+      "output",
+      "unicode",
+      "wide-char",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/PeekConsoleInputW",
+    "since": "Win32",
+    "summary": "Reads console input records without removing them from the input buffer.",
+    "params": [
+      {
+        "name": "hConsoleInput",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the console input buffer (STD_INPUT_HANDLE or CreateFile CONIN$)."
+      },
+      {
+        "name": "lpBuffer",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Array of INPUT_RECORD structures receiving the peeked records."
+      },
+      {
+        "name": "nLength",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of INPUT_RECORD entries the buffer can hold."
+      },
+      {
+        "name": "lpNumberOfEventsRead",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the number of records copied into lpBuffer."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError() (ERROR_INVALID_HANDLE for a non-console handle, ERROR_NOT_ENOUGH_MEMORY, ERROR_INVALID_PARAMETER)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpBuffer",
+        "lpNumberOfEventsRead"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Queries the console input buffer through ConDrv/condrv (ReadConsoleInput with peek semantics): copies up to nLength INPUT_RECORDs into lpBuffer without consuming them, advancing no read pointer.",
+    "pitfalls": [
+      "Records remain available for subsequent ReadConsoleInput/ReadConsole calls",
+      "The input handle must reference a real console (not a pipe/file); redirected input fails",
+      "Event records include key/mouse/window/focus events; filter by EventType",
+      "Peeking does not block; use GetNumberOfConsoleInputEvents to check availability"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/ReadConsoleInputW",
+      "win32/GetNumberOfConsoleInputEvents",
+      "win32/GetConsoleMode"
+    ],
+    "tags": [
+      "windows",
+      "console",
+      "input",
+      "handle",
+      "out-param",
+      "bounds-checked"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/ReadConsoleInputW",
+    "since": "Win32",
+    "summary": "Reads console input records and removes them from the input buffer, waiting if necessary.",
+    "params": [
+      {
+        "name": "hConsoleInput",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the console input buffer."
+      },
+      {
+        "name": "lpBuffer",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Array of INPUT_RECORD structures receiving the input events."
+      },
+      {
+        "name": "nLength",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of INPUT_RECORD entries to read."
+      },
+      {
+        "name": "lpNumberOfEventsRead",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the number of records read."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError() (ERROR_INVALID_HANDLE, ERROR_OPERATION_ABORTED)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpBuffer",
+        "lpNumberOfEventsRead"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Dequeues up to nLength INPUT_RECORDs from the console input buffer, blocking until at least one record is available; the console host translates keyboard/mouse/window events into INPUT_RECORD structures.",
+    "pitfalls": [
+      "Blocks when no input events are pending; use overlapped I/O or WaitForSingleObject on the input handle with FILE_FLAG_OVERLAPPED",
+      "Reads raw events including key-down/key-up, not cooked characters; use ReadConsole for line input",
+      "Fewer records than nLength may be returned",
+      "Not available with redirected input"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/PeekConsoleInputW",
+      "win32/ReadConsoleW",
+      "win32/GetConsoleMode"
+    ],
+    "tags": [
+      "windows",
+      "console",
+      "input",
+      "handle",
+      "out-param",
+      "blocking",
+      "bounds-checked"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/FillConsoleOutputCharacterW",
+    "since": "Win32",
+    "summary": "Writes a character repeatedly to a specified number of console screen buffer cells.",
+    "params": [
+      {
+        "name": "hConsoleOutput",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the console screen buffer (STD_OUTPUT_HANDLE)."
+      },
+      {
+        "name": "cCharacter",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide character to write into the cells."
+      },
+      {
+        "name": "nLength",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of characters/cells to fill starting at dwWriteCoord."
+      },
+      {
+        "name": "dwWriteCoord",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Starting screen buffer coordinate (COORD) for the fill."
+      },
+      {
+        "name": "lpNumberOfCharsWritten",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the number of characters actually written."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpNumberOfCharsWritten"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Sends a fill-console-output-character request to the console host (ConDrv IOCTL) writing cCharacter to nLength cells from dwWriteCoord, wrapping across rows as needed; does not move the cursor.",
+    "pitfalls": [
+      "Writing past the end of the screen buffer wraps? fails/clamps at buffer end; check lpNumberOfCharsWritten",
+      "Does not change cell attributes; use FillConsoleOutputAttribute for colors",
+      "Requires a real console screen buffer handle; redirected output fails"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/FillConsoleOutputAttribute",
+      "win32/SetConsoleCursorPosition",
+      "win32/WriteConsoleW"
+    ],
+    "tags": [
+      "windows",
+      "console",
+      "output",
+      "handle",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/FillConsoleOutputAttribute",
+    "since": "Win32",
+    "summary": "Sets the character attributes for a specified number of console screen buffer cells.",
+    "params": [
+      {
+        "name": "hConsoleOutput",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the console screen buffer."
+      },
+      {
+        "name": "wAttribute",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Attributes to apply (FOREGROUND_* | BACKGROUND_* | COMMON_LVB_* flags)."
+      },
+      {
+        "name": "nLength",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of cells to update."
+      },
+      {
+        "name": "dwWriteCoord",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Starting screen buffer coordinate."
+      },
+      {
+        "name": "lpNumberOfAttrsWritten",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the number of cells whose attributes were written."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpNumberOfAttrsWritten"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Sends a console host request to set the attribute word (foreground/background colors and flags) for nLength cells starting at dwWriteCoord, without changing the character glyphs or cursor position.",
+    "pitfalls": [
+      "Does not write characters; combine with FillConsoleOutputCharacterW",
+      "Color constants and COMMON_LVB_* flags define the WORD; invalid bits may be ignored",
+      "Check number of cells written at buffer boundaries"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/FillConsoleOutputCharacterW",
+      "win32/SetConsoleTextAttribute"
+    ],
+    "tags": [
+      "windows",
+      "console",
+      "output",
+      "handle",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetConsoleMode",
+    "since": "Win32",
+    "summary": "Retrieves the input or output mode flags of a console handle.",
+    "params": [
+      {
+        "name": "hConsoleHandle",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to a console input or output buffer."
+      },
+      {
+        "name": "lpMode",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the mode bitmask: ENABLE_* flags for input, ENABLE_PROCESSED_OUTPUT/WRAP_AT_EOL_OUTPUT/VIRTUAL_TERMINAL_PROCESSING for output."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError() (ERROR_INVALID_HANDLE if the handle is not a console handle, e.g. redirected pipe/file)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpMode"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Sends a GET_CONSOLE_MODE IOCTL to the console host through ConDrv and returns the current input/output mode flags stored per console handle.",
+    "pitfalls": [
+      "Fails on redirected handles (pipes/files); check GetFileType first or handle failure as non-interactive",
+      "Input and output mode bits are different sets; passing the wrong handle type gives/uses wrong flags",
+      "Modern Windows supports ENABLE_VIRTUAL_TERMINAL_PROCESSING for ANSI escape sequences"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/SetConsoleMode",
+      "win32/GetConsoleScreenBufferInfo",
+      "win32/GetConsoleCP"
+    ],
+    "tags": [
+      "windows",
+      "console",
+      "handle",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/SetConsoleMode",
+    "since": "Win32",
+    "summary": "Sets the input or output mode flags of a console handle.",
+    "params": [
+      {
+        "name": "hConsoleHandle",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to a console input or output buffer."
+      },
+      {
+        "name": "dwMode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New mode bitmask: ENABLE_LINE_INPUT, ENABLE_ECHO_INPUT, ENABLE_PROCESSED_INPUT, ENABLE_WINDOW_INPUT, ENABLE_MOUSE_INPUT, ENABLE_VIRTUAL_TERMINAL_INPUT, or ENABLE_PROCESSED_OUTPUT, ENABLE_WRAP_AT_EOL_OUTPUT, ENABLE_VIRTUAL_TERMINAL_PROCESSING."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError() (ERROR_INVALID_PARAMETER for invalid flags, ERROR_INVALID_HANDLE for non-console handles)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Sends a SET_CONSOLE_MODE IOCTL to the console host, updating the per-handle input/output mode bits that control line editing, echo, mouse/window events, VT processing and wrapping.",
+    "pitfalls": [
+      "Fails on redirected handles; only call on real console handles",
+      "ENABLE_VIRTUAL_TERMINAL_PROCESSING may fail on older Windows/legacy console; clear flags and retry",
+      "Turning off ENABLE_PROCESSED_INPUT makes Ctrl+C arrive as input rather than signaling",
+      "Mode is per handle in the console host; duplicated/inherited handles share state?"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetConsoleMode",
+      "win32/SetConsoleTextAttribute"
+    ],
+    "tags": [
+      "windows",
+      "console",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetNumberOfConsoleInputEvents",
+    "since": "Win32",
+    "summary": "Returns the number of unread input records waiting in the console input buffer.",
+    "params": [
+      {
+        "name": "hConsoleInput",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the console input buffer."
+      },
+      {
+        "name": "lpNumberOfEvents",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the number of pending INPUT_RECORDs."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpNumberOfEvents"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Queries the console host through ConDrv for the current count of pending input events in the input buffer without consuming them.",
+    "pitfalls": [
+      "A nonzero count is a snapshot and does not reserve the records; other readers can change the queue immediately.",
+      "Count is a snapshot and can change immediately",
+      "Requires a real console input handle"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/PeekConsoleInputW",
+      "win32/ReadConsoleInputW",
+      "win32/FlushConsoleInputBuffer"
+    ],
+    "tags": [
+      "windows",
+      "console",
+      "input",
+      "handle",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetConsoleScreenBufferInfo",
+    "since": "Win32",
+    "summary": "Retrieves dimensions, cursor position, attributes and window rectangle of the console screen buffer.",
+    "params": [
+      {
+        "name": "hConsoleOutput",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the console screen buffer (STD_OUTPUT_HANDLE)."
+      },
+      {
+        "name": "lpConsoleScreenBufferInfo",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives a CONSOLE_SCREEN_BUFFER_INFO structure."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpConsoleScreenBufferInfo"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Sends a GET_CONSOLE_SCREEN_BUFFER_INFO request to the console host, returning dwSize (buffer dimensions), dwCursorPosition, wAttributes, srWindow (visible window rectangle) and dwMaximumWindowSize.",
+    "pitfalls": [
+      "Fails if the output handle is redirected to a file/pipe",
+      "Buffer size vs window size differ; resizing the console changes them",
+      "Under Windows Terminal/pseudoconsole the values represent the terminal viewport"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/SetConsoleScreenBufferSize",
+      "win32/SetConsoleCursorPosition",
+      "win32/SetConsoleTextAttribute",
+      "win32/GetConsoleMode"
+    ],
+    "tags": [
+      "windows",
+      "console",
+      "handle",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetConsoleCursorInfo",
+    "since": "Win32",
+    "summary": "Retrieves the size and visibility of the console cursor.",
+    "params": [
+      {
+        "name": "hConsoleOutput",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the console screen buffer."
+      },
+      {
+        "name": "lpConsoleCursorInfo",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives a CONSOLE_CURSOR_INFO structure with dwSize (1..100 percentage) and bVisible."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpConsoleCursorInfo"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Queries the console host for the current cursor shape/size percentage and visibility flag for the output buffer handle.",
+    "pitfalls": [
+      "Cursor size is a percentage of the cell height (1..100), not pixels",
+      "Fails for redirected output handles",
+      "Visibility may not be supported in all terminal hosts"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/SetConsoleCursorInfo",
+      "win32/GetConsoleScreenBufferInfo"
+    ],
+    "tags": [
+      "windows",
+      "console",
+      "handle",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/SetConsoleCursorInfo",
+    "since": "Win32",
+    "summary": "Sets the size and visibility of the console cursor.",
+    "params": [
+      {
+        "name": "hConsoleOutput",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the console screen buffer."
+      },
+      {
+        "name": "lpConsoleCursorInfo",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to CONSOLE_CURSOR_INFO specifying dwSize (1..100) and bVisible."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError(). ERROR_INVALID_PARAMETER if dwSize is outside 1..100."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Sends the new cursor size/visibility to the console host via ConDrv; applies to the screen buffer associated with hConsoleOutput.",
+    "pitfalls": [
+      "dwSize must be between 1 and 100 inclusive",
+      "Some terminal hosts ignore cursor size or render a fixed bar",
+      "Does not move the cursor position"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetConsoleCursorInfo",
+      "win32/GetConsoleScreenBufferInfo"
+    ],
+    "tags": [
+      "windows",
+      "console",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/SetConsoleScreenBufferSize",
+    "since": "Win32",
+    "summary": "Changes the size of the console screen buffer.",
+    "params": [
+      {
+        "name": "hConsoleOutput",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the console screen buffer."
+      },
+      {
+        "name": "dwSize",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New buffer size in character cells (COORD); cannot be smaller than the current window size or larger than maximum limits."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError() (ERROR_INVALID_PARAMETER if smaller than window or exceeds max, ERROR_NOT_ENOUGH_MEMORY)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Sends a resize request to the console host, reallocating the screen buffer cells and adjusting scrollback; the visible window remains within the new dimensions.",
+    "pitfalls": [
+      "Cannot shrink below the current window width/height; resize window first",
+      "Large buffers consume console host memory; max depends on display/font/configuration",
+      "Under pseudoconsole/Windows Terminal buffer resizing is mostly virtual"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetConsoleScreenBufferInfo",
+      "win32/SetConsoleCursorPosition"
+    ],
+    "tags": [
+      "windows",
+      "console",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/SetConsoleCursorPosition",
+    "since": "Win32",
+    "summary": "Moves the console cursor to the specified screen buffer coordinates.",
+    "params": [
+      {
+        "name": "hConsoleOutput",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the console screen buffer."
+      },
+      {
+        "name": "dwCursorPosition",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New cursor position as COORD (X column, Y row) within the buffer."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Sends SET_CONSOLE_CURSOR_POSITION(request) to the console host with the X/Y cell coordinate; the host moves the cursor within the screen buffer and changes the visible position.",
+    "pitfalls": [
+      "Coordinates must be within the screen buffer bounds (0 <= X < width, 0 <= Y < height)",
+      "Changing the cursor position does not itself write characters; subsequent buffered writes may overwrite cells at the new position.",
+      "Not supported on redirected handles"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetConsoleScreenBufferInfo",
+      "win32/SetConsoleCursorInfo",
+      "win32/FillConsoleOutputCharacterW"
+    ],
+    "tags": [
+      "windows",
+      "console",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/SetConsoleTextAttribute",
+    "since": "Win32",
+    "summary": "Sets the foreground and background colors and attributes used for subsequent console output.",
+    "params": [
+      {
+        "name": "hConsoleOutput",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the console screen buffer."
+      },
+      {
+        "name": "wAttributes",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Character attributes: FOREGROUND_RED/GREEN/BLUE/INTENSITY, BACKGROUND_RED/GREEN/BLUE/INTENSITY, COMMON_LVB_* flags."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Sends SET_CONSOLE_TEXT_ATTRIBUTE to the console host, updating the buffer's current attribute used by subsequent WriteFile/WriteConsole calls; existing cells are unchanged until rewritten or filled.",
+    "pitfalls": [
+      "Only affects text written after the call (or cells overwritten by FillConsoleOutputAttribute)",
+      "Color bit encoding differs from ANSI SGR codes; red/blue/green bits are 1/2/4",
+      "Fails on redirected output handles",
+      "Does not work with ENABLE_VIRTUAL_TERMINAL_PROCESSING passthrough? VT SGR can also change attributes"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/FillConsoleOutputAttribute",
+      "win32/WriteConsoleW",
+      "win32/GetConsoleScreenBufferInfo"
+    ],
+    "tags": [
+      "windows",
+      "console",
+      "output",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/FlushConsoleInputBuffer",
+    "since": "Win32",
+    "summary": "Discards all unread input records from the console input buffer.",
+    "params": [
+      {
+        "name": "hConsoleInput",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the console input buffer."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Sends a flush input buffer request to the console host through ConDrv, clearing all queued key/mouse/focus/window INPUT_RECORDs in the input buffer.",
+    "pitfalls": [
+      "Only discards console input events; does not flush ReadFile pipe/file buffers",
+      "Pending ReadConsole/ReadFile calls may complete with 0 bytes/aborted state",
+      "Requires a real console input handle"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/ReadConsoleInputW",
+      "win32/PeekConsoleInputW",
+      "win32/GetNumberOfConsoleInputEvents"
+    ],
+    "tags": [
+      "windows",
+      "console",
+      "input",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/SetConsoleCtrlHandler",
+    "since": "Win32",
+    "summary": "Adds or removes an application-defined handler for console control events (Ctrl+C, Ctrl+Break, close, logoff, shutdown).",
+    "params": [
+      {
+        "name": "HandlerRoutine",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Pointer to a PHANDLER_ROUTINE callback, or NULL to use the default handler / ignore Ctrl+C when Add is TRUE and HandlerRoutine is NULL."
+      },
+      {
+        "name": "Add",
+        "dir": "in",
+        "nullable": false,
+        "desc": "TRUE to add the handler to the list; FALSE to remove it."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process-wide list of console control handlers",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Registers or unregisters a handler routine in the console control dispatcher list for the process; handlers run on a separate thread created by the system when a control event arrives, and the default handler is also in the list unless removed.",
+    "pitfalls": [
+      "Handlers run on a separate thread, not the main/UI thread; synchronization and minimal work are required",
+      "Returning TRUE means handled; a NULL handler with Add=TRUE causes the process to ignore Ctrl+C (but not Ctrl+Break)",
+      "SetConsoleCtrlHandler(NULL, FALSE) restores default handling",
+      "Do not call ExitThread from a handler? use ExitProcess/return quickly"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GenerateConsoleCtrlEvent",
+      "win32/AllocConsole"
+    ],
+    "tags": [
+      "windows",
+      "console",
+      "signal",
+      "callback"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GenerateConsoleCtrlEvent",
+    "since": "Win32",
+    "summary": "Sends a Ctrl+C or Ctrl+Break signal to a console process group.",
+    "params": [
+      {
+        "name": "dwCtrlEvent",
+        "dir": "in",
+        "nullable": false,
+        "desc": "CTRL_C_EVENT (0) or CTRL_BREAK_EVENT (1)."
+      },
+      {
+        "name": "dwProcessGroupId",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Process group ID to signal (0 = all processes sharing the console; for CTRL_BREAK_EVENT nonzero IDs require CREATE_NEW_PROCESS_GROUP)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError() (ERROR_INVALID_PARAMETER for unsupported combinations)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Sends a control event through the console host to the specified process group. CTRL_C_EVENT can only target process group 0 (all processes on the console), while CTRL_BREAK_EVENT can target a specific process group created with CREATE_NEW_PROCESS_GROUP. Handlers run asynchronously on a separate thread in each affected process.",
+    "pitfalls": [
+      "CTRL_C_EVENT cannot be limited to a specific process group; use CTRL_BREAK_EVENT with CREATE_NEW_PROCESS_GROUP",
+      "If the target process ignores Ctrl+C (SetConsoleCtrlHandler(NULL, TRUE)) it will not terminate",
+      "Only affects console processes attached to the same console; GUI/detached processes unaffected",
+      "Does not wait for handlers to finish"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/SetConsoleCtrlHandler",
+      "win32/AttachConsole"
+    ],
+    "tags": [
+      "windows",
+      "console",
+      "signal",
+      "process"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/AllocConsole",
+    "since": "Win32",
+    "summary": "Allocates a new console for the calling process.",
+    "params": [],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure (e.g. process already has a console).",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError() (ERROR_ACCESS_DENIED if a console is already attached, ERROR_NOT_ENOUGH_MEMORY)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls the console host (conhost/ConDrv) to create a new console session for the process, creates input/output screen buffer handles and updates the process standard handles to point to the new console, opening a new console window.",
+    "pitfalls": [
+      "Fails if the process already has a console (call FreeConsole first)",
+      "The CRT stdio handles are cached at startup and may not reflect the new console automatically; reopen with freopen/SetStdHandle",
+      "A console window may flash/pop up; GUI apps may not want this",
+      "On Windows Terminal/pseudoconsole launchers the behavior depends on host"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/FreeConsole",
+      "win32/AttachConsole",
+      "win32/GetStdHandle"
+    ],
+    "tags": [
+      "windows",
+      "console",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/FreeConsole",
+    "since": "Win32",
+    "summary": "Detaches the calling process from its console.",
+    "params": [],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure (e.g. process has no console).",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError() (ERROR_ACCESS_DENIED or no console)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls the console host to detach the process from its console session, closes the console handles associated with the process and decrements the console's process count; if it was the last process the console window closes.",
+    "pitfalls": [
+      "Does not destroy the console if other processes are attached",
+      "Standard handles become invalid/dangling for console I/O; reopen/redirect them if needed",
+      "The CRT keeps stale FILE* handles unless reopened",
+      "Attached console windows owned by another process simply detach"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/AllocConsole",
+      "win32/AttachConsole"
+    ],
+    "tags": [
+      "windows",
+      "console",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/AttachConsole",
+    "since": "Win32",
+    "summary": "Attaches the calling process to the console of another process.",
+    "params": [
+      {
+        "name": "dwProcessId",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Process ID of the process whose console to attach to, or ATTACH_PARENT_PROCESS (0xFFFFFFFF) to attach to the parent process console."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError() (ERROR_ACCESS_DENIED if already attached to a console, ERROR_INVALID_HANDLE if the process has no console)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Uses the console host to find the console session of the given process and attach the caller, updating the process standard handles to the console input/output/error handles and incrementing the console process count.",
+    "pitfalls": [
+      "Fails if the calling process already has a console; call FreeConsole first",
+      "Standard handles/CRT stdio may need reinitialization after attaching",
+      "The console window is shared with the target process; output interleaves",
+      "May fail on Windows versions before XP or for pseudo consoles"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/FreeConsole",
+      "win32/AllocConsole",
+      "win32/GetConsoleWindow"
+    ],
+    "tags": [
+      "windows",
+      "console",
+      "process",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetConsoleTitleW",
+    "since": "Win32",
+    "summary": "Retrieves the title of the current console window as a UTF-16 string.",
+    "params": [
+      {
+        "name": "lpConsoleTitle",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Buffer receiving the NUL-terminated console title."
+      },
+      {
+        "name": "nSize",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of lpConsoleTitle in characters."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the length of the title in characters excluding the NUL terminator on success (0 on failure or empty title).",
+      "ownership": "none",
+      "on_error": "Returns 0; call GetLastError() if the result may be an empty title (ERROR_SUCCESS) versus failure."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpConsoleTitle"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Queries the console host for the title of the console window associated with the process and copies it into lpConsoleTitle, NUL-terminating within nSize.",
+    "pitfalls": [
+      "Truncates silently if the buffer is too small; return value still reflects copied length?",
+      "A 0 return is ambiguous between empty title and failure; check GetLastError",
+      "Fails when no console is attached"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/SetConsoleTitleW",
+      "win32/GetConsoleWindow"
+    ],
+    "tags": [
+      "windows",
+      "console",
+      "string",
+      "out-param",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/SetConsoleTitleW",
+    "since": "Win32",
+    "summary": "Sets the title of the current console window as a UTF-16 string.",
+    "params": [
+      {
+        "name": "lpConsoleTitle",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated UTF-16 title string for the console window."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Sends the new title to the console host, updating the title bar text of the console window associated with the caller (shared by all processes attached to that console).",
+    "pitfalls": [
+      "Affects the entire console session, not just this process",
+      "Fails if the process has no console",
+      "Under Windows Terminal/pseudoconsole the tab title may be managed differently"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetConsoleTitleW",
+      "win32/GetConsoleWindow"
+    ],
+    "tags": [
+      "windows",
+      "console",
+      "string",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/ReadConsoleA",
+    "since": "Win32",
+    "summary": "Reads character input from the console input buffer as ANSI characters.",
+    "params": [
+      {
+        "name": "hConsoleInput",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the console input buffer."
+      },
+      {
+        "name": "lpBuffer",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Buffer receiving the read characters (ANSI chars)."
+      },
+      {
+        "name": "nNumberOfCharsToRead",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of characters (not bytes for W) to read."
+      },
+      {
+        "name": "lpNumberOfCharsRead",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the number of characters read."
+      },
+      {
+        "name": "lpReserved",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Reserved; must be NULL."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure or cancellation.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError() (ERROR_OPERATION_ABORTED on Ctrl+C/cancel, ERROR_INVALID_HANDLE)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpBuffer",
+        "lpNumberOfCharsRead"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Reads from the console input buffer (ConDrv) applying the current input mode: ENABLE_LINE_INPUT waits for Enter and edits a line, ENABLE_ECHO_INPUT writes back typed characters; Ctrl+C invokes handlers unless ENABLE_PROCESSED_INPUT is off. The ANSI version converts console characters through the input code page.",
+    "pitfalls": [
+      "Reads UNICODE for W and code-page bytes for A; the buffer counts are in characters for W",
+      "The returned count is in characters; with ENABLE_LINE_INPUT the input line and its CR/LF terminator are included in the buffer.",
+      "Ctrl+C can abort the read with ERROR_OPERATION_ABORTED unless handled",
+      "Requires real console input, not redirected pipe/file; use ReadFile/ReadConsole for pipes"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/ReadConsoleInputW",
+      "win32/WriteConsoleA",
+      "win32/GetConsoleMode"
+    ],
+    "tags": [
+      "windows",
+      "console",
+      "input",
+      "handle",
+      "out-param",
+      "blocking",
+      "bounds-checked"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/ReadConsoleW",
+    "since": "Win32",
+    "summary": "Reads character input from the console input buffer as UTF-16 characters.",
+    "params": [
+      {
+        "name": "hConsoleInput",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the console input buffer."
+      },
+      {
+        "name": "lpBuffer",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Buffer receiving the read characters (wide chars)."
+      },
+      {
+        "name": "nNumberOfCharsToRead",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of characters (not bytes for W) to read."
+      },
+      {
+        "name": "lpNumberOfCharsRead",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the number of characters read."
+      },
+      {
+        "name": "lpReserved",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Reserved; must be NULL."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure or cancellation.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError() (ERROR_OPERATION_ABORTED on Ctrl+C/cancel, ERROR_INVALID_HANDLE)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpBuffer",
+        "lpNumberOfCharsRead"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Reads from the console input buffer (ConDrv) applying the current input mode: ENABLE_LINE_INPUT waits for Enter and edits a line, ENABLE_ECHO_INPUT writes back typed characters; Ctrl+C invokes handlers unless ENABLE_PROCESSED_INPUT is off. The ANSI version converts console characters through the input code page.",
+    "pitfalls": [
+      "Reads UNICODE for W and code-page bytes for A; the buffer counts are in characters for W",
+      "The returned count is in characters; with ENABLE_LINE_INPUT the input line and its CR/LF terminator are included in the buffer.",
+      "Ctrl+C can abort the read with ERROR_OPERATION_ABORTED unless handled",
+      "Requires real console input, not redirected pipe/file; use ReadFile/ReadConsole for pipes"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/ReadConsoleInputW",
+      "win32/WriteConsoleW",
+      "win32/GetConsoleMode"
+    ],
+    "tags": [
+      "windows",
+      "console",
+      "input",
+      "handle",
+      "out-param",
+      "blocking",
+      "bounds-checked",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/WriteConsoleA",
+    "since": "Win32",
+    "summary": "Writes ANSI characters to a console screen buffer at the current cursor position.",
+    "params": [
+      {
+        "name": "hConsoleOutput",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the console screen buffer (STD_OUTPUT_HANDLE)."
+      },
+      {
+        "name": "lpBuffer",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Buffer containing characters to write."
+      },
+      {
+        "name": "nNumberOfCharsToWrite",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of characters to write."
+      },
+      {
+        "name": "lpNumberOfCharsWritten",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the number of characters actually written."
+      },
+      {
+        "name": "lpReserved",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Reserved; must be NULL."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError() (ERROR_INVALID_HANDLE, ERROR_NOT_ENOUGH_MEMORY)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpNumberOfCharsWritten"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Converts the ANSI characters using the console output code page (GetConsoleOutputCP) and sends them to the console host through ConDrv, updating screen buffer cells at the current cursor and applying the current text attributes; the cursor advances.",
+    "pitfalls": [
+      "Use WriteConsoleW for Unicode output",
+      "Fails if the output handle is redirected to a file/pipe; use WriteFile for generic streams",
+      "Partial writes possible when the buffer/page is full; check lpNumberOfCharsWritten",
+      "Does not interpret ANSI escape sequences unless ENABLE_VIRTUAL_TERMINAL_PROCESSING is enabled"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/WriteConsoleW",
+      "win32/SetConsoleTextAttribute",
+      "win32/ReadConsoleA"
+    ],
+    "tags": [
+      "windows",
+      "console",
+      "output",
+      "handle",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetConsoleCP",
+    "since": "Win32",
+    "summary": "Retrieves the input code page used by the console associated with the calling process.",
+    "params": [],
+    "returns": {
+      "desc": "Returns the input code page identifier (e.g. 437, 65001 for UTF-8) or 0 on failure.",
+      "ownership": "none",
+      "on_error": "Returns 0; call GetLastError() if the process has no console."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Queries the console host for the input code page of the console attached to the current process (each console has input and output code pages).",
+    "pitfalls": [
+      "Returns 0 if the process has no console",
+      "Code page affects ReadConsoleA/console input translation; Unicode APIs ignore it",
+      "Code page can be changed by SetConsoleCP"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/SetConsoleCP",
+      "win32/GetConsoleOutputCP"
+    ],
+    "tags": [
+      "windows",
+      "console",
+      "encoding"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/SetConsoleCP",
+    "since": "Win32",
+    "summary": "Sets the input code page used by the console associated with the calling process.",
+    "params": [
+      {
+        "name": "wCodePageID",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New input code page identifier (e.g. 437, 1252, 65001)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Sends the code page change request to the console host for the current process's console input; affects translation of bytes read via ReadConsoleA/ReadFile from the console.",
+    "pitfalls": [
+      "Invalid or unsupported code pages fail",
+      "Affects the whole console session shared by attached processes",
+      "Fails if the process has no console"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetConsoleCP",
+      "win32/SetConsoleOutputCP"
+    ],
+    "tags": [
+      "windows",
+      "console",
+      "encoding"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetConsoleOutputCP",
+    "since": "Win32",
+    "summary": "Retrieves the output code page used by the console associated with the calling process.",
+    "params": [],
+    "returns": {
+      "desc": "Returns the output code page identifier (e.g. 437, 65001) or 0 on failure.",
+      "ownership": "none",
+      "on_error": "Returns 0; call GetLastError() if the process has no console."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Queries the console host for the output code page of the console attached to the current process.",
+    "pitfalls": [
+      "Returns 0 if not attached to a console",
+      "Determines byte-to-character conversion for WriteConsoleA/WriteFile to console",
+      "Can be changed with SetConsoleOutputCP"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/SetConsoleOutputCP",
+      "win32/GetConsoleCP"
+    ],
+    "tags": [
+      "windows",
+      "console",
+      "encoding"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/SetConsoleOutputCP",
+    "since": "Win32",
+    "summary": "Sets the output code page used by the console associated with the calling process.",
+    "params": [
+      {
+        "name": "wCodePageID",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New output code page identifier (e.g. 437, 1252, 65001)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Sends the code page change request to the console host for the console output; affects encoding of bytes written with WriteConsoleA",
+    "pitfalls": [
+      "Invalid/unsupported code pages fail",
+      "Affects the whole console session shared by attached processes",
+      "Unicode APIs WriteConsoleW ignore the output code page"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetConsoleOutputCP",
+      "win32/SetConsoleCP"
+    ],
+    "tags": [
+      "windows",
+      "console",
+      "encoding"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetConsoleWindow",
+    "since": "Win32",
+    "summary": "Retrieves the window handle of the console window associated with the calling process.",
+    "params": [],
+    "returns": {
+      "desc": "Returns the HWND of the console window, or NULL if the process has no console or the console is a pseudoconsole/headless.",
+      "ownership": "borrowed",
+      "on_error": "Returns NULL when no console is attached (or under pseudoconsole); no last-error guarantee."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Asks the console host for the window handle of the console window associated with the process's console session; under conhost this is the visible console window owned by conhost.exe, not the caller.",
+    "pitfalls": [
+      "The HWND belongs to the console host process (conhost.exe); do not destroy it or assume it is valid after FreeConsole",
+      "Returns NULL under pseudoconsole/Windows Terminal sessions or when no console is attached",
+      "Not a substitute for GetConsoleMode/reads; window may be hidden/owned by another desktop"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/AllocConsole",
+      "win32/AttachConsole",
+      "win32/GetConsoleTitleW"
+    ],
+    "tags": [
+      "windows",
+      "console",
+      "window",
+      "handle"
+    ],
+    "reviewed": true
   }
 ]

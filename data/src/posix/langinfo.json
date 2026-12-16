@@ -1,0 +1,127 @@
+[
+  {
+    "id": "posix/nl_langinfo",
+    "since": "POSIX.1-2001",
+    "summary": "Returns locale-specific language or cultural information for a langinfo item.",
+    "params": [
+      {
+        "name": "item",
+        "dir": "in",
+        "nullable": false,
+        "desc": "nl_item constant from <langinfo.h> (for example CODESET, D_T_FMT, DAY_1, RADIXCHAR, THOUSEP, YESEXPR)."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to a locale-dependent NUL-terminated string for item (never NULL; unknown items return an empty string), with storage owned by the library and possibly overwritten by later calls.",
+      "ownership": "static",
+      "on_error": "None; unsupported item values yield an empty string."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "locale-specific langinfo string data/static result storage",
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Returns the string associated with item in the current locale (CODESET returns the character encoding name such as \"UTF-8\"; D_T_FMT/DAY_*/MON_* return date/time formats and names; YESEXPR/NOEXPR regular expressions; RADIXCHAR/THOUSEP numeric punctuation). glibc reads from locale data tables and may return static/direct strings; musl computes some items into a small static buffer. POSIX.1-2001; Windows lacks nl_langinfo.",
+    "pitfalls": [
+      "Returned pointer may be overwritten by subsequent calls (and is not thread-safe); copy it if needed",
+      "Item values depend on the current locale chosen by setlocale/LANG; CODESET often returns \"UTF-8\", \"ANSI_X3.4-1968\" etc.",
+      "Requires <langinfo.h> which is not available in MSVC/UCRT",
+      "Unknown/invalid item returns an empty string, not NULL"
+    ],
+    "example": "setlocale(LC_ALL, \"\");\nprintf(\"codeset=%s radix=%s\\n\", nl_langinfo(CODESET), nl_langinfo(RADIXCHAR));",
+    "see_also": [
+      "posix/nl_langinfo_l",
+      "libc/localeconv",
+      "libc/setlocale"
+    ],
+    "tags": [
+      "posix",
+      "locale",
+      "locale-dependent",
+      "string",
+      "static-buffer",
+      "hidden-state",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/nl_langinfo_l",
+    "since": "POSIX.1-2001",
+    "summary": "Returns locale-specific language/cultural information from an explicit locale.",
+    "params": [
+      {
+        "name": "item",
+        "dir": "in",
+        "nullable": false,
+        "desc": "nl_item constant selecting the information."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object to query instead of the global locale."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to a NUL-terminated string owned by the locale object/library for item (empty string for unsupported items); valid while locale remains alive.",
+      "ownership": "borrowed",
+      "on_error": "None; unsupported items return an empty string."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "locale object's language and cultural data strings",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Looks up item in the specified locale_t's data instead of the current/global locale. Because the locale object is immutable once created, calls with distinct or shared valid locale objects can be made concurrently; the returned string is owned by the locale (do not free) and remains valid until the locale is freed. Added in POSIX.1-2008.",
+    "pitfalls": [
+      "Do not free the returned pointer; it belongs to the locale object",
+      "A freed locale invalidates returned pointers",
+      "Unsupported item values return an empty string",
+      "Uses locale object's encoding; convert to UTF-8 yourself if needed"
+    ],
+    "example": "locale_t loc = newlocale(LC_ALL_MASK, \"C\", (locale_t)0);\nprintf(\"codeset=%s\\n\", nl_langinfo_l(CODESET, loc));\nfreelocale(loc);",
+    "see_also": [
+      "posix/nl_langinfo",
+      "posix/newlocale",
+      "posix/freelocale",
+      "libc/setlocale"
+    ],
+    "tags": [
+      "posix",
+      "locale",
+      "locale-dependent",
+      "string",
+      "borrows",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  }
+]

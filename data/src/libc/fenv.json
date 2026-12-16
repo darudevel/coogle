@@ -1,0 +1,613 @@
+[
+  {
+    "id": "libc/fegetround",
+    "since": "C99",
+    "summary": "Returns the current floating-point rounding direction.",
+    "params": [],
+    "returns": {
+      "desc": "The current rounding direction macro (FE_TONEAREST, FE_DOWNWARD, FE_UPWARD, FE_TONEQUAL or implementation-defined value), or a negative value if the rounding direction cannot be determined.",
+      "ownership": "none",
+      "on_error": "Returns a negative value if the rounding mode cannot be represented."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "per-thread floating-point environment (rounding mode)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Reads the floating-point control register/state for the calling thread (MXCSR/x87 on x86, FPCR on ARM) and maps the hardware rounding bits to the <fenv.h> macros. The default rounding mode after program start is FE_TONEAREST. The setting is thread-local on platforms with per-thread FP state and interacts with fesetround and pragma STDC FENV_ACCESS.",
+    "pitfalls": [
+      "The result is one of the FE_* macros; do not assume numeric values match hardware bits",
+      "Floating-point optimizations can ignore rounding changes unless FENV_ACCESS ON or the function call is treated conservatively",
+      "The floating-point environment is per-thread, not process-wide"
+    ],
+    "example": "int mode = fegetround();\nif (mode == FE_TONEAREST) puts(\"round to nearest\");",
+    "see_also": [
+      "libc/fesetround"
+    ],
+    "tags": [
+      "math",
+      "libc"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/feclearexcept",
+    "since": "C99",
+    "summary": "Clears the specified floating-point exception flags.",
+    "params": [
+      {
+        "name": "excepts",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Bitwise OR of exception macros to clear (FE_DIVBYZERO, FE_INEXACT, FE_INVALID, FE_OVERFLOW, FE_UNDERFLOW, FE_ALL_EXCEPT)."
+      }
+    ],
+    "returns": {
+      "desc": "0 if all requested exceptions were cleared, or a non-zero value if an exception is not supported.",
+      "ownership": "none",
+      "on_error": "Returns non-zero if any requested exception flag is not supported by the implementation."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "Per-thread floating-point environment (status flags and control modes)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Clears the selected sticky exception bits in the floating-point status register for the calling thread (x86 MXCSR/x87 SW, ARM FPSCR). Combinations of FE_INVALID and FE_OVERFLOW/FE_DIVBYZERO are handled per hardware; unsupported bits report failure.",
+    "pitfalls": [
+      "Compiler FP optimizations can reorder exception-producing operations; use #pragma STDC FENV_ACCESS ON / -frounding-math as needed",
+      "Floating-point status is per-thread on most systems",
+      "Unsupported FE_* flags make the call return non-zero instead of ignoring them",
+      "Does not clear errno or SIGFPE state"
+    ],
+    "example": "feclearexcept(FE_ALL_EXCEPT);\ndouble z = 1.0 / 0.0;\n(void)z;",
+    "see_also": [
+      "libc/feraiseexcept",
+      "libc/fetestexcept",
+      "libc/fegetexceptflag",
+      "libc/fesetexceptflag"
+    ],
+    "tags": [
+      "math",
+      "libc"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/fegetexceptflag",
+    "since": "C99",
+    "summary": "Saves the current floating-point exception flags into an implementation-defined object.",
+    "params": [
+      {
+        "name": "flagp",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Pointer to a fexcept_t object receiving the saved exception flags."
+      },
+      {
+        "name": "excepts",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Bitmask of exception flags of interest (FE_ALL_EXCEPT or specific flags)."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or non-zero if the requested exceptions are not supported.",
+      "ownership": "none",
+      "on_error": "Returns non-zero if an unsupported exception flag is requested."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "flagp"
+      ],
+      "hidden_state": "floating-point status register bits for the calling thread",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Copies the representation of the current exception status bits selected by excepts into the fexcept_t object pointed to by flagp, to be restored later by fesetexceptflag. glibc/musl store the hardware status word or a normalized bitmask in fexcept_t.",
+    "pitfalls": [
+      "fexcept_t is implementation-defined; only pass it to fesetexceptflag, don't interpret its bits",
+      "Does not modify the live FP flags",
+      "Selecting unsupported exception bits returns non-zero",
+      "FP environment is per-thread"
+    ],
+    "example": "fexcept_t flags;\nfegetexceptflag(&flags, FE_ALL_EXCEPT);",
+    "see_also": [
+      "libc/fesetexceptflag",
+      "libc/fetestexcept",
+      "libc/feclearexcept"
+    ],
+    "tags": [
+      "math",
+      "libc"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/feraiseexcept",
+    "since": "C99",
+    "summary": "Raises floating-point exceptions (sets flags and/or triggers traps).",
+    "params": [
+      {
+        "name": "excepts",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Bitwise OR of FE_* exception macros to raise."
+      }
+    ],
+    "returns": {
+      "desc": "0 if all requested exceptions were raised, or non-zero if an exception is unsupported.",
+      "ownership": "none",
+      "on_error": "Returns non-zero if any requested exception is not supported."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "Per-thread floating-point environment (status flags and control modes)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Raises the specified floating-point exceptions by setting their status bits and, if the corresponding trap is enabled, delivering SIGFPE (or triggering the hardware exception). glibc/musl implement by manipulating status/control bits or performing operations that raise the exceptions. Order of raising multiple exceptions is implementation-defined.",
+    "pitfalls": [
+      "If an exception trap is enabled, SIGFPE is raised and the process may terminate unless handled",
+      "Raising FE_INEXACT sets only the sticky flag when trapping is off",
+      "Compiler optimizations may move FP operations across calls without FENV_ACCESS ON",
+      "Return value non-zero means unsupported exception bits were requested"
+    ],
+    "example": "if (feraiseexcept(FE_INEXACT) != 0)\n    fputs(\"unsupported exception\\n\", stderr);",
+    "see_also": [
+      "libc/feclearexcept",
+      "libc/fetestexcept",
+      "libc/signal"
+    ],
+    "tags": [
+      "math",
+      "libc",
+      "signal"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/fesetexceptflag",
+    "since": "C99",
+    "summary": "Restores floating-point exception flags from a saved fexcept_t object.",
+    "params": [
+      {
+        "name": "flagp",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to flags previously captured with fegetexceptflag."
+      },
+      {
+        "name": "excepts",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Bitmask of exception flags to restore."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or non-zero if an unsupported exception flag is specified.",
+      "ownership": "none",
+      "on_error": "Returns non-zero for unsupported exception bits."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "floating-point exception status flags of the calling thread",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Sets the current thread's floating-point exception status bits selected by excepts to the values stored in *flagp, without raising traps (it updates status bits directly). Used together with fegetexceptflag for save/restore around library calls.",
+    "pitfalls": [
+      "flagp must come from fegetexceptflag with compatible/selected bits",
+      "fexcept_t representation is opaque",
+      "Does not trigger SIGFPE; it only restores recorded flags",
+      "Per-thread FP status"
+    ],
+    "example": "fexcept_t saved;\nfegetexceptflag(&saved, FE_ALL_EXCEPT);\nfeclearexcept(FE_ALL_EXCEPT);\nfesetexceptflag(&saved, FE_ALL_EXCEPT);",
+    "see_also": [
+      "libc/fegetexceptflag",
+      "libc/feclearexcept",
+      "libc/fetestexcept"
+    ],
+    "tags": [
+      "math",
+      "libc"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/fetestexcept",
+    "since": "C99",
+    "summary": "Tests which of the specified floating-point exceptions are currently set.",
+    "params": [
+      {
+        "name": "excepts",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Bitmask of exception flags to test (FE_ALL_EXCEPT or a subset)."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero bitmask of the requested exception flags that are set (subset of excepts), or 0 if none are set.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "floating-point exception status flags of the calling thread",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Reads the current FP status register bits for the calling thread and returns (status & excepts). Mapping from hardware exception bits to FE_* macros is done in the C library (or inline macro); never raises exceptions and does not modify flags.",
+    "pitfalls": [
+      "Flags are sticky: once set they remain set until feclearexcept or fesetenv",
+      "Clear flags before an operation if you want to detect whether that operation raised them",
+      "Compiler optimizations may assume no FP exceptions; use FENV_ACCESS ON for reliable tests",
+      "Per-thread FP environment"
+    ],
+    "example": "feclearexcept(FE_ALL_EXCEPT);\ndouble r = sqrt(-1.0);\n(void)r;\nif (fetestexcept(FE_INVALID)) puts(\"invalid input\");",
+    "see_also": [
+      "libc/feclearexcept",
+      "libc/feraiseexcept",
+      "libc/fegetexceptflag"
+    ],
+    "tags": [
+      "math",
+      "libc"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/fesetround",
+    "since": "C99",
+    "summary": "Sets the floating-point rounding direction for the calling thread.",
+    "params": [
+      {
+        "name": "round",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Rounding direction: FE_TONEAREST, FE_DOWNWARD, FE_UPWARD or FE_TOWARDZERO."
+      }
+    ],
+    "returns": {
+      "desc": "0 if the requested rounding direction was set, or non-zero if round is invalid/unsupported.",
+      "ownership": "none",
+      "on_error": "Returns non-zero if the rounding mode is invalid or not supported by the implementation/hardware."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "per-thread floating-point rounding mode control bits",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Writes the hardware rounding-mode bits (x86 MXCSR/x87 control word, ARM FPCR) for the current thread and updates the C library's cached rounding mode. The default at program start is FE_TONEAREST. Effects apply to subsequent floating-point operations and library conversions on that thread.",
+    "pitfalls": [
+      "Compilers may constant-fold or reorder FP operations ignoring runtime rounding modes unless -frounding-math / FENV_ACCESS ON",
+      "Per-thread setting; other threads keep their own mode",
+      "Changes precision of arithmetic and conversions like lrint/strtod? (strtod uses rounding mode in some implementations)",
+      "Always check return value for unsupported modes"
+    ],
+    "example": "if (fesetround(FE_UPWARD) == 0) {\n    /* arithmetic rounds upward on this thread */\n}\nfesetround(FE_TONEAREST);",
+    "see_also": [
+      "libc/fegetround",
+      "libc/fegetenv",
+      "libc/fesetenv"
+    ],
+    "tags": [
+      "math",
+      "libc"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/fegetenv",
+    "since": "C99",
+    "summary": "Saves the complete floating-point environment of the calling thread.",
+    "params": [
+      {
+        "name": "envp",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Pointer to a fenv_t object receiving the floating-point environment."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or non-zero on failure.",
+      "ownership": "none",
+      "on_error": "Returns non-zero if the environment could not be stored."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "envp"
+      ],
+      "hidden_state": "per-thread floating-point control and status registers",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Copies the thread's complete floating-point environment (rounding mode, exception flags, exception masks/traps, and any implementation-specific state) into *envp. Later fesetenv/feupdateenv restores it. glibc/musl store the hardware control/status words plus saved x87/SSE state as needed.",
+    "pitfalls": [
+      "fenv_t representation is opaque; only use with fesetenv/feupdateenv/feholdexcept",
+      "Environment is per-thread; restoring in another thread has no effect on the first",
+      "Does not include compiler flags; optimize barriers may be needed around FP-sensitive code",
+      "Check return value"
+    ],
+    "example": "fenv_t saved;\nfegetenv(&saved);\n/* change rounding/flags */\nfesetenv(&saved);",
+    "see_also": [
+      "libc/fesetenv",
+      "libc/feholdexcept",
+      "libc/feupdateenv",
+      "libc/fegetexceptflag"
+    ],
+    "tags": [
+      "math",
+      "libc",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/feholdexcept",
+    "since": "C99",
+    "summary": "Saves the floating-point environment, clears exception flags and suppresses traps for subsequent operations.",
+    "params": [
+      {
+        "name": "envp",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Pointer to a fenv_t receiving the saved environment before changes."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or non-zero on failure.",
+      "ownership": "none",
+      "on_error": "Returns non-zero if the environment cannot be saved/set."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "envp"
+      ],
+      "hidden_state": "per-thread FP control/status registers",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Saves the current environment into *envp, clears all exception status flags, and masks (disables) all floating-point traps so subsequent operations do not raise SIGFPE and only set sticky flags. Use feupdateenv or fesetenv later to restore.",
+    "pitfalls": [
+      "Exceptions raised while traps are masked accumulate as sticky flags",
+      "Compiler optimization barriers/FENV_ACCESS may be needed",
+      "Restore with feupdateenv if you want to propagate exceptions raised during the masked region",
+      "Per-thread effect"
+    ],
+    "example": "fenv_t saved;\nfeholdexcept(&saved);\nvolatile double x = 1.0 / 0.0; (void)x;\nfeupdateenv(&saved);",
+    "see_also": [
+      "libc/feupdateenv",
+      "libc/fegetenv",
+      "libc/fesetenv",
+      "libc/feclearexcept"
+    ],
+    "tags": [
+      "math",
+      "libc",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/fesetenv",
+    "since": "C99",
+    "summary": "Restores a floating-point environment saved earlier or resets to the default.",
+    "params": [
+      {
+        "name": "envp",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to a saved fenv_t, or the special FE_DFL_ENV to restore the default environment."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or non-zero on failure.",
+      "ownership": "none",
+      "on_error": "Returns non-zero if envp is invalid or restoration fails."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "per-thread FP rounding/exception control and status state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Loads the floating-point control and status state from *envp (or resets to the implementation default for FE_DFL_ENV, which has round-to-nearest, all exceptions masked and flags cleared in most implementations). Does not raise exceptions that were flagged in envp (use feupdateenv for that).",
+    "pitfalls": [
+      "fenv_t must have been produced by fegetenv/feholdexcept or be FE_DFL_ENV",
+      "Restored status flags do not trigger traps",
+      "Per-thread state",
+      "Compiler FP optimizations may require flags",
+      "Check non-zero return"
+    ],
+    "example": "fenv_t saved;\nfegetenv(&saved);\n/* ... */\nfesetenv(&saved);",
+    "see_also": [
+      "libc/fegetenv",
+      "libc/feholdexcept",
+      "libc/feupdateenv",
+      "libc/fegetround"
+    ],
+    "tags": [
+      "math",
+      "libc"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/feupdateenv",
+    "since": "C99",
+    "summary": "Restores a floating-point environment and then raises exceptions that were already flagging.",
+    "params": [
+      {
+        "name": "envp",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to a saved environment (or FE_DFL_ENV) to restore."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or non-zero on failure.",
+      "ownership": "none",
+      "on_error": "Returns non-zero if the environment could not be restored or exceptions could not be raised."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "per-thread FP environment and exception flags",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Records the exception flags currently set on the calling thread, restores the environment from *envp (or defaults), then raises the recorded exceptions (which may trigger traps if enabled in the restored environment). This is the usual companion to feholdexcept so exceptions from a guarded computation are propagated after restoring caller settings.",
+    "pitfalls": [
+      "If the restored environment enables traps for the saved exceptions, SIGFPE may occur",
+      "envp must be valid or FE_DFL_ENV",
+      "Recorded exceptions include those from before the masked section if not cleared",
+      "Per-thread effect"
+    ],
+    "example": "fenv_t saved;\nfeholdexcept(&saved);\nvolatile double z = 1.0/0.0; (void)z;\nfeupdateenv(&saved); /* raises FE_DIVBYZERO */",
+    "see_also": [
+      "libc/feholdexcept",
+      "libc/fegetenv",
+      "libc/fesetenv",
+      "libc/feraiseexcept"
+    ],
+    "tags": [
+      "math",
+      "libc"
+    ],
+    "reviewed": true
+  }
+]

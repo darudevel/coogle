@@ -26,7 +26,9 @@
     "memory": {
       "allocates": false,
       "frees": false,
-      "mutates": ["str"],
+      "mutates": [
+        "str"
+      ],
       "hidden_state": "static pointer to the remaining input",
       "returns_ptr_into": "str",
       "pair": null
@@ -38,7 +40,9 @@
       "bounds_checked": false,
       "deprecated": false,
       "dangerous": false,
-      "alternatives": ["posix/strtok_r"]
+      "alternatives": [
+        "posix/strtok_r"
+      ]
     },
     "implementation": "Keeps a static 'save' pointer between calls. Skips leading delimiters (strspn), finds the end of the token (strcspn), writes '\\0' there and stores the next position. glibc, musl and UCRT behave the same; UCRT uses per-thread storage, so strtok is thread-safe on Windows, but that is not portable.",
     "pitfalls": [
@@ -48,8 +52,19 @@
       "Not reentrant and not thread-safe on most C libraries"
     ],
     "example": "char buf[] = \"a,b,,c\";\nfor (char *t = strtok(buf, \",\"); t; t = strtok(NULL, \",\"))\n    puts(t);",
-    "see_also": ["posix/strtok_r", "libc/strspn", "libc/strcspn", "libc/strchr"],
-    "tags": ["string", "mutates-input", "hidden-state", "not-thread-safe", "no-bounds-check"],
+    "see_also": [
+      "posix/strtok_r",
+      "libc/strspn",
+      "libc/strcspn",
+      "libc/strchr"
+    ],
+    "tags": [
+      "string",
+      "mutates-input",
+      "hidden-state",
+      "not-thread-safe",
+      "no-bounds-check"
+    ],
     "reviewed": true
   },
   {
@@ -69,7 +84,9 @@
       "ownership": "owned",
       "on_error": "Returns NULL and sets errno to ENOMEM."
     },
-    "errno": ["ENOMEM"],
+    "errno": [
+      "ENOMEM"
+    ],
     "memory": {
       "allocates": {
         "what": "returned copy of s (strlen(s) + 1 bytes)",
@@ -88,7 +105,9 @@
       "bounds_checked": false,
       "deprecated": false,
       "dangerous": false,
-      "alternatives": ["libc/strndup"]
+      "alternatives": [
+        "libc/strndup"
+      ]
     },
     "implementation": "Calls strlen(s), allocates len + 1 bytes with malloc and copies the bytes including the terminating NUL. In POSIX.1-2001 it was a POSIX extension; C23 added it to ISO C. Windows calls it _strdup in MSVC/UCRT. musl implements it directly on top of malloc and memcpy.",
     "pitfalls": [
@@ -98,8 +117,19 @@
       "On Windows MSVC the ISO name is _strdup (strdup triggers a deprecation warning)"
     ],
     "example": "char *copy = strdup(\"hello\");\nif (!copy) { perror(\"strdup\"); return 1; }\nputs(copy);\nfree(copy);",
-    "see_also": ["libc/strndup", "libc/free", "libc/strlen", "libc/memcpy"],
-    "tags": ["string", "memory", "allocates", "ownership-transfer", "errno"],
+    "see_also": [
+      "libc/strndup",
+      "libc/free",
+      "libc/strlen",
+      "libc/memcpy"
+    ],
+    "tags": [
+      "string",
+      "memory",
+      "allocates",
+      "ownership-transfer",
+      "errno"
+    ],
     "reviewed": true
   },
   {
@@ -136,7 +166,9 @@
     "memory": {
       "allocates": false,
       "frees": false,
-      "mutates": ["dest"],
+      "mutates": [
+        "dest"
+      ],
       "hidden_state": null,
       "returns_ptr_into": "dest",
       "pair": null
@@ -148,7 +180,10 @@
       "bounds_checked": false,
       "deprecated": false,
       "dangerous": true,
-      "alternatives": ["libc/memcpy", "libc/snprintf"]
+      "alternatives": [
+        "libc/memcpy",
+        "libc/snprintf"
+      ]
     },
     "implementation": "Copies exactly min(strlen(src), n) bytes from src, then pads the remainder of the n-byte destination with '\\0'. It never reads more than n bytes from src and never writes more than n bytes to dest. If strlen(src) >= n the result is NOT NUL-terminated.",
     "pitfalls": [
@@ -158,8 +193,18 @@
       "A common source of missing-terminator bugs: use snprintf or memcpy with explicit length instead"
     ],
     "example": "char dst[8];\nstrncpy(dst, \"abcdefghij\", sizeof dst - 1);\ndst[sizeof dst - 1] = '\\0';",
-    "see_also": ["libc/strcpy", "libc/memcpy", "libc/memmove", "libc/snprintf"],
-    "tags": ["string", "mutates-input", "no-bounds-check", "dangerous"],
+    "see_also": [
+      "libc/strcpy",
+      "libc/memcpy",
+      "libc/memmove",
+      "libc/snprintf"
+    ],
+    "tags": [
+      "string",
+      "mutates-input",
+      "no-bounds-check",
+      "dangerous"
+    ],
     "reviewed": true
   },
   {
@@ -197,7 +242,9 @@
     "memory": {
       "allocates": false,
       "frees": false,
-      "mutates": ["dest"],
+      "mutates": [
+        "dest"
+      ],
       "hidden_state": null,
       "returns_ptr_into": "dest",
       "pair": null
@@ -209,7 +256,9 @@
       "bounds_checked": false,
       "deprecated": false,
       "dangerous": false,
-      "alternatives": ["libc/memmove"]
+      "alternatives": [
+        "libc/memmove"
+      ]
     },
     "implementation": "Copies exactly n bytes; it knows nothing about NUL terminators or object types. Compilers may recognize the call and inline or optimize it, and may emit word- or SIMD-sized loads/stores plus a tail copy. Overlapping regions invoke undefined behavior, so the optimizer is allowed to assume they do not overlap.",
     "pitfalls": [
@@ -219,8 +268,19 @@
       "Passing NULL with n == 0 is technically undefined behavior even though most implementations tolerate it"
     ],
     "example": "char src[] = \"hello\";\nchar dst[6];\nmemcpy(dst, src, sizeof src);\nputs(dst);",
-    "see_also": ["libc/memmove", "libc/memset", "libc/strcpy", "libc/strncpy", "libc/memcmp"],
-    "tags": ["memory", "string", "mutates-input", "no-bounds-check"],
+    "see_also": [
+      "libc/memmove",
+      "libc/memset",
+      "libc/strcpy",
+      "libc/strncpy",
+      "libc/memcmp"
+    ],
+    "tags": [
+      "memory",
+      "string",
+      "mutates-input",
+      "no-bounds-check"
+    ],
     "reviewed": true
   },
   {
@@ -293,7 +353,7 @@
       "dangerous",
       "vuln-prone"
     ],
-    "reviewed": false
+    "reviewed": true
   },
   {
     "id": "libc/strcmp",
@@ -359,7 +419,7 @@
       "string",
       "pure"
     ],
-    "reviewed": false
+    "reviewed": true
   },
   {
     "id": "libc/strlen",
@@ -419,7 +479,7 @@
       "string",
       "pure"
     ],
-    "reviewed": false
+    "reviewed": true
   },
   {
     "id": "libc/memmove",
@@ -495,7 +555,7 @@
       "mutates-input",
       "no-bounds-check"
     ],
-    "reviewed": false
+    "reviewed": true
   },
   {
     "id": "libc/strerror",
@@ -560,6 +620,1078 @@
       "errno",
       "locale-dependent"
     ],
-    "reviewed": false
+    "reviewed": true
+  },
+  {
+    "id": "libc/memset",
+    "since": "C89",
+    "summary": "Fills the first n bytes of a memory buffer with a constant byte value.",
+    "params": [
+      {
+        "name": "dest",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Buffer to fill; must be at least n bytes.",
+        "size_param": "n"
+      },
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Byte value to write; converted to unsigned char (only the low 8 bits matter)."
+      },
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of bytes to write."
+      }
+    ],
+    "returns": {
+      "desc": "Returns dest.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "dest"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": "dest",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/memcpy",
+        "libc/memmove"
+      ]
+    },
+    "implementation": "Writes n copies of (unsigned char)c to dest. glibc/musl/UCRT use vectorized loops for large sizes and inline stores for small constant sizes; compilers may optimize memset to stores or dead-store elimination. If c is 0 this is the usual zeroing operation, though compilers may elide it if the buffer is not read afterward (explicit_bzero/volatile tricks are needed to erase secrets).",
+    "pitfalls": [
+      "n larger than the destination object corrupts memory; memset cannot detect this",
+      "memset on non-trivially-copyable C++ objects or pointer arrays with non-zero bytes is usually wrong",
+      "Compilers can optimize away memset(dest, 0, n) on a dead buffer, so secrets may remain in memory",
+      "Passing NULL with n > 0 is undefined; avoid arithmetic overflow when computing n"
+    ],
+    "example": "char buf[16];\nmemset(buf, 0, sizeof buf);\nputs(buf);",
+    "see_also": [
+      "libc/memcpy",
+      "libc/memmove",
+      "libc/memcmp",
+      "libc/memchr"
+    ],
+    "tags": [
+      "memory",
+      "string",
+      "mutates-input",
+      "no-bounds-check"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/memcmp",
+    "since": "C89",
+    "summary": "Compares the first n bytes of two memory buffers as unsigned chars.",
+    "params": [
+      {
+        "name": "s1",
+        "dir": "in",
+        "nullable": false,
+        "desc": "First buffer.",
+        "size_param": "n"
+      },
+      {
+        "name": "s2",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Second buffer.",
+        "size_param": "n"
+      },
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of bytes to compare."
+      }
+    ],
+    "returns": {
+      "desc": "Negative, zero or positive according to the first differing byte (s1 byte minus s2 byte as unsigned char), or zero if the first n bytes are equal.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Walks both buffers comparing unsigned bytes until a difference or n bytes have been examined. glibc, musl and UCRT use word/SIMD comparisons for larger sizes; the exact magnitude of the non-zero result is unspecified by the standard (implementations usually return the unsigned char difference).",
+    "pitfalls": [
+      "Compares raw bytes, not NUL-terminated strings; n bytes are always considered even past any NUL",
+      "The sign/magnitude of non-zero results is not fully specified; test only <0, ==0, >0",
+      "Buffers shorter than n cause out-of-bounds reads",
+      "Not constant-time; unsuitable for comparing cryptographic secrets"
+    ],
+    "example": "unsigned char a[] = {1, 2, 3}, b[] = {1, 2, 4};\nif (memcmp(a, b, 3) != 0) puts(\"differ\");",
+    "see_also": [
+      "libc/strcmp",
+      "libc/strncmp",
+      "libc/memcpy",
+      "libc/memchr"
+    ],
+    "tags": [
+      "memory",
+      "string",
+      "pure"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/memchr",
+    "since": "C89",
+    "summary": "Searches for the first occurrence of a byte value in a memory buffer.",
+    "params": [
+      {
+        "name": "s",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Buffer to search.",
+        "size_param": "n"
+      },
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Byte value to look for; converted to unsigned char."
+      },
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of bytes to inspect."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the first matching byte inside s, or NULL if the byte is not present in the first n bytes.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": "s",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Scans up to n bytes of s for the byte (unsigned char)c and returns a pointer to it or NULL. glibc/musl use vectorized byte searches; compilers may inline memchr for small constant lengths. Unlike strchr it may inspect bytes after embedded NULs and does not treat c==0 specially beyond matching a zero byte.",
+    "pitfalls": [
+      "n larger than the object reads out of bounds",
+      "c is converted to unsigned char; passing an int outside 0-255 truncates",
+      "The returned pointer is const if s is const; respect constness",
+      "Reading matches stops at first match, so timing can reveal byte positions (not constant-time)"
+    ],
+    "example": "char buf[] = \"hello\";\nchar *p = memchr(buf, 'l', sizeof buf);\nif (p) printf(\"index %td\\n\", p - buf);",
+    "see_also": [
+      "libc/strchr",
+      "libc/memcmp",
+      "libc/memset",
+      "libc/strstr"
+    ],
+    "tags": [
+      "memory",
+      "string",
+      "pure"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/strcat",
+    "since": "C89",
+    "summary": "Appends a copy of a string to the end of another string.",
+    "params": [
+      {
+        "name": "dest",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "NUL-terminated destination string; must have room for strlen(dest) + strlen(src) + 1 bytes."
+      },
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated string to append."
+      }
+    ],
+    "returns": {
+      "desc": "Returns dest.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "dest"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": "dest",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": [
+        "libc/strncat",
+        "libc/strcpy",
+        "libc/snprintf"
+      ]
+    },
+    "implementation": "Finds the terminating NUL of dest with an internal strlen scan, then copies src (including its NUL) to that position. The destination length is not passed, so any overflow corrupts adjacent memory. glibc/musl/UCRT have optimized implementations; compilers can fuse strcat with adjacent string operations. Repeated strcat in a loop is O(n^2).",
+    "pitfalls": [
+      "No bounds checking: if dest lacks room for both strings the buffer overflows",
+      "dest and src must not overlap (undefined behavior)",
+      "Repeated appending without tracking length is quadratic; use a pointer to the current end or snprintf",
+      "src must be NUL-terminated; dest must be writable and NUL-terminated",
+      "strncat takes the remaining capacity minus one, not the full buffer size (it adds a NUL)"
+    ],
+    "example": "char buf[32] = \"hello\";\nstrcat(buf, \", world\");\nputs(buf);",
+    "see_also": [
+      "libc/strncat",
+      "libc/strcpy",
+      "libc/strlen",
+      "libc/snprintf"
+    ],
+    "tags": [
+      "string",
+      "mutates-input",
+      "no-bounds-check",
+      "dangerous",
+      "vuln-prone"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/strncat",
+    "since": "C89",
+    "summary": "Appends at most n characters from one string to another and always NUL-terminates the result.",
+    "params": [
+      {
+        "name": "dest",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "NUL-terminated destination string; must have room for its length + min(n, strlen(src)) + 1 bytes."
+      },
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated source string."
+      },
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of characters to take from src (not including the added NUL)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns dest.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "dest"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": "dest",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/strcat",
+        "libc/snprintf"
+      ]
+    },
+    "implementation": "Finds dest's NUL, copies up to n characters from src stopping early at src's NUL, then appends a terminating NUL. Unlike strncpy it always terminates (provided dest had room for its existing contents plus the copied characters plus the NUL), but n is not the destination buffer size—it limits only the copied characters from src.",
+    "pitfalls": [
+      "n is the maximum copied characters, not the destination capacity; computing the right bound requires dest remaining size - 1",
+      "Forgetting the extra byte for the terminator causes a one-byte overflow",
+      "dest and src must not overlap",
+      "Use snprintf(dest + len, sizeof dest - len, \"%s\", src) for safer bounded appends",
+      "If dest is not NUL-terminated initially the behavior is undefined"
+    ],
+    "example": "char buf[16] = \"pre-\";\nstrncat(buf, \"abcdefghij\", sizeof buf - strlen(buf) - 1);\nputs(buf);",
+    "see_also": [
+      "libc/strcat",
+      "libc/strncpy",
+      "libc/strlen",
+      "libc/snprintf"
+    ],
+    "tags": [
+      "string",
+      "mutates-input",
+      "no-bounds-check"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/strncmp",
+    "since": "C89",
+    "summary": "Compares at most n characters of two strings.",
+    "params": [
+      {
+        "name": "s1",
+        "dir": "in",
+        "nullable": false,
+        "desc": "First string to compare (need not be NUL-terminated if it differs within n bytes)."
+      },
+      {
+        "name": "s2",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Second string to compare."
+      },
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of characters to inspect."
+      }
+    ],
+    "returns": {
+      "desc": "Negative, zero or positive when the first differing character compares less, equal or greater, or zero if the first n characters match.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Compares unsigned chars up to n bytes, stopping early at a mismatch or when both strings reach a NUL. glibc/musl optimize with word loads; only the sign of a non-zero result is specified. A common prefix check is strncmp(s, \"prefix\", 6) == 0.",
+    "pitfalls": [
+      "Only the sign is guaranteed for non-zero results; don't compare to specific values",
+      "If n exceeds the actual string lengths the strings must still be NUL-terminated or reads go out of bounds",
+      "For prefix checking pass the prefix length, not sizeof buffer; a shorter input returns non-zero unless the prefix itself contains NUL",
+      "Case-sensitive and byte-oriented; use strncasecmp or memcmp as appropriate"
+    ],
+    "example": "if (strncmp(argv[1], \"--out=\", 6) == 0)\n    puts(argv[1] + 6);",
+    "see_also": [
+      "libc/strcmp",
+      "libc/strncat",
+      "libc/memcmp",
+      "libc/strcoll"
+    ],
+    "tags": [
+      "string",
+      "pure"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/strcoll",
+    "since": "C89",
+    "summary": "Compares two strings using the collation order of the current locale.",
+    "params": [
+      {
+        "name": "s1",
+        "dir": "in",
+        "nullable": false,
+        "desc": "First NUL-terminated string."
+      },
+      {
+        "name": "s2",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Second NUL-terminated string."
+      }
+    ],
+    "returns": {
+      "desc": "Negative, zero or positive according to the LC_COLLATE collation order of the current locale.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Transforms both strings according to the current locale's LC_COLLATE rules (glibc/musl use locale collation tables or call strxfrm internally) and compares the results. In the \"C\"/\"POSIX\" locale it behaves like strcmp; in other locales characters can compare equal or order differently (accents, case, multi-character collation elements).",
+    "pitfalls": [
+      "Result depends on the current locale set by setlocale(LC_COLLATE, ...) and is not thread-safe if locale changes concurrently",
+      "Two distinct strings can compare equal under collation (different byte sequences considered equivalent)",
+      "Not suitable for sorting machine-readable identifiers—use strcmp for byte order",
+      "Slow relative to strcmp; for many comparisons use strxfrm keys and compare transformed strings",
+      "In the \"C\" locale it matches strcmp only for unsigned char order"
+    ],
+    "example": "setlocale(LC_COLLATE, \"C\");\nif (strcoll(\"alpha\", \"beta\") < 0) puts(\"alpha first\");",
+    "see_also": [
+      "libc/strcmp",
+      "libc/strxfrm",
+      "libc/setlocale"
+    ],
+    "tags": [
+      "string",
+      "locale-dependent",
+      "pure"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/strxfrm",
+    "since": "C89",
+    "summary": "Transforms a string into a locale-specific form whose strcmp order matches strcoll.",
+    "params": [
+      {
+        "name": "dest",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Destination buffer receiving the transformed string; may be NULL only when n is 0.",
+        "size_param": "n"
+      },
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated source string to transform."
+      },
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of bytes to store in dest (not counting the trailing NUL? C standard counts bytes including terminator capacity)."
+      }
+    ],
+    "returns": {
+      "desc": "Length of the transformed string excluding the terminating NUL. If the return value is >= n, the contents of dest are unspecified/truncated.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Maps src into a byte sequence under LC_COLLATE such that strcmp of two transformed strings has the same sign as strcoll of the originals. In the C locale it is equivalent to copying strlen(src)+1 bytes. glibc's locale collation formats may expand strings significantly; musl uses a simpler table. Calling with dest == NULL and n == 0 returns the needed length.",
+    "pitfalls": [
+      "If the transformed string length is n or greater, dest is unspecified and may not be NUL-terminated; allocate ret+1 bytes",
+      "Must use the same locale for strxfrm and strcmp comparisons",
+      "Can expand strings greatly in some locales (notably with multi-byte collation rules)",
+      "Not thread-safe across concurrent setlocale(LC_COLLATE) changes",
+      "dest and src must not overlap"
+    ],
+    "example": "char key[64];\nsetlocale(LC_COLLATE, \"C\");\nsize_t len = strxfrm(key, \"alpha\", sizeof key);\n(void)len;",
+    "see_also": [
+      "libc/strcoll",
+      "libc/strcmp",
+      "libc/setlocale"
+    ],
+    "tags": [
+      "string",
+      "locale-dependent",
+      "mutates-input"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/strchr",
+    "since": "C89",
+    "summary": "Finds the first occurrence of a character in a string.",
+    "params": [
+      {
+        "name": "s",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated string to search."
+      },
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Character to find, converted to char; the terminating NUL is considered part of the string so searching for '\\0' returns a pointer to the terminator."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the first matching character inside s, or NULL if not found.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": "s",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Scans s byte by byte (or with vectorized search in glibc/musl) until c or the terminating NUL is found. c is converted to char internally; returning the terminating NUL when c == 0 is guaranteed by the C standard.",
+    "pitfalls": [
+      "The parameter is int but is converted to char; values outside unsigned char range are implementation-defined",
+      "Searching for 0 finds the string terminator, not \"not found\"",
+      "Returns a pointer into s; caller must ensure s remains alive and should not modify via it if logically const",
+      "Not constant-time; use it to locate delimiters, but check bounds before advancing"
+    ],
+    "example": "const char *path = \"a/b/c\";\nchar *slash = strchr(path, '/');\nif (slash) puts(slash + 1);",
+    "see_also": [
+      "libc/strrchr",
+      "libc/strstr",
+      "libc/memchr",
+      "libc/strcspn"
+    ],
+    "tags": [
+      "string",
+      "pure"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/strrchr",
+    "since": "C89",
+    "summary": "Finds the last occurrence of a character in a string.",
+    "params": [
+      {
+        "name": "s",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated string to search."
+      },
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Character to find (converted to char); searching for '\\0' returns the terminating NUL."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the last matching character in s, or NULL if not found.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": "s",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Scans the entire string tracking the most recent match of (char)c, including the terminating NUL if c == 0, and returns that pointer. Useful for finding file extensions or basename components. glibc/musl scan from the end for long strings.",
+    "pitfalls": [
+      "Returns a pointer into s with non-const qualification even when s is const? (Prototype takes const char* and returns char* historically; don't write through it for const input)",
+      "Searching for '/' on a path and adding 1 can step one past the terminator if the slash is the last character? Actually if slash is last char, slash+1 points to NUL empty basename; if no slash, guard NULL",
+      "Character conversion to char truncates values > 255",
+      "Not for wide strings; use wcsrchr"
+    ],
+    "example": "const char *file = \"dir/archive.tar.gz\";\nchar *dot = strrchr(file, '.');\nif (dot) puts(dot + 1);",
+    "see_also": [
+      "libc/strchr",
+      "libc/strstr",
+      "libc/strcspn"
+    ],
+    "tags": [
+      "string",
+      "pure"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/strcspn",
+    "since": "C89",
+    "summary": "Returns the length of the initial segment of a string that contains none of a set of characters.",
+    "params": [
+      {
+        "name": "s",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated string to scan."
+      },
+      {
+        "name": "reject",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Set of characters to reject."
+      }
+    ],
+    "returns": {
+      "desc": "Number of initial characters in s that are not in reject; equals strlen(s) if none match.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Scans s until a character present in reject or the NUL terminator is found and returns the count. glibc/musl use lookup tables or bitmaps for efficient character-set matching. Commonly used as strcspn(line, \"\\n\") to locate and trim a newline.",
+    "pitfalls": [
+      "reject must be NUL-terminated; an empty set returns strlen(s)",
+      "Returns size_t; safe to index s only while result <= strlen(s) (always true, result points at NUL or matching char)",
+      "For repeated calls on the same reject set, strspn/strcspn rescan reject each call",
+      "Does not modify the string"
+    ],
+    "example": "char line[] = \"hello\\n\";\nline[strcspn(line, \"\\n\")] = '\\0';\nputs(line);",
+    "see_also": [
+      "libc/strspn",
+      "libc/strpbrk",
+      "libc/strchr",
+      "libc/strlen"
+    ],
+    "tags": [
+      "string",
+      "pure"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/strspn",
+    "since": "C89",
+    "summary": "Returns the length of the initial segment of a string consisting only of characters from a set.",
+    "params": [
+      {
+        "name": "s",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated string to scan."
+      },
+      {
+        "name": "accept",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Set of allowed characters."
+      }
+    ],
+    "returns": {
+      "desc": "Number of leading characters of s that are all present in accept; 0 if the first character is not in accept.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Scans s while each character belongs to accept and returns the count of accepted leading characters. glibc/musl use table-based matching. Often combined with strcspn to tokenize or validate prefixes (strspn(s, \"0123456789\")).",
+    "pitfalls": [
+      "accept must be NUL-terminated; empty accept always returns 0",
+      "Only leading characters are counted; the rest of s is not validated",
+      "Does not modify input",
+      "No locale interpretation; bytes are compared literally"
+    ],
+    "example": "const char *num = \"12345abc\";\nsize_t digits = strspn(num, \"0123456789\");\nprintf(\"%zu digits\\n\", digits);",
+    "see_also": [
+      "libc/strcspn",
+      "libc/strpbrk",
+      "libc/strlen",
+      "libc/strchr"
+    ],
+    "tags": [
+      "string",
+      "pure"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/strpbrk",
+    "since": "C89",
+    "summary": "Finds the first character in a string that occurs in a given set of characters.",
+    "params": [
+      {
+        "name": "s",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated string to scan."
+      },
+      {
+        "name": "accept",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Set of characters to look for."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the first character in s that is in accept, or NULL if none occurs.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": "s",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Scans s left to right and returns a pointer to the first byte also present in accept, or NULL if the NUL terminator is reached first. glibc/musl build character tables or use strcspn internally. Commonly finds any path separator or delimiter.",
+    "pitfalls": [
+      "accept must be NUL-terminated; searching for c == 0 does not find the terminator unless accept contains '\\0' (it cannot as a C string)",
+      "Returns pointer into s; guard against NULL before dereferencing",
+      "Only the first match is returned; use loops to split strings",
+      "Byte-oriented, no multibyte/locale awareness"
+    ],
+    "example": "char path[] = \"a:b;c\";\nchar *p = strpbrk(path, \":;\");\nif (p) puts(p);",
+    "see_also": [
+      "libc/strcspn",
+      "libc/strspn",
+      "libc/strchr",
+      "libc/strstr"
+    ],
+    "tags": [
+      "string",
+      "pure"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/strstr",
+    "since": "C89",
+    "summary": "Finds the first occurrence of one string inside another.",
+    "params": [
+      {
+        "name": "haystack",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated string to search."
+      },
+      {
+        "name": "needle",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated substring to locate."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the first occurrence of needle in haystack, or NULL if not found; returns haystack if needle is empty.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": "haystack",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Implements substring search (glibc/musl use efficient two-way/Two-Way or Sunday-style algorithms for longer needles and simple scans for short ones). Returns a pointer into haystack at the match start; an empty needle returns haystack. Case-sensitive and byte-oriented.",
+    "pitfalls": [
+      "Returns a pointer into haystack, not a copy; ensure haystack outlives the pointer",
+      "Case-sensitive; use strcasestr (GNU extension, not standard) or manual conversion for case-insensitive search",
+      "Empty needle always matches immediately (returns haystack)",
+      "Not constant-time; timing may reveal partial matches",
+      "Needle longer than haystack returns NULL after scanning"
+    ],
+    "example": "const char *url = \"https://example.com/path\";\nconst char *host = strstr(url, \"://\");\nif (host) puts(host + 3);",
+    "see_also": [
+      "libc/strchr",
+      "libc/strrchr",
+      "libc/strcmp",
+      "libc/strncmp"
+    ],
+    "tags": [
+      "string",
+      "pure"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/strndup",
+    "since": "C23",
+    "summary": "Allocates a NUL-terminated copy of at most the first n characters of a string.",
+    "params": [
+      {
+        "name": "s",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated source string."
+      },
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of characters to copy."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to a newly allocated NUL-terminated copy of the first min(strlen(s), n) bytes of s, or NULL on allocation failure.",
+      "ownership": "owned",
+      "on_error": "Returns NULL and sets errno = ENOMEM if allocation fails."
+    },
+    "errno": [
+      "ENOMEM"
+    ],
+    "memory": {
+      "allocates": {
+        "what": "heap copy of up to n bytes of s plus a terminating NUL",
+        "free_with": "libc/free"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Computes len = strnlen-like scan capped at n, allocates len + 1 bytes with malloc, copies len bytes and appends '\\0'. POSIX.1-2008 added strndup; C23 standardized it in ISO C. glibc/musl implement it directly on malloc/memcpy.",
+    "pitfalls": [
+      "Caller owns the result and must free() it",
+      "Only min(strlen(s), n) bytes are copied followed by a NUL; if s has no NUL in the first n bytes the result is still n+1 bytes long",
+      "s must be non-NULL and readable for up to n bytes (or until its NUL)",
+      "Check for NULL on allocation failure",
+      "Do not confuse n with the buffer size including NUL: result capacity is n+1"
+    ],
+    "example": "char *prefix = strndup(\"abcdef\", 3);\nif (!prefix) return 1;\nputs(prefix);\nfree(prefix);",
+    "see_also": [
+      "libc/strdup",
+      "libc/strlen",
+      "libc/free",
+      "libc/malloc",
+      "libc/strncpy"
+    ],
+    "tags": [
+      "string",
+      "memory",
+      "allocates",
+      "ownership-transfer",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/memccpy",
+    "since": "C89",
+    "summary": "Copies bytes until a specified character is copied or n bytes have been copied.",
+    "params": [
+      {
+        "name": "dest",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Destination buffer.",
+        "size_param": "n"
+      },
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Source buffer.",
+        "size_param": "n"
+      },
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Byte value at which copying stops (copied into dest as well); converted to unsigned char."
+      },
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of bytes to copy."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the byte immediately after the copied c in dest if c was found in the first n bytes; otherwise NULL (all n bytes were copied).",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "dest"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": "dest",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Copies bytes from src to dest one at a time until either (unsigned char)c has been copied or n bytes have been copied, returning a pointer just past c in the first case and NULL in the second. glibc/musl implement with byte scans/vector ops; it handles binary data and does not add a NUL terminator itself.",
+    "pitfalls": [
+      "Does not NUL-terminate dest; append one if you plan to use it as a string",
+      "c is searched as a byte; if not found all n bytes are copied and NULL is returned",
+      "dest and src must not overlap (use memmove-like manual code for overlap)",
+      "n larger than either buffer overreads/overwrites"
+    ],
+    "example": "char src[] = \"key=value\";\nchar dst[10];\nchar *end = memccpy(dst, src, '=', sizeof dst);\nif (end) *end = '\\0';",
+    "see_also": [
+      "libc/memcpy",
+      "libc/memchr",
+      "libc/strchr",
+      "libc/strncpy"
+    ],
+    "tags": [
+      "memory",
+      "string",
+      "mutates-input"
+    ],
+    "reviewed": true
   }
 ]

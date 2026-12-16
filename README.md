@@ -59,6 +59,7 @@ make            # lib + tools + data/web db + coogle.exe (dev build at repo root
 make test       # cdecl cases, core unit tests, shared search cases (C + JS if node)
 make stubs      # optional: regenerate data/stubs from headers with clang + coogle-extract
 make data       # re-run coogle-datacc (web/db/*, build/coogle.db, build/report.txt)
+make check-data # validate data + cross-references only, writing nothing
 make dist       # dist/Coogle/{bin/coogle.exe, share/coogle/{index.html,css,js,db,assets,coogle.db}}
 make install    # copy dist/Coogle to %LOCALAPPDATA%\Coogle (override with PREFIX=...)
 make clean      # remove build outputs (keeps data/stubs and vendored headers)
@@ -102,6 +103,13 @@ resolves the default browser command with
 substitutes `%1` with the full URL and starts it with `CreateProcessW`. If
 that fails it writes `%TEMP%\coogle-redirect.html` with a `location.replace`
 redirect and opens that file.
+
+Chromium/Edge register `msedge.exe --single-argument %1`, where the browser
+treats the raw command-line tail after `--single-argument` as the URL. Quoting
+`%1` would include the quotes in the URL and produce Chromium's
+`ERR_INVALID_URL` page (`http://"file///…`), so Coogle substitutes the already
+percent-encoded URL unquoted for that switch; Firefox's `-url "%1"` and other
+commands keep normal quoting.
 
 Set `COOGLE_LAUNCH_DRY_RUN=1` to print the resolved URL and browser command
 without launching anything (useful for tests). `COOGLE_PREFIX` overrides the
@@ -150,6 +158,22 @@ word-boundary (`createwin` finds `SDL_CreateWindow`) > substring > subsequence
 The full specification (including normalization, alias classes, tokenization,
 `since` year mapping and emitted data formats) is in `data/schema.md`.
 
+## Frontend pages
+
+- `index.html#q=<query>` — results (search as you type, ↑/↓/Enter/Esc,
+  library select, unreviewed-only toggle, chips, lazy-loaded docs).
+- `index.html#e=<lib>/<name>` — cppreference-style detail view.
+- `index.html#pairs` — **Lifetime pairs**: every acquire → release
+  relationship derived from `memory.allocates.free_with` / `memory.pair`,
+  grouped with the allocation description and links to both functions.
+- `index.html#dangerous` — **Dangerous functions**: every entry marked
+  `safety.dangerous = true`, with signatures, summaries and chips.
+- The top-bar theme button switches between the default dark theme and a
+  darker palette (`<html data-theme="darker">`), persisted in
+  `localStorage["coogle-theme"]` when storage is available.
+- `test.html` runs the shared search cases in the browser against the JS
+  engine (`window.COOGLE_CASES`, generated from `tests/search_cases.json`).
+
 ## Data pipeline
 
 1. `coogle-extract` reads clang `-Xclang -ast-dump=json` output and writes
@@ -165,11 +189,25 @@ The full specification (including normalization, alias classes, tokenization,
    name tokens, and emits `web/db/index.js`, `web/db/<lib>.js`,
    `web/db/cases.js`, `build/coogle.db` (copied to
    `dist/Coogle/share/coogle/coogle.db`), and `build/report.txt` (coverage per
-   library, warnings). Stub-only entries are emitted as `stub: true`
-   placeholders with an `unreviewed` badge.
+   library, warnings). Stub-only entries would be emitted as `stub: true`
+   placeholders with an `unreviewed` badge; the current snapshot has no
+   stub-only entries left.
+
+### Current coverage
+
+All **3,531** stub entries are documented (100% drafted). **2,058** entries are
+marked `reviewed` after the review pass (all libc, POSIX, Win32, curl and GLFW
+entries plus the hand-written SDL/raylib entries); the remaining 1,473 drafts
+were derived from the official SDL3 and raylib header comments/flags by
+generators and are deliberately left `reviewed: false` so the unreviewed
+filter still lists them for a final human pass. `build/report.txt` currently
+reports one expected warning: `win32/LoadImageW` allocates a GDI image resource
+whose release APIs (`DestroyIcon`/`DestroyCursor`/`DeleteObject`) are outside
+the curated Win32 stub allowlist, so `memory.allocates.free_with` is `null`.
 
 The content workflow is described in `prompts/README.md`; the prompt template
-and gold entries are in `prompts/entry.md`.
+and gold entries are in `prompts/entry.md`. Use `make check-data` to validate
+data and cross-references without rewriting generated files.
 
 ## Tests
 
@@ -193,8 +231,10 @@ and gold entries are in `prompts/entry.md`.
 - cJSON (MIT) — `third_party/cjson/`.
 - Fonts: JetBrains Mono and Inter (SIL Open Font License), licenses in
   `web/assets/fonts/LICENSES/`.
-- Header files in `third_party/headers/` are used only to extract prototypes
-  at build time and are not redistributed in `dist/`; their licenses remain
-  with their projects (musl MIT, MinGW-w64 public domain/ZPL, SDL3 zlib,
-  raylib zlib, libcurl curl, GLFW zlib/libpng).
-- All documentation text in `data/src/` is original to this project.
+- Header files in `third_party/headers/` are used at build time and are not
+  redistributed in `dist/`; their licenses remain with their projects (musl
+  MIT, MinGW-w64 public domain/ZPL, SDL3 zlib, raylib zlib, libcurl curl, GLFW
+  zlib/libpng).
+- Documentation text in `data/src/` was generated and reviewed for this
+  project; the unreviewed SDL3/raylib draft entries summarize the zlib-licensed
+  public header comments from those projects.

@@ -1,0 +1,323 @@
+[
+  {
+    "id": "sdl/SDL_ShowFileDialogWithProperties",
+    "since": "SDL3",
+    "summary": "Create and launch a file dialog with the specified properties.",
+    "params": [
+      {
+        "name": "type",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the type of file dialog."
+      },
+      {
+        "name": "callback",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a function pointer to be invoked when the user selects a file and accepts, or cancels the dialog, or an error occurs."
+      },
+      {
+        "name": "userdata",
+        "dir": "in",
+        "nullable": true,
+        "desc": "an optional pointer to pass extra data to the callback when it will be invoked."
+      },
+      {
+        "name": "props",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the properties to use."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Create and launch a file dialog with the specified properties. These are the supported properties: - SDL_PROP_FILE_DIALOG_FILTERS_POINTER: a pointer to a list of SDL_DialogFileFilter structs, which will be used as filters for file-based selections. Ignored if the dialog is an \"Open Folder\" dialog. If non-NULL, the array of filters must remain valid at least until the callback is invoked. - SDL_PROP_FILE_DIALOG_NFILTERS_NUMBER: the number of filters in the array of filters, if it exists. - SDL_PROP_FILE_DIALOG_WINDOW_POINTER: the window that the dialog should be modal for. - SDL_PROP_FILE_DIALOG_LOCATION_STRING: the default folder or file to start the dialog at. - SDL_PROP_FILE_DIALOG_MANY_BOOLEAN: true to allow the user to select more than one entry. - SDL_PROP_FILE_DIALOG_TITLE_STRING: the title for the dialog. - SDL_PROP_FILE_DIALOG_ACCEPT_STRING: the label that the accept button should have. - SDL_PROP_FILE_DIALOG_CANCEL_STRING: the label that the cancel button should have. Note that each platform may or may not support any of the properties.",
+    "pitfalls": [
+      "If non-NULL, the array of filters must remain valid at least until the callback is invoked.",
+      "- SDL_PROP_FILE_DIALOG_WINDOW_POINTER: the window that the dialog should be modal for.",
+      "- SDL_PROP_FILE_DIALOG_ACCEPT_STRING: the label that the accept button should have.",
+      "- SDL_PROP_FILE_DIALOG_CANCEL_STRING: the label that the cancel button should have."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_ShowOpenFileDialog",
+      "sdl/SDL_ShowSaveFileDialog",
+      "sdl/SDL_ShowOpenFolderDialog"
+    ],
+    "tags": [
+      "sdl",
+      "window",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_ShowOpenFileDialog",
+    "since": "SDL3",
+    "summary": "Displays a dialog that lets the user select a file on their filesystem.",
+    "params": [
+      {
+        "name": "callback",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a function pointer to be invoked when the user selects a file and accepts, or cancels the dialog, or an error occurs."
+      },
+      {
+        "name": "userdata",
+        "dir": "in",
+        "nullable": true,
+        "desc": "an optional pointer to pass extra data to the callback when it will be invoked."
+      },
+      {
+        "name": "window",
+        "dir": "in",
+        "nullable": true,
+        "desc": "the window that the dialog should be modal for, may be NULL. Not all platforms support this option."
+      },
+      {
+        "name": "filters",
+        "dir": "in",
+        "nullable": true,
+        "desc": "a list of filters, may be NULL. Not all platforms support this option, and platforms that do support it may allow the user to ignore the filters. If non-NULL, it must remain valid at least until the callback is invoked."
+      },
+      {
+        "name": "nfilters",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the number of filters. Ignored if filters is NULL."
+      },
+      {
+        "name": "default_location",
+        "dir": "in",
+        "nullable": true,
+        "desc": "the default folder or file to start the dialog at, may be NULL. Not all platforms support this option."
+      },
+      {
+        "name": "allow_many",
+        "dir": "in",
+        "nullable": false,
+        "desc": "if non-zero, the user will be allowed to select multiple entries. Not all platforms support this option."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Displays a dialog that lets the user select a file on their filesystem. This is an asynchronous function; it will return immediately, and the result will be passed to the callback. The callback will be invoked with a null-terminated list of files the user chose. The list will be empty if the user canceled the dialog, and it will be NULL if an error occurred. Note that the callback may be called from a different thread than the one the function was invoked on. Depending on the platform, the user may be allowed to input paths that don't yet exist. On Linux, dialogs may require XDG Portals, which requires DBus, which requires an event-handling loop. Apps that do not use SDL to handle events should add a call to SDL_PumpEvents in their main loop.",
+    "pitfalls": [
+      "Depending on the platform, the user may be allowed to input paths that don't yet exist.",
+      "Apps that do not use SDL to handle events should add a call to SDL_PumpEvents in their main loop."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_ShowSaveFileDialog",
+      "sdl/SDL_ShowOpenFolderDialog",
+      "sdl/SDL_ShowFileDialogWithProperties"
+    ],
+    "tags": [
+      "sdl",
+      "window",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_ShowOpenFolderDialog",
+    "since": "SDL3",
+    "summary": "Displays a dialog that lets the user select a folder on their filesystem.",
+    "params": [
+      {
+        "name": "callback",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a function pointer to be invoked when the user selects a file and accepts, or cancels the dialog, or an error occurs."
+      },
+      {
+        "name": "userdata",
+        "dir": "in",
+        "nullable": true,
+        "desc": "an optional pointer to pass extra data to the callback when it will be invoked."
+      },
+      {
+        "name": "window",
+        "dir": "in",
+        "nullable": true,
+        "desc": "the window that the dialog should be modal for, may be NULL. Not all platforms support this option."
+      },
+      {
+        "name": "default_location",
+        "dir": "in",
+        "nullable": true,
+        "desc": "the default folder or file to start the dialog at, may be NULL. Not all platforms support this option."
+      },
+      {
+        "name": "allow_many",
+        "dir": "in",
+        "nullable": false,
+        "desc": "if non-zero, the user will be allowed to select multiple entries. Not all platforms support this option."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Displays a dialog that lets the user select a folder on their filesystem. This is an asynchronous function; it will return immediately, and the result will be passed to the callback. The callback will be invoked with a null-terminated list of files the user chose. The list will be empty if the user canceled the dialog, and it will be NULL if an error occurred. Note that the callback may be called from a different thread than the one the function was invoked on. Depending on the platform, the user may be allowed to input paths that don't yet exist. On Linux, dialogs may require XDG Portals, which requires DBus, which requires an event-handling loop. Apps that do not use SDL to handle events should add a call to SDL_PumpEvents in their main loop.",
+    "pitfalls": [
+      "Depending on the platform, the user may be allowed to input paths that don't yet exist.",
+      "Apps that do not use SDL to handle events should add a call to SDL_PumpEvents in their main loop."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_ShowOpenFileDialog",
+      "sdl/SDL_ShowSaveFileDialog",
+      "sdl/SDL_ShowFileDialogWithProperties"
+    ],
+    "tags": [
+      "sdl",
+      "window",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_ShowSaveFileDialog",
+    "since": "SDL3",
+    "summary": "Displays a dialog that lets the user choose a new or existing file on their filesystem.",
+    "params": [
+      {
+        "name": "callback",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a function pointer to be invoked when the user selects a file and accepts, or cancels the dialog, or an error occurs."
+      },
+      {
+        "name": "userdata",
+        "dir": "in",
+        "nullable": true,
+        "desc": "an optional pointer to pass extra data to the callback when it will be invoked."
+      },
+      {
+        "name": "window",
+        "dir": "in",
+        "nullable": true,
+        "desc": "the window that the dialog should be modal for, may be NULL. Not all platforms support this option."
+      },
+      {
+        "name": "filters",
+        "dir": "in",
+        "nullable": true,
+        "desc": "a list of filters, may be NULL. Not all platforms support this option, and platforms that do support it may allow the user to ignore the filters. If non-NULL, it must remain valid at least until the callback is invoked."
+      },
+      {
+        "name": "nfilters",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the number of filters. Ignored if filters is NULL."
+      },
+      {
+        "name": "default_location",
+        "dir": "in",
+        "nullable": true,
+        "desc": "the default folder or file to start the dialog at, may be NULL. Not all platforms support this option."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Displays a dialog that lets the user choose a new or existing file on their filesystem. This is an asynchronous function; it will return immediately, and the result will be passed to the callback. The callback will be invoked with a null-terminated list of files the user chose. The list will be empty if the user canceled the dialog, and it will be NULL if an error occurred. Note that the callback may be called from a different thread than the one the function was invoked on. The chosen file may or may not already exist. On Linux, dialogs may require XDG Portals, which requires DBus, which requires an event-handling loop. Apps that do not use SDL to handle events should add a call to SDL_PumpEvents in their main loop.",
+    "pitfalls": [
+      "Apps that do not use SDL to handle events should add a call to SDL_PumpEvents in their main loop."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_ShowOpenFileDialog",
+      "sdl/SDL_ShowOpenFolderDialog",
+      "sdl/SDL_ShowFileDialogWithProperties"
+    ],
+    "tags": [
+      "sdl",
+      "window",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  }
+]

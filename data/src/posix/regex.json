@@ -1,0 +1,298 @@
+[
+  {
+    "id": "posix/regcomp",
+    "since": "POSIX.1-2001",
+    "summary": "Compiles a POSIX regular expression into a regex_t object for use with regexec.",
+    "params": [
+      {
+        "name": "preg",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to a caller-allocated regex_t that receives the compiled pattern and internal storage."
+      },
+      {
+        "name": "pattern",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated regular expression string to compile."
+      },
+      {
+        "name": "cflags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Compile flags: REG_EXTENDED (ERE instead of BRE), REG_ICASE, REG_NOSUB, REG_NEWLINE (and GNU extensions like REG_QUOTE/REG_ENHANCED on some systems)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success, or a nonzero REG_* error code on failure (not -1).",
+      "ownership": "none",
+      "on_error": "Returns a REG_* error code: REG_BADBR, REG_BADPAT, REG_BADRPT, REG_EBRACE, REG_EBRACK, REG_ECOLLATE, REG_ECTYPE, REG_EESCAPE, REG_EPAREN, REG_ERANGE, REG_ESPACE, REG_ESUBREG."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "compiled regular-expression automaton/internal tables referenced by regex_t",
+        "free_with": "posix/regfree"
+      },
+      "frees": false,
+      "mutates": [
+        "preg"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Uses the libc regex engine (musl builtin TRE-derived engine; glibc GNU regex) to parse the BRE/ERE syntax according to cflags, compile it into bytecode/NFA/DFA tables and allocate any auxiliary storage stored inside *preg. REG_NOSUB skips capture group bookkeeping. On failure an error code is returned and preg contents should not be used/freed.",
+    "pitfalls": [
+      "Must call regfree(preg) after successful regcomp to release internal allocations",
+      "On nonzero return preg is not a valid compiled regex: do not call regexec or regfree on it.",
+      "REG_EXTENDED vs default BRE syntax differ significantly (+?(){}| are literals in BRE)",
+      "Locale/character classes ([[:alpha:]]) depend on current locale; REG_NEWLINE changes ^/$/dot/newline matching",
+      "ERRNO is not set; error codes are returned directly"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/regexec",
+      "posix/regerror",
+      "posix/regfree"
+    ],
+    "tags": [
+      "posix",
+      "string",
+      "parsing",
+      "allocates",
+      "locale-dependent"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/regexec",
+    "since": "POSIX.1-2001",
+    "summary": "Matches a compiled regular expression against a NUL-terminated string.",
+    "params": [
+      {
+        "name": "preg",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to a regex_t compiled successfully with regcomp."
+      },
+      {
+        "name": "string",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated subject string to search."
+      },
+      {
+        "name": "nmatch",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of regmatch_t entries to store in pmatch (0 if no subexpression offsets are wanted)."
+      },
+      {
+        "name": "pmatch",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional array of nmatch regmatch_t entries receiving byte offsets of the whole match and parenthesized subexpressions; may be NULL when nmatch is 0."
+      },
+      {
+        "name": "eflags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Execution flags: REG_NOTBOL, REG_NOTEOL (string start/end are not line boundaries); REG_STARTEND (GNU/BSD extension using pmatch[0] as input range) is non-POSIX."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 if a match was found, REG_NOMATCH if no match, or another REG_* error code on error.",
+      "ownership": "none",
+      "on_error": "Returns REG_NOMATCH for no match, or another REG_* error code (e.g. REG_ESPACE) on failure; does not return -1 or set errno for normal no-match."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "pmatch"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Runs the compiled regex engine (musl/glibc) against string at offset 0, trying successive starting positions for an unanchored pattern until a match is found, honoring REG_NOTBOL/REG_NOTEOL and REG_NEWLINE behavior. On match fills pmatch[0..nmatch-1] with rm_so/rm_eo byte offsets (-1 if subexpression did not participate) for the leftmost match.",
+    "pitfalls": [
+      "REG_NOMATCH is returned as an error code, not -1; test == 0 for match",
+      "Byte offsets in regmatch_t are into the original string, not characters; may be -1 for unmatched groups",
+      "Only pmatch[0..nmatch-1] are written; subexpressions not matched have rm_so/rm_eo = -1.",
+      "REG_STARTEND/REG_NOTEMPTY are extensions not portable",
+      "Concurrent regexec calls on the same read-only regex_t are safe in typical libc implementations but not explicitly guaranteed by POSIX.",
+      "Not async-signal-safe"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/regcomp",
+      "posix/regerror",
+      "posix/regfree"
+    ],
+    "tags": [
+      "posix",
+      "string",
+      "parsing",
+      "out-param",
+      "locale-dependent"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/regfree",
+    "since": "POSIX.1-2001",
+    "summary": "Frees the internal storage associated with a compiled regular expression.",
+    "params": [
+      {
+        "name": "preg",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to a regex_t successfully compiled by regcomp."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return a value.",
+      "ownership": "none",
+      "on_error": "No return value; passing a regex_t that was not successfully compiled or freeing twice is undefined behavior."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [
+        "preg"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls the libc engine cleanup (musl tre_free/allocator free; glibc free of the compiled buffer/DFA state) releasing all heap memory referenced by preg; the regex_t object itself remains caller-owned memory and should not be reused without regcomp again.",
+    "pitfalls": [
+      "Only call after a successful regcomp",
+      "Double regfree is undefined and may double-free",
+      "The regex_t struct memory is not freed; caller owns it",
+      "After regfree, preg must be recompiled before regexec/regfree"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/regcomp",
+      "posix/regexec"
+    ],
+    "tags": [
+      "posix",
+      "string",
+      "parsing",
+      "frees"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/regerror",
+    "since": "POSIX.1-2001",
+    "summary": "Translates a regex error code into a human-readable message and returns the required buffer size.",
+    "params": [
+      {
+        "name": "errcode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Error code returned by regcomp or regexec (e.g. REG_NOMATCH, REG_BADPAT, REG_ESPACE)."
+      },
+      {
+        "name": "preg",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional pointer to the compiled regex_t for implementation-specific error details; may be NULL for standard REG_* error codes on glibc/musl."
+      },
+      {
+        "name": "errbuf",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional buffer receiving the NUL-terminated error message; may be NULL when errbuf_size is 0 to query the required size."
+      },
+      {
+        "name": "errbuf_size",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of errbuf in bytes."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the minimum size in bytes needed to hold the complete error message including the terminating NUL. If errbuf is large enough, the message is copied and NUL-terminated.",
+      "ownership": "none",
+      "on_error": "No failure return: always returns the required size. A too-small buffer truncates the message and still NUL-terminates."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "errbuf"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Maps errcode (and possibly preg state) to a static/implementation error description (musl returns strings from its regex error table; glibc uses regerror internals) and copies at most errbuf_size-1 bytes into errbuf with NUL termination, returning strlen(message)+1. The return value does not depend on whether truncation occurred.",
+    "pitfalls": [
+      "Return value includes the NUL byte; compare against errbuf_size and resize if needed",
+      "If errbuf_size is 0, errbuf may be NULL and only the required length is returned",
+      "Some implementations use internal static storage when errbuf is NULL; always pass a buffer for predictable safety.",
+      "Error message text is implementation-specific and localized potentially; do not parse it"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/regcomp",
+      "posix/regexec"
+    ],
+    "tags": [
+      "posix",
+      "string",
+      "error-handling",
+      "out-param",
+      "bounds-checked"
+    ],
+    "reviewed": true,
+    "notes_uncertain": [
+      "Thread-safety of regerror depends on the implementation when errbuf is NULL/too small; providing a thread-local output buffer is safest. Whether preg may be NULL varies across libcs/POSIX revisions."
+    ]
+  }
+]

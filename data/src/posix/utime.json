@@ -1,0 +1,75 @@
+[
+  {
+    "id": "posix/utime",
+    "since": "POSIX.1-2001",
+    "summary": "Sets the access and modification times of a file to second-resolution values.",
+    "params": [
+      {
+        "name": "path",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pathname of the file whose timestamps are changed."
+      },
+      {
+        "name": "times",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional pointer to struct utimbuf {actime, modtime} in seconds since epoch; NULL sets both to the current time."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EACCES, EFAULT, ENOENT, ENOTDIR, EPERM, EROFS."
+    },
+    "errno": [
+      "EACCES",
+      "EFAULT",
+      "ENOENT",
+      "ENOTDIR",
+      "EPERM",
+      "EROFS"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": null,
+      "bounds_checked": false,
+      "deprecated": true,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Implemented as utimensat(AT_FDCWD, path, ts, 0) with seconds converted to timespec (or legacy utime syscall on older kernels). On Linux, glibc uses utimensat/utimes fallback; musl calls utimensat directly. The kernel checks ownership/write permission and updates inode atime/mtime.",
+    "pitfalls": [
+      "Only second resolution; use utimensat/utimes/futimens for micro/nanosecond precision",
+      "Follows symlinks (changes target)",
+      "Setting explicit times requires ownership or CAP_FOWNER; NULL requires write permission or ownership",
+      "Deprecated/obsolescent in favor of utimensat; struct utimbuf seconds may overflow 2038 on 32-bit time_t"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/utimes",
+      "posix/utimensat",
+      "posix/futimens"
+    ],
+    "tags": [
+      "posix",
+      "file",
+      "time",
+      "filesystem",
+      "deprecated"
+    ],
+    "reviewed": true,
+    "notes_uncertain": [
+      "POSIX does not clearly list utime as async-signal-safe; modern wrappers call utimensat/utimes syscalls."
+    ]
+  }
+]

@@ -1,0 +1,388 @@
+[
+  {
+    "id": "curl/curl_url",
+    "since": "curl 8.x",
+    "summary": "Creates a new URL handle for parsing and building URLs.",
+    "params": [],
+    "returns": {
+      "desc": "Newly allocated CURLU URL handle, or NULL on allocation failure.",
+      "ownership": "owned",
+      "on_error": "Returns NULL on out-of-memory."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "CURLU URL handle",
+        "free_with": "curl/curl_url_cleanup"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Allocates a zero-initialized CURLU handle with no URL set. Components are then assigned with curl_url_set, parsed by setting CURLUPART_URL, and read with curl_url_get. URL handles are independent and may be used for parsing, canonicalizing, resolving relative references (CURLU_URLENCODE, CURLU_PATH_AS_IS) and building query strings without touching easy handles. Introduced in libcurl 7.62.0.",
+    "pitfalls": [
+      "Free with curl_url_cleanup, not free()",
+      "A new handle has no scheme/host; set CURLUPART_URL first for parsing or set each component individually",
+      "URL handles are not tied to easy handles; strings returned by curl_url_get must be freed with curl_free"
+    ],
+    "example": "CURLU *u = curl_url();\ncurl_url_set(u, CURLUPART_URL, \"https://example.com/a?x=1\", 0);\nchar *host = NULL;\ncurl_url_get(u, CURLUPART_HOST, &host, 0);\nputs(host);\ncurl_free(host);\ncurl_url_cleanup(u);",
+    "see_also": [
+      "curl/curl_url_cleanup",
+      "curl/curl_url_set",
+      "curl/curl_url_get",
+      "curl/curl_url_dup",
+      "curl/curl_url_strerror"
+    ],
+    "tags": [
+      "curl",
+      "url",
+      "handle",
+      "allocates",
+      "ownership-transfer",
+      "parsing"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_url_cleanup",
+    "since": "curl 8.x",
+    "summary": "Frees a URL handle and all strings stored inside it.",
+    "params": [
+      {
+        "name": "u",
+        "dir": "in",
+        "nullable": true,
+        "desc": "URL handle to free, or NULL."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Releases every component string owned by the CURLU handle (scheme, user, password, host, port, path, query, fragment and options), then frees the handle itself with libcurl's allocator. Passing NULL is a no-op. Pointers returned earlier by curl_url_get are independent copies and remain valid after cleanup, but must still be freed with curl_free.",
+    "pitfalls": [
+      "Do not use the CURLU handle after cleanup",
+      "Strings obtained from curl_url_get are separate copies; free them with curl_free",
+      "Cleanup is NULL-safe"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_url",
+      "curl/curl_url_dup",
+      "curl/curl_url_get"
+    ],
+    "tags": [
+      "curl",
+      "url",
+      "handle",
+      "frees",
+      "thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_url_dup",
+    "since": "curl 8.x",
+    "summary": "Creates an independent copy of a URL handle.",
+    "params": [
+      {
+        "name": "in",
+        "dir": "in",
+        "nullable": false,
+        "desc": "URL handle to duplicate."
+      }
+    ],
+    "returns": {
+      "desc": "Newly allocated CURLU handle with copied URL components, or NULL on allocation failure.",
+      "ownership": "owned",
+      "on_error": "Returns NULL on out-of-memory."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "duplicated CURLU handle and its component strings",
+        "free_with": "curl/curl_url_cleanup"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Allocates a new URL handle and deep-copies every stored component and internal flag from the source handle. Later curl_url_set calls on either handle do not affect the other. The source handle is not modified and both handles are freed independently with curl_url_cleanup.",
+    "pitfalls": [
+      "Free the duplicate with curl_url_cleanup",
+      "The copy is shallow with respect to nothing: all component strings are copied",
+      "Returns NULL on allocation failure"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_url",
+      "curl/curl_url_cleanup",
+      "curl/curl_url_set"
+    ],
+    "tags": [
+      "curl",
+      "url",
+      "handle",
+      "allocates",
+      "ownership-transfer"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_url_get",
+    "since": "curl 8.x",
+    "summary": "Extracts one component of a URL as a newly allocated string.",
+    "params": [
+      {
+        "name": "u",
+        "dir": "in",
+        "nullable": false,
+        "desc": "URL handle to query."
+      },
+      {
+        "name": "what",
+        "dir": "in",
+        "nullable": false,
+        "desc": "CURLUPart component to extract: CURLUPART_URL, SCHEME, USER, PASSWORD, OPTIONS, HOST, PORT, PATH, QUERY, FRAGMENT, ZONEID."
+      },
+      {
+        "name": "part",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives a newly allocated NUL-terminated component string (empty/omitted parts may return NULL in some cases)."
+      },
+      {
+        "name": "flags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Flags controlling decoding and formatting: CURLU_URLDECODE, CURLU_PUNYCODE, CURLU_NO_DEFAULT_PORT, CURLU_DEFAULT_SCHEME/PORT/SCHEME."
+      }
+    ],
+    "returns": {
+      "desc": "CURLUE_OK on success, or a CURLUcode error such as CURLUE_NO_SCHEME, CURLUE_NO_HOST, CURLUE_NO_PORT, CURLUE_NO_QUERY, CURLUE_NO_FRAGMENT.",
+      "ownership": "none",
+      "on_error": "Returns a CURLUcode error; when the component is missing the output pointer is not set."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "component string stored through *part",
+        "free_with": "curl/curl_free"
+      },
+      "frees": false,
+      "mutates": [
+        "part"
+      ],
+      "hidden_state": "URL components stored in the CURLU handle",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Finds the requested component in the URL handle, optionally applies URL decoding or IDN/Punycode conversion according to flags, allocates a new NUL-terminated string with libcurl's allocator and stores it through *part. Full URL retrieval reassembles components with correct escaping. Portions that are absent yield CURLUE_NO_* errors rather than NULL strings.",
+    "pitfalls": [
+      "Free every returned string with curl_free, not free()",
+      "Check the CURLUcode: missing parts return errors and leave *part untouched",
+      "CURLU_URLDECODE decodes percent-escapes; without it the stored encoded form is returned",
+      "The returned string is a copy and is not invalidated by later url_get calls"
+    ],
+    "example": "char *scheme = NULL, *host = NULL;\nif (curl_url_get(u, CURLUPART_SCHEME, &scheme, 0) == CURLUE_OK) {\n    curl_free(scheme);\n}\nif (curl_url_get(u, CURLUPART_HOST, &host, 0) == CURLUE_OK) {\n    curl_free(host);\n}",
+    "see_also": [
+      "curl/curl_url_set",
+      "curl/curl_url",
+      "curl/curl_url_strerror",
+      "curl/curl_free"
+    ],
+    "tags": [
+      "curl",
+      "url",
+      "out-param",
+      "allocates",
+      "parsing",
+      "error-handling"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_url_set",
+    "since": "curl 8.x",
+    "summary": "Sets or replaces one component of a URL handle.",
+    "params": [
+      {
+        "name": "u",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "URL handle to modify."
+      },
+      {
+        "name": "what",
+        "dir": "in",
+        "nullable": false,
+        "desc": "CURLUPart component to set (CURLUPART_URL sets/parses a full URL); CURLUPART_SCHEME, HOST, PORT, PATH, QUERY, FRAGMENT, USER, PASSWORD, OPTIONS, ZONEID."
+      },
+      {
+        "name": "part",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Component value string, or NULL to clear the component."
+      },
+      {
+        "name": "flags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Flags modifying parsing/appending: CURLU_URLENCODE, CURLU_APPENDQUERY, CURLU_PATH_AS_IS, CURLU_DISALLOW_USER, CURLU_GUESS_SCHEME, CURLU_NON_SUPPORT_SCHEME, CURLU_ALLOW_SPACE, CURLU_PUNYCODE."
+      }
+    ],
+    "returns": {
+      "desc": "CURLUE_OK on success or a CURLUcode error such as CURLUE_MALFORMED_INPUT, CURLUE_BAD_SCHEME, CURLUE_BAD_HOSTNAME, CURLUE_BAD_PORT_NUMBER, CURLUE_OUT_OF_MEMORY.",
+      "ownership": "none",
+      "on_error": "Returns a CURLUcode error; on failure existing handle state is generally left unchanged (except where documented)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "u"
+      ],
+      "hidden_state": "parsed URL components stored in the CURLU handle",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "When what is CURLUPART_URL the input is parsed as a complete URL (requiring or guessing a scheme depending on flags) and all components are replaced. Otherwise the single component string is copied/escaped after validation; CURLU_URLENCODE percent-encodes invalid characters for the component, CURLU_APPENDQUERY adds to an existing query, and NULL clears the component. Relative URL resolution happens when setting a URL onto a handle that already has one.",
+    "pitfalls": [
+      "CURLUPART_URL parsing is strict; pass CURLU_GUESS_SCHEME or CURLU_DEFAULT_SCHEME as appropriate",
+      "Without CURLU_URLENCODE, spaces and non-URL characters may cause CURLUE_MALFORMED_INPUT",
+      "The input string is copied; no need to keep it after the call",
+      "Clearing mandatory components with NULL can leave the URL incomplete for later curl_url_get(CURLUPART_URL)"
+    ],
+    "example": "CURLU *u = curl_url();\ncurl_url_set(u, CURLUPART_URL, \"https://example.com/search\", 0);\ncurl_url_set(u, CURLUPART_QUERY, \"q=hello world\", CURLU_APPENDQUERY | CURLU_URLENCODE);\nchar *full = NULL;\ncurl_url_get(u, CURLUPART_URL, &full, 0);\ncurl_free(full);\ncurl_url_cleanup(u);",
+    "see_also": [
+      "curl/curl_url_get",
+      "curl/curl_url",
+      "curl/curl_url_dup",
+      "curl/curl_url_strerror"
+    ],
+    "tags": [
+      "curl",
+      "url",
+      "parsing",
+      "error-handling"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_url_strerror",
+    "since": "curl 8.x",
+    "summary": "Returns a human-readable description of a CURLUcode error.",
+    "params": [
+      {
+        "name": "error",
+        "dir": "in",
+        "nullable": false,
+        "desc": "CURLUcode value returned by a URL API function."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to a static English error description such as \"No error\" or \"Unknown error\".",
+      "ownership": "static",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Maps CURLUcode enumeration values (CURLUE_OK, CURLUE_BAD_HANDLE, CURLUE_BAD_PART_PTR, CURLUE_BAD_FLAG, CURLUE_MALFORMED_INPUT, CURLUE_BAD_SCHEME, CURLUE_BAD_HOSTNAME, CURLUE_NO_HOST, CURLUE_OUT_OF_MEMORY, etc.) to constant English strings. Unrecognized values return \"Unknown error\". The string is static and must not be freed.",
+    "pitfalls": [
+      "Do not free or modify the returned pointer",
+      "English-only text may change between libcurl versions",
+      "Only handles CURLUcode; use curl_easy_strerror/curl_multi_strerror/curl_share_strerror for other error enums"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_url",
+      "curl/curl_easy_strerror",
+      "curl/curl_multi_strerror",
+      "curl/curl_share_strerror"
+    ],
+    "tags": [
+      "curl",
+      "error-handling",
+      "string",
+      "static-buffer",
+      "thread-safe"
+    ],
+    "reviewed": true
+  }
+]

@@ -1,0 +1,61 @@
+[
+  {
+    "id": "posix/times",
+    "since": "POSIX.1-2001",
+    "summary": "Returns elapsed clock ticks since an arbitrary point and optionally process/child CPU times.",
+    "params": [
+      {
+        "name": "buf",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional pointer to struct tms receiving user/system CPU time of the process and its waited-for children; may be NULL on Linux to just get the tick value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the number of clock ticks elapsed since an arbitrary point in the past (since boot on Linux), or (clock_t)-1 on failure.",
+      "ownership": "none",
+      "on_error": "Returns (clock_t)-1; Linux sets errno=EFAULT if buf is an invalid pointer. Historically POSIX defines no errors for times."
+    },
+    "errno": [
+      "EFAULT"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "buf"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls SYS_times; on Linux the kernel returns the number of clock ticks since boot scaled by USER_HZ (via sysinfo/do_sysinfo) and fills tms_utime/stime/cutime/cstime from task/signal CPU accounting. Divide returned ticks by sysconf(_SC_CLK_TCK) for seconds. The epoch is not specified by POSIX (Linux uses boot time).",
+    "pitfalls": [
+      "Return value wraps and its epoch is unspecified; use only for relative tick differences",
+      "User/system time granularity is clock tick based (often 10 ms USER_HZ) and cumulative; not high-resolution",
+      "Background/child times only include waited-for children",
+      "On error returns (clock_t)-1; Linux may set EFAULT for an invalid buffer pointer."
+    ],
+    "example": "",
+    "see_also": [
+      "posix/getrusage",
+      "posix/clock_gettime"
+    ],
+    "tags": [
+      "posix",
+      "time",
+      "process",
+      "out-param"
+    ],
+    "reviewed": true
+  }
+]

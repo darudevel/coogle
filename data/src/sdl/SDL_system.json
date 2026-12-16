@@ -1,0 +1,600 @@
+[
+  {
+    "id": "sdl/SDL_GetDirect3D9AdapterIndex",
+    "since": "SDL3",
+    "summary": "Get the D3D9 adapter index that matches the specified display.",
+    "params": [
+      {
+        "name": "displayID",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the instance of the display to query."
+      }
+    ],
+    "returns": {
+      "desc": "the D3D9 adapter index on success or -1 on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the D3D9 adapter index that matches the specified display. The returned adapter index can be passed to IDirect3D9::CreateDevice and controls on which monitor a full screen application will appear.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "platform"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetDXGIOutputInfo",
+    "since": "SDL3",
+    "summary": "Get the DXGI Adapter and Output indices for the specified display.",
+    "params": [
+      {
+        "name": "displayID",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the instance of the display to query."
+      },
+      {
+        "name": "adapterIndex",
+        "dir": "out",
+        "nullable": null,
+        "desc": "a pointer to be filled in with the adapter index."
+      },
+      {
+        "name": "outputIndex",
+        "dir": "out",
+        "nullable": null,
+        "desc": "a pointer to be filled in with the output index."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "adapterIndex",
+        "outputIndex"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the DXGI Adapter and Output indices for the specified display. The DXGI Adapter and Output indices can be passed to EnumAdapters and EnumOutputs respectively to get the objects required to create a DX10 or DX11 device and swap chain.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "platform",
+      "mutates-input",
+      "out-param"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetSandbox",
+    "since": "SDL3",
+    "summary": "Get the application sandbox environment, if any.",
+    "params": [],
+    "returns": {
+      "desc": "the application sandbox environment or SDL_SANDBOX_NONE if the application is not running in a sandbox environment.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the application sandbox environment, if any.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "platform"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_IsTablet",
+    "since": "SDL3",
+    "summary": "Query if the current device is a tablet.",
+    "params": [],
+    "returns": {
+      "desc": "true if the device is a tablet, false otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Query if the current device is a tablet. If SDL can't determine this, it will return false.",
+    "pitfalls": [
+      "If SDL can't determine this, it will return false."
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "platform"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_IsTV",
+    "since": "SDL3",
+    "summary": "Query if the current device is a TV.",
+    "params": [],
+    "returns": {
+      "desc": "true if the device is a TV, false otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Query if the current device is a TV. If SDL can't determine this, it will return false.",
+    "pitfalls": [
+      "If SDL can't determine this, it will return false."
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "platform"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_OnApplicationDidEnterBackground",
+    "since": "SDL3",
+    "summary": "Let iOS apps with external event handling report onApplicationDidEnterBackground.",
+    "params": [],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Let iOS apps with external event handling report onApplicationDidEnterBackground. This functions allows iOS apps that have their own event handling to hook into SDL to generate SDL events. This maps directly to an iOS-specific event, but since it doesn't do anything iOS-specific internally, it is available on all platforms, in case it might be useful for some specific paradigm. Most apps do not need to use this directly; SDL's internal event code will handle all this for windows created by SDL_CreateWindow!",
+    "pitfalls": [
+      "Most apps do not need to use this directly; SDL's internal event code will handle all this for windows created by SDL_CreateWindow!"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "platform",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_OnApplicationDidEnterForeground",
+    "since": "SDL3",
+    "summary": "Let iOS apps with external event handling report onApplicationDidBecomeActive.",
+    "params": [],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Let iOS apps with external event handling report onApplicationDidBecomeActive. This functions allows iOS apps that have their own event handling to hook into SDL to generate SDL events. This maps directly to an iOS-specific event, but since it doesn't do anything iOS-specific internally, it is available on all platforms, in case it might be useful for some specific paradigm. Most apps do not need to use this directly; SDL's internal event code will handle all this for windows created by SDL_CreateWindow!",
+    "pitfalls": [
+      "Most apps do not need to use this directly; SDL's internal event code will handle all this for windows created by SDL_CreateWindow!"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "platform",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_OnApplicationDidReceiveMemoryWarning",
+    "since": "SDL3",
+    "summary": "Let iOS apps with external event handling report onApplicationDidReceiveMemoryWarning.",
+    "params": [],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Let iOS apps with external event handling report onApplicationDidReceiveMemoryWarning. This functions allows iOS apps that have their own event handling to hook into SDL to generate SDL events. This maps directly to an iOS-specific event, but since it doesn't do anything iOS-specific internally, it is available on all platforms, in case it might be useful for some specific paradigm. Most apps do not need to use this directly; SDL's internal event code will handle all this for windows created by SDL_CreateWindow!",
+    "pitfalls": [
+      "Most apps do not need to use this directly; SDL's internal event code will handle all this for windows created by SDL_CreateWindow!"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "platform",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_OnApplicationWillEnterBackground",
+    "since": "SDL3",
+    "summary": "Let iOS apps with external event handling report onApplicationWillResignActive.",
+    "params": [],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Let iOS apps with external event handling report onApplicationWillResignActive. This functions allows iOS apps that have their own event handling to hook into SDL to generate SDL events. This maps directly to an iOS-specific event, but since it doesn't do anything iOS-specific internally, it is available on all platforms, in case it might be useful for some specific paradigm. Most apps do not need to use this directly; SDL's internal event code will handle all this for windows created by SDL_CreateWindow!",
+    "pitfalls": [
+      "Most apps do not need to use this directly; SDL's internal event code will handle all this for windows created by SDL_CreateWindow!"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "platform",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_OnApplicationWillEnterForeground",
+    "since": "SDL3",
+    "summary": "Let iOS apps with external event handling report onApplicationWillEnterForeground.",
+    "params": [],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Let iOS apps with external event handling report onApplicationWillEnterForeground. This functions allows iOS apps that have their own event handling to hook into SDL to generate SDL events. This maps directly to an iOS-specific event, but since it doesn't do anything iOS-specific internally, it is available on all platforms, in case it might be useful for some specific paradigm. Most apps do not need to use this directly; SDL's internal event code will handle all this for windows created by SDL_CreateWindow!",
+    "pitfalls": [
+      "Most apps do not need to use this directly; SDL's internal event code will handle all this for windows created by SDL_CreateWindow!"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "platform",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_OnApplicationWillTerminate",
+    "since": "SDL3",
+    "summary": "Let iOS apps with external event handling report onApplicationWillTerminate.",
+    "params": [],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Let iOS apps with external event handling report onApplicationWillTerminate. This functions allows iOS apps that have their own event handling to hook into SDL to generate SDL events. This maps directly to an iOS-specific event, but since it doesn't do anything iOS-specific internally, it is available on all platforms, in case it might be useful for some specific paradigm. Most apps do not need to use this directly; SDL's internal event code will handle all this for windows created by SDL_CreateWindow!",
+    "pitfalls": [
+      "Most apps do not need to use this directly; SDL's internal event code will handle all this for windows created by SDL_CreateWindow!"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "platform",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_SetWindowsMessageHook",
+    "since": "SDL3",
+    "summary": "Set a callback for every Windows message, run before TranslateMessage().",
+    "params": [
+      {
+        "name": "callback",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the SDL_WindowsMessageHook function to call."
+      },
+      {
+        "name": "userdata",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer to pass to every iteration of callback."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set a callback for every Windows message, run before TranslateMessage(). The callback may modify the message, and should return true if the message should continue to be processed, or false to prevent further processing.",
+    "pitfalls": [
+      "The callback may modify the message, and should return true if the message should continue to be processed, or false to prevent further processing."
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "platform"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_SetX11EventHook",
+    "since": "SDL3",
+    "summary": "Set a callback for every X11 event.",
+    "params": [
+      {
+        "name": "callback",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the SDL_X11EventHook function to call."
+      },
+      {
+        "name": "userdata",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer to pass to every iteration of callback."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set a callback for every X11 event. The callback may modify the event, and should return true if the event should continue to be processed, or false to prevent further processing.",
+    "pitfalls": [
+      "The callback may modify the event, and should return true if the event should continue to be processed, or false to prevent further processing."
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "platform"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  }
+]

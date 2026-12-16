@@ -1,0 +1,405 @@
+[
+  {
+    "id": "libc/imaxabs",
+    "since": "C99",
+    "summary": "Returns the absolute value of a widest-width integer.",
+    "params": [
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Integer whose absolute value is computed."
+      }
+    ],
+    "returns": {
+      "desc": "Absolute value of n as intmax_t.",
+      "ownership": "none",
+      "on_error": "Undefined behavior if n is INTMAX_MIN because the positive result is not representable."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Computes |n| for intmax_t with a conditional negation; glibc/musl implement as a function and compilers may treat it as a builtin.",
+    "pitfalls": [
+      "imaxabs(INTMAX_MIN) overflows and is undefined behavior",
+      "Include <inttypes.h>/<stdint.h>; use imaxdiv for quotient/remainder",
+      "No errno reporting; result type is intmax_t"
+    ],
+    "example": "intmax_t v = imaxabs((intmax_t)-42);\nprintf(\"%jd\\n\", v);",
+    "see_also": [
+      "libc/imaxdiv",
+      "libc/abs",
+      "libc/labs",
+      "libc/llabs"
+    ],
+    "tags": [
+      "math",
+      "conversion"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/imaxdiv",
+    "since": "C99",
+    "summary": "Computes quotient and remainder of a widest-width integer division.",
+    "params": [
+      {
+        "name": "numer",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Dividend as intmax_t."
+      },
+      {
+        "name": "denom",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Divisor as intmax_t; must be non-zero."
+      }
+    ],
+    "returns": {
+      "desc": "imaxdiv_t with .quot = numer / denom and .rem = numer % denom (truncation toward zero).",
+      "ownership": "none",
+      "on_error": "Undefined behavior when denom is 0 or when numer == INTMAX_MIN and denom == -1."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Performs a single integer division with remainder (compiler or runtime helper depending on architecture) and returns both in an imaxdiv_t struct. The remainder sign matches the numerator.",
+    "pitfalls": [
+      "Division by zero is undefined behavior (usually SIGFPE)",
+      "INTMAX_MIN / -1 overflows",
+      "Returns a struct by value, not allocated memory",
+      "Division truncates toward zero; negative operands do not round down"
+    ],
+    "example": "imaxdiv_t qr = imaxdiv(17, 5);\nprintf(\"%jd rem %jd\\n\", qr.quot, qr.rem);",
+    "see_also": [
+      "libc/imaxabs",
+      "libc/div",
+      "libc/ldiv",
+      "libc/lldiv"
+    ],
+    "tags": [
+      "math",
+      "libc"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/strtoimax",
+    "since": "C99",
+    "summary": "Converts a string prefix to the widest signed integer type intmax_t.",
+    "params": [
+      {
+        "name": "nptr",
+        "dir": "in",
+        "nullable": false,
+        "desc": "String to parse: optional whitespace, optional sign, digits in the given base."
+      },
+      {
+        "name": "endptr",
+        "dir": "out",
+        "nullable": true,
+        "desc": "If non-NULL, receives pointer to the first uncompressed/unconsumed character after the number, or nptr if no digits."
+      },
+      {
+        "name": "base",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Radix 2-36, or 0 to auto-detect (0x hex, leading 0 octal, otherwise decimal)."
+      }
+    ],
+    "returns": {
+      "desc": "Converted value as intmax_t; 0 if no conversion; INTMAX_MAX/INTMAX_MIN with errno = ERANGE on overflow.",
+      "ownership": "none",
+      "on_error": "No digits: returns 0 and sets *endptr = nptr. Overflow: clamps to INTMAX_MAX/INTMAX_MIN and sets errno = ERANGE. Unsupported base may set errno = EINVAL."
+    },
+    "errno": [
+      "EINVAL",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Parsing rules match strtol/strtoll but the result type is intmax_t (widest signed integer, 64-bit on all mainstream targets). glibc/musl use internal integer-parsing helpers; on overflow they clamp and set errno = ERANGE while still consuming all digits.",
+    "pitfalls": [
+      "Set errno = 0 and check both endptr and errno",
+      "Base 0 treats a leading 0 as octal",
+      "Accepts leading whitespace, sign and trailing garbage—use endptr to validate",
+      "On Windows intmax_t is 64-bit so this is the portable wide signed parser"
+    ],
+    "example": "errno = 0;\nchar *end;\nintmax_t v = strtoimax(\"1234567890123x\", &end, 10);\nif (end == \"1234567890123x\" || errno == ERANGE) { /* error */ }",
+    "see_also": [
+      "libc/strtoumax",
+      "libc/strtol",
+      "libc/strtoll",
+      "libc/wcstoimax"
+    ],
+    "tags": [
+      "string",
+      "conversion",
+      "parsing",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/strtoumax",
+    "since": "C99",
+    "summary": "Converts a string prefix to the widest unsigned integer type uintmax_t.",
+    "params": [
+      {
+        "name": "nptr",
+        "dir": "in",
+        "nullable": false,
+        "desc": "String to parse: optional whitespace, optional sign, then digits in the given base."
+      },
+      {
+        "name": "endptr",
+        "dir": "out",
+        "nullable": true,
+        "desc": "If non-NULL, receives pointer to the first unconsumed character, or nptr if no digits were found."
+      },
+      {
+        "name": "base",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Radix 2-36, or 0 to auto-detect hexadecimal/octal/decimal."
+      }
+    ],
+    "returns": {
+      "desc": "Converted value as uintmax_t; 0 if no conversion; UINTMAX_MAX with errno = ERANGE on overflow.",
+      "ownership": "none",
+      "on_error": "No digits: returns 0 and *endptr = nptr. Overflow: returns UINTMAX_MAX and sets errno = ERANGE. Unsupported base may set errno = EINVAL."
+    },
+    "errno": [
+      "EINVAL",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Parses like strtoul with uintmax_t result. A leading minus sign is accepted and the magnitude is negated modulo 2^N (two's complement wrap). Overflow clamps to UINTMAX_MAX and sets errno = ERANGE; other parsing details match the strtol family.",
+    "pitfalls": [
+      "A leading \"-\" is accepted and wraps to a large unsigned value",
+      "Set errno = 0 and inspect endptr; 0 is a valid result",
+      "Base 0 accepts 0x and octal prefixes",
+      "Whitespace and sign handling are per locale-independent ASCII except whitespace classification"
+    ],
+    "example": "errno = 0;\nchar *end;\nuintmax_t v = strtoumax(\"0xFF\", &end, 0);\nprintf(\"%ju\\n\", v);",
+    "see_also": [
+      "libc/strtoimax",
+      "libc/strtoul",
+      "libc/strtoull",
+      "libc/wcstoumax"
+    ],
+    "tags": [
+      "string",
+      "conversion",
+      "parsing",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/wcstoimax",
+    "since": "C99",
+    "summary": "Converts a wide-character string prefix to intmax_t.",
+    "params": [
+      {
+        "name": "nptr",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide string to parse: optional wide whitespace, sign, then digits in the given base."
+      },
+      {
+        "name": "endptr",
+        "dir": "out",
+        "nullable": true,
+        "desc": "If non-NULL, receives pointer to the first unconsumed wide character, or nptr if no conversion."
+      },
+      {
+        "name": "base",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Radix 2-36, or 0 for auto-detection."
+      }
+    ],
+    "returns": {
+      "desc": "Converted intmax_t value; 0 if no conversion; INTMAX_MAX/INTMAX_MIN with errno = ERANGE on overflow.",
+      "ownership": "none",
+      "on_error": "No digits: returns 0 and *endptr = nptr. Overflow: clamped value with errno = ERANGE. Invalid base may set errno = EINVAL."
+    },
+    "errno": [
+      "EINVAL",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Wide-character counterpart of strtoimax: skips wide whitespace (iswspace), accepts optional sign, and parses digits with width up to intmax_t. glibc/musl share wide integer parsing helpers; overflow clamps and sets errno = ERANGE.",
+    "pitfalls": [
+      "Only ASCII-compatible wide digits/signs are accepted",
+      "Set errno = 0 and check endptr and errno",
+      "endptr is wchar_t** into the original wide string",
+      "Whitespace classification uses current LC_CTYPE"
+    ],
+    "example": "errno = 0;\nwchar_t *end;\nintmax_t v = wcstoimax(L\" -77x\", &end, 10);\n(void)v;",
+    "see_also": [
+      "libc/wcstoumax",
+      "libc/strtoimax",
+      "libc/wcstol",
+      "libc/wcstoll"
+    ],
+    "tags": [
+      "wide-char",
+      "conversion",
+      "parsing",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/wcstoumax",
+    "since": "C99",
+    "summary": "Converts a wide-character string prefix to uintmax_t.",
+    "params": [
+      {
+        "name": "nptr",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide string to parse: optional whitespace, optional sign, digits in base."
+      },
+      {
+        "name": "endptr",
+        "dir": "out",
+        "nullable": true,
+        "desc": "If non-NULL, receives pointer to first unconsumed wide character, or nptr if no digits."
+      },
+      {
+        "name": "base",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Radix 2-36, or 0 to auto-detect prefixes."
+      }
+    ],
+    "returns": {
+      "desc": "Converted uintmax_t value; 0 if no conversion; UINTMAX_MAX with errno = ERANGE on overflow.",
+      "ownership": "none",
+      "on_error": "No digits: returns 0 and *endptr = nptr. Overflow: returns UINTMAX_MAX and sets errno = ERANGE; invalid base may set errno = EINVAL."
+    },
+    "errno": [
+      "EINVAL",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Wide-character counterpart of strtoumax: skips wide whitespace, accepts optional sign (minus wraps modulo 2^N), parses wide digits in the chosen base using the C library's wide integer helpers, and clamps overflow to UINTMAX_MAX with errno = ERANGE.",
+    "pitfalls": [
+      "Leading minus yields a wrapped unsigned value",
+      "Set errno = 0 and check endptr; 0 is ambiguous otherwise",
+      "Base 0 recognizes 0x/0X and leading 0",
+      "Digit characters are ASCII; whitespace is locale-classified"
+    ],
+    "example": "errno = 0;\nwchar_t *end;\nuintmax_t v = wcstoumax(L\"4096\", &end, 10);\nprintf(\"%ju\\n\", v);",
+    "see_also": [
+      "libc/wcstoimax",
+      "libc/strtoumax",
+      "libc/wcstoul",
+      "libc/wcstoull"
+    ],
+    "tags": [
+      "wide-char",
+      "conversion",
+      "parsing",
+      "errno"
+    ],
+    "reviewed": true
+  }
+]

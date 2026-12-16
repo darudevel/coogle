@@ -25,7 +25,9 @@
       "bounds_checked": false,
       "deprecated": false,
       "dangerous": false,
-      "alternatives": ["win32/SetLastError"]
+      "alternatives": [
+        "win32/SetLastError"
+      ]
     },
     "implementation": "Reads the LastErrorValue field of the current thread's TEB (via NtCurrentTeb()); it is a per-thread variable, so errors in other threads do not affect the caller. Win32 APIs set it through SetLastError/RtlSetLastWin32Error on failure (some APIs also clear it on success, most do not). NTSTATUS-based APIs use RtlNtStatusToDosError/SetLastErrorFromNtStatus to map to Win32 codes. The C runtime keeps errno separately (with _doserrno mapping for some functions), so GetLastError and errno are not interchangeable.",
     "pitfalls": [
@@ -37,8 +39,408 @@
       "Not the same as CRT errno; use _get_errno or map codes when mixing CRT and Win32 calls"
     ],
     "example": "HANDLE h = CreateFileW(L\"missing.txt\", GENERIC_READ, 0, NULL,\n                       OPEN_EXISTING, 0, NULL);\nif (h == INVALID_HANDLE_VALUE) {\n    DWORD err = GetLastError();\n    fprintf(stderr, \"CreateFile failed: %lu\\n\", (unsigned long)err);\n}",
-    "see_also": ["win32/SetLastError", "win32/CreateFileA", "win32/CreateFileW", "win32/ReadFile", "win32/WriteFile", "win32/CloseHandle"],
-    "tags": ["windows", "error-handling", "thread-safe"],
-    "reviewed": false
+    "see_also": [
+      "win32/SetLastError",
+      "win32/CreateFileA",
+      "win32/CreateFileW",
+      "win32/ReadFile",
+      "win32/WriteFile",
+      "win32/CloseHandle"
+    ],
+    "tags": [
+      "windows",
+      "error-handling",
+      "thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/SetUnhandledExceptionFilter",
+    "since": "Win32",
+    "summary": "Installs or replaces the top-level filter called for unhandled exceptions in the process.",
+    "params": [
+      {
+        "name": "lpTopLevelExceptionFilter",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Pointer to the top-level exception filter callback, or NULL to restore default handling."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the previously installed top-level exception filter pointer, or NULL if none was set.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process-global top-level exception filter pointer",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Atomically stores the filter pointer in the process PEB/global exception state used by the unhandled exception path after SEH unwinding fails; the previous filter is returned.",
+    "pitfalls": [
+      "Not called for exceptions that terminate before reaching it or when an inner handler handles them",
+      "Process-global and visible to all threads; setting NULL can disable crash reporting",
+      "Return EXCEPTION_EXECUTE_HANDLER from the filter to run a handler, or EXCEPTION_CONTINUE_SEARCH",
+      "Callback runs on the faulting thread in a fragile state; avoid complex allocations/locks"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/AddVectoredExceptionHandler",
+      "win32/RaiseException"
+    ],
+    "tags": [
+      "windows",
+      "error-handling",
+      "callback"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/AddVectoredExceptionHandler",
+    "since": "Win32",
+    "summary": "Registers a vectored exception handler called before structured exception handling.",
+    "params": [
+      {
+        "name": "First",
+        "dir": "in",
+        "nullable": false,
+        "desc": "TRUE to place the handler at the front of the handler list; FALSE to append at the end."
+      },
+      {
+        "name": "Handler",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to a VECTORED_EXCEPTION_HANDLER callback receiving an exception pointers structure."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a handle identifying the registered handler, or NULL on failure.",
+      "ownership": "owned",
+      "on_error": "Returns NULL; call GetLastError()."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "registered vectored exception handler entry",
+        "free_with": "win32/RemoveVectoredExceptionHandler"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Allocates a handler entry and links it into the process vectored exception handler list (RtlAddVectoredExceptionHandler); the list is walked before SEH frame-based handlers and after debugger first-chance notifications.",
+    "pitfalls": [
+      "Process-global and called for every exception including C++ exceptions; keep handlers fast and exception-safe",
+      "Returning EXCEPTION_CONTINUE_EXECUTION can loop forever if the fault repeats",
+      "The handler runs on the faulting thread with minimal stack",
+      "Remove with RemoveVectoredExceptionHandler before module unload"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/RemoveVectoredExceptionHandler",
+      "win32/SetUnhandledExceptionFilter"
+    ],
+    "tags": [
+      "windows",
+      "error-handling",
+      "callback",
+      "allocates",
+      "ownership-transfer"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/RemoveVectoredExceptionHandler",
+    "since": "Win32",
+    "summary": "Removes a vectored exception handler previously registered with AddVectoredExceptionHandler.",
+    "params": [
+      {
+        "name": "Handle",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle returned by AddVectoredExceptionHandler."
+      }
+    ],
+    "returns": {
+      "desc": "Returns nonzero if the handler was removed; 0 on failure.",
+      "ownership": "none",
+      "on_error": "Returns 0; call GetLastError() (ERROR_INVALID_PARAMETER for an unknown handle)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Unlinks the handler entry from the process vectored handler list and frees it (RtlRemoveVectoredExceptionHandler); once removed the callback is no longer invoked for new exceptions.",
+    "pitfalls": [
+      "Do not pass a handle twice",
+      "Does not synchronize with an in-flight handler; keep handler code loaded until exceptions finish",
+      "Removing before DLL unload prevents stale callbacks"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/AddVectoredExceptionHandler"
+    ],
+    "tags": [
+      "windows",
+      "error-handling",
+      "frees"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetErrorMode",
+    "since": "Win32",
+    "summary": "Retrieves the current error mode of the calling process.",
+    "params": [],
+    "returns": {
+      "desc": "Returns the current error mode bitmask (SEM_FAILCRITICALERRORS, SEM_NOGPFAULTERRORBOX, SEM_NOALIGNMENTFAULTEXCEPT, SEM_NOOPENFILEERRORBOX).",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Reads the process PEB ErrorMode field, which controls system error dialogs and critical error handling for the process.",
+    "pitfalls": [
+      "Process-wide, not thread-specific; use GetThreadErrorMode for thread-local semantics",
+      "SEM_NOGPFAULTERRORBOX suppresses crash UI but may hide crashes",
+      "Error mode can be inherited by child processes in some cases"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/SetErrorMode"
+    ],
+    "tags": [
+      "windows",
+      "error-handling"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/SetErrorMode",
+    "since": "Win32",
+    "summary": "Sets the error mode of the calling process, controlling system error dialogs.",
+    "params": [
+      {
+        "name": "uMode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New error mode bitmask: SEM_FAILCRITICALERRORS, SEM_NOGPFAULTERRORBOX, SEM_NOALIGNMENTFAULTEXCEPT, SEM_NOOPENFILEERRORBOX."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the previous error mode value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtSetInformationProcess(ProcessErrorMode) or updates the PEB ErrorMode field for the current process; changes whether critical errors display modal dialogs, whether GP faults show WER UI, and whether alignment exceptions are masked.",
+    "pitfalls": [
+      "Process-wide; effects apply to all threads and child processes",
+      "Use SetThreadErrorMode for thread-local control",
+      "Hiding hard error dialogs may make failures silent; handle errors explicitly"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetErrorMode"
+    ],
+    "tags": [
+      "windows",
+      "error-handling"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/RaiseException",
+    "since": "Win32",
+    "summary": "Raises a software exception in the calling thread.",
+    "params": [
+      {
+        "name": "dwExceptionCode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Application-defined exception code (use the customer bit convention for custom codes)."
+      },
+      {
+        "name": "dwExceptionFlags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Exception flags: EXCEPTION_NONCONTINUABLE makes the exception noncontinuable; 0 is continuable."
+      },
+      {
+        "name": "nNumberOfArguments",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of arguments in lpArguments (up to 15)."
+      },
+      {
+        "name": "lpArguments",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional array of ULONG_PTR arguments passed to exception handlers; may be NULL when nNumberOfArguments is 0."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return normally; control transfers to SEH/VEH handlers. If handled with continue execution, returns to the caller.",
+      "ownership": "none",
+      "on_error": "If unhandled, the process crashes with an unhandled exception."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": []
+    },
+    "implementation": "Calls RtlRaiseException to build an EXCEPTION_RECORD and dispatch it through vectored handlers, the SEH chain and the unhandled exception filter.",
+    "pitfalls": [
+      "Unhandled exceptions terminate the process (or launch WER)",
+      "Set EXCEPTION_NONCONTINUABLE if continuing is meaningless",
+      "Not for normal error flow; prefer return codes or C++ exceptions"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/SetUnhandledExceptionFilter",
+      "win32/AddVectoredExceptionHandler"
+    ],
+    "tags": [
+      "windows",
+      "error-handling",
+      "dangerous"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/SetLastError",
+    "since": "Win32",
+    "summary": "Sets the thread-local last-error code for the calling thread.",
+    "params": [
+      {
+        "name": "dwErrCode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "The error code to store for the current thread (e.g. ERROR_SUCCESS or a Win32 error)."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return a value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "per-thread last-error value in the TEB",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Stores dwErrCode in the current thread's TEB LastErrorValue field; GetLastError reads it back. Many Win32 APIs set it only on failure.",
+    "pitfalls": [
+      "Each thread has its own last-error slot; values are not propagated across threads",
+      "Call GetLastError immediately after a failed API before any other API overwrites it",
+      "Do not rely on last error being cleared on success; call SetLastError(ERROR_SUCCESS) first if you need to distinguish",
+      "Not equivalent to errno; the C runtime maintains a separate errno"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetLastError"
+    ],
+    "tags": [
+      "windows",
+      "error-handling"
+    ],
+    "reviewed": true
   }
 ]

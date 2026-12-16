@@ -28,7 +28,10 @@
       "ownership": "none",
       "on_error": "Returns -1 and sets errno: EINVAL if name is NULL, empty or contains '=', or ENOMEM if memory for the new entry cannot be allocated."
     },
-    "errno": ["EINVAL", "ENOMEM"],
+    "errno": [
+      "EINVAL",
+      "ENOMEM"
+    ],
     "memory": {
       "allocates": {
         "what": "environment entry string and possibly expanded environ array storage owned by the C library",
@@ -47,7 +50,12 @@
       "bounds_checked": false,
       "deprecated": false,
       "dangerous": false,
-      "alternatives": ["posix/putenv", "posix/unsetenv", "libc/getenv", "win32/SetEnvironmentVariableW"]
+      "alternatives": [
+        "posix/putenv",
+        "posix/unsetenv",
+        "libc/getenv",
+        "win32/SetEnvironmentVariableW"
+      ]
     },
     "implementation": "Validates that name is non-empty and contains no '='; searches environ for an entry with that name. If found and overwrite is 0, returns 0. Otherwise allocates a new \"name=value\" string and either replaces/link-edits the existing slot (glibc tracks allocated entries for later free) or grows the environ pointer array by copying/reallocating it (musl uses __putenv with its own allocation and keeps it in environ). The updated environment is seen by later getenv calls and inherited by child processes created with fork/exec or CreateProcess. On Windows, the UCRT's _putenv_s/_putenv updates the CRT environment (and may synchronize with the Win32 environment block); Win32 keys are case-insensitive, POSIX keys case-sensitive.",
     "pitfalls": [
@@ -60,8 +68,2016 @@
       "The allocated entry is managed by the C library; do not free the strings returned through environ/getenv"
     ],
     "example": "if (setenv(\"APP_MODE\", \"debug\", 1) != 0)\n    perror(\"setenv\");\nconst char *mode = getenv(\"APP_MODE\");\nif (mode)\n    puts(mode);",
-    "see_also": ["libc/getenv", "posix/unsetenv", "posix/putenv", "win32/SetEnvironmentVariableW"],
-    "tags": ["environment", "posix", "hidden-state", "not-thread-safe", "errno", "allocates"],
-    "reviewed": false
+    "see_also": [
+      "libc/getenv",
+      "posix/unsetenv",
+      "posix/putenv",
+      "win32/SetEnvironmentVariableW"
+    ],
+    "tags": [
+      "environment",
+      "posix",
+      "hidden-state",
+      "not-thread-safe",
+      "errno",
+      "allocates"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/random",
+    "since": "POSIX.1-2001",
+    "summary": "Generates a pseudo-random long using a nonlinear additive feedback generator.",
+    "params": [],
+    "returns": {
+      "desc": "A pseudo-random long in the range 0 to 2^31-1 (POSIX specifies RAND_MAX on some systems; glibc returns 0..2^31-1).",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "global/thread-specific pseudo-random generator state initialized by srandom/initstate (seed 1 by default)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": [
+        "libc/rand",
+        "posix/rand_r",
+        "posix/drand48"
+      ]
+    },
+    "implementation": "Advances the state of a 31-bit additive feedback/linear-feedback generator and returns its next output. glibc uses a 31-word state with a degree-31 trinomial plus feedback (TYPE_3 default, seeded 1), holding a per-thread random state; musl implements random() with a 64-bit LCG similar to rand. srandom/initstate/setstate control the seed and state buffer. The sequence is deterministic for a given seed and implementation.",
+    "pitfalls": [
+      "Not cryptographically secure—do not use for keys, tokens or tokens/session IDs",
+      "Sequence and generator algorithm differ between glibc and musl; not portable",
+      "Uses global/hidden state; concurrent calls race unless implementation uses TLS and even then semantics vary",
+      "Default seed is 1, so output is identical each run unless seeded with srandom",
+      "Modulo/reduction to a range introduces bias"
+    ],
+    "example": "srandom(1234);\nlong r = random();\nprintf(\"%ld\\n\", r);",
+    "see_also": [
+      "posix/srandom",
+      "posix/initstate",
+      "posix/setstate",
+      "posix/rand_r",
+      "libc/rand"
+    ],
+    "tags": [
+      "posix",
+      "random",
+      "hidden-state",
+      "not-thread-safe",
+      "dangerous"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/drand48",
+    "since": "POSIX.1-2001",
+    "summary": "Returns a non-negative pseudo-random double uniformly distributed in [0.0, 1.0) from the 48-bit LCG.",
+    "params": [],
+    "returns": {
+      "desc": "A double in the interval [0.0, 1.0) computed from the next 48-bit linear congruential generator output.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process-global 48-bit LCG state shared with lrand48/mrand48 (seeded by srand48/seed48/lcong48)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": [
+        "posix/erand48",
+        "posix/nrand48",
+        "posix/jrand48",
+        "libc/rand"
+      ]
+    },
+    "implementation": "Updates the shared 48-bit state X_{n+1} = (0x5DEECE66D * X_n + 0xB) mod 2^48 and returns the top 48 bits converted to double in [0,1) (multiplying by 2^-48). The high 32 bits feed lrand48/mrand48; drand48 uses the full 48-bit state. Default initial state is 0x1234ABCD330E unless changed by srand48/seed48/lcong48. POSIX does not require thread safety; musl/glibc vary in storage.",
+    "pitfalls": [
+      "Weak linear generator—never use for security/cryptography",
+      "Not thread-safe: shares global state with the other *rand48 functions; use erand48/nrand48/jrand48 with caller state for reentrancy",
+      "Default seed is fixed; seed with srand48 (only low 32 bits + 0x330E) or seed48/lcong48",
+      "Floating-point rounding/endpoint behavior depends on the 48-bit conversion; upper bound is exclusive",
+      "Thread-safety varies between C libraries"
+    ],
+    "example": "srand48(42);\ndouble x = drand48();\nprintf(\"%f\\n\", x);",
+    "see_also": [
+      "posix/lrand48",
+      "posix/mrand48",
+      "posix/erand48",
+      "posix/srand48",
+      "posix/seed48",
+      "posix/lcong48"
+    ],
+    "tags": [
+      "posix",
+      "random",
+      "hidden-state",
+      "not-thread-safe",
+      "dangerous"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/lrand48",
+    "since": "POSIX.1-2001",
+    "summary": "Returns a non-negative pseudo-random long in [0, 2^31) from the 48-bit LCG.",
+    "params": [],
+    "returns": {
+      "desc": "A long in the range 0 to 2^31-1 derived from the high 31 bits of the next 48-bit LCG output.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process-global 48-bit LCG state shared with drand48/mrand48",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": [
+        "posix/nrand48",
+        "posix/erand48",
+        "posix/jrand48",
+        "libc/rand"
+      ]
+    },
+    "implementation": "Advances the shared 48-bit linear congruential state X_{n+1} = (0x5DEECE66D * X_n + 0xB) mod 2^48 and returns the top 31 bits (right shift 17) as a non-negative long, giving uniform values in [0, 2^31). Shares state with drand48 and mrand48.",
+    "pitfalls": [
+      "Not suitable for cryptography",
+      "Shares global state; not thread-safe and interferes with drand48/mrand48 calls",
+      "Fixed default seed unless srand48/seed48/lcong48 is called",
+      "Output range is [0, 2^31), not [0, LONG_MAX]",
+      "Use nrand48 with caller-provided state for reentrant/thread-safe use"
+    ],
+    "example": "srand48(9);\nlong v = lrand48();\nprintf(\"%ld\\n\", v);",
+    "see_also": [
+      "posix/mrand48",
+      "posix/drand48",
+      "posix/nrand48",
+      "posix/erand48",
+      "posix/srand48"
+    ],
+    "tags": [
+      "posix",
+      "random",
+      "hidden-state",
+      "not-thread-safe",
+      "dangerous"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/mrand48",
+    "since": "POSIX.1-2001",
+    "summary": "Returns a signed pseudo-random long in [-2^31, 2^31) from the 48-bit LCG.",
+    "params": [],
+    "returns": {
+      "desc": "A signed long in the range -2^31 to 2^31-1 derived from the high 32 bits of the next 48-bit LCG output.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process-global 48-bit LCG state shared with drand48/lrand48",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": [
+        "posix/jrand48",
+        "posix/erand48",
+        "posix/nrand48",
+        "libc/rand"
+      ]
+    },
+    "implementation": "Advances the shared 48-bit LCG state and returns the top 32 bits reinterpreted as a signed long (two's complement) in [-2^31, 2^31). Shares the state and period with drand48/lrand48; on LP64 systems long is 64-bit but the value range remains 32-bit signed.",
+    "pitfalls": [
+      "Not secure",
+      "Shares global state; not thread-safe",
+      "Range is signed 32-bit even where long is 64-bit",
+      "Default seed is deterministic unless seeded",
+      "Use jrand48 with caller-provided state for reentrancy"
+    ],
+    "example": "srand48(7);\nlong v = mrand48();\nprintf(\"%ld\\n\", v);",
+    "see_also": [
+      "posix/lrand48",
+      "posix/drand48",
+      "posix/jrand48",
+      "posix/erand48",
+      "posix/srand48"
+    ],
+    "tags": [
+      "posix",
+      "random",
+      "hidden-state",
+      "not-thread-safe",
+      "dangerous"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/posix_memalign",
+    "since": "POSIX.1-2001",
+    "summary": "Allocates size bytes aligned to a specified power-of-two boundary.",
+    "params": [
+      {
+        "name": "memptr",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the pointer to the newly allocated aligned block; set only on success."
+      },
+      {
+        "name": "alignment",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Required alignment in bytes; must be a power of two and a multiple of sizeof(void *)."
+      },
+      {
+        "name": "size",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of bytes to allocate."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success with the allocated block stored in *memptr, or an error number (EINVAL, ENOMEM) on failure. Caller frees the block with free().",
+      "ownership": "owned",
+      "on_error": "Returns EINVAL for an invalid alignment or ENOMEM when memory is exhausted; errno is not used."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "aligned heap block returned through *memptr",
+        "free_with": "libc/free"
+      },
+      "frees": false,
+      "mutates": [
+        "memptr"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Checks that alignment is a power of two and a multiple of sizeof(void *) (EINVAL otherwise), then allocates size bytes with the required alignment (glibc uses _mid_memalign/arena support, musl uses aligned_alloc-like over-allocation in malloc, Windows UCRT supplies _aligned_malloc compatibility). On success stores the pointer in *memptr and returns 0 without touching errno; on failure returns the error code directly. Memory is uninitialized.",
+    "pitfalls": [
+      "Return value is an error number, not -1/errno—check `if (posix_memalign(&p, align, n) != 0)`",
+      "alignment must be a multiple of sizeof(void *) and a power of two; 0, 1 or 3 fail with EINVAL",
+      "Free the block with free(); do not use _aligned_free/free mismatch",
+      "Size may be 0 and may return either NULL or a unique freeable pointer"
+    ],
+    "example": "void *p = NULL;\nif (posix_memalign(&p, 64, 1024) != 0) return 1;\n/* use 64-byte aligned storage */\nfree(p);",
+    "see_also": [
+      "libc/malloc",
+      "libc/free",
+      "libc/aligned_alloc"
+    ],
+    "tags": [
+      "posix",
+      "memory",
+      "allocates",
+      "out-param",
+      "ownership-transfer",
+      "errno",
+      "thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/unsetenv",
+    "since": "POSIX.1-2001",
+    "summary": "Removes a variable from the process environment.",
+    "params": [
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated variable name to remove; must not contain '='."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno to EINVAL if name is NULL, empty or contains '='; errno might be unchanged otherwise."
+    },
+    "errno": [
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process environment block (environ array and environment strings)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Validates the name and searches the process environ array for entries whose text before '=' matches. Matching entries are removed by shifting/copying the environ pointer array; POSIX does not require the removed string to be freed (glibc does not free putenv-inserted strings, musl/BSD may keep them). setenv/unsetenv are not required to be thread-safe because other threads may read environ concurrently.",
+    "pitfalls": [
+      "Modifying the environment is not thread-safe with getenv/setenv/putenv in other threads",
+      "name must not contain '='; empty/NULL gives EINVAL",
+      "Does not free memory for a string previously passed to putenv if the caller still owns it",
+      "Windows uses a separate process environment via SetEnvironmentVariable; POSIX code compiled there may call _putenv_s instead"
+    ],
+    "example": "unsetenv(\"MY_VAR\");",
+    "see_also": [
+      "posix/setenv",
+      "posix/putenv",
+      "libc/getenv"
+    ],
+    "tags": [
+      "posix",
+      "environment",
+      "not-thread-safe",
+      "hidden-state",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/mkstemp",
+    "since": "POSIX.1-2001",
+    "summary": "Creates a unique temporary file with a caller-supplied template, returning an open descriptor.",
+    "params": [
+      {
+        "name": "template",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "NUL-terminated path template ending in exactly six 'X' characters; modified in place with the generated name."
+      }
+    ],
+    "returns": {
+      "desc": "File descriptor of the new file opened read/write, or -1 on error. Caller must close() it and remove the file when done.",
+      "ownership": "owned",
+      "on_error": "Returns -1 and sets errno (EEXIST after retries fail, EINVAL for a bad template, EACCES, EMFILE, ENOSPC, EROFS, ENAMETOOLONG)."
+    },
+    "errno": [
+      "EEXIST",
+      "EINVAL",
+      "EACCES",
+      "EMFILE",
+      "ENFILE",
+      "ENOSPC",
+      "EROFS",
+      "ENOENT"
+    ],
+    "memory": {
+      "allocates": {
+        "what": "file descriptor and open file description for the created temporary file",
+        "free_with": "posix/close"
+      },
+      "frees": false,
+      "mutates": [
+        "template"
+      ],
+      "hidden_state": "process file descriptor table and temporary filename generated in place",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Replaces the trailing XXXXXX in the mutable template with a pseudo-random alphanumeric suffix from a process/thread-safe source and repeatedly attempts O_RDWR|O_CREAT|O_EXCL open with mode 0600 until it succeeds or a retry limit is reached. The template is updated with the actual filename even on return. glibc uses a random-bits generator and retries; musl uses its own random source; Windows lacks mkstemp and provides _mktemp_s/open alternatives.",
+    "pitfalls": [
+      "Template buffer must be writable and contain at least six trailing X's; only the last six are replaced",
+      "File is created with mode 0600 subject to umask; set permissions/ownership explicitly if needed",
+      "The file is not removed automatically; close(fd) and unlink(template) when done",
+      "Never use a predictable template or ignore EEXIST handling; mkstemp retries internally",
+      "Not async-signal-safe; thread-safe on glibc/musl because it uses O_EXCL and thread-safe random seeding"
+    ],
+    "example": "char tmpl[] = \"/tmp/coogle-XXXXXX\";\nint fd = mkstemp(tmpl);\nif (fd < 0) { perror(\"mkstemp\"); return 1; }\nwrite(fd, \"data\", 4);\nclose(fd);\nunlink(tmpl);",
+    "see_also": [
+      "libc/malloc",
+      "posix/close",
+      "posix/unlink",
+      "posix/mkdtemp"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "file",
+      "io",
+      "allocates",
+      "out-param",
+      "mutates-input",
+      "errno",
+      "thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/mkdtemp",
+    "since": "POSIX.1-2008",
+    "summary": "Generates a unique temporary directory name from a template and creates the directory.",
+    "params": [
+      {
+        "name": "template",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "NUL-terminated path template ending in six 'X' characters; updated in place with the generated directory path."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the modified template string on success, or NULL on error.",
+      "ownership": "borrowed",
+      "on_error": "Returns NULL and sets errno (EINVAL, EEXIST, EACCES, ENOENT, ENOSPC, EROFS)."
+    },
+    "errno": [
+      "EINVAL",
+      "EEXIST",
+      "EACCES",
+      "ENOENT",
+      "ENOSPC",
+      "EROFS"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "template"
+      ],
+      "hidden_state": "temporary directory name generated in the template buffer",
+      "returns_ptr_into": "template",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Replaces the trailing six X's with random characters and calls mkdir with mode 0700, retrying on EEXIST up to a bounded number of attempts. Unlike mkstemp no descriptor is returned; the created directory is owned by the caller and must be removed with rmdir/unlink of contents. Implemented in glibc/musl and available in Windows POSIX layers (not standard ISOC).",
+    "pitfalls": [
+      "Template must be writable and end in exactly six X's",
+      "Directory is created with mode 0700 (umask applies); change permissions if other users need access",
+      "Caller must delete the directory and all files inside it manually",
+      "Not async-signal-safe; thread-safe via mkdir+O_EXCL-like loop"
+    ],
+    "example": "char tmpl[] = \"/tmp/coogle-dir-XXXXXX\";\nif (!mkdtemp(tmpl)) { perror(\"mkdtemp\"); return 1; }\n/* use directory tmpl */\nrmdir(tmpl);",
+    "see_also": [
+      "posix/mkstemp",
+      "posix/rmdir",
+      "posix/mkdir"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "file",
+      "path",
+      "mutates-input",
+      "returns-pointer-into",
+      "errno",
+      "thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/getsubopt",
+    "since": "POSIX.1-2001",
+    "summary": "Parses a comma-separated list of suboptions against a token table.",
+    "params": [
+      {
+        "name": "optionp",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to a char* pointing at the current suboption list; advanced past each parsed suboption and NUL-split."
+      },
+      {
+        "name": "tokens",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NULL-terminated array of recognized option token strings."
+      },
+      {
+        "name": "valuep",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives pointer to the option value after '=' (or NULL), or the whole unrecognized or valueless token on -1."
+      }
+    ],
+    "returns": {
+      "desc": "Index of the matched token in tokens (>=0), or -1 if the suboption was not recognized.",
+      "ownership": "none",
+      "on_error": "No errno is defined; -1 reports an unrecognized suboption, not a system error."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "optionp",
+        "valuep"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Reads the next suboption from *optionp up to a comma or NUL (replacing the comma with NUL), splits an '=' to set *valuep, and searches tokens for the name. If found returns the array index; otherwise leaves *valuep at the whole token and returns -1. *optionp advances to the next suboption or NULL. No allocation or global state; caller owns the mutable option string and token array.",
+    "pitfalls": [
+      "optionp must point to a writable string; getsubopt modifies separators in place",
+      "valuep may be NULL if values are not needed, but optionp and tokens must be valid",
+      "Recognized token without '=' sets *valuep = NULL; unrecognized sets *valuep to the entire token",
+      "Does not trim whitespace or handle quoting"
+    ],
+    "example": "char opts[] = \"size=10,verify,debug=true\";\nchar *p = opts, *val = NULL;\nchar *tokens[] = { \"size\", \"verify\", \"debug\", NULL };\nint idx;\nwhile ((idx = getsubopt(&p, tokens, &val)) != -1) { /* handle idx, val */ }",
+    "see_also": [
+      "posix/strtok_r",
+      "libc/strtok"
+    ],
+    "tags": [
+      "posix",
+      "parsing",
+      "string",
+      "mutates-input",
+      "out-param",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/rand_r",
+    "since": "POSIX.1-2001",
+    "summary": "Produces a pseudo-random integer using caller-owned seed state.",
+    "params": [
+      {
+        "name": "seed",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to a caller-owned unsigned int seed/state updated by each call."
+      }
+    ],
+    "returns": {
+      "desc": "Pseudo-random integer in the range 0 to RAND_MAX inclusive.",
+      "ownership": "none",
+      "on_error": "None; rand_r has no documented error condition."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "seed"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Advances a simple linear congruential generator stored entirely in *seed (historical POSIX formula seed = seed * 1103515245 + 12345 and returns appropriate bits of it) and writes the new state back. It uses no global or thread-local storage, so independent seed variables give independent reproducible sequences across threads. The exact sequence is implementation-defined and differs from rand()/glibc/musl/BSD.",
+    "pitfalls": [
+      "Sequence is implementation-defined—do not rely on exact values for portable tests",
+      "Each thread should use its own seed variable to avoid races",
+      "seed must be a valid non-NULL unsigned int pointer",
+      "Marked obsolescent in newer POSIX revisions; prefer drand48_r/erand48-style APIs or a modern PRNG"
+    ],
+    "example": "unsigned int seed = 42;\nfor (int i = 0; i < 5; i++)\n    printf(\"%d\\n\", rand_r(&seed));",
+    "see_also": [
+      "posix/random",
+      "posix/erand48",
+      "posix/rand_r"
+    ],
+    "tags": [
+      "posix",
+      "random",
+      "mutates-input",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/realpath",
+    "since": "POSIX.1-2001",
+    "summary": "Resolves a pathname to an absolute canonical path with symlinks and dot-dot components eliminated.",
+    "params": [
+      {
+        "name": "path",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pathname to resolve; relative paths are resolved against the current working directory."
+      },
+      {
+        "name": "resolved_path",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Caller-provided buffer of at least PATH_MAX bytes for the canonical path, or NULL to request a malloc-allocated string (POSIX.1-2008)."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the canonical absolute path (equals resolved_path when supplied, or a malloc-allocated string when resolved_path is NULL), or NULL on error.",
+      "ownership": "borrowed",
+      "on_error": "Returns NULL and sets errno: EACCES, EINVAL, ELOOP, ENAMETOOLONG, ENOENT, ENOMEM, EIO."
+    },
+    "errno": [
+      "EACCES",
+      "EINVAL",
+      "ELOOP",
+      "ENAMETOOLONG",
+      "ENOENT",
+      "ENOMEM",
+      "EIO"
+    ],
+    "memory": {
+      "allocates": {
+        "what": "canonical path string when resolved_path is NULL (free with free)",
+        "free_with": "libc/free"
+      },
+      "frees": false,
+      "mutates": [
+        "resolved_path"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": "resolved_path",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Walks each path component from the root or current directory, dereferences symbolic links (tracking a link loop limit producing ELOOP), and applies '.'/'..' lexically after checking directory/read permissions. With resolved_path non-NULL it writes the canonical path into that PATH_MAX-sized buffer and returns it; with NULL (POSIX.1-2008+) it allocates a buffer of the required length, returned for free(). glibc/musl implement the NULL allocation; Windows lacks realpath and offers _fullpath.",
+    "pitfalls": [
+      "Buffer form requires resolved_path to be large enough (PATH_MAX); passing a short buffer causes overflow",
+      "NULL form returns malloc memory that must be free()d; earlier POSIX.1-2001 specified NULL as undefined",
+      "Returns ENOENT if any component does not exist; it does not canonicalize nonexistent paths",
+      "Symlink loops or deep trees fail with ELOOP/ENAMETOOLONG",
+      "Not async-signal-safe; thread-safe on glibc/musl except for concurrent CWD changes"
+    ],
+    "example": "char buf[PATH_MAX];\nif (!realpath(\"./link\", buf)) { perror(\"realpath\"); return 1; }\nputs(buf);\n/* or dynamic */\nchar *p = realpath(\"./link\", NULL);\nif (p) { puts(p); free(p); }",
+    "see_also": [
+      "posix/getcwd",
+      "posix/chdir",
+      "libc/free"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "path",
+      "allocates",
+      "out-param",
+      "returns-pointer-into",
+      "errno",
+      "thread-safe",
+      "bounds-checked"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/srandom",
+    "since": "POSIX.1-2001",
+    "summary": "Seeds the global pseudo-random generator used by random().",
+    "params": [
+      {
+        "name": "seed",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Seed value for the global generator state."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "global pseudo-random generator state shared with random()/initstate()/setstate()",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Sets the seed of the process-global/XSI random-number state (glibc uses a 31-byte additive feedback generator seeded via srandom_r on a global state; musl uses a similar state array). The generator output is implementation-defined. This is a legacy BSD/XSI interface; POSIX.1-2008 marks it obsolescent.",
+    "pitfalls": [
+      "Not thread-safe: concurrent calls race on the global state",
+      "Use rand_r with caller seed or erand48 and explicit state for per-thread PRNGs",
+      "Sequence/output differs between C libraries; do not depend on exact values",
+      "Obsolescent in newer POSIX; glibc and musl still provide it"
+    ],
+    "example": "srandom(12345);\nlong r = random();",
+    "see_also": [
+      "posix/random",
+      "posix/rand_r",
+      "posix/initstate",
+      "posix/setstate"
+    ],
+    "tags": [
+      "posix",
+      "random",
+      "hidden-state",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/initstate",
+    "since": "POSIX.1-2001",
+    "summary": "Initializes a caller-supplied state buffer for the global random() generator.",
+    "params": [
+      {
+        "name": "seed",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Seed for initializing the state buffer."
+      },
+      {
+        "name": "state",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Caller-owned buffer holding generator state; must be aligned and remains in use until changed."
+      },
+      {
+        "name": "size",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of state buffer in bytes: 8, 32, 64, 128 or 256 (other values truncated to nearest valid class)."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the previous generator state array (which may be a static internal buffer), or NULL if size is invalid.",
+      "ownership": "borrowed",
+      "on_error": "Returns NULL on unsupported state size."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "state"
+      ],
+      "hidden_state": "global pointer to the active random() state buffer",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Validates the state size (POSIX defines 8, 32, 64, 128 and 256-byte classes; glibc also accepts 256 and moves trivially), initializes the state in the caller's buffer from seed using the additive feedback algorithm (type depends on size), sets the global current state pointer to it and returns the previous state pointer. The caller's buffer must stay alive while it is the active state.",
+    "pitfalls": [
+      "state buffer must remain valid until switched away or process exit; static arrays are typical",
+      "Not thread-safe—the current state pointer is global",
+      "Only specific size classes are meaningful; other sizes degrade to the largest fitting class or fail",
+      "The returned previous-state pointer may refer to internal or previously supplied memory; do not free static ones"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/srandom",
+      "posix/setstate",
+      "posix/random"
+    ],
+    "tags": [
+      "posix",
+      "random",
+      "hidden-state",
+      "not-thread-safe",
+      "mutates-input"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/setstate",
+    "since": "POSIX.1-2001",
+    "summary": "Switches the global random() generator to a state array prepared earlier.",
+    "params": [
+      {
+        "name": "state",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "State buffer previously initialized by initstate (or returned by setstate)."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the previous state array, or NULL on error.",
+      "ownership": "borrowed",
+      "on_error": "Returns NULL (without setting a standard errno) if state is NULL or invalid."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "state"
+      ],
+      "hidden_state": "global pointer to the active random() state buffer",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Stores state as the global generator-state pointer used by random()/srandom() and returns the previously active state pointer so callers can restore it later. The array must be a valid initstate-initialized buffer. Switching state affects all threads using random().",
+    "pitfalls": [
+      "Global state; concurrent random() calls from other threads race",
+      "state must be a valid initialized buffer, not arbitrary memory",
+      "Returns the previous pointer so it can be restored with another setstate call",
+      "Not async-signal-safe"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/initstate",
+      "posix/random",
+      "posix/srandom"
+    ],
+    "tags": [
+      "posix",
+      "random",
+      "hidden-state",
+      "not-thread-safe",
+      "mutates-input"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/putenv",
+    "since": "POSIX.1-2001",
+    "summary": "Adds or replaces an environment variable using a caller-supplied string that becomes part of the environment.",
+    "params": [
+      {
+        "name": "string",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "String of the form \"NAME=value\" (or \"NAME\" to remove); the pointer may be retained by the environment."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error with errno set (for example ENOMEM or EINVAL on invalid input).",
+      "ownership": "none",
+      "on_error": "Returns -1 on failure; errno may be ENOMEM or EINVAL."
+    },
+    "errno": [
+      "ENOMEM",
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process environment block (environ array; stores the caller's string pointer)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Searches the environ array for an entry with the same name; if present replaces its pointer with string, otherwise appends it and reallocates/copies the pointer array. The string itself is not copied: it becomes part of the environment and must remain valid and unmodified for as long as it is set (static or heap memory, never a stack buffer that goes out of scope). If string contains no '=', POSIX allows removing the name, but glibc treats it as defining an empty value or implementation-defined; portable code should use unsetenv.",
+    "pitfalls": [
+      "String becomes owned by the environment; do not free/modify it while set (unlike setenv)",
+      "Passing a stack buffer or temporary string leads to dangling environment pointers",
+      "Concurrent getenv/setenv/putenv calls are not thread-safe",
+      "No '=' behavior differs (glibc vs POSIX) — use unsetenv to delete"
+    ],
+    "example": "static char envbuf[] = \"MODE=fast\";\nif (putenv(envbuf) != 0) perror(\"putenv\");",
+    "see_also": [
+      "posix/setenv",
+      "posix/unsetenv",
+      "libc/getenv"
+    ],
+    "tags": [
+      "posix",
+      "environment",
+      "not-thread-safe",
+      "hidden-state",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/posix_openpt",
+    "since": "POSIX.1-2001",
+    "summary": "Opens an available pseudo-terminal master device.",
+    "params": [
+      {
+        "name": "oflag",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Open flags: O_RDWR plus optional O_NOCTTY (and possibly O_CLOEXEC)."
+      }
+    ],
+    "returns": {
+      "desc": "File descriptor for the PTY master, or -1 on error. Caller closes it.",
+      "ownership": "owned",
+      "on_error": "Returns -1 and sets errno: EMFILE, ENFILE, ENOENT, EACCES, EINVAL (invalid flags)."
+    },
+    "errno": [
+      "EMFILE",
+      "ENFILE",
+      "ENOENT",
+      "EACCES",
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": {
+        "what": "PTY master file descriptor",
+        "free_with": "posix/close"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Opens the first available master pseudo-terminal device (typically /dev/ptmx on Linux/glibc, /dev/ptmx or /dev/ptc on BSD, or an internal pty allocation in musl), applying oflag with O_RDWR. It is the POSIX.1-2001 replacement for BSD openpty; use grantpt/unlockpt/ptsname to prepare and find the slave side.",
+    "pitfalls": [
+      "oflag should include O_RDWR; O_NOCTTY avoids making it a controlling terminal",
+      "Close the descriptor when done; open slave and close master to release",
+      "Use O_CLOEXEC if you spawn processes to avoid leaking the master fd"
+    ],
+    "example": "int mfd = posix_openpt(O_RDWR | O_NOCTTY);\nif (mfd < 0) { perror(\"posix_openpt\"); return 1; }\nif (grantpt(mfd) || unlockpt(mfd)) { perror(\"pty setup\"); }\nprintf(\"slave: %s\\n\", ptsname(mfd));",
+    "see_also": [
+      "posix/grantpt",
+      "posix/unlockpt",
+      "posix/ptsname",
+      "posix/ptsname_r"
+    ],
+    "tags": [
+      "posix",
+      "file",
+      "io",
+      "allocates",
+      "errno",
+      "thread-safe",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/grantpt",
+    "since": "POSIX.1-2001",
+    "summary": "Changes ownership and permissions of the slave pseudo-terminal associated with a master descriptor.",
+    "params": [
+      {
+        "name": "fildes",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Master pseudo-terminal file descriptor returned by posix_openpt."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF, EINVAL, EACCES, EPERM, ENOENT, ENOSYS."
+    },
+    "errno": [
+      "EBADF",
+      "EINVAL",
+      "EACCES",
+      "EPERM",
+      "ENOENT",
+      "ENOSYS"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "PTY slave device ownership/mode state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Determines the slave pseudo-terminal path associated with the master fd and sets its owner to the real user ID, group to the terminal group (tty), and mode to 0620/rw--w---- (implementation-defined permissions allowing owner read/write and others write). On modern Linux devpts, permissions are managed by the kernel/devpts mount so this often succeeds without a setuid helper; on other systems it may execute pt_chown.",
+    "pitfalls": [
+      "Call after posix_openpt and before opening the slave or starting a session",
+      "Must be called on a master fd; EBADF/EINVAL otherwise",
+      "May fail without privileges on older systems where a helper setuid pt_chown is required"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/posix_openpt",
+      "posix/unlockpt",
+      "posix/ptsname"
+    ],
+    "tags": [
+      "posix",
+      "file",
+      "io",
+      "platform",
+      "errno",
+      "thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/unlockpt",
+    "since": "POSIX.1-2001",
+    "summary": "Unlocks the slave pseudo-terminal associated with a master descriptor so it can be opened.",
+    "params": [
+      {
+        "name": "fildes",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Master pseudo-terminal file descriptor from posix_openpt."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF, EINVAL."
+    },
+    "errno": [
+      "EBADF",
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "PTY slave lock state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Clears the kernel lock on the slave pty device corresponding to the master fd (e.g. TIOCSPTLCK ioctl with a zero flag on Linux; BSD ptys are always unlocked so it may be a successful no-op). The slave cannot be opened until this succeeds.",
+    "pitfalls": [
+      "Call after grantpt (and after posix_openpt) before opening the slave",
+      "Requires a valid PTY master descriptor; EBADF otherwise",
+      "Some platforms allow opening slave even before unlock? POSIX requires unlockpt; do both in order"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/posix_openpt",
+      "posix/grantpt",
+      "posix/ptsname"
+    ],
+    "tags": [
+      "posix",
+      "file",
+      "io",
+      "platform",
+      "errno",
+      "thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/ptsname",
+    "since": "POSIX.1-2001",
+    "summary": "Returns the name of the slave pseudo-terminal associated with a master descriptor.",
+    "params": [
+      {
+        "name": "fildes",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Master pseudo-terminal file descriptor."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to a NUL-terminated path in internal static storage (for example \"/dev/pts/3\"), or NULL on error. Copy it before calling ptsname again.",
+      "ownership": "static",
+      "on_error": "Returns NULL and sets errno: EBADF, EINVAL, ENOTTY or ENOMEM depending on platform."
+    },
+    "errno": [
+      "EBADF",
+      "EINVAL",
+      "ENOTTY",
+      "ENOMEM"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "static buffer holding the slave pseudo-terminal pathname",
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Queries the master fd for the slave device path (e.g. ptsname ioctl TIOCGPTN plus /dev/pts/ prefix on Linux; ptsname syscall on BSD/macOS) and formats the result into a static/thread-local buffer returned to the caller. POSIX specifies static storage that may be overwritten by the next ptsname call; glibc uses a per-process static buffer (not thread-safe).",
+    "pitfalls": [
+      "Returned pointer is overwritten by the next ptsname call; copy immediately",
+      "Not thread-safe: concurrent calls race on static storage; use ptsname_r",
+      "Do not free the returned pointer",
+      "Requires a PTY master fd that passed posix_openpt (and typically grantpt/unlockpt)"
+    ],
+    "example": "int m = posix_openpt(O_RDWR | O_NOCTTY);\ngrantpt(m); unlockpt(m);\nchar path[64];\nsnprintf(path, sizeof path, \"%s\", ptsname(m));\nprintf(\"slave=%s\\n\", path);",
+    "see_also": [
+      "posix/ptsname_r",
+      "posix/posix_openpt",
+      "posix/grantpt",
+      "posix/unlockpt"
+    ],
+    "tags": [
+      "posix",
+      "file",
+      "io",
+      "static-buffer",
+      "hidden-state",
+      "not-thread-safe",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/l64a",
+    "since": "POSIX.1-2001",
+    "summary": "Converts a long integer to a base-64 ASCII digit string.",
+    "params": [
+      {
+        "name": "value",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Long integer to encode (only the low 32/36 bits are significant; value 0 yields an empty string)."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to a NUL-terminated string of up to six characters from the set ./0-9A-Za-z (least significant digit first), or an empty string for 0; in static storage.",
+      "ownership": "static",
+      "on_error": "None; no error is reported."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "static buffer of up to 6 base-64 digits",
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Encodes the long in radix 64 using POSIX's a64 alphabet ('.' = 0, '/' = 1, '0'-'9' = 2..11, 'A'-'Z' = 12..37, 'a'-'z' = 38..63), least-significant digit first, into a static buffer terminated by NUL with up to six digits; value 0 yields an empty string. The result is the inverse of a64l.",
+    "pitfalls": [
+      "Not thread-safe: returns a shared static buffer overwritten by later calls",
+      "Only 32 bits of the long are portable according to POSIX (glibc uses up to 6 digits, i.e. 36 bits); don't assume full 64-bit round-trip",
+      "Returned pointer is not to be freed",
+      "This is a legacy XSI function, not a general base64 encoder (it is not RFC 4648 order/padding)"
+    ],
+    "example": "puts(l64a(12345));\nlong v = a64l(l64a(12345));",
+    "see_also": [
+      "posix/a64l"
+    ],
+    "tags": [
+      "posix",
+      "string",
+      "conversion",
+      "static-buffer",
+      "hidden-state",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/a64l",
+    "since": "POSIX.1-2001",
+    "summary": "Converts a base-64 ASCII string produced by l64a back to a long integer.",
+    "params": [
+      {
+        "name": "str",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated base-64 string using the a64 alphabet; decoding stops at the first invalid character or after six digits."
+      }
+    ],
+    "returns": {
+      "desc": "Decoded long value, or 0 when the string is empty/invalid.",
+      "ownership": "none",
+      "on_error": "None; invalid characters simply stop decoding."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Processes up to six characters from str, mapping '.' ->0, '/'->1, '0'-'9'->2..11, 'A'-'Z'->12..37, 'a'-'z'->38..63 and shifting each digit into a long (first character is least significant). Stops at NUL or the first character outside the alphabet. Pure function with no static state.",
+    "pitfalls": [
+      "Silently ignores/truncates after invalid characters or 6 digits",
+      "Only up to 6 base-64 digits are consumed, so 64-bit values may lose high bits",
+      "Complementary to l64a but only the low 32 bits are guaranteed portable"
+    ],
+    "example": "long n = a64l(\"p\"); /* 41? depends on alphabet position */",
+    "see_also": [
+      "posix/l64a"
+    ],
+    "tags": [
+      "posix",
+      "string",
+      "conversion",
+      "pure",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/erand48",
+    "since": "POSIX.1-2001",
+    "summary": "Generates a double-precision pseudo-random number using caller-owned 48-bit state.",
+    "params": [
+      {
+        "name": "xsubi",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Array of three unsigned short values holding the 48-bit generator state; updated in place."
+      }
+    ],
+    "returns": {
+      "desc": "Double-precision value in the interval [0.0, 1.0).",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "xsubi"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Computes the next 48-bit value with the standard POSIX/Berkeley linear congruential formula x = (0x5DEECE66D * x + 0xB) mod 2^48, stores the new value into the three xsubi shorts, and returns the top bits scaled to [0.0,1.0). All state is in the caller's array, so independent arrays yield thread-safe/reentrant generators.",
+    "pitfalls": [
+      "xsubi must be an unsigned short[3] with valid memory and shared/updated by all threads using that sequence",
+      "Sequence quality is that of a 48-bit LCG; not for cryptography",
+      "To seed, use seed48/lcong48? or initialize xsubi with srand48 state; simply filling xsubi works"
+    ],
+    "example": "unsigned short state[3] = { 0x330E, 0, 0 };\ndouble d = erand48(state);",
+    "see_also": [
+      "posix/drand48",
+      "posix/lrand48",
+      "posix/mrand48",
+      "posix/seed48",
+      "posix/lcong48"
+    ],
+    "tags": [
+      "posix",
+      "random",
+      "mutates-input",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/nrand48",
+    "since": "POSIX.1-2001",
+    "summary": "Generates a non-negative long pseudo-random integer using caller-owned 48-bit state.",
+    "params": [
+      {
+        "name": "xsubi",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Array of three unsigned short values containing the 48-bit state; updated in place."
+      }
+    ],
+    "returns": {
+      "desc": "Long value in the range 0 to 2^31-1 inclusive.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "xsubi"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Advances the 48-bit LCG stored in xsubi (multiplier 0x5DEECE66D, increment 0xB, modulus 2^48) and returns the upper 31 bits as a non-negative long. No global state; separate xsubi arrays are independent.",
+    "pitfalls": [
+      "State must be a valid unsigned short[3] per thread",
+      "LCG has limited statistical quality; not suitable for cryptography",
+      "Upper bits are used; sequence differs from rand()/random()"
+    ],
+    "example": "unsigned short state[3] = { 1, 2, 3 };\nlong v = nrand48(state);",
+    "see_also": [
+      "posix/erand48",
+      "posix/jrand48",
+      "posix/mrand48",
+      "posix/lrand48"
+    ],
+    "tags": [
+      "posix",
+      "random",
+      "mutates-input",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/jrand48",
+    "since": "POSIX.1-2001",
+    "summary": "Generates a signed long pseudo-random integer using caller-owned 48-bit state.",
+    "params": [
+      {
+        "name": "xsubi",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Array of three unsigned short values containing the 48-bit state; updated in place."
+      }
+    ],
+    "returns": {
+      "desc": "Long value in the range -2^31 to 2^31-1 inclusive.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "xsubi"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Advances the same 48-bit LCG as nrand48/erand48 in xsubi and interprets the selected 32 bits as a signed long in [-2^31, 2^31-1]. Uses only caller-owned state.",
+    "pitfalls": [
+      "State array must be shared only by one thread at a time",
+      "LCG quality only; not cryptographic",
+      "Exact sequence implementation-defined by POSIX formula but portable across conforming systems"
+    ],
+    "example": "unsigned short state[3] = { 0, 0, 0 };\nlong v = jrand48(state);",
+    "see_also": [
+      "posix/nrand48",
+      "posix/erand48",
+      "posix/mrand48"
+    ],
+    "tags": [
+      "posix",
+      "random",
+      "mutates-input",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/srand48",
+    "since": "POSIX.1-2001",
+    "summary": "Seeds the process-global 48-bit pseudo-random generator.",
+    "params": [
+      {
+        "name": "seedval",
+        "dir": "in",
+        "nullable": false,
+        "desc": "32-bit seed value; the high 32 bits initialize the generator state and the low 16 bits are set to 0x330E."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process-global 48-bit LCG state shared with drand48/lrand48/mrand48/erand48? (erand48 uses its own array)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Initializes the global 48-bit state used by drand48/lrand48/mrand48 to ((uint64_t)(uint32_t)seedval << 16) | 0x330E. It does not affect generators using explicit xsubi arrays (erand48/nrand48/jrand48). Not thread-safe because the state is shared process-wide.",
+    "pitfalls": [
+      "Global state shared across threads; use erand48/nrand48/jrand48 with per-thread arrays for thread safety",
+      "Only 32 seed bits are used (low 16 bits overwritten by 0x330E)",
+      "LCG is not cryptographically secure"
+    ],
+    "example": "srand48(0x1234);\nlong r = lrand48();",
+    "see_also": [
+      "posix/drand48",
+      "posix/lrand48",
+      "posix/mrand48",
+      "posix/seed48",
+      "posix/lcong48"
+    ],
+    "tags": [
+      "posix",
+      "random",
+      "hidden-state",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/seed48",
+    "since": "POSIX.1-2001",
+    "summary": "Re-seeds the global 48-bit generator from an explicit 48-bit seed and returns the previous seed.",
+    "params": [
+      {
+        "name": "seed16v",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Array of three unsigned short values forming the new 48-bit seed."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the internal static array holding the previous 48-bit seed (three unsigned shorts), valid until the next call.",
+      "ownership": "static",
+      "on_error": "None; no error is defined."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "global 48-bit LCG state and static buffer for previous seed",
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Copies the three shorts from seed16v into the global 48-bit generator state (used by drand48/lrand48/mrand48) and copies the previous state into a static 16-bit array whose pointer is returned. The static buffer (and global state) are overwritten by later seed48/srand48/lcong48 calls and are not thread-safe.",
+    "pitfalls": [
+      "Returned pointer points to static storage overwritten by the next call—copy if needed",
+      "Not thread-safe (global state)",
+      "Seed array order: xsubi[0] is least significant 16 bits"
+    ],
+    "example": "unsigned short seed[3] = { 0x330E, 0xABCD, 0x1234 };\nunsigned short *old = seed48(seed);",
+    "see_also": [
+      "posix/srand48",
+      "posix/lcong48",
+      "posix/drand48",
+      "posix/erand48"
+    ],
+    "tags": [
+      "posix",
+      "random",
+      "static-buffer",
+      "hidden-state",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/lcong48",
+    "since": "POSIX.1-2001",
+    "summary": "Sets the 48-bit LCG multiplier and additive constant used by the global generator.",
+    "params": [
+      {
+        "name": "params",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Array of seven unsigned short values: new 48-bit state (3 shorts), multiplier (3 shorts), and additive constant (1 short)."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "global 48-bit LCG state and parameter registers (multiplier/addend) shared with drand48/lrand48/mrand48",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Replaces the global generator's state from params[0..2], its 48-bit multiplier from params[3..5] and the 16-bit additive constant from params[6]. Subsequent drand48/lrand48/mrand48 calls use the custom parameters instead of the default POSIX multiplier 0x5DEECE66D and increment 0xB. Calling srand48 or seed48 resets the multiplier/additive constant to the defaults in glibc and musl.",
+    "pitfalls": [
+      "Global state shared across threads; not thread-safe",
+      "params must contain 7 unsigned shorts in the documented order (state X, multiplier A, carry C)",
+      "Custom multiplier/addend can degrade randomness; use PG-random for serious simulation",
+      "srand48/seed48 reset multiplier to default; use lcong48 if you need custom constants"
+    ],
+    "example": "unsigned short params[7] = { 1, 2, 3, 0x330E, 0xABCD, 0x1234, 0xB };\nlcong48(params);",
+    "see_also": [
+      "posix/srand48",
+      "posix/seed48",
+      "posix/drand48"
+    ],
+    "tags": [
+      "posix",
+      "random",
+      "hidden-state",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/ptsname_r",
+    "since": "POSIX.1-2024",
+    "summary": "Reentrantly retrieves the slave pseudo-terminal name for a master descriptor into a caller buffer.",
+    "params": [
+      {
+        "name": "fildes",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Master pseudo-terminal file descriptor from posix_openpt."
+      },
+      {
+        "name": "buf",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Caller-provided buffer receiving the NUL-terminated slave device path."
+      },
+      {
+        "name": "buflen",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of buf in bytes."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or a positive error number (from errno.h, e.g. EBADF, EINVAL, ERANGE, ENOTTY) on failure.",
+      "ownership": "none",
+      "on_error": "Returns an error number directly; errno is not set (GNU behavior). ERANGE when the buffer is too small."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "buf"
+      ],
+      "hidden_state": "none (uses caller buffer); kernel PTY state queried via fildes",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/ptsname"
+      ]
+    },
+    "implementation": "Queries the master descriptor for the slave PTY path (Linux ptsname/TIOCGPTN + /dev/pts/ prefix, BSD ptsname/path buffer, musl's own implementation) and copies the path into buf, checking buflen and returning ERANGE if it does not fit. Unlike ptsname it uses caller storage, making it reentrant and safe to use concurrently for different fds. Historically a GNU/BSD extension; included in recent POSIX-level libc interfaces (musl).",
+    "pitfalls": [
+      "Returns an error number, not -1; check result against 0 and convert with strerror(errno)",
+      "Buffer too small returns ERANGE; use at least 32-64 bytes or PATH_MAX",
+      "fildes must be a valid PTY master descriptor"
+    ],
+    "example": "int m = posix_openpt(O_RDWR | O_NOCTTY);\nchar path[64];\ngrantpt(m); unlockpt(m);\nint rc = ptsname_r(m, path, sizeof path);\nif (rc != 0) fprintf(stderr, \"ptsname_r: %s\\n\", strerror(rc));",
+    "see_also": [
+      "posix/ptsname",
+      "posix/posix_openpt",
+      "posix/grantpt",
+      "posix/unlockpt"
+    ],
+    "tags": [
+      "posix",
+      "file",
+      "io",
+      "out-param",
+      "bounds-checked",
+      "reentrant",
+      "thread-safe"
+    ],
+    "reviewed": true,
+    "notes_uncertain": [
+      "ptsname_r originated as a GNU/BSD extension; confirm the exact POSIX revision supported by your target libc."
+    ]
+  },
+  {
+    "id": "posix/strtof_l",
+    "since": "POSIX.1-2008",
+    "summary": "Parses a floating-point number from a string using an explicit locale.",
+    "params": [
+      {
+        "name": "nptr",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated string to parse (optional leading whitespace, then subject sequence)."
+      },
+      {
+        "name": "endptr",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Receives a pointer to the first unparsed character (may be nptr), or NULL to ignore."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object to use for decimal point and digit grouping/classification."
+      }
+    ],
+    "returns": {
+      "desc": "Parsed float value; 0.0 if no conversion could be performed; ±HUGE_VALF on overflow with ERANGE.",
+      "ownership": "none",
+      "on_error": "On overflow/underflow sets errno ERANGE; invalid input returns 0.0 with *endptr == nptr."
+    },
+    "errno": [
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "endptr"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Parses subject sequence like strtof (optional sign, decimal/hex float, inf/nan, exponent) using the LC_NUMERIC rules from locale rather than the global locale, and converts to float with correct rounding. Uses no global locale state so calls with stable locale_t objects are thread-safe. glibc/musl implement via internal locale-aware strtod; Windows UCRT offers _strtof_l.",
+    "pitfalls": [
+      "Use locale_t from newlocale/uselocale object; must be valid (not LC_GLOBAL_LOCALE unless intended)",
+      "Check endptr for no conversion and errno==ERANGE for overflow/underflow (also ERANGE on subnormal underflow)",
+      "Passing the same locale_t concurrently is safe because locale objects are read-only once created"
+    ],
+    "example": "locale_t loc = newlocale(LC_NUMERIC_MASK, \"C\", (locale_t)0);\nchar *end;\nfloat f = strtof_l(\"1,5\", &end, loc); /* 1.0 in C locale */\nfreelocale(loc);",
+    "see_also": [
+      "libc/strtof",
+      "libc/strtod",
+      "posix/newlocale",
+      "posix/strtod_l",
+      "posix/strtold_l"
+    ],
+    "tags": [
+      "posix",
+      "conversion",
+      "parsing",
+      "math",
+      "locale-dependent",
+      "thread-safe",
+      "reentrant",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/strtod_l",
+    "since": "POSIX.1-2008",
+    "summary": "Parses a double-precision floating-point number using an explicit locale.",
+    "params": [
+      {
+        "name": "nptr",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated input string."
+      },
+      {
+        "name": "endptr",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Receives pointer to first unparsed character, or NULL."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object supplying decimal point and numeric rules."
+      }
+    ],
+    "returns": {
+      "desc": "Converted double value, or 0.0 if no conversion; ±HUGE_VAL with errno ERANGE on overflow.",
+      "ownership": "none",
+      "on_error": "Sets errno=ERANGE on overflow/underflow; no conversion yields 0.0 and endptr==nptr."
+    },
+    "errno": [
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "endptr"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Implements locale-specific decimal/floating parsing (strtod rules: whitespace, sign, decimal point from locale, hex floats 0x..., inf/nan, exponent) against the supplied locale_t rather than the global locale, then converts to double with correct rounding. Avoids changing global locale and is reentrant across threads.",
+    "pitfalls": [
+      "The pointer endptr may point into nptr; don't rely on it being set to NULL on conversion failure unless passed",
+      "errno may be ERANGE for subnormal underflow as well as overflow",
+      "Locale's thousands separators are generally not accepted in strtod subject sequences"
+    ],
+    "example": "char *end = NULL;\nerrno = 0;\ndouble d = strtod_l(\"3.14xyz\", &end, loc);\nif (errno == ERANGE) { /* overflow */ }",
+    "see_also": [
+      "libc/strtod",
+      "libc/strtof",
+      "posix/strtof_l",
+      "posix/strtold_l",
+      "posix/newlocale"
+    ],
+    "tags": [
+      "posix",
+      "conversion",
+      "parsing",
+      "math",
+      "locale-dependent",
+      "thread-safe",
+      "reentrant",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/strtold_l",
+    "since": "POSIX.1-2008",
+    "summary": "Parses a long double floating-point number using an explicit locale.",
+    "params": [
+      {
+        "name": "nptr",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated input string."
+      },
+      {
+        "name": "endptr",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Receives pointer to first unparsed character, or NULL."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object controlling numeric syntax."
+      }
+    ],
+    "returns": {
+      "desc": "Converted long double value, or 0.0 if no conversion; ±HUGE_VALL and errno ERANGE on overflow.",
+      "ownership": "none",
+      "on_error": "Sets errno=ERANGE on overflow/underflow; invalid input leaves value 0 and endptr at nptr."
+    },
+    "errno": [
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "endptr"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Locale-aware long double parser following strtold grammar (decimal/hex floats, inf/nan, exponent, surrounded by locale-specific decimal point) using the given locale_t. Provides higher precision than strtod_l where long double is wider (x87 80-bit on x86, 128-bit on some platforms; same as double on MSVC/Windows x64).",
+    "pitfalls": [
+      "long double precision/layout varies by platform (80-bit on Linux x86, 64-bit on Windows ARM/x64 MSVC)",
+      "Check errno==ERANGE and endptr",
+      "Don't mix locale_t lifecycle: locale must remain valid for the call"
+    ],
+    "example": "char *end = NULL;\nlong double v = strtold_l(\"1.25e3\", &end, loc);",
+    "see_also": [
+      "libc/strtold",
+      "posix/strtod_l",
+      "posix/strtof_l",
+      "posix/newlocale"
+    ],
+    "tags": [
+      "posix",
+      "conversion",
+      "parsing",
+      "math",
+      "locale-dependent",
+      "thread-safe",
+      "reentrant",
+      "errno"
+    ],
+    "reviewed": true
   }
 ]

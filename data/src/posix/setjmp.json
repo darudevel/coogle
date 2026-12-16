@@ -1,0 +1,290 @@
+[
+  {
+    "reviewed": true,
+    "id": "posix/sigsetjmp",
+    "since": "POSIX.1-2001",
+    "summary": "Saves the calling thread's execution context for a later siglongjmp, optionally including the signal mask.",
+    "params": [
+      {
+        "name": "env",
+        "dir": "out",
+        "nullable": false,
+        "desc": "sigjmp_buf (jmp_buf) object receiving the saved execution context; must be initialized by sigsetjmp before being passed to siglongjmp."
+      },
+      {
+        "name": "savemask",
+        "dir": "in",
+        "nullable": false,
+        "desc": "If non-zero, also saves the calling thread's current signal mask in env so siglongjmp can restore it; if zero, whether the signal mask is saved is unspecified."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 when called directly; returns a non-zero value (the val passed to siglongjmp, or 1 if val was 0) when control arrives back via siglongjmp.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "env"
+      ],
+      "hidden_state": "saved stack pointer, registers and (when savemask is non-zero) signal mask stored in env",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": []
+    },
+    "implementation": "Equivalent to setjmp, except that when savemask is non-zero it also records the calling thread's signal mask in env. On glibc sigsetjmp is a macro expanding to __sigsetjmp(env, savemask), which saves the stack pointer, instruction pointer, callee-saved registers and, if requested, the signal mask with pointer mangling; musl implements it via a macro/function pair using architecture-specific register save code. siglongjmp reverses the save and, when savemask was non-zero, atomically restores the signal mask.",
+    "pitfalls": [
+      "Non-local jumps skip normal cleanup (fclose, free, unlocked mutexes, C++ destructors)",
+      "Automatic variables modified after the setjmp call and read after the jump are indeterminate unless declared volatile",
+      "The jump buffer is valid only while the function that saved it is still active, and only on the same thread",
+      "Do not modify the jump buffer contents manually or copy jump buffers between threads",
+      "setjmp/sigsetjmp macro usage is restricted by C to a few contexts (whole expression, if/while/switch condition, operand of comparison, standalone expression)",
+      "Use sigsetjmp/siglongjmp (not setjmp/longjmp) when leaving a signal handler or otherwise relying on the signal mask being restored",
+      "sigsetjmp is usually a macro; avoid taking its address and respect the C setjmp context restrictions",
+      "If savemask is zero, do not rely on the signal mask being either saved or restored"
+    ],
+    "example": "sigjmp_buf env;\nif (sigsetjmp(env, 1) == 0) {\n    /* try something that may siglongjmp */\n    siglongjmp(env, 1);\n}\n/* resumed here; the saved signal mask is restored */",
+    "see_also": [
+      "posix/siglongjmp",
+      "libc/setjmp",
+      "libc/longjmp",
+      "posix/_setjmp",
+      "posix/_longjmp",
+      "posix/sigprocmask"
+    ],
+    "tags": [
+      "posix",
+      "signal",
+      "memory",
+      "async-signal-safe",
+      "dangerous"
+    ]
+  },
+  {
+    "reviewed": true,
+    "id": "posix/siglongjmp",
+    "since": "POSIX.1-2001",
+    "summary": "Restores a context saved by sigsetjmp, optionally restoring the saved signal mask.",
+    "params": [
+      {
+        "name": "env",
+        "dir": "in",
+        "nullable": false,
+        "desc": "sigjmp_buf previously initialized by sigsetjmp in an active function invocation on the same thread."
+      },
+      {
+        "name": "val",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Value for the matching sigsetjmp to return; if 0 is passed, sigsetjmp returns 1 instead so it never returns 0 from this path."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return to its caller; execution continues as if the corresponding sigsetjmp call had just returned val (or 1 if val is 0).",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "restores the saved stack pointer, registers and (if sigsetjmp was called with a non-zero savemask) the saved signal mask",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": []
+    },
+    "implementation": "Equivalent to longjmp, except that if env was initialized by sigsetjmp with a non-zero savemask argument, it restores the signal mask saved in env (using an atomic signal-mask restore where required) in addition to the stack pointer and registers. Control resumes at the matching sigsetjmp call with return value val (forced to 1 if val is 0). glibc implements it as __libc_siglongjmp with pointer demangling and mask restoration; musl uses an architecture-specific longjmp with mask restore.",
+    "pitfalls": [
+      "Non-local jumps skip normal cleanup (fclose, free, unlocked mutexes, C++ destructors)",
+      "Automatic variables modified after the setjmp call and read after the jump are indeterminate unless declared volatile",
+      "The jump buffer is valid only while the function that saved it is still active, and only on the same thread",
+      "Do not modify the jump buffer contents manually or copy jump buffers between threads",
+      "setjmp/sigsetjmp macro usage is restricted by C to a few contexts (whole expression, if/while/switch condition, operand of comparison, standalone expression)",
+      "Undefined behavior if env was not initialized by an active sigsetjmp call in the same thread (including across threads or after the saving function returned)",
+      "Signal masks are restored only if the corresponding sigsetjmp was called with a non-zero savemask",
+      "Pass a non-zero val if you want to distinguish the jump path from the initial sigsetjmp return",
+      "Using it to leave a signal handler is the intended use, but other async-signal-safe restrictions still apply to the code that runs on the jumped-to path"
+    ],
+    "example": "sigjmp_buf env;\nif (sigsetjmp(env, 1) == 0) {\n    siglongjmp(env, 42);\n} else {\n    puts(\"jumped back with signal mask restored\");\n}",
+    "see_also": [
+      "posix/sigsetjmp",
+      "libc/longjmp",
+      "libc/setjmp",
+      "posix/_longjmp",
+      "posix/_setjmp",
+      "posix/pthread_sigmask"
+    ],
+    "tags": [
+      "posix",
+      "signal",
+      "memory",
+      "async-signal-safe",
+      "dangerous"
+    ]
+  },
+  {
+    "reviewed": true,
+    "id": "posix/_setjmp",
+    "since": "POSIX.1-2001",
+    "summary": "Saves execution context like setjmp, without manipulating the signal mask.",
+    "params": [
+      {
+        "name": "env",
+        "dir": "out",
+        "nullable": false,
+        "desc": "jmp_buf object receiving the saved stack/register context."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 when called directly; returns the non-zero value passed to _longjmp (or 1 if 0 was passed) when control returns via _longjmp.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "env"
+      ],
+      "hidden_state": "saved stack pointer and registers (no signal mask stored or restored)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": null,
+      "bounds_checked": false,
+      "deprecated": true,
+      "dangerous": true,
+      "alternatives": [
+        "posix/sigsetjmp"
+      ]
+    },
+    "implementation": "Equivalent to setjmp/longjmp with the restriction that _setjmp/_longjmp never save or restore the signal mask (historically used on BSD systems where setjmp did save the mask). glibc implements _setjmp as __sigsetjmp(env, 0); musl provides it as an alias for setjmp with no mask handling. POSIX marks _setjmp/_longjmp [OB XSI] obsolescent since Issue 7 (POSIX.1-2008) and they may be removed in future revisions; new code should use sigsetjmp/siglongjmp.",
+    "pitfalls": [
+      "Non-local jumps skip normal cleanup (fclose, free, unlocked mutexes, C++ destructors)",
+      "Automatic variables modified after the setjmp call and read after the jump are indeterminate unless declared volatile",
+      "The jump buffer is valid only while the function that saved it is still active, and only on the same thread",
+      "Do not modify the jump buffer contents manually or copy jump buffers between threads",
+      "setjmp/sigsetjmp macro usage is restricted by C to a few contexts (whole expression, if/while/switch condition, operand of comparison, standalone expression)",
+      "Never restores the signal mask; use sigsetjmp/siglongjmp when signal masks matter",
+      "Obsolescent XSI interface (marked obsolescent in POSIX.1-2008 and may be removed); provided by glibc and musl for compatibility",
+      "Must be paired with _longjmp, not longjmp/siglongjmp"
+    ],
+    "example": "jmp_buf env;\nif (_setjmp(env) == 0) {\n    _longjmp(env, 1);\n}\n/* resumed here without touching the signal mask */",
+    "see_also": [
+      "posix/_longjmp",
+      "posix/sigsetjmp",
+      "posix/siglongjmp",
+      "libc/setjmp",
+      "libc/longjmp"
+    ],
+    "tags": [
+      "posix",
+      "signal",
+      "memory",
+      "dangerous",
+      "deprecated"
+    ],
+    "notes_uncertain": [
+      "_setjmp/_longjmp are marked obsolescent in POSIX.1-2008 (Issue 7) and may be removed; glibc and musl still provide them. POSIX does not list them as async-signal-safe, so async_signal_safe is left null."
+    ]
+  },
+  {
+    "reviewed": true,
+    "id": "posix/_longjmp",
+    "since": "POSIX.1-2001",
+    "summary": "Restores a context saved by _setjmp without touching the signal mask.",
+    "params": [
+      {
+        "name": "env",
+        "dir": "in",
+        "nullable": false,
+        "desc": "jmp_buf previously initialized by _setjmp in an active function invocation on the same thread."
+      },
+      {
+        "name": "val",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Value for _setjmp to return; if 0 is passed, _setjmp returns 1 instead."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return to its caller; execution resumes at the matching _setjmp with return value val (or 1 if val is 0).",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "restores the saved stack pointer and registers without modifying the signal mask",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": null,
+      "bounds_checked": false,
+      "deprecated": true,
+      "dangerous": true,
+      "alternatives": [
+        "posix/siglongjmp"
+      ]
+    },
+    "implementation": "Equivalent to longjmp with the restriction that it does not manipulate the signal mask: it restores the stack pointer and callee-saved registers saved by _setjmp and resumes there with return value val (forced to 1 if val == 0). glibc and musl route it to the same longjmp machinery with mask restoration disabled. POSIX marks _setjmp/_longjmp [OB XSI] obsolescent since Issue 7 (POSIX.1-2008); new code should use sigsetjmp/siglongjmp.",
+    "pitfalls": [
+      "Non-local jumps skip normal cleanup (fclose, free, unlocked mutexes, C++ destructors)",
+      "Automatic variables modified after the setjmp call and read after the jump are indeterminate unless declared volatile",
+      "The jump buffer is valid only while the function that saved it is still active, and only on the same thread",
+      "Do not modify the jump buffer contents manually or copy jump buffers between threads",
+      "setjmp/sigsetjmp macro usage is restricted by C to a few contexts (whole expression, if/while/switch condition, operand of comparison, standalone expression)",
+      "Undefined behavior if env was not initialized by an active _setjmp call in the same thread",
+      "Leaves the signal mask unchanged; use siglongjmp if the mask must be restored",
+      "Obsolescent XSI interface (marked obsolescent in POSIX.1-2008 and may be removed); provided by glibc and musl for compatibility",
+      "Must be paired with _setjmp, not setjmp/sigsetjmp"
+    ],
+    "example": "jmp_buf env;\nif (_setjmp(env) == 0) {\n    _longjmp(env, 7);\n} else {\n    puts(\"back without signal-mask changes\");\n}",
+    "see_also": [
+      "posix/_setjmp",
+      "posix/siglongjmp",
+      "posix/sigsetjmp",
+      "libc/longjmp",
+      "libc/setjmp"
+    ],
+    "tags": [
+      "posix",
+      "signal",
+      "memory",
+      "dangerous",
+      "deprecated"
+    ],
+    "notes_uncertain": [
+      "_setjmp/_longjmp are marked obsolescent in POSIX.1-2008 (Issue 7) and may be removed; glibc and musl still provide them. POSIX does not list them as async-signal-safe, so async_signal_safe is left null."
+    ]
+  }
+]

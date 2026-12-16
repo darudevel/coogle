@@ -1,0 +1,330 @@
+[
+  {
+    "id": "posix/closelog",
+    "since": "POSIX.1-2001",
+    "summary": "Closes the connection to the system logger opened by openlog/syslog.",
+    "params": [],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": "global syslog connection, ident string and log mask state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/openlog",
+        "posix/syslog",
+        "posix/setlogmask"
+      ]
+    },
+    "implementation": "Closes the socket/file descriptor used to send messages to syslogd and releases internal connection state. Subsequent syslog calls reopen the connection as needed. The process-global ident set by openlog and the priority mask set by setlogmask remain/are managed by the library; openlog can be called again to change them. On systems without syslog (Windows) POSIX layers may no-op or write to event log.",
+    "pitfalls": [
+      "Process-global state; not thread-safe with respect to concurrent openlog/closelog changes",
+      "When syslog() is also being called by other threads, closing underneath them is a race",
+      "Messages are sent synchronously as datagrams/stream writes; closelog does not flush a queue",
+      "Calling closelog does not free a user-provided openlog ident string"
+    ],
+    "example": "openlog(\"myapp\", LOG_PID, LOG_USER);\nsyslog(LOG_INFO, \"hello\");\ncloselog();",
+    "see_also": [
+      "posix/openlog",
+      "posix/syslog",
+      "posix/vsyslog",
+      "posix/setlogmask"
+    ],
+    "tags": [
+      "posix",
+      "console",
+      "frees",
+      "hidden-state",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "reviewed": true,
+    "id": "posix/openlog",
+    "since": "POSIX.1-2001",
+    "summary": "Sets process-global options and the identifying tag used by subsequent syslog calls.",
+    "params": [
+      {
+        "name": "ident",
+        "dir": "in",
+        "nullable": true,
+        "desc": "NUL-terminated tag string prepended to every message. Passing NULL leaves the previous tag unchanged in glibc and musl (non-portable). Keep the string valid while it is in use: implementations may retain the pointer rather than copying it."
+      },
+      {
+        "name": "logopt",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Bitwise OR of option flags: LOG_PID (log the PID with each message), LOG_CONS (also write to the console if the log cannot be reached), LOG_NDELAY (open the connection immediately), LOG_ODELAY (delay open until the first syslog call, default) and LOG_NOWAIT."
+      },
+      {
+        "name": "facility",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Default facility for messages that do not encode one, such as LOG_USER (the initial default), LOG_DAEMON, LOG_AUTH, LOG_SYSLOG or LOG_LOCAL0..LOG_LOCAL7."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process-global syslog settings (ident tag, log options, default facility) and the lazily opened log connection",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Sets process attributes that affect subsequent syslog/vsyslog calls: the ident tag prepended to messages, the option bitmask and the default facility (initial default LOG_USER). Calling openlog is optional; syslog works with defaults. If LOG_NDELAY is set, openlog opens the connection to the logging facility immediately (which may consume a file descriptor); otherwise the connection is opened lazily by the first syslog call. closelog closes any file descriptor opened by openlog or syslog. glibc stores the ident pointer and synchronizes connection setup internally; musl stores the pointer as well.",
+    "pitfalls": [
+      "Process-global state: calling openlog concurrently with syslog from other threads or processes races (glibc marks openlog MT-Unsafe race:syslog ident)",
+      "ident may be stored by pointer, not copied: pass a string literal or keep the buffer alive until closelog or another openlog call",
+      "LOG_NDELAY opens the log socket immediately and consumes a file descriptor; pair it with closelog",
+      "openlog does not filter messages; use setlogmask for that",
+      "LOG_CONS, LOG_NOWAIT and LOG_ODELAY behavior varies by implementation and platform"
+    ],
+    "example": "openlog(\"myapp\", LOG_PID | LOG_NDELAY, LOG_USER);\nsyslog(LOG_INFO, \"started by pid %d\", (int)getpid());\ncloselog();",
+    "see_also": [
+      "posix/syslog",
+      "posix/vsyslog",
+      "posix/setlogmask",
+      "posix/closelog"
+    ],
+    "tags": [
+      "posix",
+      "console",
+      "hidden-state",
+      "not-thread-safe"
+    ]
+  },
+  {
+    "reviewed": true,
+    "id": "posix/setlogmask",
+    "since": "POSIX.1-2001",
+    "summary": "Sets the process-wide log priority mask and returns the previous mask.",
+    "params": [
+      {
+        "name": "maskpri",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New priority mask, typically built with LOG_MASK(pri) or LOG_UPTO(pri); 0 leaves the current mask unchanged (query only)."
+      }
+    ],
+    "returns": {
+      "desc": "The previous log priority mask.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process-global log priority mask consulted by syslog() and vsyslog()",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Reads the current process log mask, stores maskpri as the new mask when maskpri is non-zero, and returns the old mask. The default mask allows all priorities. Subsequent syslog/vsyslog calls whose message priority (severity level) is not set in the mask are rejected. LOG_MASK(pri) builds a mask with one priority bit and LOG_UPTO(pri) includes priorities up to pri. Calling openlog first is not required.",
+    "pitfalls": [
+      "Process-global setting: changing it concurrently with logging in other threads races (glibc marks setlogmask MT-Unsafe race:syslog)",
+      "maskpri == 0 does not clear the mask; it only returns the current mask",
+      "The mask applies to severity priorities; a message priority encodes severity and optional facility, and filtering only tests the severity bit",
+      "Not async-signal-safe; do not call from a signal handler",
+      "Mask values are implementation macros; include <syslog.h> and use LOG_MASK/LOG_UPTO rather than hard-coded bits"
+    ],
+    "example": "int old = setlogmask(LOG_UPTO(LOG_WARNING));\n/* only LOG_EMERG..LOG_WARNING are logged now */\nsyslog(LOG_DEBUG, \"this debug line is dropped\");\nsetlogmask(old);",
+    "see_also": [
+      "posix/syslog",
+      "posix/vsyslog",
+      "posix/openlog",
+      "posix/closelog"
+    ],
+    "tags": [
+      "posix",
+      "console",
+      "hidden-state",
+      "not-thread-safe"
+    ]
+  },
+  {
+    "reviewed": true,
+    "id": "posix/syslog",
+    "since": "POSIX.1-2001",
+    "summary": "Sends a formatted message to the system logging facility.",
+    "params": [
+      {
+        "name": "priority",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Bitwise OR of a severity level (LOG_EMERG, LOG_ALERT, LOG_CRIT, LOG_ERR, LOG_WARNING, LOG_NOTICE, LOG_INFO or LOG_DEBUG) and optionally a facility (LOG_USER, LOG_DAEMON, LOG_AUTH, LOG_LOCAL0..LOG_LOCAL7); without facility bits the default facility from openlog is used."
+      },
+      {
+        "name": "message",
+        "dir": "in",
+        "nullable": false,
+        "desc": "printf-style format string whose expansion (with the variable arguments) forms the message body; the %m conversion expands to strerror(errno) as of entry to syslog()."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process-global syslog ident, options, default facility, log mask and lazily opened log connection (shared with openlog/closelog/setlogmask)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Formats the message body from message and the variadic arguments using printf-style conversions plus the special %m conversion (strerror of errno at entry), prepends a header containing a timestamp and the tag string set by openlog (and the PID when LOG_PID was requested), applies the log mask from setlogmask, and sends the record to an implementation-defined logging facility (local socket such as /dev/log, system logger, console or remote host). The connection is opened lazily unless openlog used LOG_NDELAY; openlog is not required. glibc holds an internal lock around connection state, making concurrent syslog calls thread-safe; message truncation and trailer newline are implementation-defined.",
+    "pitfalls": [
+      "Never pass an untrusted string as message: it is a printf format string (format-string vulnerability)",
+      "%m uses errno as it was on entry to syslog; other conversions do not preserve errno",
+      "Not async-signal-safe (uses locking, allocation and formatting); do not call from signal handlers",
+      "syslog shares global state with openlog/closelog/setlogmask, which are not thread-safe when changed concurrently",
+      "POSIX does not report delivery failures: messages can be silently dropped if the logger is unavailable and LOG_CONS is not set",
+      "Log records may be truncated to implementation-defined length limits; build long messages carefully",
+      "Calls with a priority masked out by setlogmask are silently discarded"
+    ],
+    "example": "#include <syslog.h>\nopenlog(\"myapp\", LOG_PID, LOG_USER);\nsyslog(LOG_ERR | LOG_USER, \"failed to open %s: %m\", path);\ncloselog();",
+    "see_also": [
+      "posix/openlog",
+      "posix/vsyslog",
+      "posix/setlogmask",
+      "posix/closelog"
+    ],
+    "tags": [
+      "posix",
+      "console",
+      "io",
+      "formatting",
+      "hidden-state",
+      "thread-safe",
+      "vuln-prone"
+    ]
+  },
+  {
+    "reviewed": true,
+    "id": "posix/vsyslog",
+    "since": "unknown",
+    "summary": "Sends a formatted message to the system logging facility using a va_list argument list.",
+    "params": [
+      {
+        "name": "priority",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Bitwise OR of a severity level (LOG_EMERG..LOG_DEBUG) and optionally a facility; without facility bits the default facility set by openlog is used."
+      },
+      {
+        "name": "message",
+        "dir": "in",
+        "nullable": false,
+        "desc": "printf-style format string expanded with the arguments in ap; %m expands to strerror(errno) at entry."
+      },
+      {
+        "name": "ap",
+        "dir": "in",
+        "nullable": false,
+        "desc": "va_list argument list previously initialized with va_start (or copied with va_copy) for the arguments matching message."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process-global syslog ident, options, default facility, log mask and lazily opened log connection (shared with openlog/closelog/setlogmask)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Equivalent to syslog(priority, message, ...) but receives the variable arguments through a va_list, so wrappers can forward variadic arguments after their own va_start. It formats message (including %m and printf conversions) and sends the record through the same process-global syslog backend/ident/mask/connection as syslog. Provided by glibc, musl and BSD libcs; not specified by POSIX.1-2001 through POSIX.1-2024, so since is unknown.",
+    "pitfalls": [
+      "Consumes the va_list; use va_copy if the caller needs to reuse the arguments after the call",
+      "Format-string vulnerability if message comes from untrusted input",
+      "Not async-signal-safe",
+      "Not standardized by POSIX: availability and exact %m/trailer behavior vary across libraries",
+      "Shares non-thread-safe global state with openlog/closelog/setlogmask"
+    ],
+    "example": "void log_value(int prio, const char *fmt, ...) {\n    va_list ap;\n    va_start(ap, fmt);\n    vsyslog(prio, fmt, ap);\n    va_end(ap);\n}",
+    "see_also": [
+      "posix/syslog",
+      "posix/openlog",
+      "posix/setlogmask",
+      "posix/closelog"
+    ],
+    "tags": [
+      "posix",
+      "console",
+      "io",
+      "formatting",
+      "hidden-state",
+      "thread-safe",
+      "vuln-prone"
+    ],
+    "notes_uncertain": [
+      "vsyslog is provided by glibc, musl and BSD systems but is not specified in POSIX.1-2001 through POSIX.1-2024; since is left as unknown."
+    ]
+  }
+]

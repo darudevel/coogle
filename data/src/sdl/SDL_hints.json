@@ -1,0 +1,434 @@
+[
+  {
+    "id": "sdl/SDL_AddHintCallback",
+    "since": "SDL3",
+    "summary": "Add a function to watch a particular hint.",
+    "params": [
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the hint to watch."
+      },
+      {
+        "name": "callback",
+        "dir": "in",
+        "nullable": null,
+        "desc": "An SDL_HintCallback function that will be called when the hint value changes."
+      },
+      {
+        "name": "userdata",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer to pass to the callback function."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Add a function to watch a particular hint. The callback function is called _during_ this function, to provide it an initial value, and again each time the hint's value changes.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_RemoveHintCallback"
+    ],
+    "tags": [
+      "sdl",
+      "platform",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_GetHint",
+    "since": "SDL3",
+    "summary": "Get the value of a hint.",
+    "params": [
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the hint to query."
+      }
+    ],
+    "returns": {
+      "desc": "the string value of a hint or NULL if the hint isn't set.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the value of a hint.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_SetHint",
+      "sdl/SDL_SetHintWithPriority"
+    ],
+    "tags": [
+      "sdl",
+      "platform",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_GetHintBoolean",
+    "since": "SDL3",
+    "summary": "Get the boolean value of a hint variable.",
+    "params": [
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the name of the hint to get the boolean value from."
+      },
+      {
+        "name": "default_value",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the value to return if the hint does not exist."
+      }
+    ],
+    "returns": {
+      "desc": "the boolean value of a hint or the provided default value if the hint does not exist.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the boolean value of a hint variable.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetHint",
+      "sdl/SDL_SetHint"
+    ],
+    "tags": [
+      "sdl",
+      "platform",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_RemoveHintCallback",
+    "since": "SDL3",
+    "summary": "Remove a function watching a particular hint.",
+    "params": [
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the hint being watched."
+      },
+      {
+        "name": "callback",
+        "dir": "in",
+        "nullable": null,
+        "desc": "an SDL_HintCallback function that will be called when the hint value changes."
+      },
+      {
+        "name": "userdata",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer being passed to the callback function."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Remove a function watching a particular hint.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_AddHintCallback"
+    ],
+    "tags": [
+      "sdl",
+      "platform",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_ResetHint",
+    "since": "SDL3",
+    "summary": "Reset a hint to the default value.",
+    "params": [
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the hint to set."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Reset a hint to the default value. This will reset a hint to the value of the environment variable, or NULL if the environment isn't set. Callbacks will be called normally with this change.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_SetHint",
+      "sdl/SDL_ResetHints"
+    ],
+    "tags": [
+      "sdl",
+      "platform",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_ResetHints",
+    "since": "SDL3",
+    "summary": "Reset all hints to the default values.",
+    "params": [],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Reset all hints to the default values. This will reset all hints to the value of the associated environment variable, or NULL if the environment isn't set. Callbacks will be called normally with this change.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_ResetHint"
+    ],
+    "tags": [
+      "sdl",
+      "platform",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_SetHint",
+    "since": "SDL3",
+    "summary": "Set a hint with normal priority.",
+    "params": [
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the hint to set."
+      },
+      {
+        "name": "value",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the value of the hint variable."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set a hint with normal priority. Hints will not be set if there is an existing override hint or environment variable that takes precedence. You can use SDL_SetHintWithPriority() to set the hint with override priority instead.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetHint",
+      "sdl/SDL_ResetHint",
+      "sdl/SDL_SetHintWithPriority"
+    ],
+    "tags": [
+      "sdl",
+      "platform",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_SetHintWithPriority",
+    "since": "SDL3",
+    "summary": "Set a hint with a specific priority.",
+    "params": [
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the hint to set."
+      },
+      {
+        "name": "value",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the value of the hint variable."
+      },
+      {
+        "name": "priority",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_HintPriority level for the hint."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set a hint with a specific priority. The priority controls the behavior when setting a hint that already has a value. Hints will replace existing hints of their priority and lower. Environment variables are considered to have override priority.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetHint",
+      "sdl/SDL_ResetHint",
+      "sdl/SDL_SetHint"
+    ],
+    "tags": [
+      "sdl",
+      "platform",
+      "thread-safe"
+    ],
+    "reviewed": false
+  }
+]

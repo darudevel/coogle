@@ -1,0 +1,556 @@
+[
+  {
+    "id": "posix/aio_read",
+    "since": "POSIX.1-2001",
+    "summary": "Initiates an asynchronous read operation on a file descriptor.",
+    "params": [
+      {
+        "name": "aiocb",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to an aiocb describing the operation: aio_fildes, aio_offset, aio_buf, aio_nbytes, aio_reqprio, aio_sigevent; libc writes internal state into it."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 if the operation was queued successfully; -1 on error with errno set (errors during the actual I/O are later reported by aio_error/aio_return).",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EAGAIN (resource/queue limit), EBADF, EINVAL (bad priority/fields), EOVERFLOW (offset/file too large), ENOSYS (AIO unsupported)."
+    },
+    "errno": [
+      "EAGAIN",
+      "EBADF",
+      "EINVAL",
+      "EOVERFLOW",
+      "ENOSYS"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "aiocb"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "POSIX AIO implementation (glibc worker threads/kernel io_submit; musl AIO helper threads). The libc queues the aiocb, validates aio_fildes/priority, and starts an asynchronous read at aio_offset into aio_buf/aio_nbytes; completion status is recorded in the aiocb and notification is delivered via the configured sigevent.",
+    "pitfalls": [
+      "The aiocb and its buffer must remain valid and unmodified until the operation completes (aio_error returns != EINPROGRESS)",
+      "Returns 0 means accepted, not completed; check aio_error and then aio_return",
+      "Only one outstanding operation per aiocb; reuse after completion+return",
+      "POSIX AIO in glibc is thread-based and may not provide true kernel async performance; musl/other systems may return ENOSYS or implement differently",
+      "Not async-signal-safe"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/aio_error",
+      "posix/aio_return",
+      "posix/aio_write",
+      "posix/aio_suspend"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "input",
+      "file",
+      "platform"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/aio_write",
+    "since": "POSIX.1-2001",
+    "summary": "Initiates an asynchronous write operation on a file descriptor.",
+    "params": [
+      {
+        "name": "aiocb",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to an aiocb containing aio_fildes, aio_offset, aio_buf, aio_nbytes, priority and sigevent; libc writes internal state."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 if the request was queued; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EAGAIN, EBADF, EINVAL, EOVERFLOW, ENOSYS."
+    },
+    "errno": [
+      "EAGAIN",
+      "EBADF",
+      "EINVAL",
+      "EOVERFLOW",
+      "ENOSYS"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "aiocb"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Queues an asynchronous write at aio_offset from aio_buf of aio_nbytes bytes on aio_fildes via the libc AIO engine/worker threads/kernel AIO; result and errors are recorded for aio_error/aio_return. O_APPEND behavior and offset semantics follow write(2) (on Linux pwrite/AIO with O_APPEND has quirks).",
+    "pitfalls": [
+      "aiocb and its source buffer must stay valid and unmodified until completion",
+      "0 return means queued, not written; poll aio_error/aio_return",
+      "Concurrent writes to same file region need synchronization",
+      "Implementations differ in completion notification and cancellation support",
+      "Not async-signal-safe"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/aio_error",
+      "posix/aio_return",
+      "posix/aio_read",
+      "posix/aio_fsync"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "output",
+      "file",
+      "platform"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/aio_error",
+    "since": "POSIX.1-2001",
+    "summary": "Retrieves the error status of an asynchronous I/O operation.",
+    "params": [
+      {
+        "name": "aiocb",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to the aiocb whose operation status is queried."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 if the operation completed successfully, EINPROGRESS if still pending, or the error number (e.g. EBADF, EIO) if it failed; returns -1 on invalid aiocb with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno EINVAL if aiocb is invalid; operation errors are returned as positive errno values, not -1/errno."
+    },
+    "errno": [
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": null,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Reads the internal error/status field stored in the aiocb (musl: aiocb->__err; glibc: __error_code/status in the aiocb + AIO request list) which is updated by the worker thread/kernel when the operation finishes; does not block. Returns EINPROGRESS while pending.",
+    "pitfalls": [
+      "Does not block; returns EINPROGRESS until completion (pair with aio_suspend or notifications)",
+      "Negative errors: -1 indicates invalid argument, while actual I/O errors are returned as positive error numbers",
+      "Do not call aio_return until aio_error() != EINPROGRESS"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/aio_return",
+      "posix/aio_read",
+      "posix/aio_write",
+      "posix/aio_suspend"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "error-handling",
+      "file"
+    ],
+    "reviewed": true,
+    "notes_uncertain": [
+      "POSIX async-signal-safety for aio_error varies across implementations; glibc/musl wrappers may read the aiocb directly or touch internal locks, so it is left null."
+    ]
+  },
+  {
+    "id": "posix/aio_return",
+    "since": "POSIX.1-2001",
+    "summary": "Retrieves the return status (bytes transferred or error) of a completed asynchronous I/O operation.",
+    "params": [
+      {
+        "name": "aiocb",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to an aiocb whose operation has completed (aio_error not EINPROGRESS)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the return value the corresponding read/write call would have returned (bytes transferred, or -1 if the operation failed); the error code is available via aio_error.",
+      "ownership": "none",
+      "on_error": "Calling before completion is undefined; operation errors are reported by aio_error(), while this function returns the byte count or -1 result."
+    },
+    "errno": [
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "aiocb"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": null,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Retrieves the stored result of the completed AIO operation from the aiocb/its request record (musl `aiocb->__ret`; glibc reads return value and releases the AIO request resources) and marks the aiocb no longer active; the aiocb can be reused only after both aio_error and aio_return have been called.",
+    "pitfalls": [
+      "Must call exactly once per completed operation before reusing the aiocb",
+      "Do not call while aio_error returns EINPROGRESS",
+      "Operation failure returns -1 as the result; inspect aio_error for errno value",
+      "For aio_fsync, return value is 0/-1 with aio_error set accordingly",
+      "Leaking aio_return state may leak AIO internal resources in glibc"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/aio_error",
+      "posix/aio_read",
+      "posix/aio_write",
+      "posix/aio_fsync"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "file"
+    ],
+    "reviewed": true,
+    "notes_uncertain": [
+      "Async-signal-safety is implementation-dependent; aiocb state may be released/locked internally."
+    ]
+  },
+  {
+    "id": "posix/aio_cancel",
+    "since": "POSIX.1-2001",
+    "summary": "Attempts to cancel one or all pending asynchronous I/O requests on a file descriptor.",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "File descriptor whose pending AIO operations are considered."
+      },
+      {
+        "name": "aiocb",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional pointer to a specific aiocb to cancel, or NULL to attempt cancellation of all pending requests for fd."
+      }
+    ],
+    "returns": {
+      "desc": "Returns AIO_CANCELED (all requested operations canceled), AIO_NOTCANCELED (at least one could not be canceled), AIO_ALLDONE (no operations were outstanding), or -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF or EINVAL."
+    },
+    "errno": [
+      "EBADF",
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "aiocb"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Asks the libc AIO engine/kernel to cancel the matching requests. glibc/musl implementations inspect their request queue and mark pending worker requests canceled if they have not started; already executing I/O generally cannot be canceled (AIO_NOTCANCELED). Completed operations are reported via AIO_ALLDONE; aiocb status/result still must be collected with aio_error/aio_return.",
+    "pitfalls": [
+      "Cancellation is advisory; AIO_NOTCANCELED means the I/O may still complete and its aiocb/buffer must remain valid",
+      "If aiocb is NULL, all outstanding requests on fd are targeted",
+      "Even canceled requests usually require aio_error/aio_return to release state",
+      "Kernel AIO/cancel semantics differ; musl/glibc may not support true cancellation"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/aio_error",
+      "posix/aio_suspend",
+      "posix/aio_read",
+      "posix/aio_write"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "file",
+      "platform"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/aio_suspend",
+    "since": "POSIX.1-2001",
+    "summary": "Suspends the calling thread until at least one of a list of asynchronous I/O operations completes or a timeout/signal occurs.",
+    "params": [
+      {
+        "name": "list",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Array of pointers to aiocb structures to wait on; NULL entries are ignored."
+      },
+      {
+        "name": "nent",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of pointers in list; must be positive and list must be valid (0 entries may return EINVAL)."
+      },
+      {
+        "name": "timeout",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional struct timespec specifying maximum wait; NULL waits indefinitely until an operation completes or a signal arrives."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 if at least one operation in list completed; -1 on error with errno set (EAGAIN if timeout expired, EINTR if interrupted by a signal).",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EAGAIN (timeout elapsed without any listed operation completing), EINTR (signal), EINVAL (invalid nent/list/aiocb values)."
+    },
+    "errno": [
+      "EAGAIN",
+      "EINTR",
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Checks the list for any aiocb already completed; if none and timeout not zero, blocks (via pthread_cond_timedwait/futex/kernel AIO wait in libc implementation) until one completes, the timeout elapses, or a signal interrupts. It does not modify the aiocbs or consume their results.",
+    "pitfalls": [
+      "EAGAIN means timeout (not resource exhaustion here); check errno and retry if desired",
+      "A signal interrupts with EINTR; handle/restart",
+      "Does not report which operation completed; scan list with aio_error",
+      "NULL entries in list are ignored; after return must still call aio_error/aio_return",
+      "timeout NULL with no completion can block forever"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/aio_error",
+      "posix/aio_return",
+      "posix/aio_cancel",
+      "posix/aio_read"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "time",
+      "blocking",
+      "platform"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/aio_fsync",
+    "since": "POSIX.1-2001",
+    "summary": "Queues an asynchronous fsync or fdatasync of the file associated with an aiocb.",
+    "params": [
+      {
+        "name": "op",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Operation: O_DSYNC (fdatasync-like) or O_SYNC (fsync-like full data+metadata); any other value is invalid."
+      },
+      {
+        "name": "aiocb",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to an aiocb whose aio_fildes identifies the file; libc updates its internal state and uses its sigevent for completion notification."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 if the sync request was queued; -1 on error with errno set (actual sync errors reported through aio_error/aio_return).",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF, EINVAL (bad op), EAGAIN, ENOSYS."
+    },
+    "errno": [
+      "EBADF",
+      "EINVAL",
+      "EAGAIN",
+      "ENOSYS"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "aiocb"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Queues an asynchronous sync for aio_fildes: glibc/musl AIO engines call fsync/fdatasync in a worker thread or submit via kernel AIO; completion sets aio_error/aio_return (0 or -1/EIO etc.) and triggers sigevent. op O_DSYNC maps to fdatasync semantics (data+metadata needed to retrieve data), O_SYNC to fsync (all data+metadata).",
+    "pitfalls": [
+      "op values other than O_DSYNC/O_SYNC return EINVAL",
+      "aiocb aio_fildes must be open; other fields unused",
+      "Guarantees durability only as far as fsync/fdatasync does (device caches may still need barriers/flush)",
+      "Check aio_error/aio_return for actual sync failure"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/aio_error",
+      "posix/aio_return",
+      "posix/fsync"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "output",
+      "file",
+      "platform"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/lio_listio",
+    "since": "POSIX.1-2001",
+    "summary": "Initiates or waits for a list of asynchronous I/O operations.",
+    "params": [
+      {
+        "name": "mode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "LIO_WAIT (wait until all operations complete before returning) or LIO_NOWAIT (return after queuing; completion notified via sevp)."
+      },
+      {
+        "name": "list",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Array of pointers to aiocb structures; each entry sets aio_lio_opcode to LIO_READ, LIO_WRITE or LIO_NOP (NULL entries are ignored)."
+      },
+      {
+        "name": "nent",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of entries in list."
+      },
+      {
+        "name": "sevp",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional sigevent for notification when the entire list completes in LIO_NOWAIT mode; NULL means no notification."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 if all requests were successfully queued (LIO_NOWAIT) or completed (LIO_WAIT); -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EAGAIN (queue full), EBADF (invalid fd in an operation), EFAULT, EINVAL (bad mode/list/opcode), EIO."
+    },
+    "errno": [
+      "EAGAIN",
+      "EBADF",
+      "EFAULT",
+      "EINVAL",
+      "EIO"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Iterates the list of aiocb pointers, setting each aio_lio_opcode operation (LIO_READ/LIO_WRITE/LIO_NOP) and submitting/executing them through the AIO engine (worker threads/io_submit in glibc; helper threads/queue in musl). In LIO_WAIT mode it blocks until all submitted operations complete (individual results still retrieved via aio_error/aio_return); in LIO_NOWAIT mode it returns immediately after queuing and signals/notifies sevp when all complete.",
+    "pitfalls": [
+      "LIO_WAIT returning 0 does not mean every operation succeeded; check each aiocb outcome",
+      "List entries must remain valid until completion; LIO_NOP entries may be NULL/ignored",
+      "The number of outstanding AIO requests is limited (AIO_MAX); exceeding gives EAGAIN",
+      "sevp notification behavior/thread/signal delivery is implementation- and caller-configured; must keep sigevent valid",
+      "LIO_NOWAIT with sevp NULL gives no completion notification (poll aio_error)"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/aio_read",
+      "posix/aio_write",
+      "posix/aio_error",
+      "posix/aio_suspend"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "blocking",
+      "platform"
+    ],
+    "reviewed": true
+  }
+]

@@ -1,0 +1,318 @@
+[
+  {
+    "id": "libc/c16rtomb",
+    "since": "C11",
+    "summary": "Converts a UTF-16 code unit into a multibyte character sequence.",
+    "params": [
+      {
+        "name": "s",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Buffer receiving the multibyte sequence (MB_CUR_MAX bytes); NULL allowed to reset state when c16 is zero."
+      },
+      {
+        "name": "c16",
+        "dir": "in",
+        "nullable": false,
+        "desc": "UTF-16 code unit to convert; high surrogate is staged until low surrogate arrives."
+      },
+      {
+        "name": "ps",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "Conversion state object; NULL uses an internal state (not thread-safe)."
+      }
+    ],
+    "returns": {
+      "desc": "Number of bytes stored in s (0 if c16 is a NUL character and no pending output), or (size_t)-1 on encoding error.",
+      "ownership": "none",
+      "on_error": "Returns (size_t)-1 and sets errno = EILSEQ for invalid UTF-16 sequences or characters not representable in the current locale encoding; state is undefined afterward."
+    },
+    "errno": [
+      "EILSEQ"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "s",
+        "ps"
+      ],
+      "hidden_state": "mbstate_t surrogate-pair and shift state (or internal state when ps is NULL)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Tracks surrogate state in *ps: a high surrogate is stored until the next call supplies a low surrogate, forming a supplementary code point; unpaired surrogates fail with EILSEQ. The scalar value is encoded into the current LC_CTYPE multibyte encoding (UTF-8 in UTF-8 locales) and written to s. glibc/musl share wide-character conversion internals.",
+    "pitfalls": [
+      "Requires a Unicode-compatible LC_CTYPE locale; \"C\" locale rejects non-ASCII",
+      "Surrogate pairs span two calls; an unpaired surrogate returns (size_t)-1",
+      "s must have MB_CUR_MAX bytes of room",
+      "Sharing ps between threads is a data race",
+      "On error the conversion state is unspecified"
+    ],
+    "example": "mbstate_t st = {0};\nchar out[MB_LEN_MAX];\nsize_t n = c16rtomb(out, u'A', &st);\nif (n != (size_t)-1) fwrite(out, 1, n, stdout);",
+    "see_also": [
+      "libc/mbrtoc16",
+      "libc/c32rtomb",
+      "libc/mbrtoc32",
+      "libc/wcrtomb",
+      "libc/mbrtowc"
+    ],
+    "tags": [
+      "unicode",
+      "wide-char",
+      "conversion",
+      "encoding",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/mbrtoc16",
+    "since": "C11",
+    "summary": "Converts the next multibyte character sequence into a UTF-16 code unit.",
+    "params": [
+      {
+        "name": "pc16",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Receives the next UTF-16 code unit; NULL validates/consumes input without storing."
+      },
+      {
+        "name": "s",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Multibyte input string (bounded by n); NULL continues from saved state."
+      },
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of bytes to inspect in s."
+      },
+      {
+        "name": "ps",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "Conversion state; NULL uses hidden internal state."
+      }
+    ],
+    "returns": {
+      "desc": "Bytes consumed from s (0 if s is NULL or a NUL character was converted), (size_t)-1 on invalid input, or (size_t)-2 if n bytes are insufficient to complete a character.",
+      "ownership": "none",
+      "on_error": "Returns (size_t)-1 with errno = EILSEQ for invalid sequences, or (size_t)-2 when more input bytes are needed; state is unspecified after error."
+    },
+    "errno": [
+      "EILSEQ"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "pc16",
+        "ps"
+      ],
+      "hidden_state": "mbstate_t state holding surrogate-pair stage (or internal state)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Decodes one multibyte character under LC_CTYPE (sharing mbrtowc/wcrtomb machinery in glibc/musl), converts the Unicode code point to UTF-16, and writes either one code unit or the high surrogate; for supplementary characters the low surrogate is returned by a subsequent call with s == NULL. n limits how many input bytes are examined.",
+    "pitfalls": [
+      "Locale-dependent decoding: use a UTF-8/Unicode locale for non-ASCII",
+      "For characters above U+FFFF call again with s == NULL to retrieve the low surrogate",
+      "n may be too small: (size_t)-2 means incomplete, not error",
+      "A NUL input byte returns 0 with *pc16 = 0",
+      "Sharing mbstate_t needs synchronization"
+    ],
+    "example": "mbstate_t st = {0};\nconst char *src = \"A\";\nchar16_t out;\nsize_t n = mbrtoc16(&out, src, 1, &st);\nif (n != (size_t)-1 && n != (size_t)-2) printf(\"%04x\\n\", (unsigned)out);",
+    "see_also": [
+      "libc/c16rtomb",
+      "libc/mbrtoc32",
+      "libc/c32rtomb",
+      "libc/mbrtowc"
+    ],
+    "tags": [
+      "unicode",
+      "wide-char",
+      "conversion",
+      "encoding",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/c32rtomb",
+    "since": "C11",
+    "summary": "Converts a UTF-32 code point into a multibyte character sequence.",
+    "params": [
+      {
+        "name": "s",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Buffer receiving the multibyte sequence (at least MB_CUR_MAX bytes); NULL resets state when c32 is zero."
+      },
+      {
+        "name": "c32",
+        "dir": "in",
+        "nullable": false,
+        "desc": "UTF-32 code point (char32_t) to convert."
+      },
+      {
+        "name": "ps",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "Conversion state object; NULL uses internal state."
+      }
+    ],
+    "returns": {
+      "desc": "Number of bytes written to s, or (size_t)-1 on encoding error for invalid code points or unrepresentable characters.",
+      "ownership": "none",
+      "on_error": "Returns (size_t)-1 with errno = EILSEQ for invalid Unicode scalar values or unrepresentable characters; state becomes undefined."
+    },
+    "errno": [
+      "EILSEQ"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "s",
+        "ps"
+      ],
+      "hidden_state": "mbstate_t shift state (or internal state)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Validates the UTF-32 scalar value (not a surrogate, <= 0x10FFFF) and encodes it in the LC_CTYPE multibyte encoding, sharing wcrtomb internals. For c32 == 0 writes a NUL byte (plus any shift sequence) and resets the state; s == NULL with c32 == 0 resets state without output.",
+    "pitfalls": [
+      "Rejects surrogate code points and values > U+10FFFF with EILSEQ",
+      "Locale-dependent; \"C\" locale only encodes ASCII",
+      "s needs MB_CUR_MAX bytes of room",
+      "Sharing ps across threads requires locking",
+      "State is unspecified after an error"
+    ],
+    "example": "mbstate_t st = {0};\nchar out[MB_LEN_MAX];\nsize_t n = c32rtomb(out, U'\\u00e9', &st);\nif (n != (size_t)-1) fwrite(out, 1, n, stdout);",
+    "see_also": [
+      "libc/mbrtoc32",
+      "libc/c16rtomb",
+      "libc/mbrtoc16",
+      "libc/wcrtomb"
+    ],
+    "tags": [
+      "unicode",
+      "wide-char",
+      "conversion",
+      "encoding",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/mbrtoc32",
+    "since": "C11",
+    "summary": "Converts the next multibyte character sequence into a UTF-32 code point.",
+    "params": [
+      {
+        "name": "pc32",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Receives the converted char32_t code point; NULL validates/consumes input only."
+      },
+      {
+        "name": "s",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Multibyte input string; NULL continues from saved state."
+      },
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of bytes from s to inspect."
+      },
+      {
+        "name": "ps",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "Conversion state object; NULL uses internal state."
+      }
+    ],
+    "returns": {
+      "desc": "Number of bytes consumed (0 if s is NULL or a NUL was converted), (size_t)-1 on invalid input, or (size_t)-2 if n bytes do not complete a character.",
+      "ownership": "none",
+      "on_error": "Returns (size_t)-1 with errno = EILSEQ on invalid multibyte input, or (size_t)-2 when more bytes are needed."
+    },
+    "errno": [
+      "EILSEQ"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "pc32",
+        "ps"
+      ],
+      "hidden_state": "mbstate_t decoding state (or internal state)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Decodes one multibyte character under LC_CTYPE using shared mbrtowc internals and stores the Unicode scalar value in *pc32. Unlike mbrtoc16 every code point fits in one char32_t so no second call is needed. Incomplete sequences consume the examined bytes/state and return (size_t)-2; invalid sequences set errno = EILSEQ.",
+    "pitfalls": [
+      "Locale-dependent: set a UTF-8 or other Unicode locale for non-ASCII input",
+      "(size_t)-2 indicates truncated input; buffer stream bytes accordingly",
+      "NUL byte returns 0 with U+0000",
+      "Do not share mbstate_t across threads without locking"
+    ],
+    "example": "mbstate_t st = {0};\nconst char *s = \"\\xC3\\xA9\";\nchar32_t cp;\nsize_t n = mbrtoc32(&cp, s, 2, &st);\nif (n != (size_t)-1 && n != (size_t)-2) printf(\"U+%04X\\n\", (unsigned)cp);",
+    "see_also": [
+      "libc/c32rtomb",
+      "libc/mbrtoc16",
+      "libc/c16rtomb",
+      "libc/mbrtowc"
+    ],
+    "tags": [
+      "unicode",
+      "wide-char",
+      "conversion",
+      "encoding",
+      "errno"
+    ],
+    "reviewed": true
+  }
+]

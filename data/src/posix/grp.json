@@ -1,0 +1,480 @@
+[
+  {
+    "id": "posix/getgrent",
+    "since": "POSIX.1-2001",
+    "summary": "Returns the next entry from the group database.",
+    "params": [],
+    "returns": {
+      "desc": "Pointer to a struct group in static storage describing the next group entry, or NULL at end-of-file or on error.",
+      "ownership": "static",
+      "on_error": "Returns NULL at end of the group database or on error; errno may be set on error (for example ENOENT), so set errno = 0 and check it after NULL."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "static struct group buffer and group database stream position",
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/getgrgid_r",
+        "posix/getgrnam_r"
+      ]
+    },
+    "implementation": "Reads the next group record sequentially from the system group database (traditionally /etc/group, extended by NSS modules on glibc) using a library-managed stream and static buffers for the struct group and its gr_mem strings. setgrent rewinds the enumeration, endgrent closes it. The caller must copy any data before the next call.",
+    "pitfalls": [
+      "The returned pointer and strings are overwritten by every sequential getgrent/setgrent call",
+      "Not thread-safe; use getgrgid_r/getgrnam_r for a specific group in multithreaded code",
+      "NULL may mean end-of-file or error; clear errno first and check it",
+      "Copy struct fields (especially gr_mem pointer array and strings) immediately if retained"
+    ],
+    "example": "setgrent();\nstruct group *g;\nwhile ((g = getgrent()) != NULL)\n    printf(\"%s: %s\\n\", g->gr_name, g->gr_passwd);\nendgrent();",
+    "see_also": [
+      "posix/setgrent",
+      "posix/endgrent",
+      "posix/getgrgid",
+      "posix/getgrnam"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "file",
+      "hidden-state",
+      "static-buffer",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/setgrent",
+    "since": "POSIX.1-2001",
+    "summary": "Rewinds the group database enumeration to the beginning.",
+    "params": [],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "group database stream position",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/getgrgid_r",
+        "posix/getgrnam_r"
+      ]
+    },
+    "implementation": "Opens the group database if it is not already open and rewinds it to its first entry, so the next getgrent returns the first group. glibc implements this with an NSS stream reset; musl resets its file stream position. endgrent later closes the stream and frees internal buffers.",
+    "pitfalls": [
+      "Affects process-global sequential enumeration state; not thread-safe",
+      "Must be paired with endgrent to close the file descriptor",
+      "Avoid interleaving with concurrent passwd/group enumeration; glibc/musl use separate stream state but the global APIs are not synchronized",
+      "Does not return errors; failures surface as NULL from getgrent"
+    ],
+    "example": "setgrent();\nstruct group *g = getgrent();\nif (g) puts(g->gr_name);\nendgrent();",
+    "see_also": [
+      "posix/getgrent",
+      "posix/endgrent",
+      "posix/getgrgid",
+      "posix/getgrnam"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "hidden-state",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/endgrent",
+    "since": "POSIX.1-2001",
+    "summary": "Closes the group database stream used by getgrent/setgrent.",
+    "params": [],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": "group database stream and internal buffers",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/getgrgid_r",
+        "posix/getgrnam_r"
+      ]
+    },
+    "implementation": "Closes the file/stream opened by setgrent/getgrent and releases the library's internal group enumeration buffers, if any. It is safe to call when enumeration was never started or already ended (implementation handles null stream). After endgrent, getgrent without a new setgrent may return NULL or reopen depending on the library—call setgrent to be explicit.",
+    "pitfalls": [
+      "Not thread-safe; closes process-global enumeration state",
+      "Any struct group pointer obtained from getgrent should no longer be used after internal buffers are freed/reset",
+      "Call endgrent on all paths to avoid leaking the database file descriptor",
+      "Mixing endgrent with active getgrent loops causes NULL results"
+    ],
+    "example": "setgrent();\nwhile (getgrent()) { /* ... */ }\nendgrent();",
+    "see_also": [
+      "posix/getgrent",
+      "posix/setgrent",
+      "posix/getgrgid",
+      "posix/getgrnam"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "frees",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "reviewed": true,
+    "id": "posix/getgrgid",
+    "since": "POSIX.1-2001",
+    "summary": "Looks up a group database entry by group ID.",
+    "params": [
+      {
+        "name": "gid",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Group ID to look up."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to a struct group in static storage describing the matching group, or NULL if no entry was found or an error occurred.",
+      "ownership": "static",
+      "on_error": "Returns NULL if no matching entry exists (errno is not changed) or on error (errno is set, for example EIO, EINTR, EMFILE or ENFILE). Set errno = 0 before the call to distinguish a missing group (errno stays 0) from an error."
+    },
+    "errno": [
+      "EIO",
+      "EINTR",
+      "EMFILE",
+      "ENFILE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "static struct group buffer, member array and strings, shared and overwritten by later getgr* calls",
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/getgrgid_r"
+      ]
+    },
+    "implementation": "Searches the system group database for an entry whose gr_gid equals gid. glibc goes through NSS modules; musl scans /etc/group. The struct group, its strings (gr_name, gr_passwd) and the NULL-terminated gr_mem array of member login names are placed in library-owned static storage that is reused by subsequent getgr*/getpw* calls and invalidated when the calling thread exits. gr_passwd is normally a placeholder such as \"x\" or \"*\".",
+    "pitfalls": [
+      "Returned struct, member array and strings are static: overwritten by later getgr*/getpw* calls and invalidated if the calling thread exits",
+      "Not thread-safe; use getgrgid_r in multithreaded code",
+      "NULL means not found or error: clear errno first and check it after NULL",
+      "gr_passwd is not a usable password; never use it for authentication",
+      "Copy gr_mem entries if you need them after another lookup"
+    ],
+    "example": "struct group *gr = getgrgid(getgid());\nif (gr != NULL)\n    printf(\"group: %s (%u)\\n\", gr->gr_name, (unsigned)gr->gr_gid);",
+    "see_also": [
+      "posix/getgrnam",
+      "posix/getgrgid_r",
+      "posix/getgrnam_r",
+      "posix/getgrent",
+      "posix/getgid"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "hidden-state",
+      "static-buffer",
+      "not-thread-safe",
+      "errno"
+    ]
+  },
+  {
+    "reviewed": true,
+    "id": "posix/getgrnam",
+    "since": "POSIX.1-2001",
+    "summary": "Looks up a group database entry by group name.",
+    "params": [
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Group name to look up (NUL-terminated string)."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to a struct group in static storage describing the matching group, or NULL if no entry was found or an error occurred.",
+      "ownership": "static",
+      "on_error": "Returns NULL if no matching entry exists (errno is not changed) or on error (errno is set, for example EIO, EINTR, EMFILE or ENFILE). Set errno = 0 before the call to distinguish a missing group (errno stays 0) from an error."
+    },
+    "errno": [
+      "EIO",
+      "EINTR",
+      "EMFILE",
+      "ENFILE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "static struct group buffer, member array and strings, shared and overwritten by later getgr* calls",
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/getgrnam_r"
+      ]
+    },
+    "implementation": "Searches the system group database for an entry whose gr_name matches name (an exact group-name match). glibc uses NSS modules; musl scans /etc/group. The struct group, its strings and the NULL-terminated gr_mem member-name array are stored in library-owned static storage overwritten by later getgr*/getpw* calls. gr_passwd is typically \"x\" or \"*\".",
+    "pitfalls": [
+      "Returned struct, member array and strings are static: overwritten by later getgr*/getpw* calls and invalidated if the calling thread exits",
+      "Not thread-safe; use getgrnam_r in multithreaded code",
+      "NULL means not found or error: clear errno and check it after NULL",
+      "Lookup is by exact group name; numeric group IDs require getgrgid",
+      "gr_passwd is a shadow placeholder, not a usable password"
+    ],
+    "example": "struct group *gr = getgrnam(\"wheel\");\nif (gr != NULL)\n    for (char **m = gr->gr_mem; *m != NULL; m++)\n        puts(*m);",
+    "see_also": [
+      "posix/getgrgid",
+      "posix/getgrnam_r",
+      "posix/getgrgid_r",
+      "posix/getgrent"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "hidden-state",
+      "static-buffer",
+      "not-thread-safe",
+      "errno"
+    ]
+  },
+  {
+    "reviewed": true,
+    "id": "posix/getgrgid_r",
+    "since": "POSIX.1-2001",
+    "summary": "Reentrant, thread-safe lookup of a group database entry by group ID into caller-supplied storage.",
+    "params": [
+      {
+        "name": "gid",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Group ID to look up."
+      },
+      {
+        "name": "grp",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Caller-provided struct group that receives the matching entry; its gr_name, gr_passwd and gr_mem pointers reference storage inside buf."
+      },
+      {
+        "name": "buf",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Caller-provided buffer (buflen bytes) used to hold the strings and the gr_mem pointer array referenced by the returned struct group.",
+        "size_param": "buflen"
+      },
+      {
+        "name": "buflen",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of buf in bytes; if it is too small the call fails with ERANGE."
+      },
+      {
+        "name": "result",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives a pointer to grp on success, or NULL if the entry was not found or an error occurred."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success or when no matching entry exists (with *result set to NULL); otherwise an error number.",
+      "ownership": "none",
+      "on_error": "Returns an error number directly (errno is not set): ERANGE if buf is too small (grow the buffer and retry, sizing it with sysconf(_SC_GETGR_R_SIZE_MAX)); other failures may return EIO, EINTR, ENOMEM or EMFILE/ENFILE from the underlying lookup. A missing group is not an error: 0 is returned and *result is NULL."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "grp",
+        "buf",
+        "result"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Thread-safe group lookup: finds the group entry for gid, fills *grp with pointers to strings and the member pointer array copied into buf, and stores grp in *result (or NULL when no entry matches). All result storage is supplied by the caller so concurrent calls with separate struct/buffer pairs are safe. glibc goes through NSS modules (which may allocate internally); musl scans /etc/group. sysconf(_SC_GETGR_R_SIZE_MAX) suggests an initial buffer size.",
+    "pitfalls": [
+      "If buf is too small it returns ERANGE; grow the buffer (doubling) and retry, starting from sysconf(_SC_GETGR_R_SIZE_MAX) or a reasonable default when that returns -1",
+      "The return value is an error number (not -1 with errno): test rc != 0 and do not inspect errno for the error",
+      "Not finding the group returns 0 with *result == NULL; always check *result after a 0 return",
+      "All strings and the gr_mem array in grp point into buf and become invalid when buf is freed or reused",
+      "grp, buf and result are overwritten; do not share them across threads concurrently",
+      "Not async-signal-safe; copy needed fields before releasing the buffer"
+    ],
+    "example": "struct group grp, *res = NULL;\nchar buf[1024];\nint rc = getgrgid_r(getgid(), &grp, buf, sizeof buf, &res);\nif (rc != 0) {\n    fprintf(stderr, \"getgrgid_r: %s\\n\", strerror(rc));\n} else if (res != NULL) {\n    printf(\"group: %s\\n\", res->gr_name);\n}",
+    "see_also": [
+      "posix/getgrnam_r",
+      "posix/getgrgid",
+      "posix/getgrnam",
+      "posix/getgrent",
+      "posix/sysconf"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "thread-safe",
+      "caller-allocates",
+      "bounds-checked",
+      "out-param"
+    ]
+  },
+  {
+    "reviewed": true,
+    "id": "posix/getgrnam_r",
+    "since": "POSIX.1-2001",
+    "summary": "Reentrant, thread-safe lookup of a group database entry by group name into caller-supplied storage.",
+    "params": [
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Group name to look up (NUL-terminated string)."
+      },
+      {
+        "name": "grp",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Caller-provided struct group that receives the matching entry; its gr_name, gr_passwd and gr_mem pointers reference storage inside buf."
+      },
+      {
+        "name": "buf",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Caller-provided buffer (buflen bytes) used to hold the strings and the gr_mem pointer array referenced by the returned struct group.",
+        "size_param": "buflen"
+      },
+      {
+        "name": "buflen",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of buf in bytes; if it is too small the call fails with ERANGE."
+      },
+      {
+        "name": "result",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives a pointer to grp on success, or NULL if the entry was not found or an error occurred."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success or when no matching entry exists (with *result set to NULL); otherwise an error number.",
+      "ownership": "none",
+      "on_error": "Returns an error number directly (errno is not set): ERANGE if buf is too small (grow the buffer and retry, sizing it with sysconf(_SC_GETGR_R_SIZE_MAX)); other failures may return EIO, EINTR, ENOMEM or EMFILE/ENFILE from the underlying lookup. A missing group is not an error: 0 is returned and *result is NULL."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "grp",
+        "buf",
+        "result"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Thread-safe group lookup: finds the group entry whose gr_name matches name, fills *grp with pointers to strings and the member pointer array copied into buf, and stores grp in *result (or NULL when no entry matches). All result storage is supplied by the caller so concurrent calls with separate struct/buffer pairs are safe. glibc goes through NSS modules (which may allocate internally); musl scans /etc/group. sysconf(_SC_GETGR_R_SIZE_MAX) suggests an initial buffer size.",
+    "pitfalls": [
+      "If buf is too small it returns ERANGE; grow the buffer (doubling) and retry, starting from sysconf(_SC_GETGR_R_SIZE_MAX) or a reasonable default when that returns -1",
+      "The return value is an error number (not -1 with errno): test rc != 0 and do not inspect errno for the error",
+      "Not finding the group returns 0 with *result == NULL; always check *result after a 0 return",
+      "All strings and the gr_mem array in grp point into buf and become invalid when buf is freed or reused",
+      "grp, buf and result are overwritten; do not share them across threads concurrently",
+      "Not async-signal-safe; copy needed fields before releasing the buffer"
+    ],
+    "example": "struct group grp, *res = NULL;\nchar buf[1024];\nint rc = getgrnam_r(\"wheel\", &grp, buf, sizeof buf, &res);\nif (rc != 0) {\n    fprintf(stderr, \"getgrnam_r: %s\\n\", strerror(rc));\n} else if (res != NULL) {\n    printf(\"gid=%u\\n\", (unsigned)res->gr_gid);\n}",
+    "see_also": [
+      "posix/getgrgid_r",
+      "posix/getgrnam",
+      "posix/getgrgid",
+      "posix/getgrent",
+      "posix/sysconf"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "thread-safe",
+      "caller-allocates",
+      "bounds-checked",
+      "out-param"
+    ]
+  }
+]

@@ -53,7 +53,10 @@
       "bounds_checked": false,
       "deprecated": false,
       "dangerous": false,
-      "alternatives": ["libc/malloc", "win32/HeapAlloc"]
+      "alternatives": [
+        "libc/malloc",
+        "win32/HeapAlloc"
+      ]
     },
     "implementation": "Calls ntdll!NtAllocateVirtualMemory through kernelbase. MEM_RESERVE allocates a range in the process's virtual address space (creating a VAD entry and consuming address space quota); MEM_COMMIT backs the range with physical memory/pagefile and charges the process commit limit, creating zero-initialized pages on first access. flProtect sets the page protection stored in page table entries/VAD. The system page size is typically 4 KiB and the allocation granularity 64 KiB on x64; MEM_LARGE_PAGES requires SeLockMemoryPrivilege. Memory allocated with VirtualAlloc must be freed with VirtualFree(MEM_RELEASE) at the returned base address; MEM_COMMIT without MEM_RESERVE can commit pages inside an existing reserved range.",
     "pitfalls": [
@@ -66,9 +69,21 @@
       "Large allocations can fragment the address space (mostly relevant on 32-bit processes)"
     ],
     "example": "SIZE_T size = 4096;\nvoid *mem = VirtualAlloc(NULL, size, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);\nif (!mem) {\n    DWORD err = GetLastError();\n    return 1;\n}\nmemset(mem, 0, size);\nVirtualFree(mem, 0, MEM_RELEASE);",
-    "see_also": ["win32/VirtualFree", "win32/HeapAlloc", "win32/HeapFree", "libc/malloc", "libc/free"],
-    "tags": ["windows", "memory", "allocates", "ownership-transfer", "lifetime-pair"],
-    "reviewed": false
+    "see_also": [
+      "win32/VirtualFree",
+      "win32/HeapAlloc",
+      "win32/HeapFree",
+      "libc/malloc",
+      "libc/free"
+    ],
+    "tags": [
+      "windows",
+      "memory",
+      "allocates",
+      "ownership-transfer",
+      "lifetime-pair"
+    ],
+    "reviewed": true
   },
   {
     "id": "win32/VirtualFree",
@@ -115,7 +130,11 @@
       "bounds_checked": false,
       "deprecated": false,
       "dangerous": false,
-      "alternatives": ["libc/free", "win32/HeapFree", "win32/VirtualAlloc"]
+      "alternatives": [
+        "libc/free",
+        "win32/HeapFree",
+        "win32/VirtualAlloc"
+      ]
     },
     "implementation": "Calls ntdll!NtFreeVirtualMemory through kernelbase. MEM_DECOMMIT removes the physical backing and commit charge for the specified page range while leaving the address range reserved; accessing decommitted pages raises an access violation until they are committed again (recommit returns zero-filled pages on most configurations). MEM_RELEASE removes the VAD/address reservation for the whole region and requires dwSize == 0 and the exact allocation base; the address range becomes available for reuse. Memory is not scrubbed before release, so secrets may remain in physical pages until reused.",
     "pitfalls": [
@@ -128,8 +147,729 @@
       "After freeing executable code pages, call FlushInstructionCache on architectures with incoherent instruction caches"
     ],
     "example": "void *mem = VirtualAlloc(NULL, 65536, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);\nif (!mem) return 1;\n/* use mem */\nif (!VirtualFree(mem, 0, MEM_RELEASE)) {\n    /* GetLastError() */\n}",
-    "see_also": ["win32/VirtualAlloc", "win32/HeapFree", "libc/free", "win32/VirtualProtect"],
-    "tags": ["windows", "memory", "frees", "lifetime-pair"],
-    "reviewed": false
+    "see_also": [
+      "win32/VirtualAlloc",
+      "win32/HeapFree",
+      "libc/free",
+      "win32/VirtualProtect"
+    ],
+    "tags": [
+      "windows",
+      "memory",
+      "frees",
+      "lifetime-pair"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/VirtualQuery",
+    "since": "Win32",
+    "summary": "Returns information about a range of pages in the virtual address space of the calling process.",
+    "params": [
+      {
+        "name": "lpAddress",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Base address of the region to query (must be within the process address space, usually page-aligned)."
+      },
+      {
+        "name": "lpBuffer",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives a MEMORY_BASIC_INFORMATION describing the containing page range."
+      },
+      {
+        "name": "dwLength",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of lpBuffer in bytes (normally sizeof(MEMORY_BASIC_INFORMATION))."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the number of bytes written to lpBuffer, or 0 on failure.",
+      "ownership": "none",
+      "on_error": "Returns 0; call GetLastError() (ERROR_INVALID_PARAMETER for bad addresses/length)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpBuffer"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtQueryVirtualMemory(MemoryBasicInformation) for lpAddress and returns BaseAddress, AllocationBase, AllocationProtect, PartitionId, RegionSize, State (MEM_COMMIT/MEM_RESERVE/MEM_FREE), Protect and Type (MEM_IMAGE/MEM_MAPPED/MEM_PRIVATE).",
+    "pitfalls": [
+      "lpAddress need not be page-aligned; the returned region covers the containing allocation",
+      "MEM_FREE regions have no protection/type; inspect State before using the other fields",
+      "Results reflect the moment of query and can change concurrently in shared sections"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/VirtualAlloc",
+      "win32/VirtualFree",
+      "win32/VirtualProtect"
+    ],
+    "tags": [
+      "windows",
+      "memory",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/VirtualProtect",
+    "since": "Win32",
+    "summary": "Changes the memory protection of a range of committed pages in the calling process.",
+    "params": [
+      {
+        "name": "lpAddress",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Base address of the pages to protect (rounded down to a page boundary)."
+      },
+      {
+        "name": "dwSize",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of the region in bytes (rounded up to cover whole pages)."
+      },
+      {
+        "name": "flNewProtect",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New PAGE_* protection (e.g. PAGE_READONLY, PAGE_READWRITE, PAGE_EXECUTE_READ)."
+      },
+      {
+        "name": "lpflOldProtect",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the previous protection value of the first page."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; lpflOldProtect receives the old protection.",
+      "ownership": "none",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpflOldProtect"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Validates the range against the current allocation, changes Protection in the corresponding virtual address descriptors (VADs) and flushes the TLB for the range. All pages in the range must be committed and share an initial protection or the call fails.",
+    "pitfalls": [
+      "lpflOldProtect must be non-NULL or the call fails",
+      "PAGE_WRITECOPY/PAGE_EXECUTE_WRITECOPY have special copy-on-write semantics",
+      "DEP/CFG and AV software may block creating writable+executable pages",
+      "The whole range must be in the same reserved allocation and committed"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/VirtualAlloc",
+      "win32/VirtualQuery"
+    ],
+    "tags": [
+      "windows",
+      "memory",
+      "bounds-checked"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/CreateFileMappingW",
+    "since": "Win32",
+    "summary": "Creates or opens a named or anonymous file mapping object backed by a file or the page file.",
+    "params": [
+      {
+        "name": "hFile",
+        "dir": "in",
+        "nullable": false,
+        "desc": "File handle used as backing, or INVALID_HANDLE_VALUE to back the mapping with the system page file (anonymous shared memory)."
+      },
+      {
+        "name": "lpFileMappingAttributes",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional SECURITY_ATTRIBUTES controlling inheritance and security descriptor of a named mapping."
+      },
+      {
+        "name": "flProtect",
+        "dir": "in",
+        "nullable": false,
+        "desc": "PAGE_* protection for the view (PAGE_READONLY, PAGE_READWRITE, PAGE_WRITECOPY, PAGE_EXECUTE_READ, ...)."
+      },
+      {
+        "name": "dwMaximumSizeHigh",
+        "dir": "in",
+        "nullable": false,
+        "desc": "High 32 bits of the maximum mapping size in bytes (0 for the current file size when backing a file)."
+      },
+      {
+        "name": "dwMaximumSizeLow",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Low 32 bits of the maximum mapping size."
+      },
+      {
+        "name": "lpName",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional mapping object name (wide string) for cross-process sharing; NULL creates an unnamed object."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a handle to the file mapping object, or NULL on failure. If a named mapping already exists, GetLastError() returns ERROR_ALREADY_EXISTS.",
+      "ownership": "owned",
+      "on_error": "Returns NULL; call GetLastError(). ERROR_ALREADY_EXISTS (183) means a mapping with that name already existed and a handle to it was returned."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "kernel file mapping object handle (section object backed by file or pagefile)",
+        "free_with": "win32/CloseHandle"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtCreateSection with SEC_COMMIT/SEC_IMAGE flags based on the file and protection, associating the section with the file handle or the page file. If lpName names an existing section, opens it and returns ERROR_ALREADY_EXISTS via last error (not a failure).",
+    "pitfalls": [
+      "The returned handle must be closed with CloseHandle even after mapping views",
+      "Named mappings can collide across sessions/processes; check ERROR_ALREADY_EXISTS",
+      "For file-backed mappings the protection must be compatible with the file handle access and the file size sets the limit"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/CreateFileMappingA",
+      "win32/OpenFileMappingW",
+      "win32/MapViewOfFile",
+      "win32/CloseHandle"
+    ],
+    "tags": [
+      "windows",
+      "memory",
+      "file",
+      "handle",
+      "allocates",
+      "ownership-transfer",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/OpenFileMappingW",
+    "since": "Win32",
+    "summary": "Opens an existing named file mapping object.",
+    "params": [
+      {
+        "name": "dwDesiredAccess",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Requested access to the mapping: FILE_MAP_READ, FILE_MAP_WRITE, FILE_MAP_ALL_ACCESS, FILE_MAP_COPY or FILE_MAP_EXECUTE."
+      },
+      {
+        "name": "bInheritHandle",
+        "dir": "in",
+        "nullable": false,
+        "desc": "TRUE to make the returned handle inheritable by child processes."
+      },
+      {
+        "name": "lpName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Name of the existing mapping object (wide/UTF-16 string)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a handle to the opened mapping object, or NULL if not found or on error.",
+      "ownership": "owned",
+      "on_error": "Returns NULL and sets the last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "handle to existing file mapping object",
+        "free_with": "win32/CloseHandle"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Looks up the named section object in the object manager namespace (or session-local namespace) and opens a handle with the requested access; the mapping must already exist.",
+    "pitfalls": [
+      "Fails with ERROR_FILE_NOT_FOUND if the name does not exist",
+      "The access rights must be compatible with the mapping protection and the creator's security descriptor",
+      "Close the handle with CloseHandle when done"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/CreateFileMappingW",
+      "win32/MapViewOfFile",
+      "win32/CloseHandle"
+    ],
+    "tags": [
+      "windows",
+      "memory",
+      "handle",
+      "allocates",
+      "ownership-transfer",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/MapViewOfFile",
+    "since": "Win32",
+    "summary": "Maps a view of a file mapping object into the virtual address space of the calling process.",
+    "params": [
+      {
+        "name": "hFileMappingObject",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to a file mapping object from CreateFileMapping or OpenFileMapping."
+      },
+      {
+        "name": "dwDesiredAccess",
+        "dir": "in",
+        "nullable": false,
+        "desc": "View access: FILE_MAP_READ, FILE_MAP_WRITE, FILE_MAP_ALL_ACCESS, FILE_MAP_COPY or FILE_MAP_EXECUTE."
+      },
+      {
+        "name": "dwFileOffsetHigh",
+        "dir": "in",
+        "nullable": false,
+        "desc": "High 32 bits of the starting file offset."
+      },
+      {
+        "name": "dwFileOffsetLow",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Low 32 bits of the starting file offset."
+      },
+      {
+        "name": "dwNumberOfBytesToMap",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of bytes to map, or 0 to map from the offset to the end of the mapping."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the base address of the mapped view, or NULL on failure.",
+      "ownership": "owned",
+      "on_error": "Returns NULL and sets the last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "virtual memory view of a file mapping in the process address space",
+        "free_with": "win32/UnmapViewOfFile"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtMapViewOfSection on the section handle, reserving and committing address space for the view (with copy-on-write for FILE_MAP_COPY) and returning the base address. The offset must be a multiple of the allocation granularity (64 KB).",
+    "pitfalls": [
+      "Unmap every view with UnmapViewOfFile",
+      "The offset must be aligned to 64 KB; mapping a file view keeps the underlying file open internally",
+      "Accessing beyond the mapped length raises an access violation unless the mapping covers it",
+      "CloseHandle on the mapping can be done after mapping; the view stays until unmapped"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/UnmapViewOfFile",
+      "win32/MapViewOfFileEx",
+      "win32/CreateFileMappingW",
+      "win32/FlushViewOfFile"
+    ],
+    "tags": [
+      "windows",
+      "memory",
+      "file",
+      "allocates",
+      "ownership-transfer"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/MapViewOfFileEx",
+    "since": "Win32",
+    "summary": "Maps a view of a file mapping at a preferred base address in the calling process.",
+    "params": [
+      {
+        "name": "hFileMappingObject",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the file mapping object."
+      },
+      {
+        "name": "dwDesiredAccess",
+        "dir": "in",
+        "nullable": false,
+        "desc": "View access flags (FILE_MAP_READ, FILE_MAP_WRITE, FILE_MAP_COPY, ...)."
+      },
+      {
+        "name": "dwFileOffsetHigh",
+        "dir": "in",
+        "nullable": false,
+        "desc": "High 32 bits of the file offset (64 KB aligned)."
+      },
+      {
+        "name": "dwFileOffsetLow",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Low 32 bits of the file offset."
+      },
+      {
+        "name": "dwNumberOfBytesToMap",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of bytes to map, or 0 for the rest of the section."
+      },
+      {
+        "name": "lpBaseAddress",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Preferred base address; NULL lets the system choose. The address must be free and allocation-granularity aligned."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the base address of the mapped view (equal to lpBaseAddress when the hint is honored), or NULL on failure.",
+      "ownership": "owned",
+      "on_error": "Returns NULL and sets the last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "virtual memory view of a file mapping in the process address space",
+        "free_with": "win32/UnmapViewOfFile"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Like MapViewOfFile but passes the requested base address to NtMapViewOfSection and fails rather than relocating if that address range is unavailable. Used to share data at a fixed address across processes.",
+    "pitfalls": [
+      "The requested base address is only a hint; the function fails if the range is occupied",
+      "Unmap with UnmapViewOfFile and ensure other processes agree on the address if shared",
+      "Offset must be 64 KB aligned"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/MapViewOfFile",
+      "win32/UnmapViewOfFile",
+      "win32/CreateFileMappingW"
+    ],
+    "tags": [
+      "windows",
+      "memory",
+      "file",
+      "allocates",
+      "ownership-transfer"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/UnmapViewOfFile",
+    "since": "Win32",
+    "summary": "Unmaps a view of a file mapping from the calling process address space.",
+    "params": [
+      {
+        "name": "lpBaseAddress",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Base address of a view returned by MapViewOfFile/MapViewOfFileEx."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE if the view was unmapped; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError()."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtUnmapViewOfSection for the view base address, releasing the address range and, for the last view, the section reference; dirty pages of file-backed views are written back lazily by the cache manager or on FlushViewOfFile.",
+    "pitfalls": [
+      "Any pointer into the unmapped range becomes invalid immediately",
+      "The underlying file mapping handle is not closed by this call",
+      "Do not unmap a view twice or pass an unrelated pointer"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/MapViewOfFile",
+      "win32/MapViewOfFileEx",
+      "win32/FlushViewOfFile",
+      "win32/CloseHandle"
+    ],
+    "tags": [
+      "windows",
+      "memory",
+      "frees"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/FlushViewOfFile",
+    "since": "Win32",
+    "summary": "Writes dirty pages of a mapped file view to disk without unmapping the view.",
+    "params": [
+      {
+        "name": "lpBaseAddress",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Base address of the mapped view (or any address within it, rounded down internally)."
+      },
+      {
+        "name": "dwNumberOfBytesToFlush",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of bytes to flush; 0 flushes from the base address through the mapped view."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE if the requested range was flushed; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Directs the file system/cache manager to write the dirty pages for the mapped section range to the backing file, without forcing a disk cache flush of the whole volume.",
+    "pitfalls": [
+      "Flushes mapped file views only; does not flush arbitrary private virtual memory",
+      "A successful return means pages were written to the file system cache, not necessarily to physical media (use FlushFileBuffers for that)",
+      "The file must be opened with write access for modified pages to persist"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/MapViewOfFile",
+      "win32/UnmapViewOfFile",
+      "win32/FlushFileBuffers"
+    ],
+    "tags": [
+      "windows",
+      "memory",
+      "file",
+      "io"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/VirtualLock",
+    "since": "Win32",
+    "summary": "Locks a range of pages in the caller's working set so they cannot be paged out.",
+    "params": [
+      {
+        "name": "lpAddress",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Base address of the committed pages to lock."
+      },
+      {
+        "name": "dwSize",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of bytes to lock; the range is rounded to pages."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE if the pages were locked; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError() (ERROR_WORKING_SET_QUOTA when the process lock quota is exceeded)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtLockVirtualMemory to mark the pages as locked in the process working set and adjust the process lock-pages quota; the locked pages remain resident until unlocked or the process exits.",
+    "pitfalls": [
+      "Locked pages reduce available physical memory and are limited by the process working set lock quota",
+      "Always balance with VirtualUnlock; process exit releases locks",
+      "Not a security guarantee: pages remain in physical RAM but can still be saved in crash dumps"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/VirtualUnlock",
+      "win32/VirtualAlloc"
+    ],
+    "tags": [
+      "windows",
+      "memory"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/VirtualUnlock",
+    "since": "Win32",
+    "summary": "Unlocks a range of pages previously locked with VirtualLock.",
+    "params": [
+      {
+        "name": "lpAddress",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Base address of the pages to unlock."
+      },
+      {
+        "name": "dwSize",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of bytes to unlock."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE if the page range was unlocked; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError() (ERROR_NOT_LOCKED if the range was not locked)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtUnlockVirtualMemory to remove the pages from the process locked-page set and restore the quota; the pages become eligible for paging again.",
+    "pitfalls": [
+      "Pass a range fully contained in previously locked pages; partial overlap fails",
+      "The address does not need to be page-aligned; the range is rounded to pages",
+      "Unlocking releases the security against paging but does not wipe the contents"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/VirtualLock"
+    ],
+    "tags": [
+      "windows",
+      "memory"
+    ],
+    "reviewed": true
   }
 ]

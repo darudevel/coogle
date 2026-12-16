@@ -1,0 +1,454 @@
+[
+  {
+    "id": "win32/HeapCreate",
+    "since": "Win32",
+    "summary": "Creates a private heap object for allocating and freeing memory blocks.",
+    "params": [
+      {
+        "name": "flOptions",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Heap options: HEAP_NO_SERIALIZE, HEAP_GENERATE_EXCEPTIONS, HEAP_CREATE_ENABLE_EXECUTE."
+      },
+      {
+        "name": "dwInitialSize",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Initial size in bytes committed when the heap is created (rounded up to page size)."
+      },
+      {
+        "name": "dwMaximumSize",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum size in bytes, or 0 for a growable heap limited only by available memory."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a handle to the new heap, or NULL on failure.",
+      "ownership": "owned",
+      "on_error": "Returns NULL and sets the last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "private heap object and its reserved/committed address region",
+        "free_with": "win32/HeapDestroy"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Creates a user-mode heap managed by the process heap manager (RtlCreateHeap): reserves an address range (or fixed maximum if non-zero), commits the initial region, initializes free-list/segment structures and optionally sets serialization and exception behavior.",
+    "pitfalls": [
+      "A private heap requires cleanup via HeapDestroy; process heaps must not be destroyed",
+      "HEAP_NO_SERIALIZE removes locking; the caller must synchronize",
+      "Memory from a heap is only valid within the creating process"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/HeapDestroy",
+      "win32/HeapAlloc",
+      "win32/HeapFree",
+      "win32/GetProcessHeap"
+    ],
+    "tags": [
+      "windows",
+      "memory",
+      "handle",
+      "allocates",
+      "ownership-transfer"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/HeapDestroy",
+    "since": "Win32",
+    "summary": "Destroys a private heap and frees all memory blocks allocated from it.",
+    "params": [
+      {
+        "name": "hHeap",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the private heap created by HeapCreate."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls RtlDestroyHeap to tear down the heap's segments, free lists and reserved address region. All blocks allocated from the heap become invalid without individual HeapFree calls.",
+    "pitfalls": [
+      "Never destroy the process heap or a heap owned by another component",
+      "All pointers from the heap become dangling immediately",
+      "Do not call concurrently with allocations on the same heap"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/HeapCreate",
+      "win32/HeapFree"
+    ],
+    "tags": [
+      "windows",
+      "memory",
+      "frees",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/HeapAlloc",
+    "since": "Win32",
+    "summary": "Allocates a block of memory from a specified heap.",
+    "params": [
+      {
+        "name": "hHeap",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the heap from which memory is allocated (private heap or GetProcessHeap())."
+      },
+      {
+        "name": "dwFlags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Allocation options: HEAP_ZERO_MEMORY, HEAP_NO_SERIALIZE, HEAP_GENERATE_EXCEPTIONS."
+      },
+      {
+        "name": "dwBytes",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of bytes to allocate."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a pointer to the allocated block, or NULL on failure (unless HEAP_GENERATE_EXCEPTIONS is used).",
+      "ownership": "owned",
+      "on_error": "Returns NULL and sets last error (ERROR_NOT_ENOUGH_MEMORY/ERROR_OUTOFMEMORY); with HEAP_GENERATE_EXCEPTIONS raises an exception instead."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "heap memory block",
+        "free_with": "win32/HeapFree"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Allocates from the heap's free lists (low-fragmentation heap or back-end allocator), updating heap metadata and committing more pages from the reserved region when needed. HEAP_ZERO_MEMORY zeroes the block; HEAP_NO_SERIALIZE skips the heap lock and must match the heap creation flag.",
+    "pitfalls": [
+      "The heap handle must be the process heap or a private heap that is still alive",
+      "Free with HeapFree using the same heap handle",
+      "HEAP_ZERO_MEMORY zeroes the whole block, which can be expensive for large allocations",
+      "The default process heap is shared by CRT and libraries; be mindful of mismatched allocation/free"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/HeapFree",
+      "win32/HeapReAlloc",
+      "win32/HeapSize",
+      "win32/HeapCreate",
+      "win32/GetProcessHeap"
+    ],
+    "tags": [
+      "windows",
+      "memory",
+      "allocates",
+      "ownership-transfer",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/HeapReAlloc",
+    "since": "Win32",
+    "summary": "Resizes a memory block allocated from a heap, preserving its contents up to the smaller size.",
+    "params": [
+      {
+        "name": "hHeap",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the heap that owns the block."
+      },
+      {
+        "name": "dwFlags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "HEAP_ZERO_MEMORY, HEAP_NO_SERIALIZE, HEAP_GENERATE_EXCEPTIONS, HEAP_REALLOC_IN_PLACE_ONLY."
+      },
+      {
+        "name": "lpMem",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to the block to resize; must have been allocated from hHeap."
+      },
+      {
+        "name": "dwBytes",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New size of the block in bytes."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a pointer to the resized block, or NULL on failure.",
+      "ownership": "owned",
+      "on_error": "Returns NULL; the original block remains valid if reallocation fails. Call GetLastError() (or exception with HEAP_GENERATE_EXCEPTIONS)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "resized heap memory block",
+        "free_with": "win32/HeapFree"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Tries to extend or shrink the block in place if the neighboring space permits; otherwise allocates a new block, copies the old contents and frees the old block. HEAP_ZERO_MEMORY zeroes the expanded portion; HEAP_REALLOC_IN_PLACE_ONLY forbids moving.",
+    "pitfalls": [
+      "On failure the original pointer is still valid; do not overwrite the only pointer before checking",
+      "The returned pointer can differ from lpMem; always update the caller's pointer",
+      "lpMem must come from the same heap"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/HeapAlloc",
+      "win32/HeapFree",
+      "win32/HeapSize"
+    ],
+    "tags": [
+      "windows",
+      "memory",
+      "allocates",
+      "ownership-transfer"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/HeapFree",
+    "since": "Win32",
+    "summary": "Frees a memory block allocated from a heap.",
+    "params": [
+      {
+        "name": "hHeap",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the heap that owns the block."
+      },
+      {
+        "name": "dwFlags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Heap free flags; must be 0 (HEAP_NO_SERIALIZE is accepted for a non-serialized heap)."
+      },
+      {
+        "name": "lpMem",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to the block to free, as returned by HeapAlloc/HeapReAlloc."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE if the block was freed; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError() (ERROR_INVALID_PARAMETER for a bad pointer/heap)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Returns the block to the heap's free lists, coalescing adjacent free blocks when possible and updating heap metadata; with the low-fragmentation heap it places the block in the appropriate size bucket.",
+    "pitfalls": [
+      "Do not free the same block twice or pass a pointer not allocated from that heap",
+      "The heap handle must still exist and match the allocation heap",
+      "Memory contents remain in place until reused; do not read after free"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/HeapAlloc",
+      "win32/HeapReAlloc",
+      "win32/HeapDestroy",
+      "win32/HeapSize"
+    ],
+    "tags": [
+      "windows",
+      "memory",
+      "frees"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/HeapSize",
+    "since": "Win32",
+    "summary": "Returns the size in bytes of a memory block allocated from a heap.",
+    "params": [
+      {
+        "name": "hHeap",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the heap that owns the block."
+      },
+      {
+        "name": "dwFlags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Heap size flags; must be 0 (HEAP_NO_SERIALIZE allowed for non-serialized heaps)."
+      },
+      {
+        "name": "lpMem",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to a block allocated from the heap."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the size of the block in bytes, or (SIZE_T)-1 on failure.",
+      "ownership": "none",
+      "on_error": "Returns (SIZE_T)-1; call GetLastError()."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Reads the block header/size entry for the allocation (with the heap lock unless HEAP_NO_SERIALIZE) and returns the usable size, which may be larger than the requested allocation size due to alignment and overhead.",
+    "pitfalls": [
+      "The returned size may exceed what was requested; do not use it to initialize uninitialized bytes",
+      "Block must be a live allocation from the same heap"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/HeapAlloc",
+      "win32/HeapReAlloc"
+    ],
+    "tags": [
+      "windows",
+      "memory"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetProcessHeap",
+    "since": "Win32",
+    "summary": "Returns a handle to the default heap of the calling process.",
+    "params": [],
+    "returns": {
+      "desc": "Returns the process heap handle; it is always valid and must not be freed or destroyed.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Reads the process PEB/process heap pointer initialized by the loader at process startup; the handle is a process-wide heap shared by the CRT, kernelbase and application code. It is serialized by default unless the application opts into a non-serializing heap.",
+    "pitfalls": [
+      "Never call HeapDestroy on this handle",
+      "The heap is shared with the C runtime, so free blocks with the matching allocator (HeapFree for HeapAlloc blocks, free() for malloc blocks)",
+      "Concurrent allocations are safe but contend on the heap lock"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/HeapAlloc",
+      "win32/HeapFree"
+    ],
+    "tags": [
+      "windows",
+      "memory",
+      "handle"
+    ],
+    "reviewed": true
+  }
+]

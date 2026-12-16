@@ -135,6 +135,333 @@
             '</span>';
     }
 
+    /* Extra ownership-neutral flags used on pair cards (alloc chip is separate). */
+    function flagChips(entry) {
+        var out = '';
+        if (entry.dangerous === true) out += '<span class="chip chip-danger" title="Dangerous API">☠ dangerous</span>';
+        if (entry.deprecated === true) out += '<span class="chip chip-deprecated" title="Deprecated">deprecated</span>';
+        if (entry.stub === true) out += '<span class="badge badge-stub" title="Prototype only; no documentation yet">no docs yet</span>';
+        if (entry.reviewed === false) out += '<span class="badge badge-unreviewed" title="Not yet reviewed by a human">unreviewed</span>';
+        return out;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Browse pages: lifetime pairs, dangerous / deprecated functions      */
+    /* ------------------------------------------------------------------ */
+
+    function libOrderOf(libs) {
+        return (libs && libs.length) ? libs : (Coogle.LIBS || []);
+    }
+
+    /* buildPairRelations: derive unique acquire -> release rows from index entries.
+     *   - alloc rows: entries with an alloc object (or free_with); relation is
+     *     acquire -> free_with (releaseId null when no release is documented).
+     *   - pair rows: entry.pair links that are not already an alloc row in the
+     *     same direction. Symmetric pair links that are uncovered in both
+     *     directions collapse into a single row.
+     */
+    function buildPairRelations(entries) {
+        entries = entries || [];
+        var allocRows = [];
+        var allocKeys = Object.create(null);
+        var i, e, allocObj, fw, rel, key;
+        for (i = 0; i < entries.length; i++) {
+            e = entries[i];
+            if (!e || !e.id) continue;
+            allocObj = (e.alloc && typeof e.alloc === 'object') ? e.alloc : null;
+            fw = e.free_with || (allocObj && allocObj.free_with) || null;
+            if (!allocObj && !fw) continue;
+            rel = fw || null;
+            key = e.id + '|' + (rel || '');
+            if (allocKeys[key]) continue;
+            allocKeys[key] = true;
+            allocRows.push({
+                kind: 'alloc',
+                acquireId: e.id,
+                releaseId: rel,
+                key: key,
+                what: (allocObj && allocObj.what) ? allocObj.what : '',
+                entry: e
+            });
+        }
+
+        var byId = Object.create(null);
+        for (i = 0; i < entries.length; i++) {
+            if (entries[i] && entries[i].id) byId[entries[i].id] = entries[i];
+        }
+
+        var candidates = Object.create(null);
+        var candidateOrder = [];
+        for (i = 0; i < entries.length; i++) {
+            e = entries[i];
+            if (!e || !e.id || !e.pair || e.pair === e.id) continue;
+            key = e.id + '|' + e.pair;
+            if (allocKeys[key]) continue; /* already shown as an allocate -> release row */
+            if (candidates[key]) continue;
+            candidates[key] = true;
+            candidateOrder.push({ acq: e, rel: e.pair, key: key });
+        }
+
+        var seenUndirected = Object.create(null);
+        var pairRows = [];
+        for (i = 0; i < candidateOrder.length; i++) {
+            var c = candidateOrder[i];
+            var revKey = c.rel + '|' + c.acq.id;
+            if (candidates[revKey]) {
+                var a = c.acq.id < c.rel ? c.acq.id : c.rel;
+                var b = c.acq.id < c.rel ? c.rel : c.acq.id;
+                var undKey = a + '|' + b;
+                if (seenUndirected[undKey]) continue;
+                seenUndirected[undKey] = true;
+            }
+            pairRows.push({
+                kind: 'pair',
+                acquireId: c.acq.id,
+                releaseId: c.rel,
+                key: c.key,
+                what: '',
+                entry: c.acq,
+                targetEntry: byId[c.rel] || null
+            });
+        }
+
+        return {
+            allocRows: allocRows,
+            pairRows: pairRows,
+            rows: allocRows.concat(pairRows),
+            allocCount: allocRows.length,
+            pairCount: pairRows.length,
+            total: allocRows.length + pairRows.length
+        };
+    }
+
+    /* sortByLibraryAndName: library priority order (index.libs), then name, then id. */
+    function sortByLibraryAndName(list, libs) {
+        var order = libOrderOf(libs);
+        function cmpLib(a, b) {
+            var ia = order.indexOf(a), ib = order.indexOf(b);
+            if (ia >= 0 && ib >= 0) return ia - ib;
+            if (ia >= 0) return -1;
+            if (ib >= 0) return 1;
+            return a < b ? -1 : (a > b ? 1 : 0);
+        }
+        return list.slice().sort(function (a, b) {
+            var cl = cmpLib(a.lib || '', b.lib || '');
+            if (cl !== 0) return cl;
+            var na = String(a.name || a.id || '').toLowerCase();
+            var nb = String(b.name || b.id || '').toLowerCase();
+            if (na < nb) return -1;
+            if (na > nb) return 1;
+            return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
+        });
+    }
+
+    function dangerousEntries(entries, libs) {
+        var list = [];
+        entries = entries || [];
+        for (var i = 0; i < entries.length; i++) {
+            if (entries[i] && entries[i].dangerous === true) list.push(entries[i]);
+        }
+        return sortByLibraryAndName(list, libs);
+    }
+
+    function deprecatedEntries(entries, libs) {
+        var list = [];
+        entries = entries || [];
+        for (var i = 0; i < entries.length; i++) {
+            if (entries[i] && entries[i].deprecated === true) list.push(entries[i]);
+        }
+        return sortByLibraryAndName(list, libs);
+    }
+
+    function pairCard(row, typeInfo, byId) {
+        var acq = row.entry || {};
+        var isAlloc = row.kind === 'alloc';
+        var relId = row.releaseId || null;
+        var relEntry = relId ? (byId[relId] || null) : null;
+        var relName = relId ? basename(relId) : '';
+        var kindChip = isAlloc
+            ? '<span class="chip chip-alloc" title="Allocates a resource that must be released">🟥 allocates</span>'
+            : '<span class="chip chip-pair" title="Symmetric memory.pair link">🔗 paired lifetime</span>';
+
+        var acqSig = acq.sig || acq.name || acq.id || '';
+        var acquireHtml = '<a class="pair-link pair-acquire-link" href="' + esc(detailHref(acq.id)) +
+            '" title="Open ' + esc(acq.id) + '"><code class="sig">' + highlightSig(acqSig, typeInfo) + '</code></a>';
+
+        var releaseHtml;
+        if (relId) {
+            var relHeader = '';
+            if (relEntry && relEntry.header) {
+                relHeader = '<span class="badge badge-header pair-release-header" title="Declared in ' +
+                    esc(relEntry.header) + '">' + esc(relEntry.header) + '</span>';
+            }
+            releaseHtml = '<span class="pair-release-label">' + (isAlloc ? 'release with' : 'paired lifetime with') + '</span>' +
+                '<a class="entry-link pair-link pair-release-link" href="' + esc(detailHref(relId)) +
+                '" title="Open ' + esc(relId) + '"><code>' + esc(relName) + '</code>' +
+                (libOf(relId) ? '<span class="entry-lib">' + esc(libOf(relId)) + '</span>' : '') + '</a>' + relHeader;
+        } else {
+            releaseHtml = '<span class="pair-release-label">release function</span><span class="muted">not documented</span>';
+        }
+
+        var desc;
+        if (isAlloc) {
+            if (row.what) {
+                desc = '<span class="pair-desc-label">Allocates:</span> ' + esc(row.what);
+            } else if (relId) {
+                desc = '<span class="pair-desc-label">Allocates</span> a resource that must be released with <code>' + esc(relName) + '</code>.';
+            } else {
+                desc = '<span class="pair-desc-label">Allocates</span> a resource; no release function is documented.';
+            }
+        } else {
+            var target = row.targetEntry;
+            var targetAlloc = (target && target.alloc && typeof target.alloc === 'object') ? target.alloc : null;
+            if (targetAlloc && targetAlloc.what) {
+                desc = '<span class="pair-desc-label">Paired lifetime:</span> releases what ' +
+                    (relId ? '<code>' + esc(relName) + '</code>' : 'its counterpart') +
+                    ' acquires — ' + esc(targetAlloc.what) + '.';
+            } else {
+                desc = '<span class="pair-desc-label">Paired lifetime:</span> acquire/release counterpart of ' +
+                    (relId ? entryLink(relId) : '<span class="muted">(unknown)</span>') + '.';
+            }
+        }
+
+        var flags = flagChips(acq);
+        return '<li class="pair-card pair-card-' + (isAlloc ? 'alloc' : 'pair') +
+            '" data-acquire="' + esc(acq.id) + '" data-release="' + esc(relId || '') +
+            '" data-kind="' + (isAlloc ? 'alloc' : 'pair') + '">' +
+            '<div class="pair-head">' +
+            '<span class="pair-role">acquire</span>' +
+            '<span class="pair-acquire">' + acquireHtml + '</span>' +
+            '</div>' +
+            '<div class="pair-flow">' +
+            '<span class="pair-kind">' + kindChip + '</span>' +
+            '<span class="pair-arrow" aria-hidden="true">→</span>' +
+            '<span class="pair-release-group">' + releaseHtml + '</span>' +
+            '</div>' +
+            '<p class="pair-desc">' + desc + '</p>' +
+            '<div class="result-meta pair-meta">' + metaBadges(acq) +
+            (flags ? '<span class="chips">' + flags + '</span>' : '') + '</div>' +
+            '</li>';
+    }
+
+    function pairsPage(entries, libs, typeInfo, info) {
+        entries = entries || [];
+        info = info || buildPairRelations(entries);
+        var order = libOrderOf(libs);
+        var byId = Object.create(null);
+        for (var i = 0; i < entries.length; i++) {
+            if (entries[i] && entries[i].id) byId[entries[i].id] = entries[i];
+        }
+
+        /* Sort rows by acquire library (index.libs order), then acquire name, then release. */
+        var allRows = info.rows.slice();
+        allRows.sort(function (a, b) {
+            var ra = (a.entry && a.entry.lib) || '';
+            var rb = (b.entry && b.entry.lib) || '';
+            var ia = order.indexOf(ra), ib = order.indexOf(rb);
+            if (ia < 0) ia = 1000;
+            if (ib < 0) ib = 1000;
+            if (ia !== ib) return ia - ib;
+            if (ra !== rb) return ra < rb ? -1 : 1;
+            var na = (a.entry && (a.entry.name || a.entry.id) ? (a.entry.name || a.entry.id) : a.acquireId).toLowerCase();
+            var nb = (b.entry && (b.entry.name || b.entry.id) ? (b.entry.name || b.entry.id) : b.acquireId).toLowerCase();
+            if (na !== nb) return na < nb ? -1 : 1;
+            var la = (a.releaseId || '').toLowerCase(), lb = (b.releaseId || '').toLowerCase();
+            if (la !== lb) return la < lb ? -1 : 1;
+            return a.acquireId < b.acquireId ? -1 : (a.acquireId > b.acquireId ? 1 : 0);
+        });
+
+        /* Group by the acquire entry's library. */
+        var groups = Object.create(null);
+        var groupOrder = [];
+        for (var r = 0; r < allRows.length; r++) {
+            var lib = (allRows[r].entry && allRows[r].entry.lib) || 'other';
+            if (!groups[lib]) {
+                groups[lib] = [];
+                groupOrder.push(lib);
+            }
+            groups[lib].push(allRows[r]);
+        }
+
+        var html = '<section class="browse-page pairs-page" aria-labelledby="pairs-title">' +
+            '<header class="page-head">' +
+            '<h1 id="pairs-title" class="page-title">Lifetime pairs</h1>' +
+            '<p class="page-lead">Functions that create, open or allocate a resource, paired with the function that releases it. ' +
+            '<strong>Allocates</strong> rows come from <code>memory.allocates.free_with</code>; <strong>paired lifetime</strong> rows are ' +
+            '<code>memory.pair</code> links not already covered by an allocator. Select a signature or function name to open its documentation.</p>' +
+            '<div class="page-stats" role="status">' +
+            '<span class="stat"><strong>' + info.total + '</strong> lifetime relationship' + (info.total === 1 ? '' : 's') + '</span>' +
+            '<span class="stat"><strong>' + info.allocCount + '</strong> allocate → release</span>' +
+            '<span class="stat"><strong>' + info.pairCount + '</strong> paired lifetime</span>' +
+            '<span class="stat"><strong>' + groupOrder.length + '</strong> librar' + (groupOrder.length === 1 ? 'y' : 'ies') + '</span>' +
+            '</div>' +
+            '</header>';
+
+        if (!allRows.length) {
+            html += '<div class="empty-state"><p class="empty-title">No lifetime pairs are documented yet.</p>' +
+                '<p class="empty-hint">Entries appear here when their documentation sets <code>memory.allocates.free_with</code> or <code>memory.pair</code>.</p></div>' +
+                '</section>';
+            return html;
+        }
+
+        for (var g = 0; g < groupOrder.length; g++) {
+            var glib = groupOrder[g];
+            var rows = groups[glib];
+            var gid = 'pair-group-' + glib.replace(/[^A-Za-z0-9_-]/g, '_');
+            html += '<section class="pair-group" aria-labelledby="' + esc(gid) + '">' +
+                '<h2 id="' + esc(gid) + '" class="group-title pair-group-title"><span class="group-name">' + esc(glib) + '</span>' +
+                '<span class="group-count">' + rows.length + ' relationship' + (rows.length === 1 ? '' : 's') + '</span></h2>' +
+                '<ul class="pair-list">';
+            for (var k = 0; k < rows.length; k++) html += pairCard(rows[k], typeInfo, byId);
+            html += '</ul></section>';
+        }
+        html += '</section>';
+        return html;
+    }
+
+    function dangerousPage(entries, libs, typeInfo) {
+        var dangerous = dangerousEntries(entries, libs);
+        var deprecated = deprecatedEntries(entries, libs);
+        var libsWith = Object.create(null);
+        var i;
+        for (i = 0; i < dangerous.length; i++) libsWith[dangerous[i].lib || ''] = true;
+        var nlibs = Object.keys(libsWith).length;
+
+        var html = '<section class="browse-page dangerous-page" aria-labelledby="dangerous-title">' +
+            '<header class="page-head">' +
+            '<h1 id="dangerous-title" class="page-title">Dangerous functions</h1>' +
+            '<p class="page-lead">Functions marked <code>safety.dangerous = true</code>: APIs that are easy to misuse in ways that cause ' +
+            'buffer overflows, out-of-bounds writes, undefined behavior or silent data corruption. Prefer a bounds-checked alternative or ' +
+            'the safer replacements linked from each entry.</p>' +
+            '<div class="page-stats" role="status">' +
+            '<span class="stat stat-danger"><strong>' + dangerous.length + '</strong> dangerous function' + (dangerous.length === 1 ? '' : 's') + '</span>' +
+            '<span class="stat"><strong>' + nlibs + '</strong> librar' + (nlibs === 1 ? 'y' : 'ies') + '</span>' +
+            (deprecated.length ? '<span class="stat"><strong>' + deprecated.length + '</strong> deprecated</span>' : '') +
+            '</div>' +
+            '</header>';
+
+        if (dangerous.length) {
+            html += '<ol class="results cards-list dangerous-list" aria-label="Dangerous functions">';
+            for (var d = 0; d < dangerous.length; d++) html += resultItem(dangerous[d], d, false, typeInfo);
+            html += '</ol>';
+        } else {
+            html += '<div class="empty-state"><p class="empty-title">No dangerous functions are flagged in this database.</p>' +
+                '<p class="empty-hint">Entries appear here when their documentation sets <code>safety.dangerous = true</code>.</p></div>';
+        }
+
+        if (deprecated.length) {
+            html += '<section class="deprecated-group" aria-labelledby="deprecated-title">' +
+                '<h2 id="deprecated-title" class="group-title deprecated-title"><span class="group-name">Deprecated</span>' +
+                '<span class="group-count">' + deprecated.length + ' function' + (deprecated.length === 1 ? '' : 's') + '</span></h2>' +
+                '<p class="group-lead">Still present for compatibility, but superseded by the alternatives in their documentation.</p>' +
+                '<ol class="results cards-list deprecated-list" aria-label="Deprecated functions">';
+            for (var p = 0; p < deprecated.length; p++) html += resultItem(deprecated[p], p, false, typeInfo);
+            html += '</ol></section>';
+        }
+        html += '</section>';
+        return html;
+    }
+
     /* ------------------------------------------------------------------ */
     /* Home                                                                */
     /* ------------------------------------------------------------------ */
@@ -275,7 +602,8 @@
             '<tbody>' + rows + '</tbody></table></div>';
     }
 
-    function detail(doc, indexEntry, typeInfo, backQuery) {
+    /* detail: back is { href, label } (or a legacy query string). */
+    function detail(doc, indexEntry, typeInfo, back) {
         var entry = indexEntry || indexLikeFromDoc(doc);
         var header = doc.header || '';
         var sig = doc.signature || '';
@@ -292,12 +620,16 @@
         var tags = doc.tags || [];
         var stub = doc.stub === true;
 
-        var backHref = backQuery ? searchHref(backQuery) : '#';
+        var backInfo = (back && typeof back === 'object')
+            ? back
+            : (back ? { href: searchHref(back), label: 'Back to results' } : { href: '#', label: 'Back to results' });
+        var backHref = backInfo.href || '#';
+        var backLabel = backInfo.label || 'Back to results';
         var html = '<article class="detail" aria-labelledby="detail-title">';
 
         /* breadcrumb */
         html += '<nav class="breadcrumb" aria-label="Breadcrumb">' +
-            '<a class="back-link" href="' + esc(backHref) + '">← Back to results</a>' +
+            '<a class="back-link" href="' + esc(backHref) + '">← ' + esc(backLabel) + '</a>' +
             '<span class="crumb-sep" aria-hidden="true">/</span>' +
             '<span class="crumb-lib">' + esc(doc.lib || '') + '</span>' +
             '<span class="crumb-sep" aria-hidden="true">/</span>' +
@@ -481,6 +813,13 @@
         basename: basename,
         chips: chips,
         indexLikeFromDoc: indexLikeFromDoc,
+        metaBadges: metaBadges,
+        buildPairRelations: buildPairRelations,
+        sortByLibraryAndName: sortByLibraryAndName,
+        dangerousEntries: dangerousEntries,
+        deprecatedEntries: deprecatedEntries,
+        pairsPage: pairsPage,
+        dangerousPage: dangerousPage,
         home: home,
         results: results,
         resultItem: resultItem,

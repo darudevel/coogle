@@ -1,0 +1,759 @@
+[
+  {
+    "id": "sdl/SDL_CreatePalette",
+    "since": "SDL3",
+    "summary": "Create a palette structure with the specified number of color entries.",
+    "params": [
+      {
+        "name": "ncolors",
+        "dir": "in",
+        "nullable": false,
+        "desc": "represents the number of color entries in the color palette."
+      }
+    ],
+    "returns": {
+      "desc": "a new SDL_Palette structure on success or NULL on failure (e.g. if there wasn't enough memory); call SDL_GetError() for more information.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "a new SDL_Palette structure on success or NULL on failure (e.g. if there wasn't enough memory); call SDL_GetError() for more information.",
+        "free_with": "sdl/SDL_DestroyPalette"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Create a palette structure with the specified number of color entries. The palette entries are initialized to white.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_DestroyPalette",
+      "sdl/SDL_SetPaletteColors",
+      "sdl/SDL_SetSurfacePalette"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "ownership-transfer",
+      "allocates",
+      "thread-safe",
+      "lifetime-pair"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_DestroyPalette",
+    "since": "SDL3",
+    "summary": "Free a palette created with SDL_CreatePalette().",
+    "params": [
+      {
+        "name": "palette",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_Palette structure to be freed."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Free a palette created with SDL_CreatePalette().",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_CreatePalette"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "frees",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_GetMasksForPixelFormat",
+    "since": "SDL3",
+    "summary": "Convert one of the enumerated pixel formats to a bpp value and RGBA masks.",
+    "params": [
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "one of the SDL_PixelFormat values."
+      },
+      {
+        "name": "bpp",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a bits per pixel value; usually 15, 16, or 32."
+      },
+      {
+        "name": "Rmask",
+        "dir": "out",
+        "nullable": null,
+        "desc": "a pointer filled in with the red mask for the format."
+      },
+      {
+        "name": "Gmask",
+        "dir": "out",
+        "nullable": null,
+        "desc": "a pointer filled in with the green mask for the format."
+      },
+      {
+        "name": "Bmask",
+        "dir": "out",
+        "nullable": null,
+        "desc": "a pointer filled in with the blue mask for the format."
+      },
+      {
+        "name": "Amask",
+        "dir": "out",
+        "nullable": null,
+        "desc": "a pointer filled in with the alpha mask for the format."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "Rmask",
+        "Gmask",
+        "Bmask",
+        "Amask"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Convert one of the enumerated pixel formats to a bpp value and RGBA masks.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetPixelFormatForMasks"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "mutates-input",
+      "out-param",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_GetPixelFormatDetails",
+    "since": "SDL3",
+    "summary": "Create an SDL_PixelFormatDetails structure corresponding to a pixel format.",
+    "params": [
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "one of the SDL_PixelFormat values."
+      }
+    ],
+    "returns": {
+      "desc": "a pointer to a SDL_PixelFormatDetails structure or NULL on failure; call SDL_GetError() for more information.",
+      "ownership": "borrowed",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Create an SDL_PixelFormatDetails structure corresponding to a pixel format. Returned structure may come from a shared global cache (i.e. not newly allocated), and hence should not be modified, especially the palette. Weird errors such as Blit combination not supported may occur.",
+    "pitfalls": [
+      "not newly allocated), and hence should not be modified, especially the palette."
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_GetPixelFormatForMasks",
+    "since": "SDL3",
+    "summary": "Convert a bpp value and RGBA masks to an enumerated pixel format.",
+    "params": [
+      {
+        "name": "bpp",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a bits per pixel value; usually 15, 16, or 32."
+      },
+      {
+        "name": "Rmask",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the red mask for the format."
+      },
+      {
+        "name": "Gmask",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the green mask for the format."
+      },
+      {
+        "name": "Bmask",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the blue mask for the format."
+      },
+      {
+        "name": "Amask",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the alpha mask for the format."
+      }
+    ],
+    "returns": {
+      "desc": "the SDL_PixelFormat value corresponding to the format masks, or SDL_PIXELFORMAT_UNKNOWN if there isn't a match.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Convert a bpp value and RGBA masks to an enumerated pixel format. This will return SDL_PIXELFORMAT_UNKNOWN if the conversion wasn't possible.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetMasksForPixelFormat"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_GetPixelFormatName",
+    "since": "SDL3",
+    "summary": "Get the human readable name of a pixel format.",
+    "params": [
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the pixel format to query."
+      }
+    ],
+    "returns": {
+      "desc": "the human readable name of the specified pixel format or \"SDL_PIXELFORMAT_UNKNOWN\" if the format isn't recognized.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the human readable name of a pixel format.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_GetRGB",
+    "since": "SDL3",
+    "summary": "Get RGB values from a pixel in the specified format.",
+    "params": [
+      {
+        "name": "pixel",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a pixel value."
+      },
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer to SDL_PixelFormatDetails describing the pixel format."
+      },
+      {
+        "name": "palette",
+        "dir": "in",
+        "nullable": true,
+        "desc": "an optional palette for indexed formats, may be NULL."
+      },
+      {
+        "name": "r",
+        "dir": "out",
+        "nullable": true,
+        "desc": "a pointer filled in with the red component, may be NULL."
+      },
+      {
+        "name": "g",
+        "dir": "out",
+        "nullable": true,
+        "desc": "a pointer filled in with the green component, may be NULL."
+      },
+      {
+        "name": "b",
+        "dir": "out",
+        "nullable": true,
+        "desc": "a pointer filled in with the blue component, may be NULL."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "r",
+        "g",
+        "b"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get RGB values from a pixel in the specified format. This function uses the entire 8-bit [0..255] range when converting color components from pixel formats with less than 8-bits per RGB component (e.g., a completely white pixel in 16-bit RGB565 format would return [0xff, 0xff, 0xff] not [0xf8, 0xfc, 0xf8]).",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetPixelFormatDetails",
+      "sdl/SDL_GetRGBA",
+      "sdl/SDL_MapRGB",
+      "sdl/SDL_MapRGBA"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "mutates-input",
+      "out-param",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_GetRGBA",
+    "since": "SDL3",
+    "summary": "Get RGBA values from a pixel in the specified format.",
+    "params": [
+      {
+        "name": "pixel",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a pixel value."
+      },
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer to SDL_PixelFormatDetails describing the pixel format."
+      },
+      {
+        "name": "palette",
+        "dir": "in",
+        "nullable": true,
+        "desc": "an optional palette for indexed formats, may be NULL."
+      },
+      {
+        "name": "r",
+        "dir": "out",
+        "nullable": true,
+        "desc": "a pointer filled in with the red component, may be NULL."
+      },
+      {
+        "name": "g",
+        "dir": "out",
+        "nullable": true,
+        "desc": "a pointer filled in with the green component, may be NULL."
+      },
+      {
+        "name": "b",
+        "dir": "out",
+        "nullable": true,
+        "desc": "a pointer filled in with the blue component, may be NULL."
+      },
+      {
+        "name": "a",
+        "dir": "out",
+        "nullable": true,
+        "desc": "a pointer filled in with the alpha component, may be NULL."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "r",
+        "g",
+        "b",
+        "a"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get RGBA values from a pixel in the specified format. This function uses the entire 8-bit [0..255] range when converting color components from pixel formats with less than 8-bits per RGB component (e.g., a completely white pixel in 16-bit RGB565 format would return [0xff, 0xff, 0xff] not [0xf8, 0xfc, 0xf8]). If the surface has no alpha component, the alpha will be returned as 0xff (100% opaque).",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetPixelFormatDetails",
+      "sdl/SDL_GetRGB",
+      "sdl/SDL_MapRGB",
+      "sdl/SDL_MapRGBA"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "mutates-input",
+      "out-param",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_MapRGB",
+    "since": "SDL3",
+    "summary": "Map an RGB triple to an opaque pixel value for a given pixel format.",
+    "params": [
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer to SDL_PixelFormatDetails describing the pixel format."
+      },
+      {
+        "name": "palette",
+        "dir": "in",
+        "nullable": true,
+        "desc": "an optional palette for indexed formats, may be NULL."
+      },
+      {
+        "name": "r",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the red component of the pixel in the range 0-255."
+      },
+      {
+        "name": "g",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the green component of the pixel in the range 0-255."
+      },
+      {
+        "name": "b",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the blue component of the pixel in the range 0-255."
+      }
+    ],
+    "returns": {
+      "desc": "a pixel value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Map an RGB triple to an opaque pixel value for a given pixel format. This function maps the RGB color value to the specified pixel format and returns the pixel value best approximating the given RGB color value for the given pixel format. If the format has a palette (8-bit) the index of the closest matching color in the palette will be returned. If the specified pixel format has an alpha component it will be returned as all 1 bits (fully opaque). If the pixel format bpp (color depth) is less than 32-bpp then the unused upper bits of the return value can safely be ignored (e.g., with a 16-bpp format the return value can be assigned to a Uint16, and similarly a Uint8 for an 8-bpp format).",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetPixelFormatDetails",
+      "sdl/SDL_GetRGB",
+      "sdl/SDL_MapRGBA",
+      "sdl/SDL_MapSurfaceRGB"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_MapRGBA",
+    "since": "SDL3",
+    "summary": "Map an RGBA quadruple to a pixel value for a given pixel format.",
+    "params": [
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer to SDL_PixelFormatDetails describing the pixel format."
+      },
+      {
+        "name": "palette",
+        "dir": "in",
+        "nullable": true,
+        "desc": "an optional palette for indexed formats, may be NULL."
+      },
+      {
+        "name": "r",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the red component of the pixel in the range 0-255."
+      },
+      {
+        "name": "g",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the green component of the pixel in the range 0-255."
+      },
+      {
+        "name": "b",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the blue component of the pixel in the range 0-255."
+      },
+      {
+        "name": "a",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the alpha component of the pixel in the range 0-255."
+      }
+    ],
+    "returns": {
+      "desc": "a pixel value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Map an RGBA quadruple to a pixel value for a given pixel format. This function maps the RGBA color value to the specified pixel format and returns the pixel value best approximating the given RGBA color value for the given pixel format. If the specified pixel format has no alpha component the alpha value will be ignored (as it will be in formats with a palette). If the format has a palette (8-bit) the index of the closest matching color in the palette will be returned. If the pixel format bpp (color depth) is less than 32-bpp then the unused upper bits of the return value can safely be ignored (e.g., with a 16-bpp format the return value can be assigned to a Uint16, and similarly a Uint8 for an 8-bpp format).",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetPixelFormatDetails",
+      "sdl/SDL_GetRGBA",
+      "sdl/SDL_MapRGB",
+      "sdl/SDL_MapSurfaceRGBA"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_SetPaletteColors",
+    "since": "SDL3",
+    "summary": "Set a range of colors in a palette.",
+    "params": [
+      {
+        "name": "palette",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_Palette structure to modify."
+      },
+      {
+        "name": "colors",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an array of SDL_Color structures to copy into the palette."
+      },
+      {
+        "name": "firstcolor",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the index of the first palette entry to modify."
+      },
+      {
+        "name": "ncolors",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the number of entries to modify."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set a range of colors in a palette.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "thread-safe"
+    ],
+    "reviewed": false
+  }
+]

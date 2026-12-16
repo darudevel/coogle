@@ -1,0 +1,483 @@
+[
+  {
+    "id": "sdl/SDL_AddTimer",
+    "since": "SDL3",
+    "summary": "Call a callback function at a future time.",
+    "params": [
+      {
+        "name": "interval",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the timer delay, in milliseconds, passed to callback."
+      },
+      {
+        "name": "callback",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the SDL_TimerCallback function to call when the specified interval elapses."
+      },
+      {
+        "name": "userdata",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer that is passed to callback."
+      }
+    ],
+    "returns": {
+      "desc": "a timer ID or 0 on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Call a callback function at a future time. The callback function is passed the current timer interval and the user supplied parameter from the SDL_AddTimer() call and should return the next timer interval. If the value returned from the callback is 0, the timer is canceled and will be removed. The callback is run on a separate thread, and for short timeouts can potentially be called before this function returns. Timers take into account the amount of time it took to execute the callback. For example, if the callback took 250 ms to execute and returned 1000 (ms), the timer would only wait another 750 ms before its next iteration. Timing may be inexact due to OS scheduling. Be sure to note the current time with SDL_GetTicksNS() or SDL_GetPerformanceCounter() in case your callback needs to adjust for variances.",
+    "pitfalls": [
+      "The callback function is passed the current timer interval and the user supplied parameter from the SDL_AddTimer() call and should return the next timer interval."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_AddTimerNS",
+      "sdl/SDL_RemoveTimer"
+    ],
+    "tags": [
+      "sdl",
+      "time",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_AddTimerNS",
+    "since": "SDL3",
+    "summary": "Call a callback function at a future time.",
+    "params": [
+      {
+        "name": "interval",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the timer delay, in nanoseconds, passed to callback."
+      },
+      {
+        "name": "callback",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the SDL_TimerCallback function to call when the specified interval elapses."
+      },
+      {
+        "name": "userdata",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer that is passed to callback."
+      }
+    ],
+    "returns": {
+      "desc": "a timer ID or 0 on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Call a callback function at a future time. The callback function is passed the current timer interval and the user supplied parameter from the SDL_AddTimerNS() call and should return the next timer interval. If the value returned from the callback is 0, the timer is canceled and will be removed. The callback is run on a separate thread, and for short timeouts can potentially be called before this function returns. Timers take into account the amount of time it took to execute the callback. For example, if the callback took 250 ns to execute and returned 1000 (ns), the timer would only wait another 750 ns before its next iteration. Timing may be inexact due to OS scheduling. Be sure to note the current time with SDL_GetTicksNS() or SDL_GetPerformanceCounter() in case your callback needs to adjust for variances.",
+    "pitfalls": [
+      "The callback function is passed the current timer interval and the user supplied parameter from the SDL_AddTimerNS() call and should return the next timer interval."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_AddTimer",
+      "sdl/SDL_RemoveTimer"
+    ],
+    "tags": [
+      "sdl",
+      "time",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_Delay",
+    "since": "SDL3",
+    "summary": "Wait a specified number of milliseconds before returning.",
+    "params": [
+      {
+        "name": "ms",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the number of milliseconds to delay."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Wait a specified number of milliseconds before returning. This function waits a specified number of milliseconds before returning. It waits at least the specified time, but possibly longer due to OS scheduling.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_DelayNS",
+      "sdl/SDL_DelayPrecise"
+    ],
+    "tags": [
+      "sdl",
+      "time",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_DelayNS",
+    "since": "SDL3",
+    "summary": "Wait a specified number of nanoseconds before returning.",
+    "params": [
+      {
+        "name": "ns",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the number of nanoseconds to delay."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Wait a specified number of nanoseconds before returning. This function waits a specified number of nanoseconds before returning. It waits at least the specified time, but possibly longer due to OS scheduling.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_Delay",
+      "sdl/SDL_DelayPrecise"
+    ],
+    "tags": [
+      "sdl",
+      "time",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_DelayPrecise",
+    "since": "SDL3",
+    "summary": "Wait a specified number of nanoseconds before returning.",
+    "params": [
+      {
+        "name": "ns",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the number of nanoseconds to delay."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Wait a specified number of nanoseconds before returning. This function waits a specified number of nanoseconds before returning. It will attempt to wait as close to the requested time as possible, busy waiting if necessary, but could return later due to OS scheduling.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_Delay",
+      "sdl/SDL_DelayNS"
+    ],
+    "tags": [
+      "sdl",
+      "time",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_GetPerformanceCounter",
+    "since": "SDL3",
+    "summary": "Get the current value of the high resolution counter.",
+    "params": [],
+    "returns": {
+      "desc": "the current counter value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the current value of the high resolution counter. This function is typically used for profiling. The counter values are only meaningful relative to each other. Differences between values can be converted to times by using SDL_GetPerformanceFrequency().",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetPerformanceFrequency"
+    ],
+    "tags": [
+      "sdl",
+      "time",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_GetPerformanceFrequency",
+    "since": "SDL3",
+    "summary": "Get the count per second of the high resolution counter.",
+    "params": [],
+    "returns": {
+      "desc": "a platform-specific count per second.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the count per second of the high resolution counter.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetPerformanceCounter"
+    ],
+    "tags": [
+      "sdl",
+      "time",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_GetTicks",
+    "since": "SDL3",
+    "summary": "Get the number of milliseconds since SDL library initialization.",
+    "params": [],
+    "returns": {
+      "desc": "an unsigned 64-bit value representing the number of milliseconds since the SDL library initialized.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the number of milliseconds since SDL library initialization.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "time",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_GetTicksNS",
+    "since": "SDL3",
+    "summary": "Get the number of nanoseconds since SDL library initialization.",
+    "params": [],
+    "returns": {
+      "desc": "an unsigned 64-bit value representing the number of nanoseconds since the SDL library initialized.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the number of nanoseconds since SDL library initialization.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "time",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_RemoveTimer",
+    "since": "SDL3",
+    "summary": "Remove a timer created with SDL_AddTimer().",
+    "params": [
+      {
+        "name": "id",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the ID of the timer to remove."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Remove a timer created with SDL_AddTimer().",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_AddTimer"
+    ],
+    "tags": [
+      "sdl",
+      "time",
+      "thread-safe"
+    ],
+    "reviewed": false
+  }
+]

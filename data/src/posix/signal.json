@@ -1,0 +1,1458 @@
+[
+  {
+    "id": "posix/kill",
+    "since": "POSIX.1-2001",
+    "summary": "Sends a signal to a process or process group.",
+    "params": [
+      {
+        "name": "pid",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Target: positive process ID, 0 for all processes in caller's process group, -1 for all permitted processes, or negative -pgrp for process group pgrp."
+      },
+      {
+        "name": "sig",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Signal number to send, or 0 to perform existence/permission checking without sending a signal."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EINVAL (invalid signal), EPERM (no permission), ESRCH (no such process/group)."
+    },
+    "errno": [
+      "EINVAL",
+      "EPERM",
+      "ESRCH"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "kernel process signal pending/disposition state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/pthread_kill",
+        "posix/killpg",
+        "libc/raise",
+        "posix/sigqueue"
+      ]
+    },
+    "implementation": "Delivers signal sig to the process(es) selected by pid via kill(2); sig 0 checks existence/permission only. Permission rules: sender's real/effective UID must match target's real/saved UID (or privileged), except SIGCONT allowed within same session. In multithreaded targets, process-directed signal may be delivered to any thread that doesn't block it.",
+    "pitfalls": [
+      "pid 0 affects every process in caller's process group; negative pid sends to process group",
+      "pid -1 is extremely broad (all permitted processes except init)",
+      "Permission check uses credentials; EPERM common for other users' processes",
+      "Signal disposition/blocking determines whether/where delivered",
+      "sig 0 only tests existence/permission, doesn't deliver",
+      "SIGKILL/SIGSTOP cannot be caught/ignored"
+    ],
+    "example": "if (kill(pid, SIGTERM) != 0)\n    perror(\"kill\");",
+    "see_also": [
+      "libc/raise",
+      "posix/pthread_kill",
+      "posix/killpg",
+      "posix/sigqueue",
+      "posix/sigaction"
+    ],
+    "tags": [
+      "posix",
+      "signal",
+      "process",
+      "async-signal-safe",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/sigemptyset",
+    "since": "POSIX.1-2001",
+    "summary": "Initializes a signal set to be empty.",
+    "params": [
+      {
+        "name": "set",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Pointer to sigset_t to initialize as an empty set."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno = EINVAL on invalid set pointer (rarely fails)."
+    },
+    "errno": [
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "set"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/sigfillset",
+        "posix/sigaddset"
+      ]
+    },
+    "implementation": "Clears all signals in the sigset_t object (sigemptyset(3)); POSIX set operation, implemented via memset/bitmap clear. Always succeeds unless set is invalid (undefined/EINVAL).",
+    "pitfalls": [
+      "Must initialize a sigset_t before use with sigemptyset/sigfillset",
+      "Copying/comparing sigset_t with == is not portable; use sigismember",
+      "Always returns 0 in practice; check pointer validity"
+    ],
+    "example": "sigset_t set;\nsigemptyset(&set);\nsigaddset(&set, SIGINT);",
+    "see_also": [
+      "posix/sigfillset",
+      "posix/sigaddset",
+      "posix/sigdelset",
+      "posix/sigismember",
+      "posix/sigprocmask"
+    ],
+    "tags": [
+      "posix",
+      "signal",
+      "mutates-input",
+      "async-signal-safe",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/sigfillset",
+    "since": "POSIX.1-2001",
+    "summary": "Initializes a signal set to contain all signals.",
+    "params": [
+      {
+        "name": "set",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Pointer to sigset_t to fill with all supported signals."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno = EINVAL if set invalid."
+    },
+    "errno": [
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "set"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/sigemptyset",
+        "posix/sigaddset"
+      ]
+    },
+    "implementation": "Sets all signal bits in *set (sigfillset(3)); includes all signals except possibly uncatchable ones? POSIX set contains all signals; implementation fills full range. Complement of sigemptyset.",
+    "pitfalls": [
+      "Cannot block SIGKILL/SIGSTOP with sigprocmask even if in set (ignored)",
+      "sigfillset is typically paired with sigdelset to select signals",
+      "Pointer must be valid; EINVAL on failure"
+    ],
+    "example": "sigset_t set;\nsigfillset(&set);\nsigdelset(&set, SIGINT);",
+    "see_also": [
+      "posix/sigemptyset",
+      "posix/sigaddset",
+      "posix/sigdelset",
+      "posix/sigprocmask"
+    ],
+    "tags": [
+      "posix",
+      "signal",
+      "mutates-input",
+      "async-signal-safe",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/sigaddset",
+    "since": "POSIX.1-2001",
+    "summary": "Adds a signal number to a signal set.",
+    "params": [
+      {
+        "name": "set",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Signal set to modify."
+      },
+      {
+        "name": "signum",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Signal number to add."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno = EINVAL for an invalid signal number."
+    },
+    "errno": [
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "set"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/sigdelset",
+        "posix/sigismember",
+        "posix/sigfillset"
+      ]
+    },
+    "implementation": "Sets the bit corresponding to signum in the sigset_t bitmap (sigaddset(3)); validates signal number range (returns -1/EINVAL if invalid).",
+    "pitfalls": [
+      "signum must be a valid signal (e.g., SIGINT not 0); invalid returns EINVAL",
+      "Does not modify process mask; use sigprocmask/pthread_sigmask",
+      "set must be initialized first",
+      "Signal numbers implementation-defined range"
+    ],
+    "example": "sigset_t set;\nsigemptyset(&set);\nif (sigaddset(&set, SIGTERM) != 0) perror(\"sigaddset\");",
+    "see_also": [
+      "posix/sigdelset",
+      "posix/sigismember",
+      "posix/sigemptyset",
+      "posix/sigfillset"
+    ],
+    "tags": [
+      "posix",
+      "signal",
+      "mutates-input",
+      "async-signal-safe",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/sigdelset",
+    "since": "POSIX.1-2001",
+    "summary": "Removes a signal number from a signal set.",
+    "params": [
+      {
+        "name": "set",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Signal set to modify."
+      },
+      {
+        "name": "signum",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Signal number to remove."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno = EINVAL if signum is invalid."
+    },
+    "errno": [
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "set"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/sigaddset",
+        "posix/sigismember",
+        "posix/sigemptyset"
+      ]
+    },
+    "implementation": "Clears the bit for signum in *set (sigdelset(3)); returns -1/EINVAL if signum not valid. Removing an already absent valid signal succeeds.",
+    "pitfalls": [
+      "Invalid signal number EINVAL",
+      "Does not change process signal mask",
+      "set must be initialized",
+      "SIGKILL/SIGSTOP can be removed but cannot be blocked anyway"
+    ],
+    "example": "sigset_t set; sigfillset(&set);\nsigdelset(&set, SIGINT);",
+    "see_also": [
+      "posix/sigaddset",
+      "posix/sigismember",
+      "posix/sigfillset",
+      "posix/sigemptyset"
+    ],
+    "tags": [
+      "posix",
+      "signal",
+      "mutates-input",
+      "async-signal-safe",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/sigismember",
+    "since": "POSIX.1-2001",
+    "summary": "Tests whether a signal number is a member of a signal set.",
+    "params": [
+      {
+        "name": "set",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Signal set to test."
+      },
+      {
+        "name": "signum",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Signal number to test for."
+      }
+    ],
+    "returns": {
+      "desc": "1 if signum is in set, 0 if not, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno = EINVAL if signum is invalid."
+    },
+    "errno": [
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/sigaddset",
+        "posix/sigdelset"
+      ]
+    },
+    "implementation": "Tests the bit for signum in sigset_t (sigismember(3)) returning 1/0 or -1/EINVAL for invalid signal.",
+    "pitfalls": [
+      "Returns 1/0, not true/false macros? treat boolean",
+      "Invalid signum returns -1",
+      "Set must be initialized",
+      "Do not inspect sigset_t internals directly"
+    ],
+    "example": "if (sigismember(&set, SIGINT) == 1)\n    puts(\"SIGINT blocked\");",
+    "see_also": [
+      "posix/sigaddset",
+      "posix/sigdelset",
+      "posix/sigprocmask"
+    ],
+    "tags": [
+      "posix",
+      "signal",
+      "pure",
+      "async-signal-safe",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/sigprocmask",
+    "since": "POSIX.1-2001",
+    "summary": "Examines or changes the calling thread's blocked signal mask.",
+    "params": [
+      {
+        "name": "how",
+        "dir": "in",
+        "nullable": false,
+        "desc": "How to modify the mask: SIG_BLOCK (add), SIG_UNBLOCK (remove), or SIG_SETMASK (replace)."
+      },
+      {
+        "name": "set",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Signal set to apply, or NULL to only query old mask (how ignored)."
+      },
+      {
+        "name": "oldset",
+        "dir": "out",
+        "nullable": true,
+        "desc": "If non-NULL, receives previous signal mask."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EINVAL (bad how), EFAULT."
+    },
+    "errno": [
+      "EFAULT",
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "oldset"
+      ],
+      "hidden_state": "calling thread's blocked signal mask",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/pthread_sigmask",
+        "posix/sigsuspend"
+      ]
+    },
+    "implementation": "Changes the calling thread's signal mask via rt_sigprocmask/sigprocmask syscall; SIGKILL/SIGSTOP silently ignored. In a multithreaded process POSIX says use pthread_sigmask (though on Linux/glibc sigprocmask affects current thread). Pending unblocked signals may be delivered before sigprocmask returns.",
+    "pitfalls": [
+      "POSIX behavior unspecified in multithreaded process for signals other than SIGKILL/SIGSTOP? use pthread_sigmask",
+      "Unblocking a pending fatal signal may terminate process before return",
+      "SIGKILL/SIGSTOP cannot be blocked",
+      "Passing NULL set only queries oldset (how ignored)",
+      "Async-signal-safe but still per-thread mask semantics"
+    ],
+    "example": "sigset_t set, old;\nsigemptyset(&set); sigaddset(&set, SIGINT);\nsigprocmask(SIG_BLOCK, &set, &old);\n/* critical section */\nsigprocmask(SIG_SETMASK, &old, NULL);",
+    "see_also": [
+      "posix/pthread_sigmask",
+      "posix/sigsuspend",
+      "posix/sigpending",
+      "posix/sigaction",
+      "posix/kill"
+    ],
+    "tags": [
+      "posix",
+      "signal",
+      "thread",
+      "hidden-state",
+      "out-param",
+      "async-signal-safe",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/sigsuspend",
+    "since": "POSIX.1-2001",
+    "summary": "Temporarily replaces the signal mask and suspends until a signal is caught.",
+    "params": [
+      {
+        "name": "mask",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Signal mask to install while suspended (typically the current mask with desired signal(s) unblocked)."
+      }
+    ],
+    "returns": {
+      "desc": "Always returns -1 after a signal handler returns, with errno set to EINTR.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno = EINTR after a caught signal is handled; restores original signal mask."
+    },
+    "errno": [
+      "EINTR"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "calling thread signal mask during wait",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/pause",
+        "posix/sigwait",
+        "posix/sigwait"
+      ]
+    },
+    "implementation": "Atomically sets the calling thread's signal mask to *mask and suspends until a signal is delivered with handler or terminating action; if handler returns, restores the original mask and returns -1/EINTR. Eliminates race between unblocking and waiting for signals. Implemented via rt_sigsuspend in glibc/musl.",
+    "pitfalls": [
+      "Always returns -1/EINTR; loop while waiting condition not met",
+      "Mask argument should typically unblock only the awaited signal(s) and block others",
+      "Terminating signals deliver process death instead of returning",
+      "Original mask restored on return; mask argument may differ",
+      "If a signal arrives before setting condition, can still lose wakeup if not designed with predicate"
+    ],
+    "example": "sigset_t waitmask, old;\nsigprocmask(SIG_SETMASK, NULL, &old);\nwaitmask = old; sigdelset(&waitmask, SIGUSR1);\n/* check predicate before */\nsigsuspend(&waitmask);",
+    "see_also": [
+      "posix/pause",
+      "posix/sigwait",
+      "posix/sigprocmask",
+      "posix/sigaction",
+      "posix/kill"
+    ],
+    "tags": [
+      "posix",
+      "signal",
+      "blocking",
+      "async-signal-safe",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/sigaction",
+    "since": "POSIX.1-2001",
+    "summary": "Examines or changes the action taken on delivery of a signal.",
+    "params": [
+      {
+        "name": "signum",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Signal number (except SIGKILL/SIGSTOP, which cannot be caught) or 0? invalid."
+      },
+      {
+        "name": "act",
+        "dir": "in",
+        "nullable": true,
+        "desc": "New signal action (handler, sa_mask, sa_flags/sa_sigaction), or NULL to query without changing."
+      },
+      {
+        "name": "oldact",
+        "dir": "out",
+        "nullable": true,
+        "desc": "If non-NULL, receives previous action for signum."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EINVAL (invalid signal or attempt to set SIGKILL/SIGSTOP), EFAULT."
+    },
+    "errno": [
+      "EFAULT",
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "oldact"
+      ],
+      "hidden_state": "process-wide signal disposition table and handler flags",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/signal",
+        "posix/pthread_sigmask",
+        "posix/sigaltstack"
+      ]
+    },
+    "implementation": "Installs or queries a signal disposition via sigaction(2): handler function or SIG_IGN/SIG_DFL, mask of signals blocked during handler (plus signum automatically unless SA_NODEFER), and flags SA_RESTART (restart interruptible syscalls), SA_SIGINFO (sa_sigaction with siginfo_t/context), SA_ONSTACK, SA_NOCLDSTOP/WAIT, SA_RESETHAND, SA_NODEFER. Kernel calls handler asynchronously on delivery; QA: signum range/validation.",
+    "pitfalls": [
+      "Only async-signal-safe functions and volatile sig_atomic_t access are safe inside handlers",
+      "SIGKILL/SIGSTOP cannot be caught/ignored (EINVAL)",
+      "Signal disposition is process-wide; concurrent sigaction/signal delivery can race",
+      "sa_mask initialized with sigemptyset before setting bits; handler mask blocks during handler",
+      "SA_RESTART vs no restart affects EINTR behavior of syscalls",
+      "SA_SIGINFO requires sa_sigaction union field not sa_handler",
+      "Installing handler without blocking raises race before call"
+    ],
+    "example": "void on_sig(int s) { (void)s; }\nstruct sigaction sa;\nsa.sa_handler = on_sig;\nsigemptyset(&sa.sa_mask);\nsa.sa_flags = 0;\nif (sigaction(SIGINT, &sa, NULL) != 0) perror(\"sigaction\");",
+    "see_also": [
+      "libc/signal",
+      "posix/sigprocmask",
+      "posix/sigaltstack",
+      "posix/kill",
+      "libc/raise",
+      "posix/sigwait"
+    ],
+    "tags": [
+      "posix",
+      "signal",
+      "hidden-state",
+      "callback",
+      "out-param",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/sigpending",
+    "since": "POSIX.1-2001",
+    "summary": "Returns the set of signals blocked and pending for the calling thread or process.",
+    "params": [
+      {
+        "name": "set",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Pointer to sigset_t receiving pending signal set."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EFAULT, EINVAL?"
+    },
+    "errno": [
+      "EFAULT",
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "set"
+      ],
+      "hidden_state": "pending signal state of calling thread",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/sigprocmask",
+        "posix/sigwait",
+        "posix/sigsuspend"
+      ]
+    },
+    "implementation": "Queries signals currently pending that are blocked from delivery via sigpending(2), filling *set. Pending signals blocked in mask are those generated but not yet delivered; union/thread-specific depending kernel (Linux per-thread pending plus shared pending).",
+    "pitfalls": [
+      "Only pending blocked signals included; unblocked pending signals delivered before return",
+      "In multithreaded process pending set may be thread-specific; use pthread_sigmask/sigwait for thread control",
+      "set must be initialized? output overwritten",
+      "Signals may arrive/change concurrently"
+    ],
+    "example": "sigset_t pend;\nif (sigpending(&pend) == 0 && sigismember(&pend, SIGINT))\n    puts(\"SIGINT pending\");",
+    "see_also": [
+      "posix/sigprocmask",
+      "posix/sigwait",
+      "posix/sigsuspend",
+      "posix/pthread_sigmask"
+    ],
+    "tags": [
+      "posix",
+      "signal",
+      "out-param",
+      "hidden-state",
+      "async-signal-safe",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/sigwait",
+    "since": "POSIX.1-2001",
+    "summary": "Synchronously waits for one of a set of signals and accepts it.",
+    "params": [
+      {
+        "name": "set",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Set of signals to wait for (should be blocked in calling thread so handler doesn't consume them)."
+      },
+      {
+        "name": "sig",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives number of the delivered signal."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or an error number on failure (returned directly).",
+      "ownership": "none",
+      "on_error": "Returns error number directly (not -1): EINVAL (invalid signal set). errno not used."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "sig"
+      ],
+      "hidden_state": "thread/process pending signal state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/sigwaitinfo",
+        "posix/sigtimedwait",
+        "posix/sigsuspend",
+        "posix/pthread_sigmask"
+      ]
+    },
+    "implementation": "Blocks until one of the signals in *set is generated for the process/thread, atomically removes it from pending set and stores its number in *sig; returns 0 (sigwait(3) implemented via __sigwait/sigtimedwait). Signals in set should be blocked beforehand to avoid handler taking them; signal can be delivered to any thread? Wait is thread-level pending? Linux sigwait waits on thread's pending set? glibc uses sigtimedwait).",
+    "pitfalls": [
+      "Block signals in set with pthread_sigmask before calling to avoid race with handlers",
+      "Returns 0 or error number directly, not -1/errno",
+      "Only returns signal number, not siginfo payload",
+      "Multiple threads waiting on same set can obsolete? one receives signal",
+      "Not async-signal-safe"
+    ],
+    "example": "sigset_t set; sigemptyset(&set); sigaddset(&set, SIGUSR1);\npthread_sigmask(SIG_BLOCK, &set, NULL);\nint s = 0;\nif (sigwait(&set, &s) == 0) printf(\"got %d\\n\", s);",
+    "see_also": [
+      "posix/sigwaitinfo",
+      "posix/sigtimedwait",
+      "posix/pthread_sigmask",
+      "posix/sigprocmask",
+      "posix/sigaction"
+    ],
+    "tags": [
+      "posix",
+      "signal",
+      "blocking",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/sigwaitinfo",
+    "since": "POSIX.1-2001",
+    "summary": "Synchronously waits for a signal in a set and returns detailed siginfo_t information.",
+    "params": [
+      {
+        "name": "set",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Set of signals to wait for (blocked in caller)."
+      },
+      {
+        "name": "info",
+        "dir": "out",
+        "nullable": true,
+        "desc": "If non-NULL, receives siginfo_t describing the received signal; NULL to discard."
+      }
+    ],
+    "returns": {
+      "desc": "Signal number received on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EINVAL, EINTR."
+    },
+    "errno": [
+      "EINTR",
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "info"
+      ],
+      "hidden_state": "pending signal queue and payload",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/sigtimedwait",
+        "posix/sigwait",
+        "posix/sigsuspend"
+      ]
+    },
+    "implementation": "Waits for one signal from *set, consumes it, and fills *info with siginfo_t details (si_signo, si_code, si_value for sigqueue, child/uid/address fields); returns signal number on success or -1 errno. Implemented via rt_sigtimedwait syscall with NULL timeout in glibc/musl.",
+    "pitfalls": [
+      "Signals must be blocked before call to avoid handler consumption",
+      "Returns signal number on success, -1 on error (unlike sigwait error number)",
+      "sigqueue payload read from info->si_value",
+      "EINTR if interrupted (gdb? EINTR possible)",
+      "Blocking indefinitely; use sigtimedwait for timeout",
+      "info layout/fields depend on signal source"
+    ],
+    "example": "sigset_t set; sigemptyset(&set); sigaddset(&set, SIGUSR1);\npthread_sigmask(SIG_BLOCK, &set, NULL);\nsiginfo_t si;\nint s = sigwaitinfo(&set, &si);\nif (s > 0) printf(\"signal %d\\n\", s);",
+    "see_also": [
+      "posix/sigtimedwait",
+      "posix/sigwait",
+      "posix/sigqueue",
+      "posix/pthread_sigmask",
+      "posix/sigaction"
+    ],
+    "tags": [
+      "posix",
+      "signal",
+      "blocking",
+      "out-param",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/sigtimedwait",
+    "since": "POSIX.1-2001",
+    "summary": "Synchronously waits for a signal in a set with a timeout.",
+    "params": [
+      {
+        "name": "set",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Set of signals to wait for."
+      },
+      {
+        "name": "info",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional buffer receiving siginfo_t for the signal, or NULL."
+      },
+      {
+        "name": "timeout",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Maximum relative wait time as timespec, or NULL to wait indefinitely."
+      }
+    ],
+    "returns": {
+      "desc": "Signal number received on success, or -1 on error/timeout.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EAGAIN (timeout expired), EINTR, EINVAL."
+    },
+    "errno": [
+      "EAGAIN",
+      "EINTR",
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "info"
+      ],
+      "hidden_state": "pending signal queue and payload",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/sigwaitinfo",
+        "posix/sigwait",
+        "posix/sigsuspend"
+      ]
+    },
+    "implementation": "Timed version of sigwaitinfo: waits for a signal from set until timeout (relative timespec; NULL infinite); consumes signal, fills *info if non-NULL, returns signal number; expires with -1 errno EAGAIN. Implemented via rt_sigtimedwait in glibc/musl.",
+    "pitfalls": [
+      "Timeout is relative, not absolute; EAGAIN on expiry",
+      "Signals should be blocked before call",
+      "Portability: timespec negative/invalid EINVAL",
+      "info fields source-dependent (sigqueue payload etc.)",
+      "Returns signal number vs -1/EAGAIN"
+    ],
+    "example": "struct timespec ts = {1, 0};\nsiginfo_t si;\nint s = sigtimedwait(&set, &si, &ts);\nif (s < 0 && errno == EAGAIN) puts(\"timeout\");",
+    "see_also": [
+      "posix/sigwaitinfo",
+      "posix/sigwait",
+      "posix/sigqueue",
+      "posix/sigsuspend"
+    ],
+    "tags": [
+      "posix",
+      "signal",
+      "blocking",
+      "out-param",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/sigqueue",
+    "since": "POSIX.1-2001",
+    "summary": "Queues a signal with an accompanying value to a process.",
+    "params": [
+      {
+        "name": "pid",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Target process ID (positive); similar rules to kill for same-user permission."
+      },
+      {
+        "name": "sig",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Signal number to queue (cannot be SIGKILL/SIGSTOP? signal must be catchable? POSIX allows any except KILL/STOP? Returns EINVAL for invalid/unsupported)."
+      },
+      {
+        "name": "value",
+        "dir": "in",
+        "nullable": false,
+        "desc": "union sigval payload (int or pointer) delivered with signal in siginfo_t.si_value."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EAGAIN (queued signal limit reached), EINVAL (invalid signal), EPERM, ESRCH."
+    },
+    "errno": [
+      "EAGAIN",
+      "EINVAL",
+      "EPERM",
+      "ESRCH"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "per-process queued realtime signal queue",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/kill",
+        "posix/pthread_kill",
+        "libc/raise"
+      ]
+    },
+    "implementation": "Sends a real-time/queued signal with sigval payload via sigqueue(2)/rt_sigqueueinfo. Requires target process to have installed handler with SA_SIGINFO to receive siginfo_t (si_value) and queue capacity not exceeded (EAGAIN); pending real-time signals delivered in priority/order; standard signals may coalesce losing payload? POSIX queues at least one.",
+    "pitfalls": [
+      "Target must handle SA_SIGINFO to read payload; plain handler ignores value",
+      "Queue size limited (RLIMIT_SIGPENDING/sigqueuing); EAGAIN if full",
+      "Permissions same-user like kill; EPERM otherwise",
+      "Standard signals may be coalesced? POSIX queues realtime; signal may be lost if multiple standard pending",
+      "Not async-signal-safe",
+      "Payload union sigval contains int or void*; type passed by value"
+    ],
+    "example": "union sigval v; v.sival_int = 42;\nif (sigqueue(pid, SIGUSR1, v) != 0)\n    perror(\"sigqueue\");",
+    "see_also": [
+      "posix/kill",
+      "posix/sigaction",
+      "posix/sigwaitinfo",
+      "posix/pthread_kill"
+    ],
+    "tags": [
+      "posix",
+      "signal",
+      "process",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/pthread_sigmask",
+    "since": "POSIX.1-2001",
+    "summary": "Examines or changes the calling thread's signal mask in a thread-safe way.",
+    "params": [
+      {
+        "name": "how",
+        "dir": "in",
+        "nullable": false,
+        "desc": "SIG_BLOCK, SIG_UNBLOCK or SIG_SETMASK."
+      },
+      {
+        "name": "set",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Signal set to apply, or NULL to query current mask."
+      },
+      {
+        "name": "oldset",
+        "dir": "out",
+        "nullable": true,
+        "desc": "If non-NULL, receives previous thread signal mask."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or an error number on failure (returned directly).",
+      "ownership": "none",
+      "on_error": "Returns error number directly (not -1): EINVAL. errno not used."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "oldset"
+      ],
+      "hidden_state": "calling thread's blocked signal mask",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/sigprocmask"
+      ]
+    },
+    "implementation": "Thread-specific signal mask change/examine via pthread_sigmask(3) (rt_sigprocmask on calling thread). Preferred over sigprocmask in multithreaded programs; returns error number directly. Signals blocked in a thread are pending and can be retrieved with sigwait/sigtimedwait; new threads inherit creator's mask.",
+    "pitfalls": [
+      "Returns error code directly, not -1/errno",
+      "Mask is per-thread; new threads inherit parent's mask",
+      "SIGKILL/SIGSTOP cannot be blocked",
+      "Unblocking on one thread may deliver process-directed signal there",
+      "Set/oldset pointers must be valid; NULL set queries"
+    ],
+    "example": "sigset_t set, old;\nsigemptyset(&set); sigaddset(&set, SIGTERM);\nif (pthread_sigmask(SIG_BLOCK, &set, &old) != 0)\n    return 1;",
+    "see_also": [
+      "posix/sigprocmask",
+      "posix/pthread_kill",
+      "posix/sigwait",
+      "posix/sigaction",
+      "posix/pthread_create"
+    ],
+    "tags": [
+      "posix",
+      "signal",
+      "thread",
+      "hidden-state",
+      "out-param",
+      "async-signal-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/pthread_kill",
+    "since": "POSIX.1-2001",
+    "summary": "Sends a signal to a specified thread.",
+    "params": [
+      {
+        "name": "thread",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Target thread identifier (must be valid in process)."
+      },
+      {
+        "name": "sig",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Signal number to send, or 0 to check thread existence/validity."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or an error number on failure (returned directly).",
+      "ownership": "none",
+      "on_error": "Returns error number directly: ESRCH (no such thread), EINVAL (invalid signal). errno not used."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "target thread's pending signal state and disposition",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/kill",
+        "libc/raise",
+        "posix/pthread_sigmask"
+      ]
+    },
+    "implementation": "Delivers signal sig to the target thread (pthread_kill(3), implemented with tgkill on Linux). Signal can be blocked, pending, or handled/terminated; if sig 0, only error checking. Invalid thread id (e.g., already terminated/joined) ESRCH. Signal action process-wide but delivery directed at thread (if not blocked, handler runs on target thread).",
+    "pitfalls": [
+      "Returns error number directly, not -1/errno",
+      "Sending to a terminated/joined thread gives ESRCH/undefined—pthread_t may be reused",
+      "Signal disposition process-wide; handler runs on target thread",
+      "Invalid signal EINVAL",
+      "Not safe to use stale thread IDs"
+    ],
+    "example": "if (pthread_kill(th, SIGUSR1) != 0)\n    fprintf(stderr, \"pthread_kill failed\\n\");",
+    "see_also": [
+      "posix/kill",
+      "libc/raise",
+      "posix/pthread_sigmask",
+      "posix/sigaction",
+      "posix/sigwait"
+    ],
+    "tags": [
+      "posix",
+      "signal",
+      "thread",
+      "async-signal-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/psiginfo",
+    "since": "POSIX.1-2001",
+    "summary": "Prints a human-readable description of a signal with siginfo details to standard error.",
+    "params": [
+      {
+        "name": "pinfo",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to siginfo_t describing the signal."
+      },
+      {
+        "name": "s",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Prefix message string, or NULL/empty for no prefix."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stderr stream and error description table",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/psignal",
+        "libc/perror"
+      ]
+    },
+    "implementation": "Prints to stderr a message like \"<s>: <signal description> (<extra info from siginfo>)\" using signal name/number and si_code-specific details (address, pid, uid); glibc has formatted implementation, musl simpler fallback. Uses stdio/stderr; not thread-safe? Uses internal static buffer/format.",
+    "pitfalls": [
+      "Not async-signal-safe; avoid calling from signal handler (stdio/alloc?)",
+      "Output format/extra info is implementation-defined",
+      "s may be NULL/empty prefix",
+      "Writes to stderr with buffering/locking caveats",
+      "siginfo_t fields valid only for matching signal source"
+    ],
+    "example": "/* inside signal handler/logging context: */\npsiginfo(&info, \"signal\");",
+    "see_also": [
+      "posix/psignal",
+      "posix/sigaction",
+      "libc/perror",
+      "posix/strsignal"
+    ],
+    "tags": [
+      "posix",
+      "signal",
+      "error-handling",
+      "io",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/psignal",
+    "since": "POSIX.1-2001",
+    "summary": "Prints a descriptive message for a signal number to standard error.",
+    "params": [
+      {
+        "name": "sig",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Signal number to describe."
+      },
+      {
+        "name": "s",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Prefix string printed before \": \", or NULL/empty for no prefix."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stderr stream and signal description text",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/psiginfo",
+        "libc/perror",
+        "posix/strsignal"
+      ]
+    },
+    "implementation": "Similar to perror but for a signal: prints \"<s>: <signal name/description>\" to stderr (if s non-NULL/non-empty), or just the message. glibc/musl use signal description strings; output language/implementation may vary (some use strsignal).",
+    "pitfalls": [
+      "Not async-signal-safe despite signal theme",
+      "Not thread-safe (stdio/static message)",
+      "Output text implementation/locale-dependent",
+      "Invalid signal number prints \"Unknown signal\"",
+      "Does not set/clear errno reliably"
+    ],
+    "example": "psignal(SIGSEGV, \"crash\");",
+    "see_also": [
+      "posix/psiginfo",
+      "posix/strsignal",
+      "libc/perror",
+      "libc/strerror"
+    ],
+    "tags": [
+      "posix",
+      "signal",
+      "error-handling",
+      "io",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/killpg",
+    "since": "POSIX.1-2001",
+    "summary": "Sends a signal to a process group.",
+    "params": [
+      {
+        "name": "pgrp",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Process group ID (must be positive; killpg(pgrp, sig) is equivalent to kill(-pgrp, sig))."
+      },
+      {
+        "name": "sig",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Signal number (or 0 for existence/permission check)."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EINVAL, EPERM, ESRCH."
+    },
+    "errno": [
+      "EINVAL",
+      "EPERM",
+      "ESRCH"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "kernel process group membership and signal state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/kill",
+        "libc/raise"
+      ]
+    },
+    "implementation": "Convenience wrapper equivalent to kill(-pgrp, sig) (killpg(3)); sends signal to every process in group pgrp. pgrp must be positive per POSIX; permission/group membership rules same as kill. Used for signaling pipeline/job groups (shells, timeouts).",
+    "pitfalls": [
+      "pgrp must be positive; killpg(0,...) invalid/undefined",
+      "Signals all members; permissions EPERM if any process not permitted? POSIX sends only if permitted?",
+      "SIGKILL/SIGSTOP cannot be caught",
+      "Signal delivery order/atomicity not guaranteed",
+      "Use sig 0 to test group existence/permission"
+    ],
+    "example": "if (killpg(pgid, SIGTERM) != 0)\n    perror(\"killpg\");",
+    "see_also": [
+      "posix/kill",
+      "posix/getpgrp",
+      "posix/setpgid",
+      "libc/raise"
+    ],
+    "tags": [
+      "posix",
+      "signal",
+      "process",
+      "async-signal-safe",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/sigaltstack",
+    "since": "POSIX.1-2001",
+    "summary": "Examines or changes the alternate signal stack of the calling thread.",
+    "params": [
+      {
+        "name": "ss",
+        "dir": "in",
+        "nullable": true,
+        "desc": "New alternate stack description (ss_sp, ss_size, ss_flags), or NULL to query only."
+      },
+      {
+        "name": "old_ss",
+        "dir": "out",
+        "nullable": true,
+        "desc": "If non-NULL, receives current alternate stack description."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EINVAL, ENOMEM, EPERM? EACCES? (EPERM if changing while executing on old stack)."
+    },
+    "errno": [
+      "EINVAL",
+      "ENOMEM"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "old_ss"
+      ],
+      "hidden_state": "per-thread alternate signal stack registration",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/sigaction",
+        "posix/sigprocmask"
+      ]
+    },
+    "implementation": "Sets or queries the per-thread alternate stack used for signal handlers installed with SA_ONSTACK via sigaltstack(2). ss_flags SS_DISABLE disables, SS_ONSTACK returned when querying/error indicates current execution stack; ss_size must be at least MINSIGSTKSZ (and not currently executing on it when disabling).",
+    "pitfalls": [
+      "Cannot modify while executing on current alternate stack (EPERM/EINVAL)",
+      "Stack storage must remain valid/persist for thread lifetime",
+      "SA_ONSTACK must be set in sigaction for handlers to use it",
+      "ss_size needs >= MINSIGSTKSZ (or sysconf(_SC_SIGSTKSZ) dynamic); too small crash",
+      "Per-thread state; set in each thread",
+      "Not async-signal-safe? querying maybe; modifying from handler on current stack invalid"
+    ],
+    "example": "static char alt[65536];\nstack_t ss = { .ss_sp = alt, .ss_size = sizeof alt, .ss_flags = 0 };\nif (sigaltstack(&ss, NULL) != 0)\n    perror(\"sigaltstack\");",
+    "see_also": [
+      "posix/sigaction",
+      "posix/sigprocmask",
+      "posix/kill"
+    ],
+    "tags": [
+      "posix",
+      "signal",
+      "thread",
+      "out-param",
+      "hidden-state",
+      "errno"
+    ],
+    "reviewed": true
+  }
+]

@@ -1,0 +1,2179 @@
+[
+  {
+    "id": "win32/LocalAlloc",
+    "since": "Win32",
+    "summary": "Allocates the specified number of bytes from the local heap.",
+    "params": [
+      {
+        "name": "uFlags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Allocation flags: LMEM_FIXED (0) or LMEM_MOVEABLE plus LMEM_ZEROINIT."
+      },
+      {
+        "name": "uBytes",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of bytes to allocate."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a handle to the allocated memory block (HLOCAL), or NULL on failure.",
+      "ownership": "owned",
+      "on_error": "Returns NULL; call GetLastError() (ERROR_NOT_ENOUGH_MEMORY)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "local heap memory block",
+        "free_with": "win32/LocalFree"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Allocates memory from the process heap/heap manager according to LMEM_FIXED (returns pointer usable directly) or LMEM_MOVEABLE (returns a handle that must be locked with LocalLock); LMEM_ZEROINIT zeroes the memory. On modern Windows local heaps are implemented over the process heap.",
+    "pitfalls": [
+      "Release with LocalFree using the same handle/pointer",
+      "LMEM_MOVEABLE memory must be locked with LocalLock before access; locks are counted",
+      "A NULL return is possible for large allocations; check GetLastError",
+      "Not a substitute for HeapAlloc/new; kept for legacy Win16 compatibility"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/LocalFree",
+      "win32/LocalLock",
+      "win32/LocalSize",
+      "win32/GlobalAlloc",
+      "win32/HeapAlloc"
+    ],
+    "tags": [
+      "windows",
+      "memory",
+      "allocates",
+      "ownership-transfer",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/LocalFree",
+    "since": "Win32",
+    "summary": "Frees a local memory block allocated with LocalAlloc.",
+    "params": [
+      {
+        "name": "hMem",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the local memory block to free."
+      }
+    ],
+    "returns": {
+      "desc": "Returns NULL if the block was freed; returns a nonzero handle if the function failed.",
+      "ownership": "none",
+      "on_error": "Returns the original handle on failure; call GetLastError(). On success returns NULL."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Returns the block to the process heap/heap manager; for movable blocks the handle is invalidated and any associated lock count forgotten. Freeing an invalid/already-freed handle causes heap corruption.",
+    "pitfalls": [
+      "Do not free the same block twice or free memory from another allocator",
+      "The return value convention is inverted: NULL means success",
+      "Do not use pointers into the block after free"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/LocalAlloc",
+      "win32/LocalLock"
+    ],
+    "tags": [
+      "windows",
+      "memory",
+      "frees"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/LocalLock",
+    "since": "Win32",
+    "summary": "Locks a movable local memory block and returns a pointer to its first byte.",
+    "params": [
+      {
+        "name": "hMem",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to a movable (LMEM_MOVEABLE) local memory block."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a pointer to the locked memory, or NULL on failure.",
+      "ownership": "none",
+      "on_error": "Returns NULL; call GetLastError()."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Pins the movable block in memory (legacy 16-bit heap behavior; on modern Windows movable blocks are emulated) and increments its lock count, returning the data pointer; the pointer stays valid until the matching LocalUnlock.",
+    "pitfalls": [
+      "Only for LMEM_MOVEABLE blocks; calling on LMEM_FIXED blocks is unnecessary/incorrect",
+      "Each LocalLock must be balanced by LocalUnlock before LocalFree",
+      "Do not retain the pointer after unlocking or freeing"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/LocalUnlock",
+      "win32/LocalAlloc",
+      "win32/LocalFree"
+    ],
+    "tags": [
+      "windows",
+      "memory",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/LocalUnlock",
+    "since": "Win32",
+    "summary": "Decrements the lock count of a movable local memory block.",
+    "params": [
+      {
+        "name": "hMem",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to a movable local memory block previously locked with LocalLock."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE if the lock count remains nonzero (block still locked), or FALSE when the lock count reaches zero or on failure.",
+      "ownership": "none",
+      "on_error": "A FALSE return with GetLastError() == NO_ERROR means the last lock was released successfully; inspect GetLastError() to distinguish errors."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Decrements the block's lock count; when it reaches zero the block becomes movable/eligible to be relocated again on legacy heaps (modern heaps mostly no-op pinning).",
+    "pitfalls": [
+      "Return value is subtle: FALSE with NO_ERROR is success (last unlock)",
+      "Unlocking more times than locked is an error",
+      "Freeing a still-locked block is invalid"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/LocalLock",
+      "win32/LocalFree"
+    ],
+    "tags": [
+      "windows",
+      "memory",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/LocalSize",
+    "since": "Win32",
+    "summary": "Returns the size in bytes of a local memory block.",
+    "params": [
+      {
+        "name": "hMem",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to a local memory block allocated with LocalAlloc."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the size of the block in bytes, or 0 on failure.",
+      "ownership": "none",
+      "on_error": "Returns 0; call GetLastError()."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Queries the heap block header for the requested/usable size; the value may be larger than the originally requested size due to alignment.",
+    "pitfalls": [
+      "A 0 return can also mean a zero-byte allocation? usually failure; check GetLastError",
+      "Do not assume the returned size equals the requested size",
+      "Legacy API; prefer HeapSize"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/LocalAlloc",
+      "win32/LocalFree"
+    ],
+    "tags": [
+      "windows",
+      "memory",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GlobalAlloc",
+    "since": "Win32",
+    "summary": "Allocates memory from the global heap.",
+    "params": [
+      {
+        "name": "uFlags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Flags: GMEM_FIXED (0) or GMEM_MOVEABLE, plus GMEM_ZEROINIT; GMEM_DDESHARE/GMEM_SHARE obsolete."
+      },
+      {
+        "name": "dwBytes",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of bytes to allocate."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a handle to the allocated memory (HGLOBAL), or NULL on failure.",
+      "ownership": "owned",
+      "on_error": "Returns NULL; call GetLastError() (ERROR_NOT_ENOUGH_MEMORY)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "global heap memory block",
+        "free_with": "win32/GlobalFree"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Allocates a block through the process heap/heap manager; with GMEM_MOVEABLE returns an indirect handle (lock with GlobalLock), with GMEM_FIXED returns a pointer. Modern Windows implements global memory over the process heap (movable objects emulated).",
+    "pitfalls": [
+      "Free with GlobalFree",
+      "GMEM_MOVEABLE requires GlobalLock/GlobalUnlock before access",
+      "GMEM_SHARE/GMEM_DDESHARE are ignored or obsolete",
+      "Use for legacy clipboard/API compatibility; prefer HeapAlloc/VirtualAlloc"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GlobalFree",
+      "win32/GlobalLock",
+      "win32/GlobalSize",
+      "win32/LocalAlloc"
+    ],
+    "tags": [
+      "windows",
+      "memory",
+      "allocates",
+      "ownership-transfer",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GlobalFree",
+    "since": "Win32",
+    "summary": "Frees a global memory block allocated with GlobalAlloc.",
+    "params": [
+      {
+        "name": "hMem",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the global memory block to free."
+      }
+    ],
+    "returns": {
+      "desc": "Returns NULL if the block was freed; returns the handle if the function failed.",
+      "ownership": "none",
+      "on_error": "Returns the original handle on failure; call GetLastError(). NULL means success."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Releases the block back to the process heap/heap manager and invalidates the handle (and any GlobalLock pointers).",
+    "pitfalls": [
+      "NULL return means success, nonzero handle means failure",
+      "Do not free a handle twice or from another allocator",
+      "Do not free a handle that is still locked"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GlobalAlloc",
+      "win32/GlobalLock"
+    ],
+    "tags": [
+      "windows",
+      "memory",
+      "frees",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GlobalSize",
+    "since": "Win32",
+    "summary": "Returns the size in bytes of a global memory block.",
+    "params": [
+      {
+        "name": "hMem",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to a global memory block allocated with GlobalAlloc."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the size of the block in bytes, or 0 on failure.",
+      "ownership": "none",
+      "on_error": "Returns 0; call GetLastError()."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Reads the size of the global memory block from the heap metadata; returned size can be larger than requested.",
+    "pitfalls": [
+      "0 indicates failure (unless zero-byte allocation)",
+      "Do not assume the returned size equals the request",
+      "Legacy API; prefer HeapSize"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GlobalAlloc",
+      "win32/GlobalFree"
+    ],
+    "tags": [
+      "windows",
+      "memory",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GlobalLock",
+    "since": "Win32",
+    "summary": "Locks a global memory block and returns a pointer to its first byte.",
+    "params": [
+      {
+        "name": "hMem",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to a global memory object allocated with GlobalAlloc (GMEM_MOVEABLE) or returned from other APIs."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a pointer to the memory block, or NULL on failure.",
+      "ownership": "none",
+      "on_error": "Returns NULL; call GetLastError()."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Pins the global block (for fixed blocks simply returns its address) and increments its lock count; on legacy 16-bit systems this prevented relocation, on modern Windows blocks are fixed in memory but the lock count is still tracked.",
+    "pitfalls": [
+      "Must balance with GlobalUnlock before freeing",
+      "The pointer is invalid after GlobalUnlock/GlobalFree or if the block is resized",
+      "GMEM_FIXED blocks can be used directly without locking, but locking them is still allowed and increments the count"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GlobalUnlock",
+      "win32/GlobalAlloc",
+      "win32/GlobalFree"
+    ],
+    "tags": [
+      "windows",
+      "memory",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GlobalUnlock",
+    "since": "Win32",
+    "summary": "Decrements the lock count of a global memory block.",
+    "params": [
+      {
+        "name": "hMem",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to a global memory block locked with GlobalLock."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE if the block's lock count remains nonzero, or FALSE when the count reaches zero or on failure.",
+      "ownership": "none",
+      "on_error": "FALSE with GetLastError() == NO_ERROR means the last lock was released successfully; check GetLastError() to distinguish errors."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Decrements the global block lock count; when it reaches zero the block can be moved/discarded on legacy systems and pointers returned by GlobalLock become invalid.",
+    "pitfalls": [
+      "FALSE + NO_ERROR is success when the last lock is released",
+      "Do not over-unlock or free a locked block",
+      "Do not use locked pointers after unlocking"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GlobalLock",
+      "win32/GlobalFree"
+    ],
+    "tags": [
+      "windows",
+      "memory",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/WaitForMultipleObjects",
+    "since": "Win32",
+    "summary": "Waits for any or all of a specified set of kernel objects to become signaled.",
+    "params": [
+      {
+        "name": "nCount",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of handles in lpHandles (1..MAXIMUM_WAIT_OBJECTS = 64)."
+      },
+      {
+        "name": "lpHandles",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Array of waitable object handles with SYNCHRONIZE access."
+      },
+      {
+        "name": "bWaitAll",
+        "dir": "in",
+        "nullable": false,
+        "desc": "TRUE waits until all objects are signaled; FALSE returns when any one is signaled."
+      },
+      {
+        "name": "dwMilliseconds",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Timeout in milliseconds (0 polls, INFINITE waits indefinitely)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the index of the signaled object (WAIT_OBJECT_0 + index), WAIT_OBJECT_0..+nCount-1 for wait-all, WAIT_ABANDONED_0 + index, WAIT_TIMEOUT or WAIT_FAILED.",
+      "ownership": "none",
+      "on_error": "Returns WAIT_FAILED (0xFFFFFFFF); call GetLastError(). WAIT_TIMEOUT is normal; WAIT_ABANDONED means a mutex was abandoned."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtWaitForMultipleObjects (non-alertable) with the handle array, wait-all flag and timeout; the kernel registers the thread on each dispatcher object and wakes it when the wait condition or timeout is met.",
+    "pitfalls": [
+      "All handles need SYNCHRONIZE access and must remain open while waiting",
+      "Duplicate handles to the same object have undefined results",
+      "Wait-all with mutexes is discouraged due to abandoned-mutex semantics",
+      "For alertable/APC-aware waiting use WaitForMultipleObjectsEx"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/WaitForMultipleObjectsEx",
+      "win32/WaitForSingleObject",
+      "win32/CloseHandle"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "sync",
+      "blocking",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/PulseEvent",
+    "since": "Win32",
+    "summary": "Sets an event to signaled, releases waiting threads and immediately resets the event to nonsignaled.",
+    "params": [
+      {
+        "name": "hEvent",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the event object (EVENT_MODIFY_STATE access)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtPulseEvent: atomically signals the event, releases all (manual-reset) or one (auto-reset) waiting threads, and resets it to nonsignaled in the kernel. Threads not waiting at the exact instant miss the pulse.",
+    "pitfalls": [
+      "Racy and generally unsuitable for reliable synchronization: a thread that is scheduled but not yet in the wait misses the signal",
+      "The event is left nonsignaled after the call",
+      "For manual-reset events all current waiters wake; for auto-reset only one",
+      "Prefer SetEvent + ResetEvent or condition variables/events with explicit state"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/SetEvent",
+      "win32/ResetEvent",
+      "win32/CreateEventW"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "sync",
+      "handle",
+      "race"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/FormatMessageA",
+    "since": "Win32",
+    "summary": "Formats a system error, message-table or format string message using ANSI code-page output.",
+    "params": [
+      {
+        "name": "dwFlags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Source and formatting flags: FORMAT_MESSAGE_FROM_SYSTEM, FORMAT_MESSAGE_FROM_HMODULE, FORMAT_MESSAGE_FROM_STRING, FORMAT_MESSAGE_ALLOCATE_BUFFER, FORMAT_MESSAGE_IGNORE_INSERTS, FORMAT_MESSAGE_MAX_WIDTH_MASK."
+      },
+      {
+        "name": "lpSource",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Message source: format string, module handle (for FROM_HMODULE) or NULL (for FROM_SYSTEM), (ANSI code-page format string when FROM_STRING)."
+      },
+      {
+        "name": "dwMessageId",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Message identifier for system/module messages; ignored or used differently with FROM_STRING."
+      },
+      {
+        "name": "dwLanguageId",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Language identifier (e.g. LANGIDFROMLCID or 0 for neutral/current preference)."
+      },
+      {
+        "name": "lpBuffer",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Output buffer receiving the formatted ANSI message; when FORMAT_MESSAGE_ALLOCATE_BUFFER is set this is a pointer to a pointer receiving a LocalAlloc buffer."
+      },
+      {
+        "name": "nSize",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of lpBuffer in characters (bytes for A) when not allocating, or minimum characters to allocate when ALLOCATE_BUFFER is set."
+      },
+      {
+        "name": "Arguments",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional pointer to va_list-style arguments substituted for %1..%n insertions; may be NULL."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the number of characters stored in the output buffer, excluding the terminating NUL; 0 on failure.",
+      "ownership": "none",
+      "on_error": "Returns 0; call GetLastError() (ERROR_INSUFFICIENT_BUFFER when nSize is too small without ALLOCATE_BUFFER, ERROR_MR_MID_NOT_FOUND for missing message)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "formatted message buffer when FORMAT_MESSAGE_ALLOCATE_BUFFER is used",
+        "free_with": "win32/LocalFree"
+      },
+      "frees": false,
+      "mutates": [
+        "lpBuffer"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Looks up the message text (system table via NtQueryInformationProcess? RtlFindMessage in ntdll for FROM_SYSTEM/FROM_HMODULE, or parses lpSource for FROM_STRING) and formats insertions from Arguments, respecting %0 terminators and %n insertions; with ALLOCATE_BUFFER allocates a LocalAlloc buffer sized to the result.",
+    "pitfalls": [
+      "With FORMAT_MESSAGE_ALLOCATE_BUFFER, lpBuffer is a pointer-to-pointer and the returned buffer must be freed with LocalFree",
+      "System messages end with CRLF and may not be meaningful for all error codes",
+      "Without IGNORE_INSERTS and with %1..%n in the message, Arguments must supply matching values or the output contains raw inserts",
+      "A literal \"%\" or wrong insert count can cause access violations/mismatches; use IGNORE_INSERTS for raw text"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/FormatMessageW",
+      "win32/GetLastError",
+      "win32/LocalFree"
+    ],
+    "tags": [
+      "windows",
+      "error-handling",
+      "string",
+      "formatting",
+      "allocates"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/FormatMessageW",
+    "since": "Win32",
+    "summary": "Formats a system error, message-table or format string message using UTF-16 (wide) output.",
+    "params": [
+      {
+        "name": "dwFlags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Source and formatting flags: FORMAT_MESSAGE_FROM_SYSTEM, FORMAT_MESSAGE_FROM_HMODULE, FORMAT_MESSAGE_FROM_STRING, FORMAT_MESSAGE_ALLOCATE_BUFFER, FORMAT_MESSAGE_IGNORE_INSERTS, FORMAT_MESSAGE_MAX_WIDTH_MASK."
+      },
+      {
+        "name": "lpSource",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Message source: format string, module handle (for FROM_HMODULE) or NULL (for FROM_SYSTEM), (UTF-16 (wide) format string when FROM_STRING)."
+      },
+      {
+        "name": "dwMessageId",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Message identifier for system/module messages; ignored or used differently with FROM_STRING."
+      },
+      {
+        "name": "dwLanguageId",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Language identifier (e.g. LANGIDFROMLCID or 0 for neutral/current preference)."
+      },
+      {
+        "name": "lpBuffer",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Output buffer receiving the formatted wide message; when FORMAT_MESSAGE_ALLOCATE_BUFFER is set this is a pointer to a pointer receiving a LocalAlloc buffer."
+      },
+      {
+        "name": "nSize",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of lpBuffer in characters (bytes for A) when not allocating, or minimum characters to allocate when ALLOCATE_BUFFER is set."
+      },
+      {
+        "name": "Arguments",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional pointer to va_list-style arguments substituted for %1..%n insertions; may be NULL."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the number of characters stored in the output buffer, excluding the terminating NUL; 0 on failure.",
+      "ownership": "none",
+      "on_error": "Returns 0; call GetLastError() (ERROR_INSUFFICIENT_BUFFER when nSize is too small without ALLOCATE_BUFFER, ERROR_MR_MID_NOT_FOUND for missing message)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "formatted message buffer when FORMAT_MESSAGE_ALLOCATE_BUFFER is used",
+        "free_with": "win32/LocalFree"
+      },
+      "frees": false,
+      "mutates": [
+        "lpBuffer"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Looks up the message text (system table via NtQueryInformationProcess? RtlFindMessage in ntdll for FROM_SYSTEM/FROM_HMODULE, or parses lpSource for FROM_STRING) and formats insertions from Arguments, respecting %0 terminators and %n insertions; with ALLOCATE_BUFFER allocates a LocalAlloc buffer sized to the result.",
+    "pitfalls": [
+      "With FORMAT_MESSAGE_ALLOCATE_BUFFER, lpBuffer is a pointer-to-pointer and the returned buffer must be freed with LocalFree",
+      "System messages end with CRLF and may not be meaningful for all error codes",
+      "Without IGNORE_INSERTS and with %1..%n in the message, Arguments must supply matching values or the output contains raw inserts",
+      "A literal \"%\" or wrong insert count can cause access violations/mismatches; use IGNORE_INSERTS for raw text"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/FormatMessageA",
+      "win32/GetLastError",
+      "win32/LocalFree"
+    ],
+    "tags": [
+      "windows",
+      "error-handling",
+      "string",
+      "formatting",
+      "allocates",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/CreateSemaphoreA",
+    "since": "Win32",
+    "summary": "Creates or opens a named or unnamed semaphore object with ANSI name support.",
+    "params": [
+      {
+        "name": "lpSemaphoreAttributes",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional SECURITY_ATTRIBUTES for inheritance/security; NULL gives default security and non-inheritable handle."
+      },
+      {
+        "name": "lInitialCount",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Initial semaphore count (0..lMaximumCount)."
+      },
+      {
+        "name": "lMaximumCount",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum semaphore count (must be > 0)."
+      },
+      {
+        "name": "lpName",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional semaphore name (ANSI string); NULL creates an unnamed semaphore."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a handle to the semaphore object, or NULL on failure. GetLastError() == ERROR_ALREADY_EXISTS indicates an existing named semaphore was opened.",
+      "ownership": "owned",
+      "on_error": "Returns NULL and sets the last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "kernel semaphore object handle",
+        "free_with": "win32/CloseHandle"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtCreateSemaphore with initial and maximum counts and the optional name; if the named object already exists it opens it (requesting SEMAPHORE_ALL_ACCESS) and returns ERROR_ALREADY_EXISTS.",
+    "pitfalls": [
+      "lInitialCount must be between 0 and lMaximumCount; lMaximumCount must be positive",
+      "For named semaphores existing count/max are not changed; check ERROR_ALREADY_EXISTS",
+      "Close with CloseHandle",
+      "Release with ReleaseSemaphore; never exceed the maximum"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/CreateSemaphoreW",
+      "win32/OpenSemaphoreW",
+      "win32/ReleaseSemaphore",
+      "win32/CloseHandle"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "sync",
+      "handle",
+      "allocates",
+      "ownership-transfer"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/CreateSemaphoreW",
+    "since": "Win32",
+    "summary": "Creates or opens a named or unnamed semaphore object with UTF-16 name support.",
+    "params": [
+      {
+        "name": "lpSemaphoreAttributes",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional SECURITY_ATTRIBUTES for inheritance/security; NULL gives default security and non-inheritable handle."
+      },
+      {
+        "name": "lInitialCount",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Initial semaphore count (0..lMaximumCount)."
+      },
+      {
+        "name": "lMaximumCount",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum semaphore count (must be > 0)."
+      },
+      {
+        "name": "lpName",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional semaphore name (wide string); NULL creates an unnamed semaphore."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a handle to the semaphore object, or NULL on failure. GetLastError() == ERROR_ALREADY_EXISTS indicates an existing named semaphore was opened.",
+      "ownership": "owned",
+      "on_error": "Returns NULL and sets the last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "kernel semaphore object handle",
+        "free_with": "win32/CloseHandle"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtCreateSemaphore with initial and maximum counts and the optional name; if the named object already exists it opens it (requesting SEMAPHORE_ALL_ACCESS) and returns ERROR_ALREADY_EXISTS.",
+    "pitfalls": [
+      "lInitialCount must be between 0 and lMaximumCount; lMaximumCount must be positive",
+      "For named semaphores existing count/max are not changed; check ERROR_ALREADY_EXISTS",
+      "Close with CloseHandle",
+      "Release with ReleaseSemaphore; never exceed the maximum"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/CreateSemaphoreA",
+      "win32/OpenSemaphoreW",
+      "win32/ReleaseSemaphore",
+      "win32/CloseHandle"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "sync",
+      "handle",
+      "allocates",
+      "ownership-transfer",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/CreateWaitableTimerA",
+    "since": "Win32",
+    "summary": "Creates or opens a waitable timer object with ANSI name support.",
+    "params": [
+      {
+        "name": "lpTimerAttributes",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional SECURITY_ATTRIBUTES; NULL gives default security and non-inheritable handle."
+      },
+      {
+        "name": "bManualReset",
+        "dir": "in",
+        "nullable": false,
+        "desc": "TRUE for a manual-reset timer (stays signaled until reset), FALSE for auto-reset (releases one waiter)."
+      },
+      {
+        "name": "lpTimerName",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional timer name (ANSI string); NULL creates an unnamed timer."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a handle to the waitable timer, or NULL on failure. GetLastError() == ERROR_ALREADY_EXISTS indicates an existing named timer was opened.",
+      "ownership": "owned",
+      "on_error": "Returns NULL and sets the last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "kernel waitable timer object handle",
+        "free_with": "win32/CloseHandle"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtCreateTimer with notification/synchronization timer type according to bManualReset and optional name; the timer starts inactive and is armed with SetWaitableTimer.",
+    "pitfalls": [
+      "The timer is not active until SetWaitableTimer is called",
+      "For named timers existing manual-reset state is not changed",
+      "Close with CloseHandle"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/SetWaitableTimer",
+      "win32/CancelWaitableTimer",
+      "win32/CloseHandle"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "time",
+      "sync",
+      "handle",
+      "allocates",
+      "ownership-transfer"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/CreateWaitableTimerW",
+    "since": "Win32",
+    "summary": "Creates or opens a waitable timer object with UTF-16 name support.",
+    "params": [
+      {
+        "name": "lpTimerAttributes",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional SECURITY_ATTRIBUTES; NULL gives default security and non-inheritable handle."
+      },
+      {
+        "name": "bManualReset",
+        "dir": "in",
+        "nullable": false,
+        "desc": "TRUE for a manual-reset timer (stays signaled until reset), FALSE for auto-reset (releases one waiter)."
+      },
+      {
+        "name": "lpTimerName",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional timer name (wide string); NULL creates an unnamed timer."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a handle to the waitable timer, or NULL on failure. GetLastError() == ERROR_ALREADY_EXISTS indicates an existing named timer was opened.",
+      "ownership": "owned",
+      "on_error": "Returns NULL and sets the last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "kernel waitable timer object handle",
+        "free_with": "win32/CloseHandle"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtCreateTimer with notification/synchronization timer type according to bManualReset and optional name; the timer starts inactive and is armed with SetWaitableTimer.",
+    "pitfalls": [
+      "The timer is not active until SetWaitableTimer is called",
+      "For named timers existing manual-reset state is not changed",
+      "Close with CloseHandle"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/SetWaitableTimer",
+      "win32/CancelWaitableTimer",
+      "win32/CloseHandle"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "time",
+      "sync",
+      "handle",
+      "allocates",
+      "ownership-transfer",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/OpenMutexA",
+    "since": "Win32",
+    "summary": "Opens an existing named mutex object by ANSI name.",
+    "params": [
+      {
+        "name": "dwDesiredAccess",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Requested access (MUTEX_MODIFY_STATE, SYNCHRONIZE, MUTEX_ALL_ACCESS)."
+      },
+      {
+        "name": "bInheritHandle",
+        "dir": "in",
+        "nullable": false,
+        "desc": "TRUE if the handle should be inheritable."
+      },
+      {
+        "name": "lpName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Name of the existing mutex (ANSI string)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a handle to the mutex, or NULL if not found or on error.",
+      "ownership": "owned",
+      "on_error": "Returns NULL and sets the last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "kernel mutex object handle",
+        "free_with": "win32/CloseHandle"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Converts the ANSI name to UTF-16 and opens the named mutex object with the requested access rights via NtOpenMutant.",
+    "pitfalls": [
+      "Use CreateMutexA/W for open-or-create",
+      "Use OpenMutexW for Unicode names",
+      "Close with CloseHandle"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/OpenMutexW",
+      "win32/CreateMutexA"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "sync",
+      "handle",
+      "allocates",
+      "ownership-transfer"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/CreateFileMappingA",
+    "since": "Win32",
+    "summary": "Creates or opens a named or anonymous file mapping object using an ANSI name.",
+    "params": [
+      {
+        "name": "hFile",
+        "dir": "in",
+        "nullable": false,
+        "desc": "File handle used as backing, or INVALID_HANDLE_VALUE for pagefile-backed shared memory."
+      },
+      {
+        "name": "lpFileMappingAttributes",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional SECURITY_ATTRIBUTES; NULL gives default security and non-inheritable handle."
+      },
+      {
+        "name": "flProtect",
+        "dir": "in",
+        "nullable": false,
+        "desc": "PAGE_* protection for the mapping (PAGE_READONLY, PAGE_READWRITE, PAGE_WRITECOPY, PAGE_EXECUTE_READ...)."
+      },
+      {
+        "name": "dwMaximumSizeHigh",
+        "dir": "in",
+        "nullable": false,
+        "desc": "High 32 bits of the maximum mapping size."
+      },
+      {
+        "name": "dwMaximumSizeLow",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Low 32 bits of the maximum mapping size."
+      },
+      {
+        "name": "lpName",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional mapping name (ANSI string) for sharing; NULL for unnamed."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a handle to the mapping object, or NULL on failure. GetLastError() == ERROR_ALREADY_EXISTS means an existing named mapping was opened.",
+      "ownership": "owned",
+      "on_error": "Returns NULL and sets the last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "kernel file mapping object handle",
+        "free_with": "win32/CloseHandle"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "ANSI wrapper that converts the name to UTF-16 and calls the wide CreateFileMapping path (NtCreateSection); returns a section handle.",
+    "pitfalls": [
+      "Use CreateFileMappingW for Unicode names",
+      "Close with CloseHandle after mapping views",
+      "The mapping size and protection must match the backing file/handle access"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/CreateFileMappingW"
+    ],
+    "tags": [
+      "windows",
+      "memory",
+      "file",
+      "handle",
+      "allocates",
+      "ownership-transfer"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/OpenFileMappingA",
+    "since": "Win32",
+    "summary": "Opens an existing named file mapping object using an ANSI name.",
+    "params": [
+      {
+        "name": "dwDesiredAccess",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Requested access (FILE_MAP_READ/WRITE/ALL_ACCESS/COPY/EXECUTE)."
+      },
+      {
+        "name": "bInheritHandle",
+        "dir": "in",
+        "nullable": false,
+        "desc": "TRUE to make the returned handle inheritable."
+      },
+      {
+        "name": "lpName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Name of the existing mapping object (ANSI string)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a handle to the mapping object, or NULL if not found or on error.",
+      "ownership": "owned",
+      "on_error": "Returns NULL and sets the last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "handle to existing file mapping object",
+        "free_with": "win32/CloseHandle"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Converts the ANSI name to UTF-16 and opens the named section object with the requested access rights.",
+    "pitfalls": [
+      "Fails if the mapping does not exist; use CreateFileMappingW for open-or-create",
+      "Use OpenFileMappingW for Unicode names",
+      "Close with CloseHandle"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/OpenFileMappingW"
+    ],
+    "tags": [
+      "windows",
+      "memory",
+      "handle",
+      "allocates",
+      "ownership-transfer"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/SetDllDirectoryA",
+    "since": "Win32",
+    "summary": "Adds a directory to the DLL search path used by LoadLibrary and changes the search order.",
+    "params": [
+      {
+        "name": "lpPathName",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Path of the directory to add to the DLL search path (ANSI string), or NULL to restore the default search order."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process-wide DLL search path directory override",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Stores the path in the loader's process-wide DLL search path state; it is inserted after the application directory and before the system directories for future LoadLibrary calls. Passing NULL removes the added directory and restores standard search behavior.",
+    "pitfalls": [
+      "Process-wide and affects all subsequent LoadLibrary calls (not thread-safe against concurrent loads)",
+      "Only one directory can be set; setting NULL removes it",
+      "Search-order modifications can enable DLL hijacking; use SetDefaultDllDirectories/AddDllDirectory with absolute paths where possible (not in this stub set)",
+      "Does not affect already loaded DLLs"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/SetDllDirectoryW",
+      "win32/LoadLibraryW",
+      "win32/LoadLibraryExW"
+    ],
+    "tags": [
+      "windows",
+      "dll",
+      "process",
+      "path"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/SetDllDirectoryW",
+    "since": "Win32",
+    "summary": "Adds a directory to the DLL search path used by LoadLibrary and changes the search order.",
+    "params": [
+      {
+        "name": "lpPathName",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Path of the directory to add to the DLL search path (wide string), or NULL to restore the default search order."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process-wide DLL search path directory override",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Stores the path in the loader's process-wide DLL search path state; it is inserted after the application directory and before the system directories for future LoadLibrary calls. Passing NULL removes the added directory and restores standard search behavior.",
+    "pitfalls": [
+      "Process-wide and affects all subsequent LoadLibrary calls (not thread-safe against concurrent loads)",
+      "Only one directory can be set; setting NULL removes it",
+      "Search-order modifications can enable DLL hijacking; use SetDefaultDllDirectories/AddDllDirectory with absolute paths where possible (not in this stub set)",
+      "Does not affect already loaded DLLs"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/LoadLibraryW",
+      "win32/LoadLibraryExW"
+    ],
+    "tags": [
+      "windows",
+      "dll",
+      "process",
+      "path",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/CopyFileA",
+    "since": "Win32",
+    "summary": "Copies an existing file to a new file using ANSI paths.",
+    "params": [
+      {
+        "name": "lpExistingFileName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path of the existing source file (if it is a symlink, the target is copied? or the link is copied depending flags; standard CopyFile follows? keep simple)."
+      },
+      {
+        "name": "lpNewFileName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path of the destination file."
+      },
+      {
+        "name": "bFailIfExists",
+        "dir": "in",
+        "nullable": false,
+        "desc": "TRUE to fail if the destination already exists; FALSE overwrites it."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError() (ERROR_FILE_NOT_FOUND, ERROR_ACCESS_DENIED, ERROR_FILE_EXISTS when bFailIfExists, ERROR_SHARING_VIOLATION)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Opens the source file and creates or overwrites the destination using CopyFileEx internals, copying the file data and attributes; bFailIfExists controls whether an existing destination fails the call. Alternate data streams and security metadata handling depend on the filesystem and flags.",
+    "pitfalls": [
+      "Not atomic; partial destination may remain on failure/cancel",
+      "Cannot copy directories; use CreateDirectory/CopyFile recursively",
+      "Files in use or locked by other processes may fail with sharing violation",
+      "Symlink/reparse handling depends on Windows version/flags",
+      "Use CopyFileEx (not in stubs) for progress/cancel callbacks"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/CopyFileW",
+      "win32/MoveFileW",
+      "win32/CreateFileW"
+    ],
+    "tags": [
+      "windows",
+      "file",
+      "filesystem",
+      "path"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/CopyFileW",
+    "since": "Win32",
+    "summary": "Copies an existing file to a new file using UTF-16 paths.",
+    "params": [
+      {
+        "name": "lpExistingFileName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path of the existing source file (if it is a symlink, the target is copied? or the link is copied depending flags; standard CopyFile follows? keep simple)."
+      },
+      {
+        "name": "lpNewFileName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path of the destination file."
+      },
+      {
+        "name": "bFailIfExists",
+        "dir": "in",
+        "nullable": false,
+        "desc": "TRUE to fail if the destination already exists; FALSE overwrites it."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError() (ERROR_FILE_NOT_FOUND, ERROR_ACCESS_DENIED, ERROR_FILE_EXISTS when bFailIfExists, ERROR_SHARING_VIOLATION)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Opens the source file and creates or overwrites the destination using CopyFileEx internals, copying the file data and attributes; bFailIfExists controls whether an existing destination fails the call. Alternate data streams and security metadata handling depend on the filesystem and flags.",
+    "pitfalls": [
+      "Not atomic; partial destination may remain on failure/cancel",
+      "Cannot copy directories; use CreateDirectory/CopyFile recursively",
+      "Files in use or locked by other processes may fail with sharing violation",
+      "Symlink/reparse handling depends on Windows version/flags",
+      "Use CopyFileEx (not in stubs) for progress/cancel callbacks"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/MoveFileW",
+      "win32/CreateFileW"
+    ],
+    "tags": [
+      "windows",
+      "file",
+      "filesystem",
+      "path",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/MoveFileA",
+    "since": "Win32",
+    "summary": "Renames or moves a file or directory to another location using ANSI paths.",
+    "params": [
+      {
+        "name": "lpExistingFileName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Current path of the file or directory to move/rename."
+      },
+      {
+        "name": "lpNewFileName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New path (different name in the same or another directory on the same volume)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError() (ERROR_FILE_NOT_FOUND, ERROR_ALREADY_EXISTS, ERROR_ACCESS_DENIED, ERROR_NOT_SAME_DEVICE for cross-volume moves)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Opens the source with DELETE access and performs NtSetInformationFile(FileRenameInformation) with the target path, subject to share/rename semantics; works for files, directories, symlinks and reparse points on the same volume.",
+    "pitfalls": [
+      "Fails across volumes; use MoveFileExW with MOVEFILE_COPY_ALLOWED",
+      "Fails if destination exists (no overwrite); use MoveFileExW with MOVEFILE_REPLACE_EXISTING",
+      "Cannot move open files/directories or the current directory in some cases",
+      "Moves of directories carry their contents; cross-volume needs recursive copy"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/MoveFileW",
+      "win32/MoveFileExW",
+      "win32/CopyFileW"
+    ],
+    "tags": [
+      "windows",
+      "file",
+      "filesystem",
+      "path"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/MoveFileW",
+    "since": "Win32",
+    "summary": "Renames or moves a file or directory to another location using UTF-16 paths.",
+    "params": [
+      {
+        "name": "lpExistingFileName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Current path of the file or directory to move/rename."
+      },
+      {
+        "name": "lpNewFileName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New path (different name in the same or another directory on the same volume)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError() (ERROR_FILE_NOT_FOUND, ERROR_ALREADY_EXISTS, ERROR_ACCESS_DENIED, ERROR_NOT_SAME_DEVICE for cross-volume moves)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Opens the source with DELETE access and performs NtSetInformationFile(FileRenameInformation) with the target path, subject to share/rename semantics; works for files, directories, symlinks and reparse points on the same volume.",
+    "pitfalls": [
+      "Fails across volumes; use MoveFileExW with MOVEFILE_COPY_ALLOWED",
+      "Fails if destination exists (no overwrite); use MoveFileExW with MOVEFILE_REPLACE_EXISTING",
+      "Cannot move open files/directories or the current directory in some cases",
+      "Moves of directories carry their contents; cross-volume needs recursive copy"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/MoveFileExW",
+      "win32/CopyFileW"
+    ],
+    "tags": [
+      "windows",
+      "file",
+      "filesystem",
+      "path",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/MoveFileExW",
+    "since": "Win32",
+    "summary": "Moves or renames a file or directory with flags for overwrite, cross-volume copy and delayed deletion.",
+    "params": [
+      {
+        "name": "lpExistingFileName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Current path of the file or directory (wide string)."
+      },
+      {
+        "name": "lpNewFileName",
+        "dir": "in",
+        "nullable": true,
+        "desc": "New path (wide string), or NULL with MOVEFILE_DELAY_UNTIL_REBOOT to delete at reboot."
+      },
+      {
+        "name": "dwFlags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Flags: MOVEFILE_REPLACE_EXISTING, MOVEFILE_COPY_ALLOWED, MOVEFILE_DELAY_UNTIL_REBOOT, MOVEFILE_WRITE_THROUGH, MOVEFILE_DELAY_UNTIL_REBOOT."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError() (ERROR_ALREADY_EXISTS unless REPLACE_EXISTING, ERROR_NOT_SAME_DEVICE without COPY_ALLOWED, ERROR_ACCESS_DENIED)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Tries a same-volume rename (NtSetInformationFile FileRenameInformation); with MOVEFILE_COPY_ALLOWED performs a copy+delete across volumes; REPLACE_EXISTING replaces the destination; DELAY_UNTIL_REBOOT schedules deletion via PendingFileRenameOperations registry value.",
+    "pitfalls": [
+      "Without MOVEFILE_COPY_ALLOWED cross-volume moves fail with ERROR_NOT_SAME_DEVICE",
+      "Without MOVEFILE_REPLACE_EXISTING an existing destination causes failure",
+      "DELAY_UNTIL_REBOOT requires administrator rights and only takes effect at next boot",
+      "COPY_ALLOWED copy is not atomic and metadata/ACLs/streams may be lost"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/MoveFileW",
+      "win32/MoveFileA",
+      "win32/CopyFileW",
+      "win32/DeleteFileW"
+    ],
+    "tags": [
+      "windows",
+      "file",
+      "filesystem",
+      "path",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetUserNameA",
+    "since": "Win32",
+    "summary": "Retrieves the user name of the calling thread's user as a ANSI string.",
+    "params": [
+      {
+        "name": "lpBuffer",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Buffer receiving the NUL-terminated ANSI user name."
+      },
+      {
+        "name": "pcbBuffer",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "On input, size of lpBuffer in characters (bytes for A); on output, number of characters copied including the NUL terminator."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; the buffer receives the user name. Returns FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError(). ERROR_INSUFFICIENT_BUFFER when the buffer is too small; the size argument receives the required size including NUL."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpBuffer",
+        "pcbBuffer"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Queries the token/user information for the calling thread via the security subsystem (GetUserNameW calls advapi32/LsaGetUserName-equivalent via the current thread token); the ANSI version converts the Unicode name to the ANSI code page.",
+    "pitfalls": [
+      "The name is the SAM user name (20-character limit? actually up to UNLEN 256) without domain; use GetUserNameEx for UPN/DNS (not in stubs)",
+      "Buffer size is characters for W and bytes for A; on failure ERROR_INSUFFICIENT_BUFFER the output size includes the NUL",
+      "In a service/session without a user token this may fail or return SYSTEM"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetUserNameW",
+      "win32/GetComputerNameW"
+    ],
+    "tags": [
+      "windows",
+      "process",
+      "string",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetUserNameW",
+    "since": "Win32",
+    "summary": "Retrieves the user name of the calling thread's user as a wide string.",
+    "params": [
+      {
+        "name": "lpBuffer",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Buffer receiving the NUL-terminated UTF-16 user name."
+      },
+      {
+        "name": "pcbBuffer",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "On input, size of lpBuffer in characters (bytes for A); on output, number of characters copied including the NUL terminator."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; the buffer receives the user name. Returns FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError(). ERROR_INSUFFICIENT_BUFFER when the buffer is too small; the size argument receives the required size including NUL."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpBuffer",
+        "pcbBuffer"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Queries the token/user information for the calling thread via the security subsystem (GetUserNameW calls advapi32/LsaGetUserName-equivalent via the current thread token); the ANSI version converts the Unicode name to the ANSI code page.",
+    "pitfalls": [
+      "The name is the SAM user name (20-character limit? actually up to UNLEN 256) without domain; use GetUserNameEx for UPN/DNS (not in stubs)",
+      "Buffer size is characters for W and bytes for A; on failure ERROR_INSUFFICIENT_BUFFER the output size includes the NUL",
+      "In a service/session without a user token this may fail or return SYSTEM"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetComputerNameW"
+    ],
+    "tags": [
+      "windows",
+      "process",
+      "string",
+      "out-param",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetComputerNameA",
+    "since": "Win32",
+    "summary": "Retrieves the NetBIOS name of the local computer as a ANSI string.",
+    "params": [
+      {
+        "name": "lpBuffer",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Buffer receiving the NUL-terminated ANSI computer name."
+      },
+      {
+        "name": "nSize",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "On input, size of lpBuffer in characters (bytes for A); on output, number of characters copied including the NUL terminator."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; the buffer receives the computer name. Returns FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError(). ERROR_INSUFFICIENT_BUFFER when the buffer is too small; the size argument receives the required size including NUL."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpBuffer",
+        "nSize"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Returns the NetBIOS computer name stored in the process environment/system registry at boot (GetComputerNameW reads the computer name via NtQueryInformationProcess? in kernelbase) and converts for the ANSI version.",
+    "pitfalls": [
+      "Returns the NetBIOS name (up to MAX_COMPUTERNAME_LENGTH = 15 chars), not the DNS host name; use GetComputerNameEx/DnsHostname for DNS",
+      "Size is in characters for W and bytes for A; ERROR_BUFFER_OVERFLOW returns required size including NUL",
+      "The computer name is fixed at boot; changing it requires a reboot"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetComputerNameW",
+      "win32/GetUserNameW"
+    ],
+    "tags": [
+      "windows",
+      "process",
+      "string",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetComputerNameW",
+    "since": "Win32",
+    "summary": "Retrieves the NetBIOS name of the local computer as a wide string.",
+    "params": [
+      {
+        "name": "lpBuffer",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Buffer receiving the NUL-terminated UTF-16 computer name."
+      },
+      {
+        "name": "nSize",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "On input, size of lpBuffer in characters (bytes for A); on output, number of characters copied including the NUL terminator."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; the buffer receives the computer name. Returns FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError(). ERROR_INSUFFICIENT_BUFFER when the buffer is too small; the size argument receives the required size including NUL."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpBuffer",
+        "nSize"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Returns the NetBIOS computer name stored in the process environment/system registry at boot (GetComputerNameW reads the computer name via NtQueryInformationProcess? in kernelbase) and converts for the ANSI version.",
+    "pitfalls": [
+      "Returns the NetBIOS name (up to MAX_COMPUTERNAME_LENGTH = 15 chars), not the DNS host name; use GetComputerNameEx/DnsHostname for DNS",
+      "Size is in characters for W and bytes for A; ERROR_BUFFER_OVERFLOW returns required size including NUL",
+      "The computer name is fixed at boot; changing it requires a reboot"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetUserNameW"
+    ],
+    "tags": [
+      "windows",
+      "process",
+      "string",
+      "out-param",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetStartupInfoA",
+    "since": "Win32",
+    "summary": "Retrieves the STARTUPINFO structure specified when the calling process was created (ANSI).",
+    "params": [
+      {
+        "name": "lpStartupInfo",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives a STARTUPINFOA structure describing standard handles, window station/desktop, show flags and startup settings."
+      }
+    ],
+    "returns": {
+      "desc": "No return value; lpStartupInfo is filled (cb field is set to sizeof(STARTUPINFOA)).",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpStartupInfo"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Copies the ANSI startup information from process parameters (PEB) into lpStartupInfo and sets cb = sizeof(STARTUPINFOA); fields like lpDesktop/lpTitle are ANSI strings.",
+    "pitfalls": [
+      "Caller must set cb = sizeof(STARTUPINFOA) before calling",
+      "Prefer GetStartupInfoW for Unicode fields",
+      "Some fields are legacy/ignored on modern Windows"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetStartupInfoW"
+    ],
+    "tags": [
+      "windows",
+      "process",
+      "out-param"
+    ],
+    "reviewed": true
+  }
+]

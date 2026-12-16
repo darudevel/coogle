@@ -1,0 +1,125 @@
+[
+  {
+    "id": "posix/dirname",
+    "since": "POSIX.1-2001",
+    "summary": "Returns the directory component of a pathname, possibly modifying the input string.",
+    "params": [
+      {
+        "name": "path",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pathname string whose directory portion is extracted; implementations may modify this buffer in place."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a pointer to a string containing the directory part of path (e.g. \"/usr/lib\" for \"/usr/lib/foo\"), or \".\" if there is no directory component. The pointer may point into path or static storage and may be overwritten by later calls.",
+      "ownership": "borrowed",
+      "on_error": "No error return; invalid pointers crash. NULL/empty path behavior is implementation-defined (glibc/musl return a pointer to \".\")."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "path"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Parses the path with POSIX libgen rules: strips trailing slashes, removes the final pathname component, strips trailing slashes again and returns the remaining prefix, or \".\" if no slash remains, or \"/\" for paths consisting only of slashes. glibc's XSI dirname (libgen.h) can modify path in place; musl modifies path and returns a pointer into it (or a static \".\" for no slash). GNU dirname behavior/prototype differs from the libc/POSIX implementation when <libgen.h> is not used.",
+    "pitfalls": [
+      "May modify the input string: never pass a string literal or const data",
+      "Returned pointer may be into path or static storage overwritten by a later dirname call; copy if needed",
+      "Empty/NULL input is not portable; guard before calling",
+      "Different from GNU dirname(3) in gnulib; include <libgen.h> for POSIX semantics",
+      "Not guaranteed thread-safe if static storage is used"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/basename"
+    ],
+    "tags": [
+      "posix",
+      "path",
+      "string",
+      "filesystem",
+      "mutates-input",
+      "platform"
+    ],
+    "reviewed": true,
+    "notes_uncertain": [
+      "POSIX allows dirname to modify path and return a pointer to static storage; glibc/musl versions differ in whether they modify the input and where the returned pointer lives."
+    ]
+  },
+  {
+    "id": "posix/basename",
+    "since": "POSIX.1-2001",
+    "summary": "Returns the final component of a pathname, possibly modifying the input string.",
+    "params": [
+      {
+        "name": "path",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pathname string whose final component is extracted; implementations may modify this buffer in place."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a pointer to the final pathname component (after stripping trailing slashes), \"/\" for a path consisting only of slashes, or \".\" for empty input on glibc/musl. The string may live in path or static storage.",
+      "ownership": "borrowed",
+      "on_error": "No error return; no errno defined. NULL/empty input returns \".\" in glibc/musl but is implementation-defined."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "path"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Strips trailing \"/\" characters, then finds the start of the last pathname component and returns a pointer to it. If the path is \"/\" (all slashes) it returns \"/\"; if empty/NULL glibc/musl return \".\". glibc provides XSI __xpg_basename behavior through <libgen.h> (modifying input), while musl trims in place; GNU basename from <string.h> differs.",
+    "pitfalls": [
+      "May modify input and return pointer into it; do not pass literals or use path after if you need original",
+      "POSIX basename vs GNU basename have different declarations/behavior (empty string returns \".\" vs \"\"); include <libgen.h>",
+      "Pointer may be overwritten by later calls if static storage used",
+      "Not guaranteed thread-safe/reentrant without copying"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/dirname"
+    ],
+    "tags": [
+      "posix",
+      "path",
+      "string",
+      "filesystem",
+      "mutates-input",
+      "platform"
+    ],
+    "reviewed": true,
+    "notes_uncertain": [
+      "POSIX permits basename to modify its argument and return a pointer into it or static storage; behavior for NULL/empty strings is implementation-defined."
+    ]
+  }
+]

@@ -1,0 +1,322 @@
+[
+  {
+    "id": "posix/readv",
+    "since": "POSIX.1-2001",
+    "summary": "Reads data from a file descriptor into multiple buffers (scatter input).",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Open file descriptor (or socket/pipe) to operate on."
+      },
+      {
+        "name": "iov",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Array of struct iovec entries (base pointer + length) describing buffers to scatter/gather; all lengths combined determine the I/O size."
+      },
+      {
+        "name": "iovcnt",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of iovec entries (must be nonnegative and at most IOV_MAX)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the total number of bytes read (0 on EOF for readv/preadv), or -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF, EFAULT, EINTR, EINVAL (iovcnt invalid or iov_len sum overflows), EIO, EISDIR (read), EOVERFLOW."
+    },
+    "errno": [
+      "EBADF",
+      "EFAULT",
+      "EINTR",
+      "EINVAL",
+      "EIO",
+      "EISDIR",
+      "EOVERFLOW"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": null,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls readv syscall (musl/glibc wrappers may route to preadv); the kernel copies between the iovec buffers and the file description/page cache. iovcnt is validated against IOV_MAX (e.g. 1024 on Linux) and total length against SSIZE_MAX; the file offset advances by the bytes transferred.",
+    "pitfalls": [
+      "The combined iov_len sum must not overflow ssize_t/SSIZE_MAX nor exceed IOV_MAX entries",
+      "A short read/write (especially on pipes/sockets/signals) may transfer only part of the buffers; loop using returned count",
+      "iov array is read-only from the syscall perspective, but for reads the memory pointed to by iov_base is modified",
+      "For sockets/pipes, partial transfers and EINTR are common; use MSG_WAITALL/loops as needed"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/read",
+      "posix/write"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "file"
+    ],
+    "reviewed": true,
+    "notes_uncertain": [
+      "Async-signal-safety is not uniformly listed by POSIX implementations; writev is explicitly async-signal-safe, others are treated as uncertain."
+    ]
+  },
+  {
+    "id": "posix/writev",
+    "since": "POSIX.1-2001",
+    "summary": "Writes data from multiple buffers to a file descriptor (gather output).",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Open file descriptor (or socket/pipe) to operate on."
+      },
+      {
+        "name": "iov",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Array of struct iovec entries (base pointer + length) describing buffers to scatter/gather; all lengths combined determine the I/O size."
+      },
+      {
+        "name": "iovcnt",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of iovec entries (must be nonnegative and at most IOV_MAX)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the total number of bytes written, or -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF, EFAULT, EINTR, EINVAL (iovcnt invalid or iov_len sum overflows), EIO, EISDIR (read), EOVERFLOW."
+    },
+    "errno": [
+      "EBADF",
+      "EFAULT",
+      "EINTR",
+      "EINVAL",
+      "EIO",
+      "ENOSPC",
+      "EOVERFLOW",
+      "ESPIPE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls writev syscall; the kernel gathers data from the iovec buffers into the file description/page cache. iovcnt is validated against IOV_MAX (e.g. 1024 on Linux) and total length against SSIZE_MAX; the file offset advances by the bytes transferred.",
+    "pitfalls": [
+      "The combined iov_len sum must not overflow ssize_t/SSIZE_MAX nor exceed IOV_MAX entries",
+      "A short read/write (especially on pipes/sockets/signals) may transfer only part of the buffers; loop using returned count",
+      "iov array is read-only from the syscall perspective, but for reads the memory pointed to by iov_base is modified",
+      "For sockets/pipes, partial transfers and EINTR are common; use MSG_WAITALL/loops as needed"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/read",
+      "posix/write"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "file"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/preadv",
+    "since": "POSIX.1-2008",
+    "summary": "Reads data from a file descriptor at a given offset into multiple buffers (scatter input).",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Open file descriptor (or socket/pipe) to operate on."
+      },
+      {
+        "name": "iov",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Array of struct iovec entries (base pointer + length) describing buffers to scatter/gather; all lengths combined determine the I/O size."
+      },
+      {
+        "name": "iovcnt",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of iovec entries (must be nonnegative and at most IOV_MAX)."
+      },
+      {
+        "name": "offset",
+        "dir": "in",
+        "nullable": false,
+        "desc": "File offset in bytes for the operation (must be nonnegative); does not change the file offset."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the total number of bytes read (0 on EOF for readv/preadv), or -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF, EFAULT, EINTR, EINVAL (iovcnt invalid or iov_len sum overflows), EIO, EISDIR (read), EOVERFLOW, ESPIPE (fd is a pipe/FIFO/socket or offset invalid)."
+    },
+    "errno": [
+      "EBADF",
+      "EFAULT",
+      "EINTR",
+      "EINVAL",
+      "EIO",
+      "EISDIR",
+      "EOVERFLOW",
+      "ESPIPE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": null,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls preadv syscall; the kernel scatters from the iovec buffers using the explicit offset without modifying the file description offset. Requires a seekable fd (pipes/sockets return ESPIPE).",
+    "pitfalls": [
+      "The combined iov_len sum must not overflow ssize_t/SSIZE_MAX nor exceed IOV_MAX entries",
+      "A short read/write (especially on pipes/sockets/signals) may transfer only part of the buffers; loop using returned count",
+      "iov array is read-only from the syscall perspective, but for reads the memory pointed to by iov_base is modified",
+      "Requires a seekable file descriptor; fails ESPIPE on pipes/sockets. The file offset is not changed."
+    ],
+    "example": "",
+    "see_also": [
+      "posix/read",
+      "posix/write"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "file"
+    ],
+    "reviewed": true,
+    "notes_uncertain": [
+      "Async-signal-safety is not uniformly listed by POSIX implementations; writev is explicitly async-signal-safe, others are treated as uncertain."
+    ]
+  },
+  {
+    "id": "posix/pwritev",
+    "since": "POSIX.1-2008",
+    "summary": "Writes data from multiple buffers to a file descriptor at a given offset (gather output).",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Open file descriptor (or socket/pipe) to operate on."
+      },
+      {
+        "name": "iov",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Array of struct iovec entries (base pointer + length) describing buffers to scatter/gather; all lengths combined determine the I/O size."
+      },
+      {
+        "name": "iovcnt",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of iovec entries (must be nonnegative and at most IOV_MAX)."
+      },
+      {
+        "name": "offset",
+        "dir": "in",
+        "nullable": false,
+        "desc": "File offset in bytes for the operation (must be nonnegative); does not change the file offset."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the total number of bytes written, or -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF, EFAULT, EINTR, EINVAL (iovcnt invalid or iov_len sum overflows), EIO, EISDIR (read), EOVERFLOW, ESPIPE (fd is a pipe/FIFO/socket or offset invalid)."
+    },
+    "errno": [
+      "EBADF",
+      "EFAULT",
+      "EINTR",
+      "EINVAL",
+      "EIO",
+      "ENOSPC",
+      "EOVERFLOW",
+      "ESPIPE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": null,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls pwritev syscall; the kernel gathers from the iovec buffers using the explicit offset without modifying the file description offset. Requires a seekable fd (pipes/sockets return ESPIPE).",
+    "pitfalls": [
+      "The combined iov_len sum must not overflow ssize_t/SSIZE_MAX nor exceed IOV_MAX entries",
+      "A short read/write (especially on pipes/sockets/signals) may transfer only part of the buffers; loop using returned count",
+      "iov array is read-only from the syscall perspective, but for reads the memory pointed to by iov_base is modified",
+      "Requires a seekable file descriptor; fails ESPIPE on pipes/sockets. The file offset is not changed; on Linux O_APPEND makes pwritev append regardless of offset."
+    ],
+    "example": "",
+    "see_also": [
+      "posix/read",
+      "posix/write"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "file"
+    ],
+    "reviewed": true,
+    "notes_uncertain": [
+      "Async-signal-safety is not uniformly listed by POSIX implementations; writev is explicitly async-signal-safe, others are treated as uncertain."
+    ]
+  }
+]

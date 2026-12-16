@@ -1,0 +1,75 @@
+[
+  {
+    "id": "posix/ioctl",
+    "since": "POSIX.1-2001",
+    "summary": "Performs device- and file-specific control operations on a file descriptor.",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Open file descriptor (device, socket, terminal, regular file depending on request)."
+      },
+      {
+        "name": "request",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Request code identifying the operation; encoding is driver/OS-specific (Linux uses type/nr/direction/size bitfields)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a nonnegative, request-dependent result on success; -1 on error with errno set. Some requests return 0, others a value or fill the optional pointer argument passed after request.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF, EFAULT, EINTR, EINVAL, ENOTTY, EPERM/ENOMEM/ENOSYS depending driver/request."
+    },
+    "errno": [
+      "EBADF",
+      "EFAULT",
+      "EINTR",
+      "EINVAL",
+      "ENOTTY"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": null,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": []
+    },
+    "implementation": "Calls the ioctl syscall with fd, request and optional third argument (passed through by the variadic wrapper). The kernel dispatches to the file_operations->unlocked_ioctl/compat_ioctl of the underlying driver/device, using copy_from_user/copy_to_user for direction bits encoded in request on Linux. Different drivers interpret the third argument as pointer, integer or ignored; unsupported requests typically return ENOTTY.",
+    "pitfalls": [
+      "Variadic interface: wrong third argument type or missing argument is a common crash/corruption source; check request definitions",
+      "Request codes are platform/driver-specific and not portable across OSes/architectures",
+      "Not all requests are valid on all descriptors; ENOTTY means unsupported/not a tty",
+      "Passing pointers to writable memory for output requests must be valid; some requests block",
+      "Security-sensitive drivers may be vulnerable to malformed ioctl input"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/open",
+      "posix/read",
+      "posix/close"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "platform",
+      "handle",
+      "dangerous"
+    ],
+    "reviewed": true,
+    "notes_uncertain": [
+      "ioctl is variadic and its third argument (pointer or integer) is request-specific; the stub lists only fd and request. POSIX does not list ioctl as async-signal-safe; musl/glibc wrap the syscall thinly but driver/structure handling may not be signal-safe."
+    ]
+  }
+]

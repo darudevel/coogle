@@ -1,0 +1,224 @@
+[
+  {
+    "id": "sdl/SDL_GetTouchDeviceName",
+    "since": "SDL3",
+    "summary": "Get the touch device name as reported from the driver.",
+    "params": [
+      {
+        "name": "touchID",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the touch device instance ID."
+      }
+    ],
+    "returns": {
+      "desc": "touch device name, or NULL on failure; call SDL_GetError() for more information.",
+      "ownership": "borrowed",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the touch device name as reported from the driver.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetTouchDevices",
+    "since": "SDL3",
+    "summary": "Get a list of registered touch devices.",
+    "params": [
+      {
+        "name": "count",
+        "dir": "out",
+        "nullable": true,
+        "desc": "a pointer filled in with the number of devices returned, may be NULL."
+      }
+    ],
+    "returns": {
+      "desc": "a 0 terminated array of touch device IDs or NULL on failure; call SDL_GetError() for more information. This should be freed with SDL_free() when it is no longer needed.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "a 0 terminated array of touch device IDs or NULL on failure; call SDL_GetError() for more information. This should be freed with SDL_free() when it is no longer needed.",
+        "free_with": "sdl/SDL_free"
+      },
+      "frees": false,
+      "mutates": [
+        "count"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get a list of registered touch devices. On some platforms SDL first sees the touch device if it was actually used. Therefore the returned list might be empty, although devices are available. After using all devices at least once the number will be correct.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_free"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "ownership-transfer",
+      "allocates",
+      "mutates-input",
+      "out-param",
+      "lifetime-pair"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetTouchDeviceType",
+    "since": "SDL3",
+    "summary": "Get the type of the given touch device.",
+    "params": [
+      {
+        "name": "touchID",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the ID of a touch device."
+      }
+    ],
+    "returns": {
+      "desc": "touch device type.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the type of the given touch device.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetTouchFingers",
+    "since": "SDL3",
+    "summary": "Get a list of active fingers for a given touch device.",
+    "params": [
+      {
+        "name": "touchID",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the ID of a touch device."
+      },
+      {
+        "name": "count",
+        "dir": "out",
+        "nullable": true,
+        "desc": "a pointer filled in with the number of fingers returned, can be NULL."
+      }
+    ],
+    "returns": {
+      "desc": "a NULL terminated array of SDL_Finger pointers or NULL on failure; call SDL_GetError() for more information. This is a single allocation that should be freed with SDL_free() when it is no longer needed.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "a NULL terminated array of SDL_Finger pointers or NULL on failure; call SDL_GetError() for more information. This is a single allocation that should be freed with SDL_free() when it is no longer needed.",
+        "free_with": "sdl/SDL_free"
+      },
+      "frees": false,
+      "mutates": [
+        "count"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get a list of active fingers for a given touch device.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_free"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "ownership-transfer",
+      "allocates",
+      "mutates-input",
+      "out-param",
+      "lifetime-pair"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  }
+]

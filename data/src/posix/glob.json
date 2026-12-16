@@ -1,0 +1,144 @@
+[
+  {
+    "id": "posix/glob",
+    "since": "POSIX.1-2001",
+    "summary": "Finds pathnames matching a shell-style pattern and stores the sorted results in a glob_t.",
+    "params": [
+      {
+        "name": "pattern",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Glob pattern (e.g. \"src/*.c\", \"dir/[a-z]?\") to match against the filesystem."
+      },
+      {
+        "name": "flags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Flags: GLOB_ERR (stop on read errors), GLOB_MARK (append / to dirs), GLOB_NOSORT, GLOB_DOOFFS, GLOB_NOCHECK (return pattern if no match), GLOB_APPEND, GLOB_NOESCAPE; GNU extensions GLOB_BRACE, GLOB_PERIOD, GLOB_ONLYDIR, GLOB_TILDE."
+      },
+      {
+        "name": "errfunc",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional callback int (*)(const char *path, int err) called on directory access/stat errors; returning nonzero aborts the scan. May be NULL."
+      },
+      {
+        "name": "pglob",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives glob_t with gl_pathc count and gl_pathv array of allocated match strings (plus gl_offs offset for GLOB_DOOFFS)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; otherwise returns GLOB_NOSPACE (out of memory), GLOB_ABORTED (read error or errfunc abort), or GLOB_NOMATCH (no matches and GLOB_NOCHECK not set).",
+      "ownership": "none",
+      "on_error": "Returns GLOB_* error codes (not -1); errno may be set for underlying calls but callers check return code and may inspect errfunc errors."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "matched pathname strings and pointer array referenced by glob_t",
+        "free_with": "posix/globfree"
+      },
+      "frees": false,
+      "mutates": [
+        "pglob"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Expands the pattern component by component: literal parts and wildcards (*, ?, [] bracket expressions, backslash escapes unless GLOB_NOESCAPE) are matched by scanning directories (opendir/readdir/stat) and using fnmatch-like matching, with leading \"/\" anchoring absolute paths and \".\" handling rules. Matches are sorted unless GLOB_NOSORT; GLOB_MARK appends \"/\" to directories; GLOB_DOOFFS reserves gl_offs prefix slots in gl_pathv; GNU flags add brace expansion, tilde expansion and period matching. On success gl_pathv is NULL-terminated after matches.",
+    "pitfalls": [
+      "Call globfree(pglob) after glob returns (including partial results) to release allocated path strings.",
+      "No match is not an error only when GLOB_NOCHECK; otherwise GLOB_NOMATCH",
+      "GLOB_APPEND requires an already initialized glob_t from a previous glob call; mixing with GLOB_DOOFFS semantics tricky",
+      "GNU extensions (GLOB_BRACE, GLOB_TILDE, GLOB_PERIOD, GLOB_ONLYDIR) are not portable POSIX",
+      "Concurrent filesystem changes can make matched entries vanish before use (TOCTOU)",
+      "Patterns with many matches can exhaust memory/descriptors"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/globfree",
+      "posix/fnmatch",
+      "posix/opendir"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "path",
+      "parsing",
+      "allocates",
+      "ownership-transfer",
+      "out-param",
+      "callback",
+      "platform"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/globfree",
+    "since": "POSIX.1-2001",
+    "summary": "Frees the memory allocated by glob.",
+    "params": [
+      {
+        "name": "pglob",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to the glob_t structure filled by glob whose gl_pathv strings/array are freed."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return a value.",
+      "ownership": "none",
+      "on_error": "No return value; invalid/uninitialized glob_t causes undefined behavior."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [
+        "pglob"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Frees every matched pathname string in gl_pathv (skipping gl_offs prefix slots) plus the gl_pathv array itself (unless GLOB_DONTFREE behavior), and clears/resets pointers/counts in the glob_t. Used with results from glob/globfree even after GLOB_APPEND (frees all accumulated entries).",
+    "pitfalls": [
+      "Do not call on a glob_t you did not pass to glob (or after already freeing)",
+      "Do not access gl_pathv strings after globfree",
+      "If glob was compiled with GLOB_DONTFREE (GNU internal) behavior may differ; normal users should call globfree once",
+      "Does not free the glob_t struct memory itself"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/glob"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "path",
+      "frees"
+    ],
+    "reviewed": true
+  }
+]

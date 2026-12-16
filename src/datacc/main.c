@@ -855,7 +855,15 @@ static cJSON *build_index_entry(const cJSON *doc, const Stub *s, uint32_t flags)
 
 int main(int argc, char **argv) {
     const char *root = ".";
-    if (argc > 1) root = argv[1];
+    bool check_only = false;
+    for (int i = 1; i < argc; i++) {
+        if (strcmp(argv[i], "--check") == 0) check_only = true;
+        else if (strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0) {
+            printf("usage: coogle-datacc [repo-root] [--check]\n"
+                   "  --check  validate stubs, sources and cross references only; write nothing\n");
+            return 0;
+        } else if (argv[i][0] != '-') root = argv[i];
+    }
     arena_init(&g_arena, 256 * 1024);
     SetConsoleOutputCP(CP_UTF8);
 
@@ -901,6 +909,13 @@ int main(int argc, char **argv) {
     if (g_errors) {
         fprintf(stderr, "coogle-datacc: %d validation error(s); nothing written\n", g_errors);
         return 1;
+    }
+    if (check_only) {
+        int ndocs = 0;
+        for (int i = 0; i < g_nstubs; i++) if (g_src_docs[i]) ndocs++;
+        printf("datacc check: ok (%d stubs, %d documented entries)\n", g_nstubs, ndocs);
+        for (int i = 0; i < g_warn_lines.n; i++) printf("%s\n", g_warn_lines.items[i]);
+        return 0;
     }
 
     /* Build outputs */

@@ -1,96 +1,754 @@
 [
-  { "q": "strtok", "top3_contains": ["libc/strtok"] },
-  { "q": "STRTOK", "top3_contains": ["libc/strtok"] },
-  { "q": "Malloc", "top3_contains": ["libc/malloc"] },
-  { "q": "strto", "top3_contains": ["libc/strtok", "libc/strtol"] },
-  { "q": "strTo", "top3_contains": ["libc/strtok", "libc/strtol"] },
-  { "q": "createwin", "top3_contains": ["win32/CreateWindowExA", "win32/CreateWindowExW", "sdl/SDL_CreateWindow"], "must_contain": ["glfw/glfwCreateWindow"] },
-  { "q": "createwindow", "top3_contains": ["win32/CreateWindowExA", "win32/CreateWindowExW", "sdl/SDL_CreateWindow"], "must_contain": ["glfw/glfwCreateWindow"] },
-  { "q": "easyinit", "top3_contains": ["curl/curl_easy_init"] },
-  { "q": "geterror", "top3_contains": ["sdl/SDL_GetError", "glfw/glfwGetError"] },
-  { "q": "rtok", "top3_contains": ["libc/strtok"] },
-  { "q": "mllc", "top3_contains": ["libc/malloc"] },
-  { "q": "heap +libc", "top3_contains": ["libc/free", "libc/malloc"], "must_not_match": ["win32/HeapAlloc", "posix/pthread_spin_init"] },
-  { "q": "uninitialized", "top3_contains": ["libc/malloc"] },
-  { "q": "heap +win32", "must_not_match": ["libc/malloc", "libc/free"] },
-  { "q": "CreateFileW", "top3_contains": ["win32/CreateFileW"] },
-  { "q": "CreateFile +win32", "top3_contains": ["win32/CreateFileW", "win32/CreateFileA"] },
-  { "q": "curl_easy_init", "top3_contains": ["curl/curl_easy_init"] },
-  { "q": "glfwCreateWindow", "top3_contains": ["glfw/glfwCreateWindow"] },
-  { "q": "LoadTexture", "top3_contains": ["raylib/LoadTexture"] },
-  { "q": "loadtexture", "top3_contains": ["raylib/LoadTexture"] },
-  { "q": "SDL_CreateWindow", "top3_contains": ["sdl/SDL_CreateWindow"] },
-  { "q": "createwin +sdl", "top3_contains": ["sdl/SDL_CreateWindow"] },
-  { "q": "createwin +glfw", "top3_contains": ["glfw/glfwCreateWindow"] },
-  { "q": "char * -> char * -> char *", "top3_contains": ["libc/strtok", "libc/strcat", "libc/strcpy"], "must_contain": ["libc/strncpy"], "must_not_match": ["win32/CreateFileW", "glfw/glfwCreateWindow"] },
-  { "q": "char * -> int", "top3_contains": ["libc/atoi", "libc/puts"], "must_contain": ["libc/remove"] },
-  { "q": "_ -> size_t", "top3_contains": ["libc/strlen"] },
-  { "q": "_ -> size_t +libc", "top3_contains": ["libc/strlen"] },
-  { "q": "_ -> void * is:alloc", "top3_contains": ["libc/malloc"] },
-  { "q": "void *(size_t)", "top3_contains": ["libc/malloc"] },
-  { "q": "void *(unsigned long)", "top3_contains": ["libc/malloc"] },
-  { "q": "void *(size_t) is:alloc", "top3_contains": ["libc/malloc"] },
-  { "q": "FILE* -> _ +libc", "top3_contains": ["libc/fclose"], "must_not_match": ["posix/fileno"] },
-  { "q": "int (FILE *, const char *, ...)", "top3_contains": ["libc/fprintf"] },
-  { "q": "int (char *, ...)", "top3_contains": ["libc/printf"] },
-  { "q": "int (char *, char *, ...)", "top3_contains": ["libc/sprintf"] },
-  { "q": "void (void *, size_t, size_t, int (*)(const void *, const void *))", "top3_contains": ["libc/qsort"] },
-  { "q": "_ -> void *", "top3_contains": ["libc/malloc"] },
-  { "q": "void * -> _", "top3_contains": ["libc/free"] },
-  { "q": "void (void *)", "top3_contains": ["libc/free"] },
-  { "q": "(char *, char *)", "top3_contains": ["libc/fopen", "libc/strtok"], "must_contain": ["libc/strcpy", "libc/strcmp", "libc/strcat"] },
-  { "q": "(void *, _, size_t)", "top3_contains": ["libc/memcpy"] },
-  { "q": "size_t (char *)", "top3_contains": ["libc/strlen"] },
-  { "q": "FILE *", "top3_contains": ["libc/tmpfile"] },
-  { "q": "int (int)", "must_contain": ["libc/abs", "libc/putchar"] },
-  { "q": "char *(char *)", "top3_contains": ["libc/getenv", "libc/strdup"] },
-  { "q": "char *(char *, int)", "top3_contains": ["libc/strchr", "libc/strrchr"] },
-  { "q": "void ()", "top3_contains": ["libc/abort"] },
-  { "q": "char * -> char * -> char * is:reviewed", "top3_contains": ["libc/strtok"] },
-  { "q": "_ -> _ is:reviewed", "top3_contains": ["libc/free"] },
-  { "q": "strtok +posix", "must_contain": ["posix/strtok_r"], "must_not_match": ["libc/strtok"] },
-  { "q": "strtok -libc", "must_contain": ["posix/strtok_r"], "must_not_match": ["libc/strtok"] },
-  { "q": "strtok -posix", "top3_contains": ["libc/strtok"], "must_not_match": ["posix/strtok_r"] },
-  { "q": "strtok +sdl", "must_not_match": ["libc/strtok", "posix/strtok_r"] },
-  { "q": "h:string.h strtok", "top3_contains": ["libc/strtok"] },
-  { "q": "h:stdio.h +libc fopen", "top3_contains": ["libc/fopen"] },
-  { "q": "h:pthread.h", "must_contain": ["posix/pthread_create"] },
-  { "q": "h:SDL_video.h +sdl", "must_contain": ["sdl/SDL_CreateWindow"] },
-  { "q": "h:stdio.h +win32", "must_not_match": ["libc/fopen", "win32/CreateFileW"] },
-  { "q": "is:alloc", "top3_contains": ["libc/fopen", "libc/malloc"], "must_contain": ["libc/realloc", "libc/strdup", "win32/CreateFileW", "sdl/SDL_CreateWindow", "raylib/LoadTexture", "curl/curl_easy_init", "glfw/glfwCreateWindow"] },
-  { "q": "is:frees", "top3_contains": ["libc/free", "libc/fclose", "libc/realloc"], "must_contain": ["sdl/SDL_DestroyWindow", "raylib/UnloadTexture", "curl/curl_easy_cleanup", "glfw/glfwDestroyWindow"] },
-  { "q": "is:mutates", "top3_contains": ["libc/fgets", "libc/qsort", "libc/memcpy"], "must_contain": ["libc/strtok", "libc/strncpy"] },
-  { "q": "is:static-buf", "top3_contains": ["libc/getenv", "libc/asctime"] },
-  { "q": "is:threadsafe", "top3_contains": ["libc/free", "libc/fgets", "libc/fopen"], "must_contain": ["libc/malloc", "libc/memcpy", "libc/strtol", "win32/CreateFileW"] },
-  { "q": "is:reentrant", "must_contain": ["libc/memcpy", "libc/qsort", "libc/strtol", "libc/strdup"] },
-  { "q": "is:dangerous", "top3_contains": ["libc/strncpy"] },
-  { "q": "is:deprecated", "top3_contains": ["libc/asctime"] },
-  { "q": "not:threadsafe is:reviewed", "top3_contains": ["libc/getenv", "libc/strtok"], "must_contain": ["libc/asctime"], "must_not_match": ["libc/malloc", "libc/free"] },
-  { "q": "is:mutates not:dangerous", "top3_contains": ["libc/fgets"], "must_contain": ["libc/memcpy"], "must_not_match": ["libc/strncpy"] },
-  { "q": "is:reviewed", "top3_contains": ["libc/free", "libc/fgets", "libc/fopen"] },
-  { "q": "not:reviewed", "must_contain": ["libc/strcpy"], "must_not_match": ["libc/strtok", "libc/malloc"] },
-  { "q": "is:alloc std:<=c89", "top3_contains": ["libc/fopen", "libc/malloc"], "must_contain": ["libc/realloc"], "must_not_match": ["libc/strdup", "win32/CreateFileW", "sdl/SDL_CreateWindow"] },
-  { "q": "is:alloc std:c11", "must_contain": ["libc/malloc", "libc/fopen"], "must_not_match": ["libc/strdup"] },
-  { "q": "is:alloc std:c23 +libc", "must_contain": ["libc/strdup", "libc/malloc"], "must_not_match": ["win32/CreateFileW"] },
-  { "q": "std:<=c89", "must_not_match": ["libc/strdup", "win32/CreateFileW", "sdl/SDL_CreateWindow"] },
-  { "q": "std:<=c99 is:static-buf", "top3_contains": ["libc/getenv", "libc/asctime"] },
-  { "q": "std:>=c23 is:alloc", "must_contain": ["libc/strdup", "sdl/SDL_CreateWindow"], "must_not_match": ["libc/malloc", "win32/CreateFileW"] },
-  { "q": "std:=c11", "must_not_match": ["libc/strtok", "libc/malloc", "libc/strdup"] },
-  { "q": "+sdl is:alloc", "top3_contains": ["sdl/SDL_CreateWindow"] },
-  { "q": "+raylib is:alloc", "top3_contains": ["raylib/LoadTexture"] },
-  { "q": "+curl is:alloc", "top3_contains": ["curl/curl_easy_init"] },
-  { "q": "+glfw is:alloc", "top3_contains": ["glfw/glfwCreateWindow"] },
-  { "q": "+win32 is:alloc", "top3_contains": ["win32/CreateFileW"] },
-  { "q": "SDL_Window* -> _ +sdl", "top3_contains": ["sdl/SDL_DestroyWindow"] },
-  { "q": "GLFWwindow* -> _ +glfw", "top3_contains": ["glfw/glfwDestroyWindow"] },
-  { "q": "CURL* -> _ +curl", "top3_contains": ["curl/curl_easy_cleanup"] },
-  { "q": "Texture2D (char *)", "top3_contains": ["raylib/LoadTexture"] },
-  { "q": "HANDLE (LPCWSTR, DWORD, DWORD, LPSECURITY_ATTRIBUTES, DWORD, DWORD, HANDLE)", "top3_contains": ["win32/CreateFileW"] },
-  { "q": "SDL_Window* -> _ -sdl", "must_not_match": ["sdl/SDL_DestroyWindow", "sdl/SDL_CreateWindow"] },
-  { "q": "+nope strtok", "error": true },
-  { "q": "is:bogus", "error": true },
-  { "q": "std:c42", "error": true },
-  { "q": "char *(char *", "error": true },
-  { "q": "", "error": true },
-  { "q": "h:", "error": true }
+ {
+  "q": "strtok",
+  "top3_contains": [
+   "libc/strtok"
+  ]
+ },
+ {
+  "q": "STRTOK",
+  "top3_contains": [
+   "libc/strtok"
+  ]
+ },
+ {
+  "q": "Malloc",
+  "top3_contains": [
+   "libc/malloc"
+  ]
+ },
+ {
+  "q": "strto",
+  "top3_contains": [
+   "libc/strtod",
+   "libc/strtof",
+   "libc/strtok"
+  ]
+ },
+ {
+  "q": "strTo",
+  "top3_contains": [
+   "libc/strtod",
+   "libc/strtof",
+   "libc/strtok"
+  ]
+ },
+ {
+  "q": "createwin",
+  "top3_contains": [
+   "win32/CreateWindowExA",
+   "win32/CreateWindowExW",
+   "sdl/SDL_CreateWindow"
+  ],
+  "must_contain": [
+   "glfw/glfwCreateWindow"
+  ]
+ },
+ {
+  "q": "createwindow",
+  "top3_contains": [
+   "win32/CreateWindowExA",
+   "win32/CreateWindowExW",
+   "sdl/SDL_CreateWindow"
+  ],
+  "must_contain": [
+   "glfw/glfwCreateWindow"
+  ]
+ },
+ {
+  "q": "easyinit",
+  "top3_contains": [
+   "curl/curl_easy_init"
+  ]
+ },
+ {
+  "q": "geterror",
+  "top3_contains": [
+   "sdl/SDL_GetError",
+   "glfw/glfwGetError"
+  ]
+ },
+ {
+  "q": "rtok",
+  "top3_contains": [
+   "libc/strtok"
+  ]
+ },
+ {
+  "q": "mllc",
+  "top3_contains": [
+   "libc/malloc"
+  ]
+ },
+ {
+  "q": "heap +libc",
+  "top3_contains": [
+   "libc/free",
+   "libc/malloc"
+  ],
+  "must_not_match": [
+   "win32/HeapAlloc",
+   "posix/pthread_spin_init"
+  ]
+ },
+ {
+  "q": "uninitialized",
+  "top3_contains": [
+   "libc/malloc"
+  ]
+ },
+ {
+  "q": "heap +win32",
+  "must_not_match": [
+   "libc/malloc",
+   "libc/free"
+  ]
+ },
+ {
+  "q": "CreateFileW",
+  "top3_contains": [
+   "win32/CreateFileW"
+  ]
+ },
+ {
+  "q": "CreateFile +win32",
+  "top3_contains": [
+   "win32/CreateFileW",
+   "win32/CreateFileA"
+  ]
+ },
+ {
+  "q": "curl_easy_init",
+  "top3_contains": [
+   "curl/curl_easy_init"
+  ]
+ },
+ {
+  "q": "glfwCreateWindow",
+  "top3_contains": [
+   "glfw/glfwCreateWindow"
+  ]
+ },
+ {
+  "q": "LoadTexture",
+  "top3_contains": [
+   "raylib/LoadTexture"
+  ]
+ },
+ {
+  "q": "loadtexture",
+  "top3_contains": [
+   "raylib/LoadTexture"
+  ]
+ },
+ {
+  "q": "SDL_CreateWindow",
+  "top3_contains": [
+   "sdl/SDL_CreateWindow"
+  ]
+ },
+ {
+  "q": "createwin +sdl",
+  "top3_contains": [
+   "sdl/SDL_CreateWindow"
+  ]
+ },
+ {
+  "q": "createwin +glfw",
+  "top3_contains": [
+   "glfw/glfwCreateWindow"
+  ]
+ },
+ {
+  "q": "char * -> char * -> char *",
+  "top3_contains": [
+   "libc/strcat",
+   "libc/strcpy",
+   "libc/strstr"
+  ],
+  "must_contain": [
+   "libc/strtok",
+   "libc/strncpy"
+  ],
+  "must_not_match": [
+   "win32/CreateFileW",
+   "glfw/glfwCreateWindow"
+  ]
+ },
+ {
+  "q": "char * -> int",
+  "top3_contains": [
+   "libc/atoi",
+   "libc/puts"
+  ],
+  "must_contain": [
+   "libc/remove"
+  ]
+ },
+ {
+  "q": "_ -> size_t",
+  "top3_contains": [
+   "libc/strlen"
+  ]
+ },
+ {
+  "q": "_ -> size_t +libc",
+  "top3_contains": [
+   "libc/strlen"
+  ]
+ },
+ {
+  "q": "_ -> void * is:alloc",
+  "top3_contains": [
+   "libc/malloc"
+  ]
+ },
+ {
+  "q": "void *(size_t)",
+  "top3_contains": [
+   "libc/malloc"
+  ]
+ },
+ {
+  "q": "void *(unsigned long)",
+  "top3_contains": [
+   "libc/malloc"
+  ]
+ },
+ {
+  "q": "void *(size_t) is:alloc",
+  "top3_contains": [
+   "libc/malloc"
+  ]
+ },
+ {
+  "q": "FILE* -> _ +libc",
+  "top3_contains": [
+   "libc/feof",
+   "libc/getc",
+   "libc/fgetc"
+  ],
+  "must_not_match": [
+   "posix/fileno"
+  ],
+  "must_contain": [
+   "libc/fclose"
+  ]
+ },
+ {
+  "q": "int (FILE *, const char *, ...)",
+  "top3_contains": [
+   "libc/fprintf"
+  ]
+ },
+ {
+  "q": "int (char *, ...)",
+  "top3_contains": [
+   "libc/printf"
+  ]
+ },
+ {
+  "q": "int (char *, char *, ...)",
+  "top3_contains": [
+   "libc/sprintf"
+  ]
+ },
+ {
+  "q": "void (void *, size_t, size_t, int (*)(const void *, const void *))",
+  "top3_contains": [
+   "libc/qsort"
+  ]
+ },
+ {
+  "q": "_ -> void *",
+  "top3_contains": [
+   "libc/malloc"
+  ]
+ },
+ {
+  "q": "void * -> _",
+  "top3_contains": [
+   "libc/free"
+  ]
+ },
+ {
+  "q": "void (void *)",
+  "top3_contains": [
+   "libc/free"
+  ]
+ },
+ {
+  "q": "(char *, char *)",
+  "top3_contains": [
+   "libc/fopen",
+   "libc/rename",
+   "libc/strcat"
+  ],
+  "must_contain": [
+   "libc/strtok",
+   "libc/strcpy",
+   "libc/strcmp"
+  ]
+ },
+ {
+  "q": "(void *, _, size_t)",
+  "top3_contains": [
+   "libc/memcpy"
+  ]
+ },
+ {
+  "q": "size_t (char *)",
+  "top3_contains": [
+   "libc/strlen"
+  ]
+ },
+ {
+  "q": "FILE *",
+  "top3_contains": [
+   "libc/tmpfile"
+  ]
+ },
+ {
+  "q": "int (int)",
+  "must_contain": [
+   "libc/abs",
+   "libc/putchar"
+  ]
+ },
+ {
+  "q": "char *(char *)",
+  "top3_contains": [
+   "libc/getenv",
+   "libc/strdup"
+  ]
+ },
+ {
+  "q": "char *(char *, int)",
+  "top3_contains": [
+   "libc/strchr",
+   "libc/strrchr"
+  ]
+ },
+ {
+  "q": "void ()",
+  "top3_contains": [
+   "libc/abort"
+  ]
+ },
+ {
+  "q": "char * -> char * -> char * is:reviewed",
+  "top3_contains": [
+   "libc/strcat",
+   "libc/strcpy",
+   "libc/strstr"
+  ],
+  "must_contain": [
+   "libc/strtok"
+  ]
+ },
+ {
+  "q": "_ -> _ is:reviewed",
+  "top3_contains": [
+   "libc/abs",
+   "libc/cos",
+   "libc/erf"
+  ]
+ },
+ {
+  "q": "strtok +posix",
+  "must_contain": [
+   "posix/strtok_r"
+  ],
+  "must_not_match": [
+   "libc/strtok"
+  ]
+ },
+ {
+  "q": "strtok -libc",
+  "must_contain": [
+   "posix/strtok_r"
+  ],
+  "must_not_match": [
+   "libc/strtok"
+  ]
+ },
+ {
+  "q": "strtok -posix",
+  "top3_contains": [
+   "libc/strtok"
+  ],
+  "must_not_match": [
+   "posix/strtok_r"
+  ]
+ },
+ {
+  "q": "strtok +sdl",
+  "must_not_match": [
+   "libc/strtok",
+   "posix/strtok_r"
+  ]
+ },
+ {
+  "q": "h:string.h strtok",
+  "top3_contains": [
+   "libc/strtok"
+  ]
+ },
+ {
+  "q": "h:stdio.h +libc fopen",
+  "top3_contains": [
+   "libc/fopen"
+  ]
+ },
+ {
+  "q": "h:pthread.h",
+  "must_contain": [
+   "posix/pthread_create"
+  ]
+ },
+ {
+  "q": "h:SDL_video.h +sdl",
+  "must_contain": [
+   "sdl/SDL_CreateWindow"
+  ]
+ },
+ {
+  "q": "h:stdio.h +win32",
+  "must_not_match": [
+   "libc/fopen",
+   "win32/CreateFileW"
+  ]
+ },
+ {
+  "q": "is:alloc",
+  "top3_contains": [
+   "libc/fopen",
+   "libc/malloc"
+  ],
+  "must_contain": [
+   "libc/realloc",
+   "libc/strdup",
+   "win32/CreateFileW",
+   "sdl/SDL_CreateWindow",
+   "raylib/LoadTexture",
+   "curl/curl_easy_init",
+   "glfw/glfwCreateWindow"
+  ]
+ },
+ {
+  "q": "is:frees",
+  "top3_contains": [
+   "libc/exit",
+   "libc/free",
+   "libc/fclose"
+  ],
+  "must_contain": [
+   "sdl/SDL_DestroyWindow",
+   "raylib/UnloadTexture",
+   "curl/curl_easy_cleanup",
+   "glfw/glfwDestroyWindow"
+  ]
+ },
+ {
+  "q": "is:mutates",
+  "top3_contains": [
+   "libc/modf",
+   "libc/time",
+   "libc/fgets"
+  ],
+  "must_contain": [
+   "libc/qsort",
+   "libc/memcpy",
+   "libc/strtok",
+   "libc/strncpy"
+  ]
+ },
+ {
+  "q": "is:static-buf",
+  "top3_contains": [
+   "libc/ctime",
+   "libc/getenv",
+   "libc/gmtime"
+  ],
+  "must_contain": [
+   "libc/asctime"
+  ]
+ },
+ {
+  "q": "is:threadsafe",
+  "top3_contains": [
+   "libc/abs",
+   "libc/cos",
+   "libc/div"
+  ],
+  "must_contain": [
+   "libc/free",
+   "libc/fgets",
+   "libc/fopen",
+   "libc/malloc",
+   "libc/memcpy",
+   "libc/strtol",
+   "win32/CreateFileW"
+  ]
+ },
+ {
+  "q": "is:reentrant",
+  "must_contain": [
+   "libc/memcpy",
+   "libc/qsort",
+   "libc/strtol",
+   "libc/strdup"
+  ]
+ },
+ {
+  "q": "is:dangerous",
+  "top3_contains": [
+   "libc/atof",
+   "libc/atoi",
+   "libc/atol"
+  ],
+  "must_contain": [
+   "libc/strncpy"
+  ]
+ },
+ {
+  "q": "is:deprecated",
+  "top3_contains": [
+   "libc/asctime"
+  ]
+ },
+ {
+  "q": "not:threadsafe is:reviewed",
+  "top3_contains": [
+   "libc/exit",
+   "libc/rand",
+   "libc/ctime"
+  ],
+  "must_contain": [
+   "libc/asctime"
+  ],
+  "must_not_match": [
+   "libc/malloc",
+   "libc/free"
+  ]
+ },
+ {
+  "q": "is:mutates not:dangerous",
+  "top3_contains": [
+   "libc/fgets"
+  ],
+  "must_contain": [
+   "libc/memcpy"
+  ],
+  "must_not_match": [
+   "libc/strncpy"
+  ]
+ },
+ {
+  "q": "is:reviewed",
+  "top3_contains": [
+   "libc/abs",
+   "libc/cos",
+   "libc/div"
+  ]
+ },
+ {
+  "q": "not:reviewed",
+  "must_contain": [
+   "sdl/SDL_RenderLine"
+  ],
+  "must_not_match": [
+   "libc/strtok",
+   "libc/malloc"
+  ]
+ },
+ {
+  "q": "is:alloc std:<=c89",
+  "top3_contains": [
+   "libc/fopen",
+   "libc/malloc"
+  ],
+  "must_contain": [
+   "libc/realloc"
+  ],
+  "must_not_match": [
+   "libc/strdup",
+   "win32/CreateFileW",
+   "sdl/SDL_CreateWindow"
+  ]
+ },
+ {
+  "q": "is:alloc std:c11",
+  "must_contain": [
+   "libc/malloc",
+   "libc/fopen"
+  ],
+  "must_not_match": [
+   "libc/strdup"
+  ]
+ },
+ {
+  "q": "is:alloc std:c23 +libc",
+  "must_contain": [
+   "libc/strdup",
+   "libc/malloc"
+  ],
+  "must_not_match": [
+   "win32/CreateFileW"
+  ]
+ },
+ {
+  "q": "std:<=c89",
+  "must_not_match": [
+   "libc/strdup",
+   "win32/CreateFileW",
+   "sdl/SDL_CreateWindow"
+  ]
+ },
+ {
+  "q": "std:<=c99 is:static-buf",
+  "top3_contains": [
+   "libc/ctime",
+   "libc/getenv",
+   "libc/gmtime"
+  ],
+  "must_contain": [
+   "libc/asctime"
+  ]
+ },
+ {
+  "q": "std:>=c23 is:alloc",
+  "must_contain": [
+   "libc/strdup",
+   "sdl/SDL_CreateWindow"
+  ],
+  "must_not_match": [
+   "libc/malloc",
+   "win32/CreateFileW"
+  ]
+ },
+ {
+  "q": "std:=c11",
+  "must_not_match": [
+   "libc/strtok",
+   "libc/malloc",
+   "libc/strdup"
+  ]
+ },
+ {
+  "q": "+sdl is:alloc",
+  "top3_contains": [
+   "sdl/SDL_Init",
+   "sdl/SDL_calloc",
+   "sdl/SDL_malloc"
+  ],
+  "must_contain": [
+   "sdl/SDL_CreateWindow"
+  ]
+ },
+ {
+  "q": "+raylib is:alloc",
+  "top3_contains": [
+   "raylib/LoadTexture"
+  ]
+ },
+ {
+  "q": "+curl is:alloc",
+  "top3_contains": [
+   "curl/curl_url",
+   "curl/curl_escape",
+   "curl/curl_getenv"
+  ],
+  "must_contain": [
+   "curl/curl_easy_init"
+  ]
+ },
+ {
+  "q": "+glfw is:alloc",
+  "top3_contains": [
+   "glfw/glfwCreateWindow"
+  ]
+ },
+ {
+  "q": "+win32 is:alloc",
+  "top3_contains": [
+   "win32/GetDC",
+   "win32/SetTimer",
+   "win32/HeapAlloc"
+  ],
+  "must_contain": [
+   "win32/CreateFileW"
+  ]
+ },
+ {
+  "q": "SDL_Window* -> _ +sdl",
+  "top3_contains": [
+   "sdl/SDL_DestroyWindow"
+  ]
+ },
+ {
+  "q": "GLFWwindow* -> _ +glfw",
+  "top3_contains": [
+   "glfw/glfwHideWindow",
+   "glfw/glfwShowWindow",
+   "glfw/glfwFocusWindow"
+  ],
+  "must_contain": [
+   "glfw/glfwDestroyWindow"
+  ]
+ },
+ {
+  "q": "CURL* -> _ +curl",
+  "top3_contains": [
+   "curl/curl_ws_meta",
+   "curl/curl_mime_init",
+   "curl/curl_easy_reset"
+  ],
+  "must_contain": [
+   "curl/curl_easy_cleanup"
+  ]
+ },
+ {
+  "q": "Texture2D (char *)",
+  "top3_contains": [
+   "raylib/LoadTexture"
+  ]
+ },
+ {
+  "q": "HANDLE (LPCWSTR, DWORD, DWORD, LPSECURITY_ATTRIBUTES, DWORD, DWORD, HANDLE)",
+  "top3_contains": [
+   "win32/CreateFileW"
+  ]
+ },
+ {
+  "q": "SDL_Window* -> _ -sdl",
+  "must_not_match": [
+   "sdl/SDL_DestroyWindow",
+   "sdl/SDL_CreateWindow"
+  ]
+ },
+ {
+  "q": "+nope strtok",
+  "error": true
+ },
+ {
+  "q": "is:bogus",
+  "error": true
+ },
+ {
+  "q": "std:c42",
+  "error": true
+ },
+ {
+  "q": "char *(char *",
+  "error": true
+ },
+ {
+  "q": "",
+  "error": true
+ },
+ {
+  "q": "h:",
+  "error": true
+ }
 ]

@@ -28,7 +28,17 @@
       "ownership": "owned",
       "on_error": "Returns -1 and sets errno: EAFNOSUPPORT (address family unsupported), EPROTONOSUPPORT or ESOCKTNOSUPPORT or EPROTOTYPE (protocol/type mismatch), EMFILE/ENFILE (descriptor limits), ENOBUFS or ENOMEM (no buffer/memory), EACCES (permission denied for raw sockets)."
     },
-    "errno": ["EACCES", "EAFNOSUPPORT", "EMFILE", "ENFILE", "ENOBUFS", "ENOMEM", "EPROTONOSUPPORT", "EPROTOTYPE", "ESOCKTNOSUPPORT"],
+    "errno": [
+      "EACCES",
+      "EAFNOSUPPORT",
+      "EMFILE",
+      "ENFILE",
+      "ENOBUFS",
+      "ENOMEM",
+      "EPROTONOSUPPORT",
+      "EPROTOTYPE",
+      "ESOCKTNOSUPPORT"
+    ],
     "memory": {
       "allocates": {
         "what": "socket file descriptor and kernel socket object",
@@ -47,7 +57,11 @@
       "bounds_checked": false,
       "deprecated": false,
       "dangerous": false,
-      "alternatives": ["posix/connect", "posix/bind", "posix/accept"]
+      "alternatives": [
+        "posix/connect",
+        "posix/bind",
+        "posix/accept"
+      ]
     },
     "implementation": "Invokes the kernel socket system call, which validates the family/type/protocol triple, creates a kernel socket structure with protocol operations (TCP, UDP, UNIX stream, etc.), allocates a file descriptor and returns it. With protocol 0 the kernel chooses the default (IPPROTO_TCP for SOCK_STREAM/AF_INET, IPPROTO_UDP for SOCK_DGRAM). Linux-specific SOCK_NONBLOCK and SOCK_CLOEXEC avoid a separate fcntl call. On Windows, Winsock uses the separate socket() API returning SOCKET, not a CRT fd, and closes with closesocket().",
     "pitfalls": [
@@ -60,9 +74,26 @@
       "On Windows SOCKET is not an int/CRT fd; do not call close() or read()/write() on it"
     ],
     "example": "int s = socket(AF_INET, SOCK_STREAM, 0);\nif (s < 0) {\n    perror(\"socket\");\n    return 1;\n}\n/* bind/listen or connect ... */\nclose(s);",
-    "see_also": ["posix/bind", "posix/listen", "posix/accept", "posix/connect", "posix/close", "posix/send", "posix/recv"],
-    "tags": ["network", "socket", "posix", "allocates", "ownership-transfer", "handle", "errno", "async-signal-safe"],
-    "reviewed": false
+    "see_also": [
+      "posix/bind",
+      "posix/listen",
+      "posix/accept",
+      "posix/connect",
+      "posix/close",
+      "posix/send",
+      "posix/recv"
+    ],
+    "tags": [
+      "network",
+      "socket",
+      "posix",
+      "allocates",
+      "ownership-transfer",
+      "handle",
+      "errno",
+      "async-signal-safe"
+    ],
+    "reviewed": true
   },
   {
     "id": "posix/bind",
@@ -94,7 +125,16 @@
       "ownership": "none",
       "on_error": "Returns -1 and sets errno: EADDRINUSE (address/port already in use), EADDRNOTAVAIL (address not local), EBADF, EINVAL (bad length/family/socket already bound), ENOTSOCK, EACCES (privileged port), EFAULT (invalid address), EAFNOSUPPORT."
     },
-    "errno": ["EACCES", "EADDRINUSE", "EADDRNOTAVAIL", "EAFNOSUPPORT", "EBADF", "EFAULT", "EINVAL", "ENOTSOCK"],
+    "errno": [
+      "EACCES",
+      "EADDRINUSE",
+      "EADDRNOTAVAIL",
+      "EAFNOSUPPORT",
+      "EBADF",
+      "EFAULT",
+      "EINVAL",
+      "ENOTSOCK"
+    ],
     "memory": {
       "allocates": false,
       "frees": false,
@@ -110,7 +150,11 @@
       "bounds_checked": false,
       "deprecated": false,
       "dangerous": false,
-      "alternatives": ["posix/socket", "posix/listen", "posix/connect"]
+      "alternatives": [
+        "posix/socket",
+        "posix/listen",
+        "posix/connect"
+      ]
     },
     "implementation": "Copies the sockaddr from user space, validates the address family and length, and records the local address/port in the kernel socket. For AF_INET/AF_INET6 a port of 0 asks the kernel to pick an ephemeral port (discover it later with getsockname). SO_REUSEADDR/SO_REUSEPORT settings made before bind affect whether an address in TIME_WAIT or shared port can be bound. Windows Winsock bind takes a SOCKET and int namelen and uses the same sockaddr layouts.",
     "pitfalls": [
@@ -123,9 +167,21 @@
       "Usually unnecessary for client sockets: connect() selects an ephemeral local address automatically"
     ],
     "example": "struct sockaddr_in addr = {0};\naddr.sin_family = AF_INET;\naddr.sin_port = htons(8080);\naddr.sin_addr.s_addr = htonl(INADDR_ANY);\nif (bind(s, (struct sockaddr *)&addr, sizeof addr) < 0)\n    perror(\"bind\");",
-    "see_also": ["posix/socket", "posix/listen", "posix/accept", "posix/connect", "posix/getsockname"],
-    "tags": ["network", "socket", "posix", "errno", "async-signal-safe"],
-    "reviewed": false
+    "see_also": [
+      "posix/socket",
+      "posix/listen",
+      "posix/accept",
+      "posix/connect",
+      "posix/getsockname"
+    ],
+    "tags": [
+      "network",
+      "socket",
+      "posix",
+      "errno",
+      "async-signal-safe"
+    ],
+    "reviewed": true
   },
   {
     "id": "posix/listen",
@@ -150,7 +206,12 @@
       "ownership": "none",
       "on_error": "Returns -1 and sets errno: EBADF, EINVAL (for example an invalid socket state or unsupported backlog handling), ENOTSOCK, EOPNOTSUPP (socket type does not support listening)."
     },
-    "errno": ["EBADF", "EINVAL", "ENOTSOCK", "EOPNOTSUPP"],
+    "errno": [
+      "EBADF",
+      "EINVAL",
+      "ENOTSOCK",
+      "EOPNOTSUPP"
+    ],
     "memory": {
       "allocates": false,
       "frees": false,
@@ -166,7 +227,11 @@
       "bounds_checked": false,
       "deprecated": false,
       "dangerous": false,
-      "alternatives": ["posix/bind", "posix/accept", "posix/connect"]
+      "alternatives": [
+        "posix/bind",
+        "posix/accept",
+        "posix/connect"
+      ]
     },
     "implementation": "Switches the kernel socket into listening mode and creates/initializes the accept queue for completed connections (separate from the SYN queue on Linux). For TCP, the kernel completes the three-way handshake for incoming connections and queues them until accept() removes them. The backlog argument is only a hint: Linux caps it at net.core.somaxconn (often 4096 in modern kernels, historically 128) and the kernel rounds/adjusts it. Works analogously for AF_UNIX stream sockets; Windows Winsock listen has the same semantics.",
     "pitfalls": [
@@ -178,9 +243,20 @@
       "Use nonblocking sockets or poll/select/epoll to accept without blocking forever"
     ],
     "example": "if (listen(s, 128) < 0) {\n    perror(\"listen\");\n    return 1;\n}",
-    "see_also": ["posix/socket", "posix/bind", "posix/accept", "posix/connect"],
-    "tags": ["network", "socket", "posix", "errno", "async-signal-safe"],
-    "reviewed": false
+    "see_also": [
+      "posix/socket",
+      "posix/bind",
+      "posix/accept",
+      "posix/connect"
+    ],
+    "tags": [
+      "network",
+      "socket",
+      "posix",
+      "errno",
+      "async-signal-safe"
+    ],
+    "reviewed": true
   },
   {
     "id": "posix/accept",
@@ -211,14 +287,29 @@
       "ownership": "owned",
       "on_error": "Returns -1 and sets errno: EAGAIN/EWOULDBLOCK if the listening socket is nonblocking and no connection is pending, EINTR if interrupted, ECONNABORTED if the connection was aborted, EBADF, EINVAL (not a listening socket), EMFILE/ENFILE (descriptor limits), ENOTSOCK, EOPNOTSUPP, EFAULT, EPROTO."
     },
-    "errno": ["EAGAIN", "EBADF", "ECONNABORTED", "EFAULT", "EINTR", "EINVAL", "EMFILE", "ENFILE", "ENOTSOCK", "EOPNOTSUPP", "EPROTO"],
+    "errno": [
+      "EAGAIN",
+      "EBADF",
+      "ECONNABORTED",
+      "EFAULT",
+      "EINTR",
+      "EINVAL",
+      "EMFILE",
+      "ENFILE",
+      "ENOTSOCK",
+      "EOPNOTSUPP",
+      "EPROTO"
+    ],
     "memory": {
       "allocates": {
         "what": "new connected socket file descriptor and kernel socket peer",
         "free_with": "posix/close"
       },
       "frees": false,
-      "mutates": ["addr", "addrlen"],
+      "mutates": [
+        "addr",
+        "addrlen"
+      ],
       "hidden_state": "listening socket's accept queue and kernel connection state",
       "returns_ptr_into": null,
       "pair": null
@@ -230,7 +321,12 @@
       "bounds_checked": false,
       "deprecated": false,
       "dangerous": false,
-      "alternatives": ["posix/socket", "posix/bind", "posix/listen", "posix/connect"]
+      "alternatives": [
+        "posix/socket",
+        "posix/bind",
+        "posix/listen",
+        "posix/connect"
+      ]
     },
     "implementation": "Dequeues the first completed connection from the listening socket's accept queue, creates a new file descriptor referring to a connected socket bound to the same local address, fills the peer address (truncating to the buffer size and updating *addrlen) if requested, and returns the new descriptor. The original listening socket remains open for further accepts. If the socket is blocking and the queue is empty, the calling thread sleeps; if nonblocking, it returns -1 with EAGAIN. On Linux glibc/musl typically call accept4 with SOCK_CLOEXEC; Windows Winsock accept returns a SOCKET and does not inherit the listening socket's nonblocking mode.",
     "pitfalls": [
@@ -243,8 +339,1291 @@
       "On Windows use the Winsock accept()/closesocket() API, not CRT close()"
     ],
     "example": "struct sockaddr_in peer;\nsocklen_t len = sizeof peer;\nint c = accept(s, (struct sockaddr *)&peer, &len);\nif (c < 0) {\n    perror(\"accept\");\n} else {\n    /* communicate on c */\n    close(c);\n}",
-    "see_also": ["posix/socket", "posix/bind", "posix/listen", "posix/connect", "posix/close"],
-    "tags": ["network", "socket", "posix", "allocates", "ownership-transfer", "handle", "errno", "async-signal-safe", "blocking"],
-    "reviewed": false
+    "see_also": [
+      "posix/socket",
+      "posix/bind",
+      "posix/listen",
+      "posix/connect",
+      "posix/close"
+    ],
+    "tags": [
+      "network",
+      "socket",
+      "posix",
+      "allocates",
+      "ownership-transfer",
+      "handle",
+      "errno",
+      "async-signal-safe",
+      "blocking"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/socketpair",
+    "since": "POSIX.1-2001",
+    "summary": "Creates a pair of connected unnamed sockets in the given domain.",
+    "params": [
+      {
+        "name": "domain",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Communication domain (typically AF_UNIX/AF_LOCAL; some systems allow AF_INET? usually only local)."
+      },
+      {
+        "name": "type",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Socket type: SOCK_STREAM or SOCK_DGRAM (optionally SOCK_NONBLOCK/SOCK_CLOEXEC on Linux)."
+      },
+      {
+        "name": "protocol",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Protocol (usually 0)."
+      },
+      {
+        "name": "sv",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Array of two ints receiving the two connected socket descriptors."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EAFNOSUPPORT, EMFILE/ENFILE, EOPNOTSUPP, EINVAL, ENOBUFS/ENOMEM."
+    },
+    "errno": [
+      "EAFNOSUPPORT",
+      "EINVAL",
+      "EMFILE",
+      "ENFILE",
+      "ENOBUFS",
+      "EOPNOTSUPP"
+    ],
+    "memory": {
+      "allocates": {
+        "what": "two connected socket descriptors and kernel socket objects",
+        "free_with": "posix/close"
+      },
+      "frees": false,
+      "mutates": [
+        "sv"
+      ],
+      "hidden_state": "kernel socket pair state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/pipe",
+        "posix/socket"
+      ]
+    },
+    "implementation": "Creates an unnamed pair of connected sockets (socketpair(2)); data written to sv[0] is read from sv[1] and vice versa. Common with AF_UNIX for bidirectional IPC between related processes after fork or within one process (full-duplex pipe). Both descriptors must be closed separately.",
+    "pitfalls": [
+      "Only AF_UNIX (and maybe AF_INET on Linux?) portable; other domains EAFNOSUPPORT",
+      "Two descriptors must both be closed",
+      "Not close-on-exec by default; set FD_CLOEXEC",
+      "Different semantics from pipe: bidirectional and message boundaries for SOCK_DGRAM",
+      "Not async-signal-safe declared; avoid in handlers"
+    ],
+    "example": "int sv[2];\nif (socketpair(AF_UNIX, SOCK_STREAM, 0, sv) != 0) return 1;\nwrite(sv[0], \"hi\", 2);\nchar c; read(sv[1], &c, 1);\nclose(sv[0]); close(sv[1]);",
+    "see_also": [
+      "posix/socket",
+      "posix/pipe",
+      "posix/read",
+      "posix/write",
+      "posix/close"
+    ],
+    "tags": [
+      "posix",
+      "socket",
+      "ipc",
+      "allocates",
+      "ownership-transfer",
+      "lifetime-pair",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/shutdown",
+    "since": "POSIX.1-2001",
+    "summary": "Shuts down part or all of a full-duplex socket connection.",
+    "params": [
+      {
+        "name": "sockfd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Connected socket descriptor."
+      },
+      {
+        "name": "how",
+        "dir": "in",
+        "nullable": false,
+        "desc": "SHUT_RD (disable further receives), SHUT_WR (disable further sends/send FIN) or SHUT_RDWR (both)."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF, EINVAL, ENOTSOCK, ENOTCONN."
+    },
+    "errno": [
+      "EBADF",
+      "EINVAL",
+      "ENOTCONN",
+      "ENOTSOCK"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "kernel socket connection and send/receive shutdown state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/close",
+        "posix/send",
+        "posix/recv"
+      ]
+    },
+    "implementation": "Disables further send and/or receive operations on a connected socket (shutdown(2)). SHUT_WR sends a FIN/end-of-stream to the peer while still allowing reads; SHUT_RD discards incoming data (peer may get errors); SHUT_RDWR does both. The socket descriptor remains open and must still be close()d.",
+    "pitfalls": [
+      "Does not close the descriptor; call close afterwards",
+      "SHUT_RD behavior with incoming data is platform-dependent (EOF vs data discarded vs RST)",
+      "Fails ENOTCONN if socket not connected",
+      "After SHUT_WR, send returns EPIPE/SIGPIPE",
+      "Not async-signal-safe declared in all standards"
+    ],
+    "example": "if (shutdown(s, SHUT_WR) != 0) perror(\"shutdown\");\n/* read remaining response */",
+    "see_also": [
+      "posix/close",
+      "posix/connect",
+      "posix/send",
+      "posix/recv"
+    ],
+    "tags": [
+      "posix",
+      "socket",
+      "network",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/connect",
+    "since": "POSIX.1-2001",
+    "summary": "Initiates a connection on a socket to a remote address.",
+    "params": [
+      {
+        "name": "sockfd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Unconnected socket descriptor (SOCK_STREAM, SOCK_DGRAM, SOCK_SEQPACKET)."
+      },
+      {
+        "name": "addr",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to peer sockaddr structure, with size addrlen.",
+        "size_param": "addrlen"
+      },
+      {
+        "name": "addrlen",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size in bytes of *addr."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EINPROGRESS (nonblocking connect in progress), EALREADY, EISCONN, ECONNREFUSED, ETIMEDOUT, ENETUNREACH, EHOSTUNREACH, EADDRNOTAVAIL, EACCES, EAFNOSUPPORT, EBADF, EINVAL."
+    },
+    "errno": [
+      "EACCES",
+      "EADDRNOTAVAIL",
+      "EAFNOSUPPORT",
+      "EALREADY",
+      "EBADF",
+      "ECONNREFUSED",
+      "EHOSTUNREACH",
+      "EINPROGRESS",
+      "EINVAL",
+      "EISCONN",
+      "ENETUNREACH",
+      "ETIMEDOUT"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "kernel socket connection state and local address assignment",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/socket",
+        "posix/bind",
+        "posix/listen",
+        "posix/accept",
+        "posix/sendto"
+      ]
+    },
+    "implementation": "For connection-oriented sockets initiates the transport handshake (TCP SYN) to addr; for UDP sets default peer. Blocking sockets wait for completion; nonblocking sockets return EINPROGRESS and completion is signaled via writability (poll/select/epoll) or SO_ERROR. Kernel assigns a local ephemeral address/port unless previously bound. glibc/musl call connect(2); Windows Winsock connect takes sockaddr length int.",
+    "pitfalls": [
+      "Handle EINPROGRESS on nonblocking sockets and check SO_ERROR after writability",
+      "Blocking connect can hang until system timeout; use nonblocking + timeout",
+      "Must pass correct sockaddr structure size/byte order",
+      "Connect failure requires closing/recreating socket often",
+      "SIGPIPE irrelevant here; EISCONN if already connected",
+      "Not async-signal-safe portably; can block"
+    ],
+    "example": "int rc = connect(s, (struct sockaddr *)&sa, sizeof sa);\nif (rc != 0) perror(\"connect\");",
+    "see_also": [
+      "posix/socket",
+      "posix/bind",
+      "posix/listen",
+      "posix/accept",
+      "posix/getsockname",
+      "posix/send"
+    ],
+    "tags": [
+      "posix",
+      "socket",
+      "network",
+      "blocking",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/getsockname",
+    "since": "POSIX.1-2001",
+    "summary": "Returns the local address bound to a socket.",
+    "params": [
+      {
+        "name": "sockfd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Socket descriptor."
+      },
+      {
+        "name": "addr",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Buffer receiving local sockaddr."
+      },
+      {
+        "name": "addrlen",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "On input size of addr buffer; on output actual length of local address (truncated if small)."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF, ENOTSOCK, ENOBUFS, EFAULT, EINVAL."
+    },
+    "errno": [
+      "EBADF",
+      "EFAULT",
+      "EINVAL",
+      "ENOBUFS",
+      "ENOTSOCK"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "addr",
+        "addrlen"
+      ],
+      "hidden_state": "kernel socket local address binding",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/getpeername",
+        "posix/bind"
+      ]
+    },
+    "implementation": "Queries the kernel socket's local bound address/port (getsockname(2)), e.g., after bind with port 0 or after connect (ephemeral local port). Initializes *addrlen with buffer size; kernel writes address up to capacity and updates *addrlen to full length (may exceed capacity if truncated).",
+    "pitfalls": [
+      "Initialize *addrlen = sizeof addr before call; check returned length if > buffer",
+      "For AF_UNIX unnamed/bound sockets length/name may vary; abstract namespaces Linux",
+      "Bind port 0 then getsockname to discover assigned port",
+      "Not connected? still returns bound or wildcard address",
+      "Pass sockaddr_storage sized buffer to handle any family"
+    ],
+    "example": "struct sockaddr_storage ss; socklen_t len = sizeof ss;\nif (getsockname(s, (struct sockaddr *)&ss, &len) == 0) { /* ... */ }",
+    "see_also": [
+      "posix/bind",
+      "posix/socket",
+      "posix/getpeername",
+      "posix/connect"
+    ],
+    "tags": [
+      "posix",
+      "socket",
+      "network",
+      "out-param",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/getpeername",
+    "since": "POSIX.1-2001",
+    "summary": "Returns the address of the peer connected to a socket.",
+    "params": [
+      {
+        "name": "sockfd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Connected socket descriptor."
+      },
+      {
+        "name": "addr",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Buffer receiving peer sockaddr."
+      },
+      {
+        "name": "addrlen",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Input: capacity of addr; output: actual peer address length."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF, ENOTSOCK, ENOTCONN, ENOBUFS, EFAULT, EINVAL."
+    },
+    "errno": [
+      "EBADF",
+      "EFAULT",
+      "EINVAL",
+      "ENOBUFS",
+      "ENOTCONN",
+      "ENOTSOCK"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "addr",
+        "addrlen"
+      ],
+      "hidden_state": "kernel socket peer address state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/getsockname",
+        "posix/accept"
+      ]
+    },
+    "implementation": "Returns the remote address associated with a connected socket (getpeername(2)); for accepted sockets gives the client address, for connected clients the server address. Requires connected socket (ENOTCONN otherwise); *addrlen set to capacity on entry, updated to address size.",
+    "pitfalls": [
+      "Fails ENOTCONN if socket is not connected",
+      "Initialize *addrlen to buffer size; use sockaddr_storage",
+      "Peer address may change? generally stable; NAT mapping not reflected",
+      "For UDP connected socket returns configured peer",
+      "Address family determines cast"
+    ],
+    "example": "struct sockaddr_in peer; socklen_t len = sizeof peer;\nif (getpeername(c, (struct sockaddr *)&peer, &len) == 0) { /* ... */ }",
+    "see_also": [
+      "posix/getsockname",
+      "posix/accept",
+      "posix/connect",
+      "posix/socket"
+    ],
+    "tags": [
+      "posix",
+      "socket",
+      "network",
+      "out-param",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/send",
+    "since": "POSIX.1-2001",
+    "summary": "Sends data on a connected socket.",
+    "params": [
+      {
+        "name": "sockfd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Connected socket descriptor."
+      },
+      {
+        "name": "buf",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Buffer containing data to send.",
+        "size_param": "len"
+      },
+      {
+        "name": "len",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of bytes to send."
+      },
+      {
+        "name": "flags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Flags (0 or combination of MSG_DONTWAIT, MSG_NOSIGNAL, MSG_OOB, MSG_EOR, MSG_MORE, MSG_CONFIRM...)."
+      }
+    ],
+    "returns": {
+      "desc": "Number of bytes sent (may be less than len), or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EAGAIN/EWOULDBLOCK, EBADF, ECONNRESET, EDESTADDRREQ, EINTR, EMSGSIZE, ENOBUFS, ENOTSOCK, EPIPE (also raises SIGPIPE unless suppressed)."
+    },
+    "errno": [
+      "EAGAIN",
+      "EBADF",
+      "ECONNRESET",
+      "EDESTADDRREQ",
+      "EINTR",
+      "EMSGSIZE",
+      "ENOBUFS",
+      "ENOTSOCK",
+      "EPIPE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "kernel socket send buffer and connection state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/write",
+        "posix/sendto",
+        "posix/sendmsg",
+        "posix/recv"
+      ]
+    },
+    "implementation": "Copies up to len bytes from buf into the socket send buffer, blocking (by default) if full until space/timeout; returns bytes accepted by kernel (partial write possible). For SOCK_STREAM preserves byte order; SOCK_DGRAM either sends whole datagram or fails EMSGSIZE. With MSG_NOSIGNAL suppresses SIGPIPE on EPIPE (Linux). glibc/musl send(2); Windows Winsock send returns int.",
+    "pitfalls": [
+      "Handle partial sends/loop for stream sockets",
+      "Sending to closed peer raises SIGPIPE by default—ignore SIGPIPE or use MSG_NOSIGNAL",
+      "Nonblocking/blocking semantics; EAGAIN with timeout/poll",
+      "Datagram size limit and atomicity",
+      "Not declared async-signal-safe portably; can block",
+      "Flags are platform-specific; MSG_NOSIGNAL not on all systems"
+    ],
+    "example": "ssize_t n = send(s, \"hello\", 5, 0);\nif (n < 0) perror(\"send\");",
+    "see_also": [
+      "posix/recv",
+      "posix/write",
+      "posix/sendto",
+      "posix/sendmsg",
+      "posix/shutdown"
+    ],
+    "tags": [
+      "posix",
+      "socket",
+      "network",
+      "io",
+      "output",
+      "blocking",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/recv",
+    "since": "POSIX.1-2001",
+    "summary": "Receives data from a connected socket.",
+    "params": [
+      {
+        "name": "sockfd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Connected socket descriptor."
+      },
+      {
+        "name": "buf",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Buffer receiving data.",
+        "size_param": "len"
+      },
+      {
+        "name": "len",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of bytes to receive."
+      },
+      {
+        "name": "flags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Flags (0 or MSG_PEEK, MSG_WAITALL, MSG_DONTWAIT, MSG_TRUNC, MSG_OOB, MSG_ERRQUEUE...)."
+      }
+    ],
+    "returns": {
+      "desc": "Number of bytes received, 0 when peer performed orderly shutdown, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EAGAIN/EWOULDBLOCK, EBADF, ECONNRESET, EFAULT, EINTR, EINVAL, ENOTSOCK."
+    },
+    "errno": [
+      "EAGAIN",
+      "EBADF",
+      "ECONNRESET",
+      "EFAULT",
+      "EINTR",
+      "EINVAL",
+      "ENOTSOCK"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "buf"
+      ],
+      "hidden_state": "kernel socket receive buffer and connection state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/read",
+        "posix/recvfrom",
+        "posix/recvmsg",
+        "posix/send"
+      ]
+    },
+    "implementation": "Copies up to len bytes from kernel socket receive buffer into buf (recvfrom(0) equivalence with NULL address); returns bytes copied, 0 on orderly close (TCP FIN), or -1 error. Flags like MSG_WAITALL wait for full len, MSG_PEEK leaves data in queue, MSG_DONTWAIT nonblocking. Datagram sockets return one datagram (possibly truncated without MSG_TRUNC).",
+    "pitfalls": [
+      "Short reads normal on streams; loop as needed",
+      "Return 0 means orderly connection shutdown, not necessarily error",
+      "EAGAIN on nonblocking or timeout; use poll/select",
+      "MSG_WAITALL may still return short on signal/error/disconnect",
+      "No message boundaries on SOCK_STREAM",
+      "Buffer size/len must match, truncated datagrams may lose rest"
+    ],
+    "example": "char buf[256];\nssize_t n = recv(s, buf, sizeof buf, 0);\nif (n > 0) { /* data */ } else if (n == 0) { /* peer closed */ }",
+    "see_also": [
+      "posix/send",
+      "posix/read",
+      "posix/recvfrom",
+      "posix/recvmsg",
+      "posix/shutdown"
+    ],
+    "tags": [
+      "posix",
+      "socket",
+      "network",
+      "io",
+      "input",
+      "mutates-input",
+      "blocking",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/sendto",
+    "since": "POSIX.1-2001",
+    "summary": "Sends a message to a destination address on a socket.",
+    "params": [
+      {
+        "name": "sockfd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Socket descriptor (often SOCK_DGRAM)."
+      },
+      {
+        "name": "buf",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Data buffer to send.",
+        "size_param": "len"
+      },
+      {
+        "name": "len",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Length in bytes of data."
+      },
+      {
+        "name": "flags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Message flags (0, MSG_DONTWAIT, MSG_NOSIGNAL, MSG_CONFIRM, ...)."
+      },
+      {
+        "name": "dest_addr",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Destination sockaddr, or NULL for a connected socket."
+      },
+      {
+        "name": "addrlen",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of dest_addr structure (0 if dest_addr NULL)."
+      }
+    ],
+    "returns": {
+      "desc": "Number of bytes sent on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EAGAIN/EWOULDBLOCK, EBADF, EDESTADDRREQ, EINTR, EMSGSIZE, ENOBUFS, ENOTSOCK, EPIPE, EACCES."
+    },
+    "errno": [
+      "EACCES",
+      "EAGAIN",
+      "EBADF",
+      "EDESTADDRREQ",
+      "EINTR",
+      "EMSGSIZE",
+      "ENOBUFS",
+      "ENOTSOCK",
+      "EPIPE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "kernel socket send buffer and destination state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/send",
+        "posix/sendmsg",
+        "posix/write"
+      ]
+    },
+    "implementation": "Sends a datagram/message to dest_addr on unconnected sockets (sendto(2)); on connected stream sockets behaves like send with NULL dest. For SOCK_DGRAM each call sends one independent datagram with destination address; partial-but-not-complete datagram isn't returned for datagram sockets. Kernel routes/ARP etc.",
+    "pitfalls": [
+      "Datagram size limited by path MTU (EMSGSIZE) or socket send buffer",
+      "Address struct must match family and pass correct addrlen",
+      "No delivery guarantee/order for UDP; use connected sockets/retries as needed",
+      "Partial sends possible on stream, not datagrams",
+      "SIGPIPE for connected socket EPIPE? not typical; use MSG_NOSIGNAL",
+      "dest_addr nullable only if connected"
+    ],
+    "example": "ssize_t n = sendto(s, \"ping\", 4, 0, (struct sockaddr *)&peer, sizeof peer);\nif (n < 0) perror(\"sendto\");",
+    "see_also": [
+      "posix/send",
+      "posix/recvfrom",
+      "posix/sendmsg",
+      "posix/socket",
+      "posix/connect"
+    ],
+    "tags": [
+      "posix",
+      "socket",
+      "network",
+      "io",
+      "output",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/recvfrom",
+    "since": "POSIX.1-2001",
+    "summary": "Receives a message and optionally the sender's address from a socket.",
+    "params": [
+      {
+        "name": "sockfd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Socket descriptor."
+      },
+      {
+        "name": "buf",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Buffer receiving data.",
+        "size_param": "len"
+      },
+      {
+        "name": "len",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum bytes to receive."
+      },
+      {
+        "name": "flags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Flags (0, MSG_PEEK, MSG_WAITALL, MSG_DONTWAIT, MSG_TRUNC...)."
+      },
+      {
+        "name": "src_addr",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Buffer receiving sender sockaddr, or NULL if not needed."
+      },
+      {
+        "name": "addrlen",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "On input size of src_addr buffer, on output sender address length; NULL only when src_addr NULL."
+      }
+    ],
+    "returns": {
+      "desc": "Number of bytes received, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EAGAIN/EWOULDBLOCK, EBADF, ECONNRESET, EFAULT, EINTR, EINVAL, ENOTSOCK."
+    },
+    "errno": [
+      "EAGAIN",
+      "EBADF",
+      "ECONNRESET",
+      "EFAULT",
+      "EINTR",
+      "EINVAL",
+      "ENOTSOCK"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "buf",
+        "src_addr",
+        "addrlen"
+      ],
+      "hidden_state": "kernel socket receive buffer",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/recv",
+        "posix/recvmsg",
+        "posix/read"
+      ]
+    },
+    "implementation": "Receives a datagram/message from a socket via recvfrom(2), filling buf up to len and optionally storing sender address in src_addr with its actual length in *addrlen (truncating if buffer too small). For stream sockets equivalent to recv; returns 0 on orderly shutdown.",
+    "pitfalls": [
+      "Initialize *addrlen to sizeof src_addr before call",
+      "Datagram truncation if buffer smaller than datagram (check MSG_TRUNC/len)",
+      "addrlen may be NULL only when src_addr is NULL",
+      "Short reads on streams normal; loop if needed",
+      "Peer address for SOCK_STREAM only available once connected (usually use getpeername)",
+      "Blocking without data"
+    ],
+    "example": "struct sockaddr_in from; socklen_t flen = sizeof from;\nssize_t n = recvfrom(s, buf, sizeof buf, 0, (struct sockaddr *)&from, &flen);",
+    "see_also": [
+      "posix/sendto",
+      "posix/recv",
+      "posix/recvmsg",
+      "posix/socket"
+    ],
+    "tags": [
+      "posix",
+      "socket",
+      "network",
+      "io",
+      "input",
+      "mutates-input",
+      "blocking",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/sendmsg",
+    "since": "POSIX.1-2001",
+    "summary": "Sends a scatter-gather message with optional ancillary data on a socket.",
+    "params": [
+      {
+        "name": "sockfd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Socket descriptor."
+      },
+      {
+        "name": "msg",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to struct msghdr describing iovecs (msg_iov/msg_iovlen), optional destination address (msg_name/msg_namelen) and control data (msg_control/msg_controllen)."
+      },
+      {
+        "name": "flags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Message flags."
+      }
+    ],
+    "returns": {
+      "desc": "Number of bytes sent on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EAGAIN, EBADF, EINVAL, EMSGSIZE, ENOBUFS, ENOTSOCK, EOPNOTSUPP, EPIPE."
+    },
+    "errno": [
+      "EAGAIN",
+      "EBADF",
+      "EINVAL",
+      "EMSGSIZE",
+      "ENOBUFS",
+      "ENOTSOCK",
+      "EOPNOTSUPP",
+      "EPIPE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "kernel socket send buffer",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/send",
+        "posix/sendto",
+        "posix/write"
+      ]
+    },
+    "implementation": "Gathers data from multiple iovecs listed in msghdr and sends as one message via sendmsg(2), optionally including destination address and ancillary control messages (SCM_RIGHTS file descriptor passing, credentials, timestamps on AF_UNIX/UDP). For datagrams, message boundaries are preserved; for streams behaves like send concatenating iovecs.",
+    "pitfalls": [
+      "Ancillary data format/niceties differ across OS (cmsg macros, SCM_RIGHTS only Unix)",
+      "Total iovec data can exceed single send size (EMSGSIZE/partial)",
+      "Control messages may be truncated if buffer too small (MSG_CTRUNC)",
+      "msg_name only used for unconnected datagram sockets",
+      "Not portable to Windows native sockets",
+      "Blocking/partial writes on stream"
+    ],
+    "example": "struct iovec iov[2] = {{\"hi \", 3}, {\"there\", 5}};\nstruct msghdr m = {0};\nm.msg_iov = iov; m.msg_iovlen = 2;\nssize_t n = sendmsg(s, &m, 0);\n(void)n;",
+    "see_also": [
+      "posix/recvmsg",
+      "posix/send",
+      "posix/sendto",
+      "posix/write"
+    ],
+    "tags": [
+      "posix",
+      "socket",
+      "network",
+      "io",
+      "output",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/recvmsg",
+    "since": "POSIX.1-2001",
+    "summary": "Receives a scatter-gather message and optional ancillary data from a socket.",
+    "params": [
+      {
+        "name": "sockfd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Socket descriptor."
+      },
+      {
+        "name": "msg",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "msghdr providing receive iovecs, optional source address buffer and control buffer; filled with received lengths/flags on return."
+      },
+      {
+        "name": "flags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Receive flags (MSG_PEEK, MSG_WAITALL, MSG_DONTWAIT, MSG_TRUNC, MSG_CMSG_CLOEXEC...)."
+      }
+    ],
+    "returns": {
+      "desc": "Number of bytes read into iovecs, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EAGAIN, EBADF, ECONNRESET, EFAULT, EINTR, EINVAL, EMSGSIZE, ENOTSOCK."
+    },
+    "errno": [
+      "EAGAIN",
+      "EBADF",
+      "ECONNRESET",
+      "EFAULT",
+      "EINTR",
+      "EINVAL",
+      "EMSGSIZE",
+      "ENOTSOCK"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "msg"
+      ],
+      "hidden_state": "kernel socket receive buffer",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/recv",
+        "posix/recvfrom",
+        "posix/read"
+      ]
+    },
+    "implementation": "Receives a message into the iovecs of msghdr via recvmsg(2), filling msg_name/msg_namelen for peer address if provided, msg_control/msg_controllen for ancillary data (SCM_RIGHTS, timestamps), and setting msg_flags (MSG_TRUNC, MSG_CTRUNC, MSG_EOR, etc.). Preserves datagram/message boundaries; stream behaves like read scatter.",
+    "pitfalls": [
+      "Initialize msg_controllen to control buffer size; inspect MSG_CTRUNC/msg_controllen",
+      "Received file descriptors via SCM_RIGHTS must be closed by receiver",
+      "Truncated datagrams lose excess data (check MSG_TRUNC)",
+      "msg_flags can differ from pass flags; always inspect",
+      "Platform-specific control message formats",
+      "Not available on native Windows sockets"
+    ],
+    "example": "char buf[256]; struct iovec iov = {buf, sizeof buf};\nstruct msghdr m = {0}; m.msg_iov = &iov; m.msg_iovlen = 1;\nssize_t n = recvmsg(s, &m, 0);\n(void)n;",
+    "see_also": [
+      "posix/sendmsg",
+      "posix/recv",
+      "posix/recvfrom",
+      "posix/read"
+    ],
+    "tags": [
+      "posix",
+      "socket",
+      "network",
+      "io",
+      "input",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/getsockopt",
+    "since": "POSIX.1-2001",
+    "summary": "Retrieves a socket option value.",
+    "params": [
+      {
+        "name": "sockfd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Socket descriptor."
+      },
+      {
+        "name": "level",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Protocol level: SOL_SOCKET, IPPROTO_TCP, IPPROTO_IP, IPPROTO_IPV6, etc."
+      },
+      {
+        "name": "optname",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Option name constant within level (SO_ERROR, SO_REUSEADDR, SO_RCVBUF, TCP_NODELAY, ...)."
+      },
+      {
+        "name": "optval",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Buffer receiving option value."
+      },
+      {
+        "name": "optlen",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "On input capacity of optval in bytes; on output actual value length."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF, EINVAL, ENOPROTOOPT, ENOTSOCK, EFAULT, ECONNRESET?"
+    },
+    "errno": [
+      "EBADF",
+      "EFAULT",
+      "EINVAL",
+      "ENOPROTOOPT",
+      "ENOTSOCK"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "optval",
+        "optlen"
+      ],
+      "hidden_state": "kernel socket option state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/setsockopt",
+        "posix/socket"
+      ]
+    },
+    "implementation": "Queries kernel socket option at (level, optname) into optval with length update via getsockopt(2). Common uses: SO_ERROR to get pending async connect error and clear it, SO_TYPE, SO_REUSEADDR, SO_RCVBUF/SO_SNDBUF, TCP_NODELAY, SO_LINGER. Option value type/size depends on option; optlen must be initialized to expected size.",
+    "pitfalls": [
+      "Initialize *optlen to buffer capacity for each option",
+      "SO_ERROR reads and clears pending socket error",
+      "Wrong level/optname yields ENOPROTOOPT/EINVAL",
+      "Value sizes differ across platforms/kernels (e.g. timeval vs int)",
+      "Check returned optlen before using value"
+    ],
+    "example": "int err = 0; socklen_t len = sizeof err;\nif (getsockopt(s, SOL_SOCKET, SO_ERROR, &err, &len) == 0 && err)\n    fprintf(stderr, \"socket error %d\\n\", err);",
+    "see_also": [
+      "posix/setsockopt",
+      "posix/socket",
+      "posix/connect"
+    ],
+    "tags": [
+      "posix",
+      "socket",
+      "network",
+      "out-param",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/setsockopt",
+    "since": "POSIX.1-2001",
+    "summary": "Sets a socket option value.",
+    "params": [
+      {
+        "name": "sockfd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Socket descriptor."
+      },
+      {
+        "name": "level",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Protocol level (SOL_SOCKET, IPPROTO_TCP, IPPROTO_IP, etc.)."
+      },
+      {
+        "name": "optname",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Option name within level (SO_REUSEADDR, SO_KEEPALIVE, SO_RCVBUF, SO_SNDBUF, SO_LINGER, TCP_NODELAY, IPV6_V6ONLY...)."
+      },
+      {
+        "name": "optval",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to option value of size optlen."
+      },
+      {
+        "name": "optlen",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size in bytes of option value."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF, EINVAL, ENOPROTOOPT, ENOTSOCK, EFAULT, EDOM, ENOBUFS?"
+    },
+    "errno": [
+      "EBADF",
+      "EDOM",
+      "EFAULT",
+      "EINVAL",
+      "ENOBUFS",
+      "ENOPROTOOPT",
+      "ENOTSOCK"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "kernel socket option state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/getsockopt",
+        "posix/socket",
+        "posix/bind"
+      ]
+    },
+    "implementation": "Sets socket option at (level, optname) from optval of optlen bytes via setsockopt(2). Common: SO_REUSEADDR before bind, SO_KEEPALIVE, TCP_NODELAY, SO_RCVBUF/SO_SNDBUF, SO_LINGER (struct linger), SO_RCVTIMEO/SO_SNDTIMEO (timeval), SO_BINDTODEVICE; option value type/size must match kernel expectation. Some options apply only before bind/connect/listen.",
+    "pitfalls": [
+      "Wrong optlen/type for option causes EINVAL or memory misinterpretation",
+      "SO_REUSEADDR must be set before bind",
+      "Buffer size options may be doubled/clamped by kernel; read back with getsockopt",
+      "optval may be NULL when optlen 0 for some flags? Check option docs",
+      "Linger/keepalive semantics platform dependent",
+      "Some options require privilege (SO_DEBUG, SO_BINDTODEVICE on Linux)"
+    ],
+    "example": "int one = 1;\nif (setsockopt(s, SOL_SOCKET, SO_REUSEADDR, &one, sizeof one) != 0)\n    perror(\"setsockopt\");",
+    "see_also": [
+      "posix/getsockopt",
+      "posix/socket",
+      "posix/bind",
+      "posix/connect"
+    ],
+    "tags": [
+      "posix",
+      "socket",
+      "network",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/sockatmark",
+    "since": "POSIX.1-2001",
+    "summary": "Tests whether a socket is at a mark in the out-of-band data stream.",
+    "params": [
+      {
+        "name": "sockfd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Connected socket descriptor."
+      }
+    ],
+    "returns": {
+      "desc": "1 if the socket is at the out-of-band mark, 0 if not, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF, EINVAL, ENOTSOCK, ENOTTY? (not supported socket/level)."
+    },
+    "errno": [
+      "EBADF",
+      "EINVAL",
+      "ENOTSOCK"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "kernel socket out-of-band mark state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/recv",
+        "posix/socket"
+      ]
+    },
+    "implementation": "Issues SIOCATMARK ioctl/socket check to determine whether the read position is at the urgent/out-of-band mark (TCP urgent data, MSG_OOB). Returns 1 at mark, 0 before mark, -1 on error. Legacy rarely-used urgent data facility.",
+    "pitfalls": [
+      "Only meaningful for sockets supporting OOB data (TCP urgent); others may return ENOTTY/EINVAL",
+      "Urgent data handling is platform-dependent and deprecated in modern protocols",
+      "Returns -1 on error; check EBADF/ENOTTY",
+      "Not for normal in-band data flow"
+    ],
+    "example": "int at = sockatmark(s);\nif (at == 1) puts(\"at OOB mark\");",
+    "see_also": [
+      "posix/recv",
+      "posix/socket",
+      "posix/read"
+    ],
+    "tags": [
+      "posix",
+      "socket",
+      "network",
+      "errno"
+    ],
+    "reviewed": true
   }
 ]

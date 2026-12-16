@@ -1,0 +1,62 @@
+[
+  {
+    "id": "sdl/SDL_GetPreferredLocales",
+    "since": "SDL3",
+    "summary": "Report the user's preferred locale.",
+    "params": [
+      {
+        "name": "count",
+        "dir": "out",
+        "nullable": true,
+        "desc": "a pointer filled in with the number of locales returned, may be NULL."
+      }
+    ],
+    "returns": {
+      "desc": "a NULL terminated array of locale pointers, or NULL on failure; call SDL_GetError() for more information. This is a single allocation that should be freed with SDL_free() when it is no longer needed.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "a NULL terminated array of locale pointers, or NULL on failure; call SDL_GetError() for more information. This is a single allocation that should be freed with SDL_free() when it is no longer needed.",
+        "free_with": "sdl/SDL_free"
+      },
+      "frees": false,
+      "mutates": [
+        "count"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Report the user's preferred locale. Returned language strings are in the format xx, where 'xx' is an ISO-639 language specifier (such as \"en\" for English, \"de\" for German, etc). Country strings are in the format YY, where \"YY\" is an ISO-3166 country code (such as \"US\" for the United States, \"CA\" for Canada, etc). Country might be NULL if there's no specific guidance on them (so you might get { \"en\", \"US\" } for American English, but { \"en\", NULL } means \"English language, generically\"). Language strings are never NULL, except to terminate the array. Please note that not all of these strings are 2 characters; some are three or more. The returned list of locales are in the order of the user's preference. For example, a German citizen that is fluent in US English and knows enough Japanese to navigate around Tokyo might have a list like: { \"de\", \"en_US\", \"jp\", NULL }. Someone from England might prefer British English (where \"color\" is spelled \"colour\", etc), but will settle for anything like it: { \"en_GB\", \"en\", NULL }. This function returns NULL on error, including when the platform does not supply this information at all. This might be a \"slow\" call that has to query the operating system. It's best to ask for this once and save the results. However, this list can change, usually because the user has changed a system preference outside of your program; SDL will send an SDL_EVENT_LOCALE_CHANGED event in this case, if possible, and you can call this function again to get an updated copy of preferred locales.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_free"
+    ],
+    "tags": [
+      "sdl",
+      "locale",
+      "ownership-transfer",
+      "allocates",
+      "mutates-input",
+      "out-param",
+      "lifetime-pair"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  }
+]

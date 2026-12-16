@@ -1,0 +1,3159 @@
+[
+  {
+    "id": "sdl/SDL_AttachVirtualJoystick",
+    "since": "SDL3",
+    "summary": "Attach a new virtual joystick.",
+    "params": [
+      {
+        "name": "desc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "joystick description, initialized using SDL_INIT_INTERFACE()."
+      }
+    ],
+    "returns": {
+      "desc": "the joystick instance ID, or 0 on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Attach a new virtual joystick.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_DetachVirtualJoystick"
+    ],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_CloseJoystick",
+    "since": "SDL3",
+    "summary": "Close a joystick previously opened with SDL_OpenJoystick().",
+    "params": [
+      {
+        "name": "joystick",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the joystick device to close."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Close a joystick previously opened with SDL_OpenJoystick().",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_OpenJoystick"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "frees"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_DetachVirtualJoystick",
+    "since": "SDL3",
+    "summary": "Detach a virtual joystick.",
+    "params": [
+      {
+        "name": "instance_id",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the joystick instance ID, previously returned from SDL_AttachVirtualJoystick()."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Detach a virtual joystick.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_AttachVirtualJoystick"
+    ],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetJoystickAxis",
+    "since": "SDL3",
+    "summary": "Get the current state of an axis control on a joystick.",
+    "params": [
+      {
+        "name": "joystick",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an SDL_Joystick structure containing joystick information."
+      },
+      {
+        "name": "axis",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the axis to query; the axis indices start at index 0."
+      }
+    ],
+    "returns": {
+      "desc": "a 16-bit signed integer representing the current position of the axis or 0 on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the current state of an axis control on a joystick. SDL makes no promises about what part of the joystick any given axis refers to. Your game should have some sort of configuration UI to let users specify what each axis should be bound to. Alternately, SDL's higher-level Game Controller API makes a great effort to apply order to this lower-level interface, so you know that a specific axis is the \"left thumb stick,\" etc. The value returned by SDL_GetJoystickAxis() is a signed integer (-32768 to 32767) representing the current position of the axis. It may be necessary to impose certain tolerances on these values to account for jitter.",
+    "pitfalls": [
+      "Your game should have some sort of configuration UI to let users specify what each axis should be bound to."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetNumJoystickAxes"
+    ],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetJoystickAxisInitialState",
+    "since": "SDL3",
+    "summary": "Get the initial state of an axis control on a joystick.",
+    "params": [
+      {
+        "name": "joystick",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an SDL_Joystick structure containing joystick information."
+      },
+      {
+        "name": "axis",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the axis to query; the axis indices start at index 0."
+      },
+      {
+        "name": "state",
+        "dir": "in",
+        "nullable": false,
+        "desc": "upon return, the initial value is supplied here."
+      }
+    ],
+    "returns": {
+      "desc": "true if this axis has any initial value, or false if not.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the initial state of an axis control on a joystick. The state is a value ranging from -32768 to 32767. The axis indices start at index 0.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetJoystickBall",
+    "since": "SDL3",
+    "summary": "Get the ball axis change since the last poll.",
+    "params": [
+      {
+        "name": "joystick",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_Joystick to query."
+      },
+      {
+        "name": "ball",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the ball index to query; ball indices start at index 0."
+      },
+      {
+        "name": "dx",
+        "dir": "in",
+        "nullable": false,
+        "desc": "stores the difference in the x axis position since the last poll."
+      },
+      {
+        "name": "dy",
+        "dir": "in",
+        "nullable": false,
+        "desc": "stores the difference in the y axis position since the last poll."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the ball axis change since the last poll. Trackballs can only return relative motion since the last call to SDL_GetJoystickBall(), these motion deltas are placed into dx and dy. Most joysticks do not have trackballs.",
+    "pitfalls": [
+      "Most joysticks do not have trackballs."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetNumJoystickBalls"
+    ],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetJoystickButton",
+    "since": "SDL3",
+    "summary": "Get the current state of a button on a joystick.",
+    "params": [
+      {
+        "name": "joystick",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an SDL_Joystick structure containing joystick information."
+      },
+      {
+        "name": "button",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the button index to get the state from; indices start at index 0."
+      }
+    ],
+    "returns": {
+      "desc": "true if the button is pressed, false otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the current state of a button on a joystick.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetNumJoystickButtons"
+    ],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetJoystickConnectionState",
+    "since": "SDL3",
+    "summary": "Get the connection state of a joystick.",
+    "params": [
+      {
+        "name": "joystick",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the joystick to query."
+      }
+    ],
+    "returns": {
+      "desc": "the connection state on success or SDL_JOYSTICK_CONNECTION_INVALID on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the connection state of a joystick.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetJoystickFirmwareVersion",
+    "since": "SDL3",
+    "summary": "Get the firmware version of an opened joystick, if available.",
+    "params": [
+      {
+        "name": "joystick",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_Joystick obtained from SDL_OpenJoystick()."
+      }
+    ],
+    "returns": {
+      "desc": "the firmware version of the selected joystick, or 0 if unavailable.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the firmware version of an opened joystick, if available. If the firmware version isn't available this function returns 0.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetJoystickFromID",
+    "since": "SDL3",
+    "summary": "Get the SDL_Joystick associated with an instance ID, if it has been opened.",
+    "params": [
+      {
+        "name": "instance_id",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the instance ID to get the SDL_Joystick for."
+      }
+    ],
+    "returns": {
+      "desc": "an SDL_Joystick on success or NULL on failure or if it hasn't been opened yet; call SDL_GetError() for more information.",
+      "ownership": "borrowed",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the SDL_Joystick associated with an instance ID, if it has been opened.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetJoystickFromPlayerIndex",
+    "since": "SDL3",
+    "summary": "Get the SDL_Joystick associated with a player index.",
+    "params": [
+      {
+        "name": "player_index",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the player index to get the SDL_Joystick for."
+      }
+    ],
+    "returns": {
+      "desc": "an SDL_Joystick on success or NULL on failure; call SDL_GetError() for more information.",
+      "ownership": "borrowed",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the SDL_Joystick associated with a player index.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetJoystickPlayerIndex",
+      "sdl/SDL_SetJoystickPlayerIndex"
+    ],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetJoystickGUID",
+    "since": "SDL3",
+    "summary": "Get the implementation-dependent GUID for the joystick.",
+    "params": [
+      {
+        "name": "joystick",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_Joystick obtained from SDL_OpenJoystick()."
+      }
+    ],
+    "returns": {
+      "desc": "the GUID of the given joystick. If called on an invalid index, this function returns a zero GUID; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the implementation-dependent GUID for the joystick. This function requires an open joystick.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetJoystickGUIDForID",
+      "sdl/SDL_GUIDToString"
+    ],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetJoystickGUIDForID",
+    "since": "SDL3",
+    "summary": "Get the implementation-dependent GUID of a joystick.",
+    "params": [
+      {
+        "name": "instance_id",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the joystick instance ID."
+      }
+    ],
+    "returns": {
+      "desc": "the GUID of the selected joystick. If called with an invalid instance_id, this function returns a zero GUID.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the implementation-dependent GUID of a joystick. This can be called before any joysticks are opened.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetJoystickGUID",
+      "sdl/SDL_GUIDToString"
+    ],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetJoystickGUIDInfo",
+    "since": "SDL3",
+    "summary": "Get the device information encoded in a SDL_GUID structure.",
+    "params": [
+      {
+        "name": "guid",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_GUID you wish to get info about."
+      },
+      {
+        "name": "vendor",
+        "dir": "out",
+        "nullable": null,
+        "desc": "a pointer filled in with the device VID, or 0 if not available."
+      },
+      {
+        "name": "product",
+        "dir": "out",
+        "nullable": null,
+        "desc": "a pointer filled in with the device PID, or 0 if not available."
+      },
+      {
+        "name": "version",
+        "dir": "out",
+        "nullable": null,
+        "desc": "a pointer filled in with the device version, or 0 if not available."
+      },
+      {
+        "name": "crc16",
+        "dir": "out",
+        "nullable": null,
+        "desc": "a pointer filled in with a CRC used to distinguish different products with the same VID/PID, or 0 if not available."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "vendor",
+        "product",
+        "version",
+        "crc16"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the device information encoded in a SDL_GUID structure.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetJoystickGUIDForID"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "mutates-input",
+      "out-param"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetJoystickHat",
+    "since": "SDL3",
+    "summary": "Get the current state of a POV hat on a joystick.",
+    "params": [
+      {
+        "name": "joystick",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an SDL_Joystick structure containing joystick information."
+      },
+      {
+        "name": "hat",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the hat index to get the state from; indices start at index 0."
+      }
+    ],
+    "returns": {
+      "desc": "the current hat position.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the current state of a POV hat on a joystick. The returned value will be one of the SDL_HAT_* values.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetNumJoystickHats"
+    ],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetJoystickID",
+    "since": "SDL3",
+    "summary": "Get the instance ID of an opened joystick.",
+    "params": [
+      {
+        "name": "joystick",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an SDL_Joystick structure containing joystick information."
+      }
+    ],
+    "returns": {
+      "desc": "the instance ID of the specified joystick on success or 0 on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the instance ID of an opened joystick.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetJoystickName",
+    "since": "SDL3",
+    "summary": "Get the implementation dependent name of a joystick.",
+    "params": [
+      {
+        "name": "joystick",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_Joystick obtained from SDL_OpenJoystick()."
+      }
+    ],
+    "returns": {
+      "desc": "the name of the selected joystick. If no name can be found, this function returns NULL; call SDL_GetError() for more information.",
+      "ownership": "borrowed",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the implementation dependent name of a joystick.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetJoystickNameForID"
+    ],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetJoystickNameForID",
+    "since": "SDL3",
+    "summary": "Get the implementation dependent name of a joystick.",
+    "params": [
+      {
+        "name": "instance_id",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the joystick instance ID."
+      }
+    ],
+    "returns": {
+      "desc": "the name of the selected joystick. If no name can be found, this function returns NULL; call SDL_GetError() for more information.",
+      "ownership": "borrowed",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the implementation dependent name of a joystick. This can be called before any joysticks are opened.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetJoystickName",
+      "sdl/SDL_GetJoysticks"
+    ],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetJoystickPath",
+    "since": "SDL3",
+    "summary": "Get the implementation dependent path of a joystick.",
+    "params": [
+      {
+        "name": "joystick",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_Joystick obtained from SDL_OpenJoystick()."
+      }
+    ],
+    "returns": {
+      "desc": "the path of the selected joystick. If no path can be found, this function returns NULL; call SDL_GetError() for more information.",
+      "ownership": "borrowed",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the implementation dependent path of a joystick.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetJoystickPathForID"
+    ],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetJoystickPathForID",
+    "since": "SDL3",
+    "summary": "Get the implementation dependent path of a joystick.",
+    "params": [
+      {
+        "name": "instance_id",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the joystick instance ID."
+      }
+    ],
+    "returns": {
+      "desc": "the path of the selected joystick. If no path can be found, this function returns NULL; call SDL_GetError() for more information.",
+      "ownership": "borrowed",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the implementation dependent path of a joystick. This can be called before any joysticks are opened.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetJoystickPath",
+      "sdl/SDL_GetJoysticks"
+    ],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetJoystickPlayerIndex",
+    "since": "SDL3",
+    "summary": "Get the player index of an opened joystick.",
+    "params": [
+      {
+        "name": "joystick",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_Joystick obtained from SDL_OpenJoystick()."
+      }
+    ],
+    "returns": {
+      "desc": "the player index, or -1 if it's not available.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the player index of an opened joystick. For XInput controllers this returns the XInput user index. Many joysticks will not be able to supply this information.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_SetJoystickPlayerIndex"
+    ],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetJoystickPlayerIndexForID",
+    "since": "SDL3",
+    "summary": "Get the player index of a joystick.",
+    "params": [
+      {
+        "name": "instance_id",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the joystick instance ID."
+      }
+    ],
+    "returns": {
+      "desc": "the player index of a joystick, or -1 if it's not available.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the player index of a joystick. This can be called before any joysticks are opened.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetJoystickPlayerIndex",
+      "sdl/SDL_GetJoysticks"
+    ],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetJoystickPowerInfo",
+    "since": "SDL3",
+    "summary": "Get the battery state of a joystick.",
+    "params": [
+      {
+        "name": "joystick",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the joystick to query."
+      },
+      {
+        "name": "percent",
+        "dir": "out",
+        "nullable": true,
+        "desc": "a pointer filled in with the percentage of battery life left, between 0 and 100, or NULL to ignore. This will be filled in with -1 we can't determine a value or there is no battery."
+      }
+    ],
+    "returns": {
+      "desc": "the current battery state or SDL_POWERSTATE_ERROR on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "percent"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the battery state of a joystick. You should never take a battery status as absolute truth. Batteries (especially failing batteries) are delicate hardware, and the values reported here are best estimates based on what that hardware reports. It's not uncommon for older batteries to lose stored power much faster than it reports, or completely drain when reporting it has 20 percent left, etc.",
+    "pitfalls": [
+      "You should never take a battery status as absolute truth."
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input",
+      "mutates-input",
+      "out-param"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetJoystickProduct",
+    "since": "SDL3",
+    "summary": "Get the USB product ID of an opened joystick, if available.",
+    "params": [
+      {
+        "name": "joystick",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_Joystick obtained from SDL_OpenJoystick()."
+      }
+    ],
+    "returns": {
+      "desc": "the USB product ID of the selected joystick, or 0 if unavailable.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the USB product ID of an opened joystick, if available. If the product ID isn't available this function returns 0.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetJoystickProductForID"
+    ],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetJoystickProductForID",
+    "since": "SDL3",
+    "summary": "Get the USB product ID of a joystick, if available.",
+    "params": [
+      {
+        "name": "instance_id",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the joystick instance ID."
+      }
+    ],
+    "returns": {
+      "desc": "the USB product ID of the selected joystick. If called with an invalid instance_id, this function returns 0.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the USB product ID of a joystick, if available. This can be called before any joysticks are opened. If the product ID isn't available this function returns 0.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetJoystickProduct",
+      "sdl/SDL_GetJoysticks"
+    ],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetJoystickProductVersion",
+    "since": "SDL3",
+    "summary": "Get the product version of an opened joystick, if available.",
+    "params": [
+      {
+        "name": "joystick",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_Joystick obtained from SDL_OpenJoystick()."
+      }
+    ],
+    "returns": {
+      "desc": "the product version of the selected joystick, or 0 if unavailable.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the product version of an opened joystick, if available. If the product version isn't available this function returns 0.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetJoystickProductVersionForID"
+    ],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetJoystickProductVersionForID",
+    "since": "SDL3",
+    "summary": "Get the product version of a joystick, if available.",
+    "params": [
+      {
+        "name": "instance_id",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the joystick instance ID."
+      }
+    ],
+    "returns": {
+      "desc": "the product version of the selected joystick. If called with an invalid instance_id, this function returns 0.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the product version of a joystick, if available. This can be called before any joysticks are opened. If the product version isn't available this function returns 0.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetJoystickProductVersion",
+      "sdl/SDL_GetJoysticks"
+    ],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetJoystickProperties",
+    "since": "SDL3",
+    "summary": "Get the properties associated with a joystick.",
+    "params": [
+      {
+        "name": "joystick",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_Joystick obtained from SDL_OpenJoystick()."
+      }
+    ],
+    "returns": {
+      "desc": "a valid property ID on success or 0 on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the properties associated with a joystick. The following read-only properties are provided by SDL: - SDL_PROP_JOYSTICK_CAP_MONO_LED_BOOLEAN: true if this joystick has an LED that has adjustable brightness - SDL_PROP_JOYSTICK_CAP_RGB_LED_BOOLEAN: true if this joystick has an LED that has adjustable color - SDL_PROP_JOYSTICK_CAP_PLAYER_LED_BOOLEAN: true if this joystick has a player LED - SDL_PROP_JOYSTICK_CAP_RUMBLE_BOOLEAN: true if this joystick has left/right rumble - SDL_PROP_JOYSTICK_CAP_TRIGGER_RUMBLE_BOOLEAN: true if this joystick has simple trigger rumble",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetJoysticks",
+    "since": "SDL3",
+    "summary": "Get a list of currently connected joysticks.",
+    "params": [
+      {
+        "name": "count",
+        "dir": "out",
+        "nullable": true,
+        "desc": "a pointer filled in with the number of joysticks returned, may be NULL."
+      }
+    ],
+    "returns": {
+      "desc": "a 0 terminated array of joystick instance IDs or NULL on failure; call SDL_GetError() for more information. This should be freed with SDL_free() when it is no longer needed.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "a 0 terminated array of joystick instance IDs or NULL on failure; call SDL_GetError() for more information. This should be freed with SDL_free() when it is no longer needed.",
+        "free_with": "sdl/SDL_free"
+      },
+      "frees": false,
+      "mutates": [
+        "count"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get a list of currently connected joysticks.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_HasJoystick",
+      "sdl/SDL_OpenJoystick",
+      "sdl/SDL_free"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "ownership-transfer",
+      "allocates",
+      "mutates-input",
+      "out-param",
+      "lifetime-pair"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetJoystickSerial",
+    "since": "SDL3",
+    "summary": "Get the serial number of an opened joystick, if available.",
+    "params": [
+      {
+        "name": "joystick",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_Joystick obtained from SDL_OpenJoystick()."
+      }
+    ],
+    "returns": {
+      "desc": "the serial number of the selected joystick, or NULL if unavailable.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the serial number of an opened joystick, if available. Returns the serial number of the joystick, or NULL if it is not available.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetJoystickType",
+    "since": "SDL3",
+    "summary": "Get the type of an opened joystick.",
+    "params": [
+      {
+        "name": "joystick",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_Joystick obtained from SDL_OpenJoystick()."
+      }
+    ],
+    "returns": {
+      "desc": "the SDL_JoystickType of the selected joystick.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the type of an opened joystick.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetJoystickTypeForID"
+    ],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetJoystickTypeForID",
+    "since": "SDL3",
+    "summary": "Get the type of a joystick, if available.",
+    "params": [
+      {
+        "name": "instance_id",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the joystick instance ID."
+      }
+    ],
+    "returns": {
+      "desc": "the SDL_JoystickType of the selected joystick. If called with an invalid instance_id, this function returns SDL_JOYSTICK_TYPE_UNKNOWN.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the type of a joystick, if available. This can be called before any joysticks are opened.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetJoystickType",
+      "sdl/SDL_GetJoysticks"
+    ],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetJoystickVendor",
+    "since": "SDL3",
+    "summary": "Get the USB vendor ID of an opened joystick, if available.",
+    "params": [
+      {
+        "name": "joystick",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_Joystick obtained from SDL_OpenJoystick()."
+      }
+    ],
+    "returns": {
+      "desc": "the USB vendor ID of the selected joystick, or 0 if unavailable.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the USB vendor ID of an opened joystick, if available. If the vendor ID isn't available this function returns 0.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetJoystickVendorForID"
+    ],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetJoystickVendorForID",
+    "since": "SDL3",
+    "summary": "Get the USB vendor ID of a joystick, if available.",
+    "params": [
+      {
+        "name": "instance_id",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the joystick instance ID."
+      }
+    ],
+    "returns": {
+      "desc": "the USB vendor ID of the selected joystick. If called with an invalid instance_id, this function returns 0.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the USB vendor ID of a joystick, if available. This can be called before any joysticks are opened. If the vendor ID isn't available this function returns 0.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetJoystickVendor",
+      "sdl/SDL_GetJoysticks"
+    ],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetNumJoystickAxes",
+    "since": "SDL3",
+    "summary": "Get the number of general axis controls on a joystick.",
+    "params": [
+      {
+        "name": "joystick",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an SDL_Joystick structure containing joystick information."
+      }
+    ],
+    "returns": {
+      "desc": "the number of axis controls/number of axes on success or -1 on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the number of general axis controls on a joystick. Often, the directional pad on a game controller will either look like 4 separate buttons or a POV hat, and not axes, but all of this is up to the device and platform.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetJoystickAxis",
+      "sdl/SDL_GetNumJoystickBalls",
+      "sdl/SDL_GetNumJoystickButtons",
+      "sdl/SDL_GetNumJoystickHats"
+    ],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetNumJoystickBalls",
+    "since": "SDL3",
+    "summary": "Get the number of trackballs on a joystick.",
+    "params": [
+      {
+        "name": "joystick",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an SDL_Joystick structure containing joystick information."
+      }
+    ],
+    "returns": {
+      "desc": "the number of trackballs on success or -1 on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the number of trackballs on a joystick. Joystick trackballs have only relative motion events associated with them and their state cannot be polled. Most joysticks do not have trackballs.",
+    "pitfalls": [
+      "Joystick trackballs have only relative motion events associated with them and their state cannot be polled.",
+      "Most joysticks do not have trackballs."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetJoystickBall",
+      "sdl/SDL_GetNumJoystickAxes",
+      "sdl/SDL_GetNumJoystickButtons",
+      "sdl/SDL_GetNumJoystickHats"
+    ],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetNumJoystickButtons",
+    "since": "SDL3",
+    "summary": "Get the number of buttons on a joystick.",
+    "params": [
+      {
+        "name": "joystick",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an SDL_Joystick structure containing joystick information."
+      }
+    ],
+    "returns": {
+      "desc": "the number of buttons on success or -1 on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the number of buttons on a joystick.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetJoystickButton",
+      "sdl/SDL_GetNumJoystickAxes",
+      "sdl/SDL_GetNumJoystickBalls",
+      "sdl/SDL_GetNumJoystickHats"
+    ],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetNumJoystickHats",
+    "since": "SDL3",
+    "summary": "Get the number of POV hats on a joystick.",
+    "params": [
+      {
+        "name": "joystick",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an SDL_Joystick structure containing joystick information."
+      }
+    ],
+    "returns": {
+      "desc": "the number of POV hats on success or -1 on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the number of POV hats on a joystick.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetJoystickHat",
+      "sdl/SDL_GetNumJoystickAxes",
+      "sdl/SDL_GetNumJoystickBalls",
+      "sdl/SDL_GetNumJoystickButtons"
+    ],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_HasJoystick",
+    "since": "SDL3",
+    "summary": "Return whether a joystick is currently connected.",
+    "params": [],
+    "returns": {
+      "desc": "true if a joystick is connected, false otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Return whether a joystick is currently connected.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetJoysticks"
+    ],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_IsJoystickVirtual",
+    "since": "SDL3",
+    "summary": "Query whether or not a joystick is virtual.",
+    "params": [
+      {
+        "name": "instance_id",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the joystick instance ID."
+      }
+    ],
+    "returns": {
+      "desc": "true if the joystick is virtual, false otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Query whether or not a joystick is virtual.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_JoystickConnected",
+    "since": "SDL3",
+    "summary": "Get the status of a specified joystick.",
+    "params": [
+      {
+        "name": "joystick",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the joystick to query."
+      }
+    ],
+    "returns": {
+      "desc": "true if the joystick has been opened, false if it has not; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the status of a specified joystick.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_JoystickEventsEnabled",
+    "since": "SDL3",
+    "summary": "Query the state of joystick event processing.",
+    "params": [],
+    "returns": {
+      "desc": "true if joystick events are being processed, false otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Query the state of joystick event processing. If joystick events are disabled, you must call SDL_UpdateJoysticks() yourself and check the state of the joystick when you want joystick information.",
+    "pitfalls": [
+      "If joystick events are disabled, you must call SDL_UpdateJoysticks() yourself and check the state of the joystick when you want joystick information."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_SetJoystickEventsEnabled"
+    ],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_LockJoysticks",
+    "since": "SDL3",
+    "summary": "Locking for atomic access to the joystick API.",
+    "params": [],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Locking for atomic access to the joystick API. The SDL joystick functions are thread-safe, however you can lock the joysticks while processing to guarantee that the joystick list won't change and joystick and gamepad events will not be delivered.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_OpenJoystick",
+    "since": "SDL3",
+    "summary": "Open a joystick for use.",
+    "params": [
+      {
+        "name": "instance_id",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the joystick instance ID."
+      }
+    ],
+    "returns": {
+      "desc": "a joystick identifier or NULL on failure; call SDL_GetError() for more information.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "a joystick identifier or NULL on failure; call SDL_GetError() for more information.",
+        "free_with": "sdl/SDL_CloseJoystick"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Open a joystick for use. The joystick subsystem must be initialized before a joystick can be opened for use.",
+    "pitfalls": [
+      "The joystick subsystem must be initialized before a joystick can be opened for use."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_CloseJoystick"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "ownership-transfer",
+      "allocates",
+      "lifetime-pair"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_RumbleJoystick",
+    "since": "SDL3",
+    "summary": "Start a rumble effect.",
+    "params": [
+      {
+        "name": "joystick",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the joystick to vibrate."
+      },
+      {
+        "name": "low_frequency_rumble",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the intensity of the low frequency (left) rumble motor, from 0 to 0xFFFF."
+      },
+      {
+        "name": "high_frequency_rumble",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the intensity of the high frequency (right) rumble motor, from 0 to 0xFFFF."
+      },
+      {
+        "name": "duration_ms",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the duration of the rumble effect, in milliseconds."
+      }
+    ],
+    "returns": {
+      "desc": "true, or false if rumble isn't supported on this joystick.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Start a rumble effect. Each call to this function cancels any previous rumble effect, and calling it with 0 intensity stops any rumbling. This function requires you to process SDL events or call SDL_UpdateJoysticks() to update rumble state.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_RumbleJoystickTriggers",
+    "since": "SDL3",
+    "summary": "Start a rumble effect in the joystick's triggers.",
+    "params": [
+      {
+        "name": "joystick",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the joystick to vibrate."
+      },
+      {
+        "name": "left_rumble",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the intensity of the left trigger rumble motor, from 0 to 0xFFFF."
+      },
+      {
+        "name": "right_rumble",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the intensity of the right trigger rumble motor, from 0 to 0xFFFF."
+      },
+      {
+        "name": "duration_ms",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the duration of the rumble effect, in milliseconds."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "sdl/SDL_RumbleJoystick"
+      ]
+    },
+    "implementation": "Start a rumble effect in the joystick's triggers. Each call to this function cancels any previous trigger rumble effect, and calling it with 0 intensity stops any rumbling. Note that this is rumbling of the _triggers_ and not the game controller as a whole. This is currently only supported on Xbox One controllers. If you want the (more common) whole-controller rumble, use SDL_RumbleJoystick() instead. This function requires you to process SDL events or call SDL_UpdateJoysticks() to update rumble state.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_RumbleJoystick"
+    ],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_SendJoystickEffect",
+    "since": "SDL3",
+    "summary": "Send a joystick specific effect packet.",
+    "params": [
+      {
+        "name": "joystick",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the joystick to affect."
+      },
+      {
+        "name": "data",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the data to send to the joystick."
+      },
+      {
+        "name": "size",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the size of the data to send to the joystick."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Send a joystick specific effect packet.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_SendJoystickVirtualSensorData",
+    "since": "SDL3",
+    "summary": "Send a sensor update for an opened virtual joystick.",
+    "params": [
+      {
+        "name": "joystick",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the virtual joystick on which to set state."
+      },
+      {
+        "name": "type",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the type of the sensor on the virtual joystick to update."
+      },
+      {
+        "name": "sensor_timestamp",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a 64-bit timestamp in nanoseconds associated with the sensor reading."
+      },
+      {
+        "name": "data",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the data associated with the sensor reading."
+      },
+      {
+        "name": "num_values",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the number of values pointed to by data."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Send a sensor update for an opened virtual joystick. Please note that values set here will not be applied until the next call to SDL_UpdateJoysticks, which can either be called directly, or can be called indirectly through various other SDL APIs, including, but not limited to the following: SDL_PollEvent, SDL_PumpEvents, SDL_WaitEventTimeout, SDL_WaitEvent.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_SetJoystickEventsEnabled",
+    "since": "SDL3",
+    "summary": "Set the state of joystick event processing.",
+    "params": [
+      {
+        "name": "enabled",
+        "dir": "in",
+        "nullable": false,
+        "desc": "whether to process joystick events or not."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set the state of joystick event processing. If joystick events are disabled, you must call SDL_UpdateJoysticks() yourself and check the state of the joystick when you want joystick information.",
+    "pitfalls": [
+      "If joystick events are disabled, you must call SDL_UpdateJoysticks() yourself and check the state of the joystick when you want joystick information."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_JoystickEventsEnabled",
+      "sdl/SDL_UpdateJoysticks"
+    ],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_SetJoystickLED",
+    "since": "SDL3",
+    "summary": "Update a joystick's LED color.",
+    "params": [
+      {
+        "name": "joystick",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the joystick to update."
+      },
+      {
+        "name": "red",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the intensity of the red LED."
+      },
+      {
+        "name": "green",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the intensity of the green LED."
+      },
+      {
+        "name": "blue",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the intensity of the blue LED."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Update a joystick's LED color. An example of a joystick LED is the light on the back of a PlayStation 4's DualShock 4 controller. For joysticks with a single color LED, the maximum of the RGB values will be used as the LED brightness.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_SetJoystickPlayerIndex",
+    "since": "SDL3",
+    "summary": "Set the player index of an opened joystick.",
+    "params": [
+      {
+        "name": "joystick",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_Joystick obtained from SDL_OpenJoystick()."
+      },
+      {
+        "name": "player_index",
+        "dir": "in",
+        "nullable": false,
+        "desc": "player index to assign to this joystick, or -1 to clear the player index and turn off player LEDs."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set the player index of an opened joystick.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetJoystickPlayerIndex"
+    ],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_SetJoystickVirtualAxis",
+    "since": "SDL3",
+    "summary": "Set the state of an axis on an opened virtual joystick.",
+    "params": [
+      {
+        "name": "joystick",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the virtual joystick on which to set state."
+      },
+      {
+        "name": "axis",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the index of the axis on the virtual joystick to update."
+      },
+      {
+        "name": "value",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the new value for the specified axis."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set the state of an axis on an opened virtual joystick. Please note that values set here will not be applied until the next call to SDL_UpdateJoysticks, which can either be called directly, or can be called indirectly through various other SDL APIs, including, but not limited to the following: SDL_PollEvent, SDL_PumpEvents, SDL_WaitEventTimeout, SDL_WaitEvent. Note that when sending trigger axes, you should scale the value to the full range of Sint16. For example, a trigger at rest would have the value of SDL_JOYSTICK_AXIS_MIN.",
+    "pitfalls": [
+      "Note that when sending trigger axes, you should scale the value to the full range of Sint16."
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_SetJoystickVirtualBall",
+    "since": "SDL3",
+    "summary": "Generate ball motion on an opened virtual joystick.",
+    "params": [
+      {
+        "name": "joystick",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the virtual joystick on which to set state."
+      },
+      {
+        "name": "ball",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the index of the ball on the virtual joystick to update."
+      },
+      {
+        "name": "xrel",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the relative motion on the X axis."
+      },
+      {
+        "name": "yrel",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the relative motion on the Y axis."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Generate ball motion on an opened virtual joystick. Please note that values set here will not be applied until the next call to SDL_UpdateJoysticks, which can either be called directly, or can be called indirectly through various other SDL APIs, including, but not limited to the following: SDL_PollEvent, SDL_PumpEvents, SDL_WaitEventTimeout, SDL_WaitEvent.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_SetJoystickVirtualButton",
+    "since": "SDL3",
+    "summary": "Set the state of a button on an opened virtual joystick.",
+    "params": [
+      {
+        "name": "joystick",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the virtual joystick on which to set state."
+      },
+      {
+        "name": "button",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the index of the button on the virtual joystick to update."
+      },
+      {
+        "name": "down",
+        "dir": "in",
+        "nullable": false,
+        "desc": "true if the button is pressed, false otherwise."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set the state of a button on an opened virtual joystick. Please note that values set here will not be applied until the next call to SDL_UpdateJoysticks, which can either be called directly, or can be called indirectly through various other SDL APIs, including, but not limited to the following: SDL_PollEvent, SDL_PumpEvents, SDL_WaitEventTimeout, SDL_WaitEvent.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_SetJoystickVirtualHat",
+    "since": "SDL3",
+    "summary": "Set the state of a hat on an opened virtual joystick.",
+    "params": [
+      {
+        "name": "joystick",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the virtual joystick on which to set state."
+      },
+      {
+        "name": "hat",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the index of the hat on the virtual joystick to update."
+      },
+      {
+        "name": "value",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the new value for the specified hat."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set the state of a hat on an opened virtual joystick. Please note that values set here will not be applied until the next call to SDL_UpdateJoysticks, which can either be called directly, or can be called indirectly through various other SDL APIs, including, but not limited to the following: SDL_PollEvent, SDL_PumpEvents, SDL_WaitEventTimeout, SDL_WaitEvent.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_SetJoystickVirtualTouchpad",
+    "since": "SDL3",
+    "summary": "Set touchpad finger state on an opened virtual joystick.",
+    "params": [
+      {
+        "name": "joystick",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the virtual joystick on which to set state."
+      },
+      {
+        "name": "touchpad",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the index of the touchpad on the virtual joystick to update."
+      },
+      {
+        "name": "finger",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the index of the finger on the touchpad to set."
+      },
+      {
+        "name": "down",
+        "dir": "in",
+        "nullable": false,
+        "desc": "true if the finger is pressed, false if the finger is released."
+      },
+      {
+        "name": "x",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the x coordinate of the finger on the touchpad, normalized 0 to 1, with the origin in the upper left."
+      },
+      {
+        "name": "y",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the y coordinate of the finger on the touchpad, normalized 0 to 1, with the origin in the upper left."
+      },
+      {
+        "name": "pressure",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the pressure of the finger."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set touchpad finger state on an opened virtual joystick. Please note that values set here will not be applied until the next call to SDL_UpdateJoysticks, which can either be called directly, or can be called indirectly through various other SDL APIs, including, but not limited to the following: SDL_PollEvent, SDL_PumpEvents, SDL_WaitEventTimeout, SDL_WaitEvent.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_UnlockJoysticks",
+    "since": "SDL3",
+    "summary": "Unlocking for atomic access to the joystick API.",
+    "params": [],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Unlocking for atomic access to the joystick API.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_UpdateJoysticks",
+    "since": "SDL3",
+    "summary": "Update the current state of the open joysticks.",
+    "params": [],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Update the current state of the open joysticks. This is called automatically by the event loop if any joystick events are enabled.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  }
+]

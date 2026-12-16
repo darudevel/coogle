@@ -1,0 +1,704 @@
+[
+  {
+    "id": "sdl/SDL_CloseSensor",
+    "since": "SDL3",
+    "summary": "Close a sensor previously opened with SDL_OpenSensor().",
+    "params": [
+      {
+        "name": "sensor",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_Sensor object to close."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Close a sensor previously opened with SDL_OpenSensor().",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input",
+      "frees"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetSensorData",
+    "since": "SDL3",
+    "summary": "Get the current state of an opened sensor.",
+    "params": [
+      {
+        "name": "sensor",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_Sensor object to query."
+      },
+      {
+        "name": "data",
+        "dir": "out",
+        "nullable": null,
+        "desc": "a pointer filled with the current sensor state."
+      },
+      {
+        "name": "num_values",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the number of values to write to data."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "data"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the current state of an opened sensor. The number of values and interpretation of the data is sensor dependent.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input",
+      "mutates-input",
+      "out-param"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetSensorFromID",
+    "since": "SDL3",
+    "summary": "Return the SDL_Sensor associated with an instance ID.",
+    "params": [
+      {
+        "name": "instance_id",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the sensor instance ID."
+      }
+    ],
+    "returns": {
+      "desc": "an SDL_Sensor object or NULL on failure; call SDL_GetError() for more information.",
+      "ownership": "borrowed",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Return the SDL_Sensor associated with an instance ID.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetSensorID",
+    "since": "SDL3",
+    "summary": "Get the instance ID of a sensor.",
+    "params": [
+      {
+        "name": "sensor",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_Sensor object to inspect."
+      }
+    ],
+    "returns": {
+      "desc": "the sensor instance ID, or 0 on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the instance ID of a sensor.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetSensorName",
+    "since": "SDL3",
+    "summary": "Get the implementation dependent name of a sensor.",
+    "params": [
+      {
+        "name": "sensor",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_Sensor object."
+      }
+    ],
+    "returns": {
+      "desc": "the sensor name or NULL on failure; call SDL_GetError() for more information.",
+      "ownership": "borrowed",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the implementation dependent name of a sensor.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetSensorNameForID",
+    "since": "SDL3",
+    "summary": "Get the implementation dependent name of a sensor.",
+    "params": [
+      {
+        "name": "instance_id",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the sensor instance ID."
+      }
+    ],
+    "returns": {
+      "desc": "the sensor name, or NULL if instance_id is not valid.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the implementation dependent name of a sensor. This can be called before any sensors are opened.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetSensorNonPortableType",
+    "since": "SDL3",
+    "summary": "Get the platform dependent type of a sensor.",
+    "params": [
+      {
+        "name": "sensor",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_Sensor object to inspect."
+      }
+    ],
+    "returns": {
+      "desc": "the sensor platform dependent type, or -1 if sensor is NULL.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the platform dependent type of a sensor.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetSensorNonPortableTypeForID",
+    "since": "SDL3",
+    "summary": "Get the platform dependent type of a sensor.",
+    "params": [
+      {
+        "name": "instance_id",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the sensor instance ID."
+      }
+    ],
+    "returns": {
+      "desc": "the sensor platform dependent type, or -1 if instance_id is not valid.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the platform dependent type of a sensor. This can be called before any sensors are opened.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetSensorProperties",
+    "since": "SDL3",
+    "summary": "Get the properties associated with a sensor.",
+    "params": [
+      {
+        "name": "sensor",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_Sensor object."
+      }
+    ],
+    "returns": {
+      "desc": "a valid property ID on success or 0 on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the properties associated with a sensor.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetSensors",
+    "since": "SDL3",
+    "summary": "Get a list of currently connected sensors.",
+    "params": [
+      {
+        "name": "count",
+        "dir": "out",
+        "nullable": true,
+        "desc": "a pointer filled in with the number of sensors returned, may be NULL."
+      }
+    ],
+    "returns": {
+      "desc": "a 0 terminated array of sensor instance IDs or NULL on failure; call SDL_GetError() for more information. This should be freed with SDL_free() when it is no longer needed.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "a 0 terminated array of sensor instance IDs or NULL on failure; call SDL_GetError() for more information. This should be freed with SDL_free() when it is no longer needed.",
+        "free_with": "sdl/SDL_free"
+      },
+      "frees": false,
+      "mutates": [
+        "count"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get a list of currently connected sensors.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_free"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "ownership-transfer",
+      "allocates",
+      "mutates-input",
+      "out-param",
+      "lifetime-pair"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetSensorType",
+    "since": "SDL3",
+    "summary": "Get the type of a sensor.",
+    "params": [
+      {
+        "name": "sensor",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_Sensor object to inspect."
+      }
+    ],
+    "returns": {
+      "desc": "the SDL_SensorType type, or SDL_SENSOR_INVALID if sensor is NULL.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the type of a sensor.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetSensorTypeForID",
+    "since": "SDL3",
+    "summary": "Get the type of a sensor.",
+    "params": [
+      {
+        "name": "instance_id",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the sensor instance ID."
+      }
+    ],
+    "returns": {
+      "desc": "the SDL_SensorType, or SDL_SENSOR_INVALID if instance_id is not valid.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the type of a sensor. This can be called before any sensors are opened.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_OpenSensor",
+    "since": "SDL3",
+    "summary": "Open a sensor for use.",
+    "params": [
+      {
+        "name": "instance_id",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the sensor instance ID."
+      }
+    ],
+    "returns": {
+      "desc": "an SDL_Sensor object or NULL on failure; call SDL_GetError() for more information.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "an SDL_Sensor object or NULL on failure; call SDL_GetError() for more information.",
+        "free_with": "sdl/SDL_CloseSensor"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Open a sensor for use.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_CloseSensor"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "ownership-transfer",
+      "allocates",
+      "lifetime-pair"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_UpdateSensors",
+    "since": "SDL3",
+    "summary": "Update the current state of the open sensors.",
+    "params": [],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Update the current state of the open sensors. This is called automatically by the event loop if sensor events are enabled. This needs to be called from the thread that initialized the sensor subsystem.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  }
+]

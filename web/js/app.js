@@ -22,6 +22,10 @@
     var entryById = Object.create(null);
     var libCounts = Object.create(null);
     var knownLibs = Object.create(null);
+    var libsOrder = [];
+    var pairInfo = null;        /* buildPairRelations(entries) result */
+    var dangerousList = [];     /* entries with dangerous === true, sorted */
+    var deprecatedList = [];    /* entries with deprecated === true, sorted */
 
     var els = {};
     var debounceTimer = null;
@@ -29,7 +33,7 @@
     var libPromises = Object.create(null);
 
     var state = {
-        view: 'home',          /* 'home' | 'search' | 'detail' */
+        view: 'home',          /* 'home' | 'search' | 'detail' | 'pairs' | 'dangerous' */
         query: '',             /* typed text in the search box (without implicit filters) */
         result: null,          /* { ok, error, hits, query } from Coogle.search */
         selected: 0,           /* selected hit index (within rendered hits) */
@@ -39,7 +43,11 @@
         lastSelected: 0,
         lastScroll: 0,
         detail: null,          /* { id, status, doc, entry, lib, kind, error } */
-        detailToken: 0
+        detailToken: 0,
+        returnHash: '',        /* '#pairs' / '#dangerous' when a detail was opened from a browse page */
+        returnHashScroll: 0,
+        restoreHash: '',       /* one-shot scroll restoration when returning to a browse page */
+        restoreScroll: 0
     };
 
     /* ------------------------------------------------------------------ */
@@ -86,6 +94,64 @@
     }
 
     /* ------------------------------------------------------------------ */
+    /* Theme (default dark <-> darker)                                     */
+    /* ------------------------------------------------------------------ */
+
+    function setupTheme() {
+        var btn = doc.getElementById('theme-toggle');
+        var themeApi = Coogle.theme;
+        if (!btn || !themeApi) return;
+        themeApi.sync();
+        btn.addEventListener('click', function () {
+            var next = themeApi.current() === 'darker' ? 'dark' : 'darker';
+            themeApi.set(next);
+            showToast(next === 'darker' ? 'Darker theme on' : 'Default dark theme');
+        });
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Sidebar: browse nav + library list                                  */
+    /* ------------------------------------------------------------------ */
+
+    function activeNavName() {
+        if (state.view === 'home') return 'home';
+        if (state.view === 'pairs' || state.view === 'dangerous') return state.view;
+        if (state.view === 'detail') {
+            if (state.returnHash === '#pairs' || state.returnHash === '#dangerous') {
+                return state.returnHash.slice(1);
+            }
+        }
+        return '';
+    }
+
+    function updateSideNav() {
+        var nav = doc.getElementById('side-nav');
+        if (!nav) return;
+        var active = activeNavName();
+        var links = nav.querySelectorAll('a[data-nav]');
+        for (var i = 0; i < links.length; i++) {
+            var name = links[i].getAttribute('data-nav');
+            var on = (name === active);
+            if (on) {
+                links[i].classList.add('active');
+                links[i].setAttribute('aria-current', 'page');
+            } else {
+                links[i].classList.remove('active');
+                links[i].removeAttribute('aria-current');
+            }
+        }
+        var counts = {
+            pairs: pairInfo ? pairInfo.total : null,
+            dangerous: dangerousList ? dangerousList.length : null
+        };
+        var spans = nav.querySelectorAll('[data-count]');
+        for (var k = 0; k < spans.length; k++) {
+            var key = spans[k].getAttribute('data-count');
+            if (counts[key] !== null && counts[key] !== undefined) spans[k].textContent = String(counts[key]);
+        }
+    }
+
+    /* ------------------------------------------------------------------ */
     /* Sidebar library list                                                */
     /* ------------------------------------------------------------------ */
 
@@ -129,6 +195,14 @@
             doc.title = (q ? q + ' — ' : '') + 'Coogle';
             return;
         }
+        if (state.view === 'pairs') {
+            doc.title = 'Lifetime pairs — Coogle';
+            return;
+        }
+        if (state.view === 'dangerous') {
+            doc.title = 'Dangerous functions — Coogle';
+            return;
+        }
         doc.title = 'Coogle — C API search';
     }
 
@@ -140,7 +214,12 @@
             renderSearchView();
         } else if (state.view === 'detail') {
             renderDetailView();
+        } else if (state.view === 'pairs') {
+            els.view.innerHTML = Coogle.render.pairsPage(entries, libsOrder, typeInfo, pairInfo);
+        } else if (state.view === 'dangerous') {
+            els.view.innerHTML = Coogle.render.dangerousPage(entries, libsOrder, typeInfo);
         }
+        updateSideNav();
     }
 
     function renderSearchView() {
@@ -208,7 +287,21 @@
             els.view.innerHTML = Coogle.render.detailError(d.id, d.kind, d.lib);
             return;
         }
-        els.view.innerHTML = Coogle.render.detail(d.doc, d.entry, typeInfo, state.lastQuery || '');
+        els.view.innerHTML = Coogle.render.detail(d.doc, d.entry, typeInfo, detailBackTarget());
+    }
+
+    /* Where should Esc / the back link go from a detail view? */
+    function detailBackTarget() {
+        if ((state.lastQuery || '').trim() !== '') {
+            return { href: Coogle.router.buildSearchHash(state.lastQuery), label: 'Back to results' };
+        }
+        if (state.returnHash === '#pairs') {
+            return { href: '#pairs', label: 'Back to lifetime pairs' };
+        }
+        if (state.returnHash === '#dangerous') {
+            return { href: '#dangerous', label: 'Back to dangerous functions' };
+        }
+        return { href: '#', label: 'Back to search' };
     }
 
     /* ------------------------------------------------------------------ */
@@ -222,6 +315,11 @@
     function performSearch(opts) {
         opts = opts || {};
         cancelDebounce();
+        /* Running a search leaves any browse-page / detail return context. */
+        state.returnHash = '';
+        state.returnHashScroll = 0;
+        state.restoreHash = '';
+        state.restoreScroll = 0;
         var eff = effectiveQuery();
         state.selected = (opts.selected !== undefined) ? opts.selected : 0;
         state.detailToken++;
@@ -398,25 +496,103 @@
         if (root.scrollTo) root.scrollTo(0, sameAsLast ? restoreScroll : 0);
     }
 
-    function onHashChange() {
-        var route = Coogle.router.parseHash(root.location.hash);
+    /* Clear search/filter state when entering a global browse page (#pairs/#dangerous). */
+    function prepareBrowseView() {
+        cancelDebounce();
+        state.query = '';
+        els.q.value = '';
+        state.libFilter = 'all';
+        state.unreviewedOnly = false;
+        els.libSelect.value = 'all';
+        els.unreviewedToggle.checked = false;
+        renderLibList();
+        state.result = null;
+        state.selected = 0;
+        state.detail = null;
+        state.detailToken++;
+        state.lastQuery = '';
+        state.lastSelected = 0;
+        state.lastScroll = 0;
+        state.returnHash = '';
+        state.returnHashScroll = 0;
+    }
+
+    function routePairs() {
+        prepareBrowseView();
+        state.view = 'pairs';
+        renderCurrent();
+        updateDocumentTitle();
+        var y = 0;
+        if (state.restoreHash === '#pairs') y = state.restoreScroll || 0;
+        state.restoreHash = '';
+        state.restoreScroll = 0;
+        if (root.scrollTo) root.scrollTo(0, y);
+    }
+
+    function routeDangerous() {
+        prepareBrowseView();
+        state.view = 'dangerous';
+        renderCurrent();
+        updateDocumentTitle();
+        var y = 0;
+        if (state.restoreHash === '#dangerous') y = state.restoreScroll || 0;
+        state.restoreHash = '';
+        state.restoreScroll = 0;
+        if (root.scrollTo) root.scrollTo(0, y);
+    }
+
+    function routeHomeFromHash() {
+        cancelDebounce();
+        state.query = '';
+        els.q.value = '';
+        state.view = 'home';
+        state.result = null;
+        state.selected = 0;
+        state.detail = null;
+        state.detailToken++;
+        state.lastQuery = '';
+        state.lastSelected = 0;
+        state.lastScroll = 0;
+        state.returnHash = '';
+        state.returnHashScroll = 0;
+        state.restoreHash = '';
+        state.restoreScroll = 0;
+        renderCurrent();
+        updateDocumentTitle();
+        if (root.scrollTo) root.scrollTo(0, 0);
+    }
+
+    function routeFromHash(hash) {
+        var route = Coogle.router.parseHash(hash);
         if (route.view === 'detail') {
+            /* Browser back/forward can land directly on a detail hash without a
+             * click; remember the page we are leaving so Esc / the back link
+             * still returns there. (Click handlers set these before navigating.) */
+            if (state.view === 'pairs' && state.returnHash !== '#pairs') {
+                state.returnHash = '#pairs';
+                state.returnHashScroll = 0;
+            } else if (state.view === 'dangerous' && state.returnHash !== '#dangerous') {
+                state.returnHash = '#dangerous';
+                state.returnHashScroll = 0;
+            } else if (state.view === 'search' && state.query.trim() !== '' && !(state.lastQuery || '').trim()) {
+                state.lastQuery = state.query;
+                state.lastSelected = 0;
+                state.lastScroll = 0;
+            }
             routeDetail(route.id);
         } else if (route.view === 'search') {
             routeSearchFromHash(route.q);
+        } else if (route.view === 'pairs') {
+            routePairs();
+        } else if (route.view === 'dangerous') {
+            routeDangerous();
         } else {
-            cancelDebounce();
-            state.query = '';
-            els.q.value = '';
-            state.view = 'home';
-            state.result = null;
-            state.selected = 0;
-            state.detail = null;
-            state.detailToken++;
-            renderCurrent();
-            updateDocumentTitle();
-            if (root.scrollTo) root.scrollTo(0, 0);
+            routeHomeFromHash();
         }
+    }
+
+    function onHashChange() {
+        routeFromHash(root.location.hash);
     }
 
     function goBackFromDetail() {
@@ -425,19 +601,30 @@
             var hash = Coogle.router.buildSearchHash(q);
             if (root.location.hash !== hash) root.location.hash = hash;
             else routeSearchFromHash(q);
+            return;
+        }
+        if (state.returnHash) {
+            var back = state.returnHash;
+            var y = state.returnHashScroll || 0;
+            state.returnHash = '';
+            state.returnHashScroll = 0;
+            state.restoreHash = back;
+            state.restoreScroll = y;
+            if (root.location.hash !== back) root.location.hash = back;
+            else routeFromHash(back);
+            return;
+        }
+        if (root.location.hash && root.location.hash !== '#') {
+            root.location.hash = '';
         } else {
-            if (root.location.hash && root.location.hash !== '#') {
-                root.location.hash = '';
-            } else {
-                state.query = '';
-                els.q.value = '';
-                state.view = 'home';
-                state.result = null;
-                state.detail = null;
-                state.selected = 0;
-                renderCurrent();
-                updateDocumentTitle();
-            }
+            state.query = '';
+            els.q.value = '';
+            state.view = 'home';
+            state.result = null;
+            state.detail = null;
+            state.selected = 0;
+            renderCurrent();
+            updateDocumentTitle();
         }
     }
 
@@ -450,6 +637,12 @@
         els.libSelect.value = 'all';
         els.unreviewedToggle.checked = false;
         state.lastQuery = '';
+        state.lastSelected = 0;
+        state.lastScroll = 0;
+        state.returnHash = '';
+        state.returnHashScroll = 0;
+        state.restoreHash = '';
+        state.restoreScroll = 0;
         renderLibList();
         state.view = 'home';
         state.result = null;
@@ -564,14 +757,31 @@
             goBackFromDetail();
             return;
         }
+        var pairLink = t.closest('.pair-link');
+        if (pairLink) {
+            /* Remember the pairs page position so Esc / Back returns to it. */
+            if (state.view === 'pairs') {
+                state.returnHash = '#pairs';
+                state.returnHashScroll = root.scrollY || root.pageYOffset || 0;
+            }
+            return; /* let the anchor's #e=... navigation happen */
+        }
         var resLink = t.closest('.result-link');
         if (resLink) {
-            /* Remember where we were so Esc / Back restores the results view. */
-            var item = resLink.closest('.result-item');
-            var idx = item ? parseInt(item.getAttribute('data-idx'), 10) : state.selected;
-            state.lastQuery = state.query;
-            state.lastSelected = isNaN(idx) ? 0 : idx;
-            state.lastScroll = root.scrollY || root.pageYOffset || 0;
+            if (state.view === 'search') {
+                /* Remember where we were so Esc / Back restores the results view. */
+                var item = resLink.closest('.result-item');
+                var idx = item ? parseInt(item.getAttribute('data-idx'), 10) : state.selected;
+                state.lastQuery = state.query;
+                state.lastSelected = isNaN(idx) ? 0 : idx;
+                state.lastScroll = root.scrollY || root.pageYOffset || 0;
+            } else if (state.view === 'dangerous') {
+                state.returnHash = '#dangerous';
+                state.returnHashScroll = root.scrollY || root.pageYOffset || 0;
+            } else if (state.view === 'pairs') {
+                state.returnHash = '#pairs';
+                state.returnHashScroll = root.scrollY || root.pageYOffset || 0;
+            }
             return; /* let the anchor's #e=... navigation happen */
         }
     }
@@ -617,6 +827,11 @@
             if (state.view === 'detail') {
                 e.preventDefault();
                 goBackFromDetail();
+                return;
+            }
+            if (state.view === 'pairs' || state.view === 'dangerous') {
+                e.preventDefault();
+                goHome();
                 return;
             }
             if (state.view === 'search') {
@@ -690,6 +905,19 @@
 
         els.view.addEventListener('click', onViewClick);
 
+        var sideNav = doc.getElementById('side-nav');
+        if (sideNav) {
+            sideNav.addEventListener('click', function (e) {
+                var a = (e.target && e.target.closest) ? e.target.closest('a[data-nav]') : null;
+                if (!a) return;
+                if (a.getAttribute('data-nav') === 'home') {
+                    e.preventDefault();
+                    goHome();
+                }
+                /* #pairs and #dangerous navigate through their href hashchange. */
+            });
+        }
+
         var brand = doc.querySelector('.brand');
         if (brand) {
             brand.addEventListener('click', function (e) {
@@ -703,16 +931,7 @@
     }
 
     function initRoute() {
-        var route = Coogle.router.parseHash(root.location.hash);
-        if (route.view === 'detail') {
-            routeDetail(route.id);
-        } else if (route.view === 'search') {
-            routeSearchFromHash(route.q);
-        } else {
-            state.view = 'home';
-            renderCurrent();
-            updateDocumentTitle();
-        }
+        routeFromHash(root.location.hash);
     }
 
     function init() {
@@ -744,6 +963,7 @@
         typeInfo = Coogle.highlight.buildTypeSet(index);
 
         var libs = (index.libs && index.libs.length) ? index.libs : (Coogle.LIBS || []);
+        libsOrder = libs;
         for (var li = 0; li < libs.length; li++) knownLibs[libs[li]] = true;
         entries = index.entries;
         for (var i = 0; i < entries.length; i++) {
@@ -752,10 +972,15 @@
             libCounts[e.lib] = (libCounts[e.lib] || 0) + 1;
             if (e.lib) knownLibs[e.lib] = true;
         }
+        pairInfo = Coogle.render.buildPairRelations(entries);
+        dangerousList = Coogle.render.dangerousEntries(entries, libsOrder);
+        deprecatedList = Coogle.render.deprecatedEntries(entries, libsOrder);
 
         els.libSelect.value = 'all';
         els.unreviewedToggle.checked = false;
         renderLibList();
+        updateSideNav();
+        setupTheme();
         attachListeners();
         initRoute();
     }

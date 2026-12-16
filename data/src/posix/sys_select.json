@@ -1,0 +1,207 @@
+[
+  {
+    "id": "posix/select",
+    "since": "POSIX.1-2001",
+    "summary": "Synchronously monitors multiple file descriptors for read, write or exception readiness.",
+    "params": [
+      {
+        "name": "nfds",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Highest-numbered descriptor in any set, plus 1 (must be <= FD_SETSIZE)."
+      },
+      {
+        "name": "readfds",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "Set of descriptors to check for readability, or NULL."
+      },
+      {
+        "name": "writefds",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "Set of descriptors to check for writability, or NULL."
+      },
+      {
+        "name": "exceptfds",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "Set of descriptors to check for exceptional conditions, or NULL."
+      },
+      {
+        "name": "timeout",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "Maximum wait as struct timeval (updated to remaining time on some systems), or NULL to wait indefinitely."
+      }
+    ],
+    "returns": {
+      "desc": "Total number of ready descriptors across all sets, 0 on timeout, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF (bad fd), EINTR (signal), EINVAL (nfds negative/too large or timeout invalid), ENOMEM."
+    },
+    "errno": [
+      "EBADF",
+      "EINTR",
+      "EINVAL",
+      "ENOMEM"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "readfds",
+        "writefds",
+        "exceptfds",
+        "timeout"
+      ],
+      "hidden_state": "kernel wait queues for monitored descriptors",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/pselect",
+        "posix/poll"
+      ]
+    },
+    "implementation": "Waits for readiness using select(2)/pselect6 wrapper: checks each fd in sets for data available to read, buffer space to write, or exceptional conditions; modifies the fd_sets in place to mark ready descriptors and may update timeout. Legacy design limited to FD_SETSIZE (often 1024) descriptors and O(n) scanning; timeval timeout can suffer clock/rounding quirks.",
+    "pitfalls": [
+      "FD_SETSIZE limit (~1024); use poll/epoll for many fds",
+      "Modifies fd_sets and timeout in place—rebuild sets before each call",
+      "Returns EINTR on signals; may update timeout only on some OS (Linux modifies, POSIX unspecified)",
+      "Only reports readiness; must still perform read/write possibly nonblocking to avoid block",
+      "nfds must be max fd + 1",
+      "timeval values negative/invalid EINVAL"
+    ],
+    "example": "fd_set rfds; FD_ZERO(&rfds); FD_SET(fd, &rfds);\nstruct timeval tv = {5, 0};\nint n = select(fd + 1, &rfds, NULL, NULL, &tv);\nif (n > 0 && FD_ISSET(fd, &rfds)) { /* readable */ }",
+    "see_also": [
+      "posix/pselect",
+      "posix/poll",
+      "posix/read",
+      "posix/write",
+      "posix/fcntl"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "synchronization",
+      "blocking",
+      "mutates-input",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/pselect",
+    "since": "POSIX.1-2008",
+    "summary": "Like select but with a const timespec timeout and atomic signal mask replacement while waiting.",
+    "params": [
+      {
+        "name": "nfds",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Highest descriptor + 1."
+      },
+      {
+        "name": "readfds",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "Read-readiness fd_set or NULL."
+      },
+      {
+        "name": "writefds",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "Write-readiness fd_set or NULL."
+      },
+      {
+        "name": "exceptfds",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "Exceptional-condition fd_set or NULL."
+      },
+      {
+        "name": "timeout",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Wait timeout as const struct timespec, or NULL infinite."
+      },
+      {
+        "name": "sigmask",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Signal mask to atomically install while waiting, restored before return; NULL keeps current mask."
+      }
+    ],
+    "returns": {
+      "desc": "Number of ready descriptors, 0 on timeout, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EINTR, EBADF, EINVAL, EFAULT."
+    },
+    "errno": [
+      "EBADF",
+      "EFAULT",
+      "EINTR",
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "readfds",
+        "writefds",
+        "exceptfds"
+      ],
+      "hidden_state": "thread signal mask during wait and descriptor wait queues",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/select",
+        "posix/poll",
+        "posix/sigsuspend"
+      ]
+    },
+    "implementation": "POSIX.1-2001 pselect(2): similar to select but timeout is const struct timespec (not updated), and sigmask atomically sets calling thread's signal mask while waiting then restores it, avoiding race between unmasking signal and blocking in select. glibc emulates via select with sigprocmask/sigsuspend on systems lacking pselect syscall.",
+    "pitfalls": [
+      "Does not update timeout (const), avoiding Linux/Linux select divergence",
+      "Still modifies fd_sets to ready indicators",
+      "FD_SETSIZE limit applies",
+      "sigmask is signal set pointer; NULL means no mask change",
+      "Atomic mask restore; avoid blocking signals expected in caller incorrectly",
+      "Not async-signal-safe"
+    ],
+    "example": "sigset_t empty; sigemptyset(&empty);\nfd_set rfds; FD_ZERO(&rfds); FD_SET(fd, &rfds);\nstruct timespec ts = {1, 0};\nint n = pselect(fd+1, &rfds, NULL, NULL, &ts, &empty);\n(void)n;",
+    "see_also": [
+      "posix/select",
+      "posix/poll",
+      "posix/sigprocmask",
+      "posix/sigsuspend",
+      "posix/read"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "synchronization",
+      "blocking",
+      "mutates-input",
+      "signal",
+      "errno"
+    ],
+    "reviewed": true
+  }
+]

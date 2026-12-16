@@ -1,0 +1,147 @@
+[
+  {
+    "id": "posix/statvfs",
+    "since": "POSIX.1-2001",
+    "summary": "Retrieves filesystem statistics for the filesystem containing a path.",
+    "params": [
+      {
+        "name": "path",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pathname of any file/directory within the filesystem to query."
+      },
+      {
+        "name": "buf",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives struct statvfs: block size, fragment size, total/free/available blocks and file counts, filesystem flags and max filename length."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EACCES, EFAULT, EINTR, EIO, ELOOP, ENAMETOOLONG, ENOENT, ENOSYS, ENOTDIR, EOVERFLOW."
+    },
+    "errno": [
+      "EACCES",
+      "EFAULT",
+      "EINTR",
+      "EIO",
+      "ELOOP",
+      "ENAMETOOLONG",
+      "ENOENT",
+      "ENOSYS",
+      "ENOTDIR",
+      "EOVERFLOW"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "buf"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Implemented by calling statfs/fstatfs on Linux (musl/glibc) and translating struct statfs fields into POSIX struct statvfs: block counts map to f_blocks/f_bfree/f_bavail, file counts to f_files/f_ffree/f_favail, and f_flag maps ST_RDONLY/ST_NOSUID. Values are superblock snapshots that can change as the filesystem is modified.",
+    "pitfalls": [
+      "f_bsize/f_frsize and f_blocks/f_bfree are in fragment units, not necessarily bytes; multiply to get bytes",
+      "f_bavail may differ from f_bfree due to reserved blocks (e.g. ext4 root reserve)",
+      "Fields limited to unsigned long may overflow/EOVERFLOW on huge filesystems where 64-bit statvfs64 is needed",
+      "Network/fuse filesystems may report inaccurate values or block",
+      "Not all ST_* flags are available on every system"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/fstatvfs",
+      "posix/stat"
+    ],
+    "tags": [
+      "posix",
+      "file",
+      "filesystem",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/fstatvfs",
+    "since": "POSIX.1-2001",
+    "summary": "Retrieves filesystem statistics for the filesystem containing an open file descriptor.",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "File descriptor referring to a file/directory on the filesystem of interest."
+      },
+      {
+        "name": "buf",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives struct statvfs with filesystem block/file statistics and flags."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF, EFAULT, EINTR, EIO, ENOSYS, EOVERFLOW."
+    },
+    "errno": [
+      "EBADF",
+      "EFAULT",
+      "EINTR",
+      "EIO",
+      "ENOSYS",
+      "EOVERFLOW"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "buf"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls fstatfs on Linux/glibc/musl and translates the kernel statfs structure into statvfs fields. No path resolution; works even if the file has been unlinked while open.",
+    "pitfalls": [
+      "fd must be a valid open descriptor",
+      "Values are a snapshot and can be stale/change immediately",
+      "On 32-bit systems use _FILE_OFFSET_BITS=64/statvfs64 to avoid EOVERFLOW on large filesystems",
+      "Some fields semantic differ between statfs and statvfs; wrappers fill missing flags with 0"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/statvfs",
+      "posix/fstat"
+    ],
+    "tags": [
+      "posix",
+      "file",
+      "filesystem",
+      "out-param"
+    ],
+    "reviewed": true
+  }
+]

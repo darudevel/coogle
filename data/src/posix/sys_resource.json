@@ -1,0 +1,325 @@
+[
+  {
+    "id": "posix/getrlimit",
+    "since": "POSIX.1-2001",
+    "summary": "Retrieves a process resource limit (soft and hard limit).",
+    "params": [
+      {
+        "name": "process",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Resource identifier: RLIMIT_CPU, FSIZE, DATA, STACK, CORE, RSS, NOFILE, AS, MEMLOCK, LOCKS, SIGPENDING, MSGQUEUE, NICE, RTPRIO, RTTIME, ... (platform availability varies)."
+      },
+      {
+        "name": "rlim",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives struct rlimit with rlim_cur (soft limit enforced) and rlim_max (hard ceiling for raising soft limit)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EFAULT, EINVAL (unknown resource)."
+    },
+    "errno": [
+      "EFAULT",
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "rlim"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls prlimit64/getrlimit syscall; the kernel copies the current task's signal_struct rlimit array entries for the requested resource to rlim. Limits are inherited across fork/exec; RLIM_INFINITY represents unlimited and is (rlim_t)-1.",
+    "pitfalls": [
+      "Limits are per-process and shared by threads; changing them affects the whole process",
+      "Not all RLIMIT_* constants exist/are meaningful on every system (Linux extra limits vary)",
+      "Soft limits can be raised only up to hard limit; hard limits need privilege to raise"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/setrlimit"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/setrlimit",
+    "since": "POSIX.1-2001",
+    "summary": "Sets soft and/or hard resource limits for the current process.",
+    "params": [
+      {
+        "name": "process",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Resource identifier (RLIMIT_CPU, FSIZE, NOFILE, AS, CORE, STACK, MEMLOCK, ...)."
+      },
+      {
+        "name": "rlim",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New limits: rlim_cur (soft) must not exceed rlim_max (hard); raising the hard limit requires privilege."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EFAULT, EINVAL (soft > hard or unknown resource), EPERM (raising hard limit without CAP_SYS_RESOURCE)."
+    },
+    "errno": [
+      "EFAULT",
+      "EINVAL",
+      "EPERM"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls prlimit64/setrlimit syscall for the process. The kernel validates resource, rlim_cur <= rlim_max, and privilege to raise hard limit (CAP_SYS_RESOURCE); updates signal_struct limits. Lowering hard limit without CAP_SYS_RESOURCE is irreversible for unprivileged callers.",
+    "pitfalls": [
+      "rlim_cur > rlim_max returns EINVAL",
+      "Unprivileged processes cannot raise hard limits (EPERM), even back to previous values once lowered",
+      "Limits affect all threads/children spawned later; RLIMIT_NOFILE lowering below open fds does not close existing ones",
+      "Some resources (RLIMIT_RTPRIO/RTTIME/NICE) require privileges to change"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/getrlimit"
+    ],
+    "tags": [
+      "posix",
+      "process"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/getrusage",
+    "since": "POSIX.1-2001",
+    "summary": "Retrieves resource usage statistics for the process, its children or threads.",
+    "params": [
+      {
+        "name": "who",
+        "dir": "in",
+        "nullable": false,
+        "desc": "RUSAGE_SELF (calling process), RUSAGE_CHILDREN (terminated waited-for children), and on Linux RUSAGE_THREAD."
+      },
+      {
+        "name": "usage",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives struct rusage (user/system time, max RSS, page faults, I/O block counts, context switches, etc.)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EFAULT, EINVAL (invalid who)."
+    },
+    "errno": [
+      "EFAULT",
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "usage"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls getrusage syscall; the kernel collects accounting from task/signal_struct (utime/stime, cutime/cstime, mm counters for faults/maxrss and block I/O for current or waited children) and fills struct rusage. Values are accumulated at tick granularity for times and page/event counters.",
+    "pitfalls": [
+      "RUSAGE_CHILDREN only includes children that have been waited for (and their descendants)",
+      "Struct fields vary across OSes; unmaintained fields are zero on Linux",
+      "Time resolution follows kernel tick/accounting; not exact for short intervals",
+      "RUSAGE_THREAD is Linux-specific"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/times",
+      "posix/waitpid"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "out-param",
+      "platform"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/getpriority",
+    "since": "POSIX.1-2001",
+    "summary": "Retrieves the nice value (scheduling priority) of a process, process group or user.",
+    "params": [
+      {
+        "name": "which",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Selector type: PRIO_PROCESS (who = pid, 0 for caller), PRIO_PGRP (process group), PRIO_USER (real user ID)."
+      },
+      {
+        "name": "who",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Identifier (pid, pgid or uid) depending on which; 0 means current process/group/user."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the nice value (typically -20..19) on success, or -1 on error with errno set. Because -1 is a valid nice value, errno must be cleared before the call.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: ESRCH (no matching process), EINVAL (invalid which), EPERM/EACCES (permission denied). Clear errno before calling and check it when the result is -1."
+    },
+    "errno": [
+      "ESRCH",
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls getpriority syscall; the kernel maps the selector to tasks and returns the nice value of the target (minimum nice value for a process group/user on Linux). The lowest 20 bits of the syscall return are interpreted as signed nice for compatibility; glibc adjusts for the 40..60 range quirk and sets errno.",
+    "pitfalls": [
+      "-1 is both a valid nice value and the error return: set errno = 0 before calling and inspect on -1",
+      "For PRIO_USER/PGRP with multiple processes, Linux returns the lowest nice value",
+      "On some systems getpriority can return values in odd encoding internally; use libc wrapper",
+      "Not async-signal-safe"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/setpriority"
+    ],
+    "tags": [
+      "posix",
+      "process"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/setpriority",
+    "since": "POSIX.1-2001",
+    "summary": "Sets the nice value (scheduling priority) of a process, process group or user.",
+    "params": [
+      {
+        "name": "which",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Selector type: PRIO_PROCESS, PRIO_PGRP or PRIO_USER."
+      },
+      {
+        "name": "who",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Identifier (pid, pgid or uid); 0 selects the calling process/group/user."
+      },
+      {
+        "name": "prio",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New nice value (-20 highest priority .. 19 lowest; Linux clamps values outside this range)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EACCES (attempt to lower nice/increase priority without privilege), EINVAL, EPERM, ESRCH."
+    },
+    "errno": [
+      "EACCES",
+      "EINVAL",
+      "EPERM",
+      "ESRCH"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls setpriority syscall; the kernel checks permissions (lowering nice below current/0 requires CAP_SYS_NICE; raising nice/being nicer is allowed to owner), clamps prio to [-20,19] on Linux, and updates the scheduler priority/nice of matching tasks. For PRIO_USER it changes all processes of that user.",
+    "pitfalls": [
+      "Requires privilege to decrease nice (raise priority); normal users can only increase nice",
+      "A process can only change priorities of processes it owns (same uid) or with CAP_SYS_NICE",
+      "Nice applies to scheduling only; behavior with CFS/other schedulers is advisory",
+      "Values outside -20..19 are clamped on Linux; portable code should stay within the valid range."
+    ],
+    "example": "",
+    "see_also": [
+      "posix/getpriority",
+      "posix/getrlimit"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "platform"
+    ],
+    "reviewed": true
+  }
+]

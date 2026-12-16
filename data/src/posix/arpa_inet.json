@@ -1,0 +1,293 @@
+[
+  {
+    "id": "posix/inet_addr",
+    "since": "POSIX.1-2001",
+    "summary": "Converts an IPv4 address string into binary network-byte-order form.",
+    "params": [
+      {
+        "name": "cp",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated IPv4 dotted-decimal address string."
+      }
+    ],
+    "returns": {
+      "desc": "The IPv4 address in network byte order as in_addr_t, or INADDR_NONE (0xffffffff) on invalid input.",
+      "ownership": "none",
+      "on_error": "Returns INADDR_NONE on parse failure, which is ambiguous with the valid broadcast address 255.255.255.255."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": true,
+      "dangerous": false,
+      "alternatives": [
+        "posix/inet_pton",
+        "posix/inet_ntoa",
+        "posix/inet_ntop"
+      ]
+    },
+    "implementation": "Parses dotted-quad/dotted-decimal IPv4 notation (accepts legacy shorthand forms like \"127.1\") into 32-bit network-byte-order in_addr_t (inet_addr(3)). Does not support IPv6/CIDR. Returns INADDR_NONE on error; ambiguous with broadcast address.",
+    "pitfalls": [
+      "INADDR_NONE equals valid 255.255.255.255—cannot distinguish error",
+      "IPv4 only; accepts non-strict shorthand forms",
+      "Deprecated in favor of inet_pton",
+      "No errno set reliably",
+      "Endianness of returned value is network order"
+    ],
+    "example": "in_addr_t a = inet_addr(\"127.0.0.1\");\nif (a == INADDR_NONE) puts(\"invalid\");",
+    "see_also": [
+      "posix/inet_ntoa",
+      "posix/inet_pton",
+      "posix/inet_ntop"
+    ],
+    "tags": [
+      "posix",
+      "network",
+      "conversion",
+      "parsing",
+      "deprecated"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/inet_ntoa",
+    "since": "POSIX.1-2001",
+    "summary": "Converts an IPv4 address in binary network-byte-order form to a dotted-decimal string.",
+    "params": [
+      {
+        "name": "in",
+        "dir": "in",
+        "nullable": false,
+        "desc": "IPv4 address in network byte order as struct in_addr."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to a NUL-terminated dotted-decimal string in static storage.",
+      "ownership": "static",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "static/thread-local string buffer",
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": true,
+      "dangerous": false,
+      "alternatives": [
+        "posix/inet_ntop",
+        "posix/inet_pton"
+      ]
+    },
+    "implementation": "Formats 32-bit IPv4 address as \"a.b.c.d\" into an internal static buffer (inet_ntoa(3)); IPv4 only, no buffer parameter. glibc uses thread-local storage but POSIX does not require thread-safety.",
+    "pitfalls": [
+      "Returned pointer to static buffer overwritten by next call; not thread-safe portably",
+      "IPv4 only; use inet_ntop for IPv6/buffer-safe",
+      "Do not free/modify returned string",
+      "Deprecated"
+    ],
+    "example": "struct in_addr a;\ninet_pton(AF_INET, \"192.0.2.1\", &a);\nputs(inet_ntoa(a));",
+    "see_also": [
+      "posix/inet_addr",
+      "posix/inet_pton",
+      "posix/inet_ntop"
+    ],
+    "tags": [
+      "posix",
+      "network",
+      "conversion",
+      "static-buffer",
+      "not-thread-safe",
+      "deprecated"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/inet_pton",
+    "since": "POSIX.1-2001",
+    "summary": "Converts a textual IPv4 or IPv6 address into binary network-byte-order form.",
+    "params": [
+      {
+        "name": "af",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Address family: AF_INET or AF_INET6."
+      },
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated presentation-format address string."
+      },
+      {
+        "name": "dst",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Destination buffer receiving binary address (struct in_addr for IPv4, struct in6_addr for IPv6)."
+      }
+    ],
+    "returns": {
+      "desc": "1 if src is a valid address for the family, 0 if format invalid for family, or -1 with errno EAFNOSUPPORT if af unsupported.",
+      "ownership": "none",
+      "on_error": "Returns 0 for invalid address syntax, -1 for unsupported family with errno = EAFNOSUPPORT (dst untouched on failure)."
+    },
+    "errno": [
+      "EAFNOSUPPORT"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "dst"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/inet_ntop",
+        "posix/inet_addr",
+        "posix/getaddrinfo"
+      ]
+    },
+    "implementation": "Strict parser for IPv4 dotted-quad and IPv6 textual forms (including embedded IPv4, \"::\" compression, scope? no scope IDs in inet_pton) via inet_pton(3). Writes address in network byte order to dst only if valid; does not accept CIDR prefix or hostnames.",
+    "pitfalls": [
+      "Return values: 1 valid, 0 invalid format, -1 unsupported family/error",
+      "Requires strict dotted-quad IPv4 (no shorthand like inet_addr)",
+      "Does not accept IPv6 zone/scope id %iface",
+      "Does not validate address reachability",
+      "Buffer must be at least 4 bytes (AF_INET) or 16 (AF_INET6)"
+    ],
+    "example": "struct in_addr a;\nif (inet_pton(AF_INET, \"192.0.2.1\", &a) != 1) puts(\"invalid\");",
+    "see_also": [
+      "posix/inet_ntop",
+      "posix/inet_addr",
+      "posix/inet_ntoa",
+      "posix/getaddrinfo"
+    ],
+    "tags": [
+      "posix",
+      "network",
+      "conversion",
+      "parsing",
+      "out-param",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/inet_ntop",
+    "since": "POSIX.1-2001",
+    "summary": "Converts a binary IPv4 or IPv6 address into its textual presentation form.",
+    "params": [
+      {
+        "name": "af",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Address family: AF_INET or AF_INET6."
+      },
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to binary address in network byte order (struct in_addr or struct in6_addr)."
+      },
+      {
+        "name": "dst",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Caller buffer receiving NUL-terminated address string.",
+        "size_param": "size"
+      },
+      {
+        "name": "size",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of dst in bytes; use INET_ADDRSTRLEN (16) or INET6_ADDRSTRLEN (46)."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to dst on success, or NULL on error.",
+      "ownership": "borrowed",
+      "on_error": "Returns NULL and sets errno: EAFNOSUPPORT (invalid af), ENOSPC (dst too small)."
+    },
+    "errno": [
+      "EAFNOSUPPORT",
+      "ENOSPC"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "dst"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": "dst",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/inet_pton",
+        "posix/inet_ntoa",
+        "posix/getnameinfo"
+      ]
+    },
+    "implementation": "Formats binary network-order IPv4/IPv6 address into dotted-decimal/compressed-hex presentation form via inet_ntop(3), writing at most size bytes including NUL; returns dst or NULL if buffer too small (ENOSPC) or family unsupported (EAFNOSUPPORT). Buffer-safe/thread-safe alternative to inet_ntoa.",
+    "pitfalls": [
+      "Buffer must be INET6_ADDRSTRLEN (46) for IPv6, INET_ADDRSTRLEN (16) for IPv4; small buffer returns NULL/ENOSPC",
+      "Does not do reverse DNS; returns numeric text only",
+      "IPv6 scope IDs not included",
+      "Returns dst pointer, NULL on error; check errno",
+      "src must be in network byte order"
+    ],
+    "example": "struct in_addr a;\nif (inet_pton(AF_INET, \"192.0.2.1\", &a) == 1) {\n    char buf[INET_ADDRSTRLEN];\n    if (inet_ntop(AF_INET, &a, buf, sizeof buf)) puts(buf);\n}",
+    "see_also": [
+      "posix/inet_pton",
+      "posix/inet_ntoa",
+      "posix/inet_addr",
+      "posix/getnameinfo"
+    ],
+    "tags": [
+      "posix",
+      "network",
+      "conversion",
+      "mutates-input",
+      "bounds-checked",
+      "errno"
+    ],
+    "reviewed": true
+  }
+]

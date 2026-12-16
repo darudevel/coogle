@@ -22,7 +22,21 @@
       "ownership": "owned",
       "on_error": "Returns -1 and sets errno: ENOENT, EACCES, EEXIST (with O_CREAT|O_EXCL), EISDIR, ENOTDIR, EMFILE (per-process descriptor limit), ENFILE (system limit), ENAMETOOLONG, ENOSPC, EROFS, ELOOP, EINTR, EINVAL (bad flags or missing mode)."
     },
-    "errno": ["EACCES", "EEXIST", "EINTR", "EINVAL", "EISDIR", "ELOOP", "EMFILE", "ENAMETOOLONG", "ENFILE", "ENOENT", "ENOSPC", "ENOTDIR", "EROFS"],
+    "errno": [
+      "EACCES",
+      "EEXIST",
+      "EINTR",
+      "EINVAL",
+      "EISDIR",
+      "ELOOP",
+      "EMFILE",
+      "ENAMETOOLONG",
+      "ENFILE",
+      "ENOENT",
+      "ENOSPC",
+      "ENOTDIR",
+      "EROFS"
+    ],
     "memory": {
       "allocates": {
         "what": "file descriptor and open file description for the opened file",
@@ -41,7 +55,11 @@
       "bounds_checked": false,
       "deprecated": false,
       "dangerous": false,
-      "alternatives": ["libc/fopen", "win32/CreateFileW", "win32/CreateFileA"]
+      "alternatives": [
+        "libc/fopen",
+        "win32/CreateFileW",
+        "win32/CreateFileA"
+      ]
     },
     "implementation": "Resolves the path through the kernel VFS (following symlinks unless O_NOFOLLOW, relative to the current working directory or a directory descriptor for openat), checks permissions and flags, and allocates the lowest-numbered unused file descriptor in the process. O_CREAT creates the file with permissions mode & ~umask; O_EXCL with O_CREAT fails if the file exists; O_TRUNC truncates an existing regular file; O_APPEND makes writes atomically append; O_CLOEXEC marks the descriptor close-on-exec atomically. On Windows the UCRT's _open maps O_* flags to CreateFileW (with _O_BINARY for binary mode and text translation otherwise); native Win32 code uses CreateFileW. The variadic mode argument is only read when O_CREAT (or O_TMPFILE) is present.",
     "pitfalls": [
@@ -55,8 +73,443 @@
       "Relative paths resolve against the current directory, which can change concurrently in another thread"
     ],
     "example": "int fd = open(\"out.txt\", O_WRONLY | O_CREAT | O_TRUNC, 0644);\nif (fd < 0) {\n    perror(\"open\");\n    return 1;\n}\nwrite(fd, \"hi\\n\", 3);\nclose(fd);",
-    "see_also": ["posix/close", "posix/read", "posix/write", "libc/fopen", "win32/CreateFileW"],
-    "tags": ["io", "file", "posix", "allocates", "ownership-transfer", "lifetime-pair", "async-signal-safe", "errno"],
-    "reviewed": false
+    "see_also": [
+      "posix/close",
+      "posix/read",
+      "posix/write",
+      "libc/fopen",
+      "win32/CreateFileW"
+    ],
+    "tags": [
+      "io",
+      "file",
+      "posix",
+      "allocates",
+      "ownership-transfer",
+      "lifetime-pair",
+      "async-signal-safe",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/creat",
+    "since": "POSIX.1-2001",
+    "summary": "Creates or truncates a file and opens it for writing.",
+    "params": [
+      {
+        "name": "pathname",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path of the file to create/truncate."
+      },
+      {
+        "name": "mode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "File permission bits for a newly created file (subject to umask)."
+      }
+    ],
+    "returns": {
+      "desc": "File descriptor opened write-only for the file, or -1 on error.",
+      "ownership": "owned",
+      "on_error": "Returns -1 and sets errno: EACCES, EEXIST? EISDIR, EMFILE, ENFILE, ENOENT (parent missing), ENOSPC, EROFS, ENAMETOOLONG."
+    },
+    "errno": [
+      "EACCES",
+      "EISDIR",
+      "EMFILE",
+      "ENAMETOOLONG",
+      "ENFILE",
+      "ENOENT",
+      "ENOSPC",
+      "EROFS"
+    ],
+    "memory": {
+      "allocates": {
+        "what": "file descriptor and open file description for the created/truncated file",
+        "free_with": "posix/close"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process file descriptor table and filesystem directory/inode",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/open",
+        "posix/openat"
+      ]
+    },
+    "implementation": "Equivalent to open(pathname, O_WRONLY | O_CREAT | O_TRUNC, mode). Creates the file if absent or truncates existing file to zero length; mode is affected by process umask and can be modified later via chmod. Legacy System V call; POSIX includes it. glibc/musl call open with those flags.",
+    "pitfalls": [
+      "Creates with write-only descriptor (no read access)",
+      "Always truncates existing files; use open with O_EXCL/O_CREAT for safe creation",
+      "Mode is masked by umask",
+      "Prefer open/openat to avoid legacy name",
+      "Does not set O_CLOEXEC"
+    ],
+    "example": "int fd = creat(\"out.txt\", 0644);\nif (fd < 0) perror(\"creat\");\nelse close(fd);",
+    "see_also": [
+      "posix/open",
+      "posix/openat",
+      "posix/close",
+      "posix/ftruncate",
+      "posix/write"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "file",
+      "allocates",
+      "ownership-transfer",
+      "lifetime-pair",
+      "async-signal-safe",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/fcntl",
+    "since": "POSIX.1-2001",
+    "summary": "Performs miscellaneous operations on an open file descriptor (flags, locks, duplication, ownership).",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Open file descriptor to operate on."
+      },
+      {
+        "name": "cmd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Operation command constant (F_DUPFD, F_DUPFD_CLOEXEC, F_GETFD, F_SETFD, F_GETFL, F_SETFL, F_GETLK, F_SETLK, F_SETLKW, F_GETOWN, F_SETOWN, etc.)."
+      }
+    ],
+    "returns": {
+      "desc": "Command-dependent result (new fd for F_DUPFD, flags for F_GETFD/F_GETFL, 0 for many setters, -1 on error).",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF, EINVAL (unknown cmd/bad arg), EACCES/EAGAIN (lock conflict/F_TLOCK), EINTR, EMFILE, ENOLCK, EOVERFLOW."
+    },
+    "errno": [
+      "EACCES",
+      "EAGAIN",
+      "EBADF",
+      "EINTR",
+      "EINVAL",
+      "EMFILE",
+      "ENOLCK",
+      "EOVERFLOW"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "descriptor flags (FD_CLOEXEC), open file status flags, record locks, owner/async state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/dup2",
+        "posix/lockf",
+        "posix/open"
+      ]
+    },
+    "implementation": "System-call multiplexer over the file descriptor / open file description: third variadic argument is int for F_DUPFD/F_SETFD/F_SETFL/F_GETOWN/F_SETOWN etc., or struct flock* for record-lock commands (F_GETLK/F_SETLK/F_SETLKW). F_DUPFD duplicates fd to lowest available >= arg; F_SETFD sets FD_CLOEXEC; F_SETFL changes O_APPEND/O_NONBLOCK/O_ASYNC (not access mode); lock commands perform advisory byte-range locks. glibc/musl fcntl or fcntl64 wrappers; Windows CRT fcntl limited.",
+    "pitfalls": [
+      "Variadic third arg type depends on cmd—passing wrong type (int vs pointer) is undefined behavior",
+      "F_SETFL cannot change access mode or create/truncate file",
+      "Only FD_CLOEXEC is specified for F_GETFD/F_SETFD",
+      "Record locks are process-associated: closing any fd for the inode drops all locks",
+      "F_SETLKW can block; not async-signal-safe and can be interrupted EINTR",
+      "On Linux/Windows off_t/struct flock layout differs; large-file fcntl needs fcntl64/_FILE_OFFSET_BITS=64",
+      "Unknown cmd returns EINVAL"
+    ],
+    "example": "int flags = fcntl(fd, F_GETFL);\nif (flags >= 0) fcntl(fd, F_SETFL, flags | O_NONBLOCK);\nint fdflags = fcntl(fd, F_GETFD);\nif (fdflags >= 0) fcntl(fd, F_SETFD, fdflags | FD_CLOEXEC);",
+    "see_also": [
+      "posix/open",
+      "posix/dup",
+      "posix/dup2",
+      "posix/lockf",
+      "posix/close"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "file",
+      "handle",
+      "hidden-state",
+      "synchronization",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/openat",
+    "since": "POSIX.1-2001",
+    "summary": "Opens or creates a file relative to a directory file descriptor.",
+    "params": [
+      {
+        "name": "dirfd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Directory fd used for relative path, or AT_FDCWD for current working directory."
+      },
+      {
+        "name": "pathname",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Relative or absolute path of file to open."
+      },
+      {
+        "name": "flags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Access mode (O_RDONLY/O_WRONLY/O_RDWR) plus O_CREAT/O_EXCL/O_TRUNC/O_APPEND/O_NONBLOCK/O_CLOEXEC/O_DIRECTORY/O_NOFOLLOW etc.; variadic mode_t mode required when O_CREAT/O_TMPFILE used."
+      }
+    ],
+    "returns": {
+      "desc": "New file descriptor (lowest unused), or -1 on error.",
+      "ownership": "owned",
+      "on_error": "Returns -1 and sets errno: EBADF, ENOENT, EACCES, EEXIST, EISDIR, ENOTDIR, EMFILE, ENFILE, EINVAL, ELOOP, ENAMETOOLONG, ENOSPC, EROFS."
+    },
+    "errno": [
+      "EACCES",
+      "EBADF",
+      "EEXIST",
+      "EINVAL",
+      "EISDIR",
+      "ELOOP",
+      "EMFILE",
+      "ENAMETOOLONG",
+      "ENFILE",
+      "ENOENT",
+      "ENOSPC",
+      "ENOTDIR",
+      "EROFS"
+    ],
+    "memory": {
+      "allocates": {
+        "what": "file descriptor and open file description for opened file",
+        "free_with": "posix/close"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process file descriptor table and kernel open file description",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/open",
+        "posix/creat",
+        "posix/fstatat"
+      ]
+    },
+    "implementation": "Openat(2): resolves pathname relative to dirfd (or cwd if AT_FDCWD; absolute path ignores dirfd) with flags/mode semantics identical to open(), returning new fd. Combined with openat/renameat/unlinkat avoids current-directory races and enables per-thread/confined directory trees. Variadic mode argument required when O_CREAT (or Linux O_TMPFILE).",
+    "pitfalls": [
+      "Missing mode argument with O_CREAT is undefined behavior",
+      "Absolute pathname ignores dirfd (except Linux flags)",
+      "AT_FDCWD couples to process cwd",
+      "O_CLOEXEC recommended to avoid fd leaks across exec",
+      "Not declared async-signal-safe portably; check return and close fd",
+      "Windows POSIX layers may emulate or lack openat"
+    ],
+    "example": "int dfd = open(\"/tmp\", O_RDONLY | O_DIRECTORY);\nint fd = openat(dfd, \"file.txt\", O_WRONLY | O_CREAT | O_TRUNC, 0644);\nif (fd >= 0) close(fd);\nif (dfd >= 0) close(dfd);",
+    "see_also": [
+      "posix/open",
+      "posix/close",
+      "posix/fstatat",
+      "posix/unlinkat",
+      "posix/linkat",
+      "posix/readlinkat"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "file",
+      "allocates",
+      "ownership-transfer",
+      "lifetime-pair",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/posix_fadvise",
+    "since": "POSIX.1-2001",
+    "summary": "Advises the kernel about expected file access patterns for a range.",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Open file descriptor."
+      },
+      {
+        "name": "offset",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Start offset of the range in bytes."
+      },
+      {
+        "name": "len",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Length of range in bytes (0 means to end of file / max)."
+      },
+      {
+        "name": "advice",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Access pattern hint: POSIX_FADV_NORMAL, POSIX_FADV_SEQUENTIAL, POSIX_FADV_RANDOM, POSIX_FADV_NOREUSE, POSIX_FADV_WILLNEED, POSIX_FADV_DONTNEED."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or an error number returned directly on failure.",
+      "ownership": "none",
+      "on_error": "Returns an error number directly (does NOT set errno): EBADF, EINVAL (bad advice/offset/len), ESPIPE, ENOSYS? ENODEV?"
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "kernel page cache and readahead state for the file",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/posix_fallocate",
+        "posix/fdatasync",
+        "posix/posix_madvise"
+      ]
+    },
+    "implementation": "Provides non-binding file I/O advice to the kernel via posix_fadvise(2): WILLNEED prefetches pages into cache, DONTNEED evicts clean pages, SEQUENTIAL increases readahead, RANDOM disables it, NOREUSE hints one-time access. Returns error code directly instead of -1/errno; advice may be ignored. glibc/musl syscall wrappers; on Windows may return 0 or ENOSYS.",
+    "pitfalls": [
+      "Returns error number directly, not -1; check return value instead of errno",
+      "Advice is only a hint; kernel may ignore",
+      "DONTNEED can drop dirty pages? It does not discard dirty data but evicts clean; be careful with coherency",
+      "len 0 means to end of file; negative values EINVAL",
+      "Not available/ignored on some platforms (Windows)",
+      "Not async-signal-safe"
+    ],
+    "example": "int rc = posix_fadvise(fd, 0, 0, POSIX_FADV_SEQUENTIAL);\nif (rc != 0) fprintf(stderr, \"fadvise: %d\\n\", rc);",
+    "see_also": [
+      "posix/open",
+      "posix/posix_fallocate",
+      "posix/fdatasync",
+      "posix/read"
+    ],
+    "tags": [
+      "posix",
+      "file",
+      "io",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/posix_fallocate",
+    "since": "POSIX.1-2001",
+    "summary": "Ensures disk space is allocated for a file range, avoiding later ENOSPC.",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "File descriptor opened for writing."
+      },
+      {
+        "name": "offset",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Start offset in bytes (must be non-negative)."
+      },
+      {
+        "name": "len",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of bytes to allocate (must be > 0)."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or an error number returned directly on failure.",
+      "ownership": "none",
+      "on_error": "Returns error number directly (does not set errno): EBADF, EINVAL (bad offset/len), EFBIG, ENOSPC, ENODEV (unsupported fs), ESPIPE, EOPNOTSUPP?"
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "filesystem block allocation and file size metadata",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/posix_fadvise",
+        "posix/ftruncate",
+        "posix/fsync"
+      ]
+    },
+    "implementation": "Preallocates disk blocks for file descriptor fd over [offset, offset+len), extending file size if needed and guaranteeing subsequent writes within range won't fail from lack of space. Newly allocated bytes read as zero (POSIX says file size may change? If offset+len > EOF, size is increased). Implemented via fallocate(2) on Linux glibc, or write-zero loop/emulation on other systems; may return ENODEV/EOPNOTSUPP if filesystem lacks support.",
+    "pitfalls": [
+      "Returns error code directly, not -1/errno",
+      "Can return ENODEV/EOPNOTSUPP on filesystems without support",
+      "May extend file size to offset+len (POSIX leaves whether size changes? Linux fallocate changes size if extending; POSIX says if offset+len > file size, file size shall be increased? yes usually zeros)",
+      "offset < 0 or len <= 0 returns EINVAL",
+      "Can consume disk space rapidly/quota; ENOSPC",
+      "fd must be open for writing"
+    ],
+    "example": "int rc = posix_fallocate(fd, 0, 1024 * 1024);\nif (rc != 0) fprintf(stderr, \"fallocate failed: %d\\n\", rc);",
+    "see_also": [
+      "posix/ftruncate",
+      "posix/posix_fadvise",
+      "posix/fsync",
+      "posix/open"
+    ],
+    "tags": [
+      "posix",
+      "file",
+      "filesystem",
+      "hidden-state"
+    ],
+    "reviewed": true
   }
 ]

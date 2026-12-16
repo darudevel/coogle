@@ -28,7 +28,9 @@
       "bounds_checked": false,
       "deprecated": false,
       "dangerous": false,
-      "alternatives": ["curl/curl_easy_duphandle"]
+      "alternatives": [
+        "curl/curl_easy_duphandle"
+      ]
     },
     "implementation": "Must be called after curl_global_init (libcurl calls it automatically on first use, which is not thread-safe; call it explicitly before starting threads). curl_easy_init allocates a CURL struct with calloc, initializes default options (no URL, follow-location off, no timeouts, default user agent, etc.), sets up internal linked lists and state, and returns the pointer. No network connection is made until curl_easy_perform is called. The handle owns all options set on it. Each easy handle should be used by only one thread at a time; different handles can be used concurrently. libcurl easy handles are never shared between threads simultaneously.",
     "pitfalls": [
@@ -40,8 +42,23 @@
       "Reuse a handle for multiple transfers (after resetting options with curl_easy_reset) to keep connections alive in the connection cache"
     ],
     "example": "curl_global_init(CURL_GLOBAL_DEFAULT);\nCURL *h = curl_easy_init();\nif (!h) return 1;\ncurl_easy_setopt(h, CURLOPT_URL, \"https://example.com/\");\nCURLcode rc = curl_easy_perform(h);\nif (rc != CURLE_OK) fprintf(stderr, \"%s\\n\", curl_easy_strerror(rc));\ncurl_easy_cleanup(h);\ncurl_global_cleanup();",
-    "see_also": ["curl/curl_easy_cleanup", "curl/curl_easy_setopt", "curl/curl_easy_perform", "curl/curl_easy_duphandle", "curl/curl_easy_reset", "curl/curl_global_init", "curl/curl_global_cleanup"],
-    "tags": ["curl", "http", "allocates", "ownership-transfer", "handle", "lifetime-pair"],
+    "see_also": [
+      "curl/curl_easy_cleanup",
+      "curl/curl_easy_setopt",
+      "curl/curl_easy_perform",
+      "curl/curl_easy_duphandle",
+      "curl/curl_easy_reset",
+      "curl/curl_global_init",
+      "curl/curl_global_cleanup"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "allocates",
+      "ownership-transfer",
+      "handle",
+      "lifetime-pair"
+    ],
     "reviewed": true
   },
   {
@@ -88,8 +105,19 @@
       "Call curl_global_cleanup only after all easy handles are cleaned up"
     ],
     "example": "CURL *h = curl_easy_init();\n/* use h ... */\ncurl_easy_cleanup(h);\nh = NULL;",
-    "see_also": ["curl/curl_easy_init", "curl/curl_easy_reset", "curl/curl_global_cleanup", "curl/curl_easy_duphandle"],
-    "tags": ["curl", "http", "frees", "handle", "lifetime-pair"],
+    "see_also": [
+      "curl/curl_easy_init",
+      "curl/curl_easy_reset",
+      "curl/curl_global_cleanup",
+      "curl/curl_easy_duphandle"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "frees",
+      "handle",
+      "lifetime-pair"
+    ],
     "reviewed": true
   },
   {
@@ -159,10 +187,9 @@
       "curl",
       "http",
       "handle",
-      "network",
-      "not-thread-safe"
+      "network"
     ],
-    "reviewed": false
+    "reviewed": true
   },
   {
     "id": "curl/curl_easy_perform",
@@ -233,7 +260,7 @@
       "handle",
       "not-thread-safe"
     ],
-    "reviewed": false
+    "reviewed": true
   },
   {
     "id": "curl/curl_easy_reset",
@@ -296,9 +323,350 @@
       "curl",
       "http",
       "handle",
-      "frees",
-      "not-thread-safe"
+      "frees"
     ],
-    "reviewed": false
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_easy_getinfo",
+    "since": "curl 8.x",
+    "summary": "Retrieves transfer status information from an easy handle after a transfer.",
+    "params": [
+      {
+        "name": "curl",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Easy handle to query."
+      },
+      {
+        "name": "info",
+        "dir": "in",
+        "nullable": false,
+        "desc": "CURLINFO_* information id selecting the result type and meaning (for example CURLINFO_RESPONSE_CODE, CURLINFO_TOTAL_TIME_T, CURLINFO_EFFECTIVE_URL)."
+      }
+    ],
+    "returns": {
+      "desc": "CURLE_OK on success or a CURLcode error such as CURLE_BAD_FUNCTION_ARGUMENT for an unknown info id.",
+      "ownership": "none",
+      "on_error": "Returns a CURLcode error if the info id is unsupported or arguments are invalid."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "per-transfer statistics, response metadata and error buffers stored in the easy handle",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Reads a field out of the easy handle's internal info structure and writes it through the vararg pointer supplied by the caller: curl_off_t* for _T variants, long* for legacy numeric fields, double* for times/rates, char** for strings (borrowed from the handle until cleanup/next transfer), or curl_socket_t* for CURLINFO_ACTIVESOCKET. Values are updated during and after curl_easy_perform/curl_multi_perform.",
+    "pitfalls": [
+      "The variadic output pointer type must match CURLINFO_* exactly; wrong types corrupt memory",
+      "String pointers returned are borrowed from the handle and may be invalidated by the next transfer or cleanup",
+      "Most info is only valid after a transfer has run; some fields return zero before",
+      "Do not call while another thread is using the same handle"
+    ],
+    "example": "long code = 0;\ncurl_easy_perform(curl);\ncurl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &code);\nprintf(\"HTTP %ld\\n\", code);",
+    "see_also": [
+      "curl/curl_easy_perform",
+      "curl/curl_easy_setopt",
+      "curl/curl_easy_cleanup"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "handle",
+      "out-param",
+      "error-handling"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_easy_duphandle",
+    "since": "curl 8.x",
+    "summary": "Creates a new easy handle by copying all options of an existing handle.",
+    "params": [
+      {
+        "name": "curl",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Easy handle whose options should be duplicated."
+      }
+    ],
+    "returns": {
+      "desc": "Newly allocated independent easy handle with the same options, or NULL on allocation failure.",
+      "ownership": "owned",
+      "on_error": "Returns NULL if memory is exhausted."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "duplicated CURL easy handle and copied option data",
+        "free_with": "curl/curl_easy_cleanup"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Allocates a fresh CURL handle and deep-copies all set options from the source handle, duplicating string options and slists owned by libcurl. Connection cache, DNS cache, cookies, session state and transfer progress are not copied; the duplicate starts with an empty session and must be cleaned up with curl_easy_cleanup. Options that store un-copied pointers keep pointing at the same application objects.",
+    "pitfalls": [
+      "The duplicate does not share live connections or cookies with the original",
+      "Pointers passed via non-copying options (for example WRITEDATA, POSTFIELDS without COPYPOSTFIELDS) are copied by address, not deep-copied",
+      "Free the duplicate with curl_easy_cleanup, not free(); cleaning up the original does not affect it"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_easy_init",
+      "curl/curl_easy_cleanup",
+      "curl/curl_easy_reset"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "handle",
+      "allocates",
+      "ownership-transfer",
+      "lifetime-pair"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_easy_recv",
+    "since": "curl 8.x",
+    "summary": "Receives raw data from a connection established in connect-only mode.",
+    "params": [
+      {
+        "name": "curl",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Easy handle previously set up with CURLOPT_CONNECT_ONLY and performed."
+      },
+      {
+        "name": "buffer",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Buffer receiving raw bytes.",
+        "size_param": "buflen"
+      },
+      {
+        "name": "buflen",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of buffer in bytes."
+      },
+      {
+        "name": "n",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the number of bytes actually received."
+      }
+    ],
+    "returns": {
+      "desc": "CURLE_OK when data or an end-of-stream indication was read, CURLE_AGAIN when no data is available yet (non-blocking), or another CURLcode error.",
+      "ownership": "none",
+      "on_error": "Returns CURLE_AGAIN for would-block; CURLE_RECV_ERROR for connection failures; CURLE_UNSUPPORTED_PROTOCOL when not in connect-only mode."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "curl",
+        "buffer",
+        "n"
+      ],
+      "hidden_state": "handle-owned connection/socket state from the connect-only setup",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "After curl_easy_perform with CURLOPT_CONNECT_ONLY established a socket (and optional TLS), curl_easy_recv reads decrypted bytes directly from that connection through libcurl's transfer layer. It does not use callbacks; it returns CURLE_AGAIN when the socket would block so the caller can poll its own event loop. n==0 with CURLE_OK indicates the peer closed the connection.",
+    "pitfalls": [
+      "Only valid after connect-only curl_easy_perform; regular transfers do not use it",
+      "Handle CURLE_AGAIN by waiting for socket readability; CURLINFO_ACTIVESOCKET can retrieve the socket",
+      "The buffer pointer must remain valid for the call; size_param is buflen",
+      "TLS may need curl_easy_send before recv for handshake completion depending on protocol"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_easy_send",
+      "curl/curl_easy_perform",
+      "curl/curl_easy_setopt",
+      "curl/curl_easy_getinfo"
+    ],
+    "tags": [
+      "curl",
+      "network",
+      "socket",
+      "handle",
+      "io",
+      "error-handling"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_easy_send",
+    "since": "curl 8.x",
+    "summary": "Sends raw data on a connection established in connect-only mode.",
+    "params": [
+      {
+        "name": "curl",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Easy handle in connect-only mode."
+      },
+      {
+        "name": "buffer",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Buffer of bytes to send.",
+        "size_param": "buflen"
+      },
+      {
+        "name": "buflen",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of bytes to send."
+      },
+      {
+        "name": "n",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the number of bytes actually sent."
+      }
+    ],
+    "returns": {
+      "desc": "CURLE_OK when bytes were sent (check *n for partial sends), CURLE_AGAIN if the socket would block, or another CURLcode error.",
+      "ownership": "none",
+      "on_error": "Returns CURLE_AGAIN for would-block; CURLE_SEND_ERROR for connection failures."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "curl",
+        "n"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Writes buflen bytes from buffer to the raw connection created by connect-only curl_easy_perform, running them through TLS if the connection is encrypted. It may write fewer bytes than requested; *n reports progress and the caller must loop for the remainder, waiting for writability on CURLE_AGAIN. Empty sends can be used to advance TLS handshakes.",
+    "pitfalls": [
+      "Always check *n and retry the remaining bytes yourself; partial sends are normal",
+      "On CURLE_AGAIN wait for the socket to become writable before retrying",
+      "Only valid for connect-only handles; needs active socket info via CURLINFO_ACTIVESOCKET for polling",
+      "TLS handshake may complete during send; call send with zero bytes if needed before recv"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_easy_recv",
+      "curl/curl_easy_perform",
+      "curl/curl_easy_setopt"
+    ],
+    "tags": [
+      "curl",
+      "network",
+      "socket",
+      "handle",
+      "io",
+      "error-handling"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_easy_upkeep",
+    "since": "curl 8.x",
+    "summary": "Tells libcurl to perform connection upkeep on idle connections of an easy handle.",
+    "params": [
+      {
+        "name": "curl",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Easy handle whose connection cache should be kept alive."
+      }
+    ],
+    "returns": {
+      "desc": "CURLE_OK on success or a CURLcode error; succeeds trivially when there are no connections to maintain.",
+      "ownership": "none",
+      "on_error": "Returns a CURLcode error if upkeep fails for a cached connection, for example CURLE_SEND_ERROR."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "curl"
+      ],
+      "hidden_state": "connection cache owned by the easy handle",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Iterates the connections cached by the easy handle and sends protocol-appropriate keep-alive traffic (for example HTTP/2 PING frames, HTTP/1.1 idle handling) before servers or NAT devices time them out. Introduced in libcurl 7.62.0. It is useful before reusing a handle after a long idle period or periodically in long-running programs.",
+    "pitfalls": [
+      "Only affects connections already kept in the handle's connection cache",
+      "May perform network I/O and block briefly; call it from a thread that may block",
+      "Not every protocol supports upkeep; unsupported connections are left alone"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_easy_perform",
+      "curl/curl_easy_setopt"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "network",
+      "handle",
+      "blocking"
+    ],
+    "reviewed": true
   }
 ]

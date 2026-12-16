@@ -1,0 +1,1600 @@
+[
+  {
+    "id": "libc/thrd_yield",
+    "since": "C11",
+    "summary": "Hints that the scheduler should let other runnable threads run instead of the caller.",
+    "params": [],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "OS thread scheduler state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/sched_yield"
+      ]
+    },
+    "implementation": "Thin wrapper over the platform yield primitive: sched_yield on POSIX systems, SwitchToThread on Windows (or Sleep(0) on older Windows CRT implementations). It asks the OS to reschedule the calling thread, but may return immediately if no other thread is ready. Common implementations in musl and glibc simply call sched_yield.",
+    "pitfalls": [
+      "Yield is only a hint; it provides no ordering or synchronization guarantee and must not be used as a lock",
+      "Busy-spin loops calling yield can still waste CPU and starve lower-priority threads",
+      "May be a no-op if the OS ignores it",
+      "Does not make asynchronous signal handlers or data races safe"
+    ],
+    "example": "while (!atomic_load(&done))\n    thrd_yield();",
+    "see_also": [
+      "libc/thrd_current",
+      "posix/sched_yield"
+    ],
+    "tags": [
+      "thread",
+      "synchronization",
+      "libc"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/thrd_current",
+    "since": "C11",
+    "summary": "Returns an identifier for the calling thread.",
+    "params": [],
+    "returns": {
+      "desc": "A thrd_t value identifying the calling thread; compare with thrd_equal rather than using == directly.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "per-thread control block managed by the thread runtime",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/pthread_self"
+      ]
+    },
+    "implementation": "Returns the current thread identifier from thread-local storage or the OS thread context: glibc's C11 threads map to pthread_self(); musl maps thrd_t to pthread_t and does the same; Windows implementations return a pthread_t or thread handle/ID wrapper. No allocation occurs and the value remains valid while the thread exists.",
+    "pitfalls": [
+      "thrd_t is opaque; compare IDs with thrd_equal(), not ==",
+      "A thread ID can be reused after the thread exits and is joined/detached",
+      "Keep a copy if other threads need to refer to this thread; do not printf it as an integer",
+      "For the main thread the identifier is implementation-defined but valid"
+    ],
+    "example": "thrd_t self = thrd_current();\n(void)self; /* compare with thrd_equal(self, other) */",
+    "see_also": [
+      "libc/thrd_equal",
+      "libc/thrd_create",
+      "libc/thrd_join",
+      "posix/pthread_self"
+    ],
+    "tags": [
+      "thread",
+      "libc"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/thrd_create",
+    "since": "C11",
+    "summary": "Creates a new thread that begins executing func with argument arg.",
+    "params": [
+      {
+        "name": "thr",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Pointer receiving the thread identifier on success."
+      },
+      {
+        "name": "func",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Thread start function with signature int func(void *); its return value becomes the thread result."
+      },
+      {
+        "name": "arg",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Single void* argument passed to func (may be NULL; pointed data must remain alive while used)."
+      }
+    ],
+    "returns": {
+      "desc": "thrd_success on success, or thrd_nomem/thrd_error on failure.",
+      "ownership": "none",
+      "on_error": "Returns a C11 thread status code (thrd_error, thrd_nomem, thrd_busy or thrd_timedout as applicable) directly; errno is not used."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "thread stack, thread control block and thread-specific storage for a joinable thread",
+        "free_with": "libc/thrd_join"
+      },
+      "frees": false,
+      "mutates": [
+        "thr"
+      ],
+      "hidden_state": "process thread table and C11 thread runtime state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/pthread_create",
+        "win32/CreateThread"
+      ]
+    },
+    "implementation": "C11 threads wrapper over the platform threading implementation: glibc and musl map thrd_create to pthread_create (converting the int-returning thrd_start_t into the void*-returning pthread start trampoline and storing the int result), while Windows C11 implementations map to CreateThread/_beginthreadex. Allocates stack and TLS/TSS storage; new thread may start before thrd_create returns.",
+    "pitfalls": [
+      "Check returned status code, not errno",
+      "Join or detach every created thread to avoid leaking stack/resources",
+      "arg is a single pointer; ensure pointed data lives until the thread finishes",
+      "Thread function must return int; result consumed by thrd_join",
+      "Thread function returning pointer-to-stack/local data risks dangling reference"
+    ],
+    "example": "int worker(void *p) {\n    int id = *(int *)p;\n    printf(\"worker %d\\n\", id);\n    return 0;\n}\nint id = 1;\nthrd_t t;\nif (thrd_create(&t, worker, &id) != thrd_success)\n    return 1;\nthrd_join(t, NULL);",
+    "see_also": [
+      "libc/thrd_join",
+      "libc/thrd_detach",
+      "libc/thrd_exit",
+      "posix/pthread_create",
+      "win32/CreateThread"
+    ],
+    "tags": [
+      "thread",
+      "allocates",
+      "lifetime-pair",
+      "callback"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/thrd_exit",
+    "since": "C11",
+    "summary": "Terminates the calling thread and makes its result available to a joiner.",
+    "params": [
+      {
+        "name": "res",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Integer result passed to a thread that joins this thread via thrd_join."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return to the caller.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "thread-specific storage and thread control state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/pthread_exit"
+      ]
+    },
+    "implementation": "Ends the calling thread's execution, invokes destructors for non-NULL thread-specific storage values (iterating per TSS_DTOR_ITERATIONS), releases thread-local storage, stores res as the thread result for thrd_join, and either wakes a joiner or self-cleans if detached. glibc/musl map to pthread_exit with a pointer-sized result; Windows implementations use _endthreadex/ExitThread.",
+    "pitfalls": [
+      "Does not run C cleanup/atexit handlers for the whole process; TSS destructors run only",
+      "Stack/heap objects belonging to thread are not freed (except TSS destructors); join/detach rules apply",
+      "Calling thrd_exit from main thread terminates just that thread while other threads continue",
+      "Storing address of local variable as result dangles after thread exits"
+    ],
+    "example": "int worker(void *arg) {\n    (void)arg;\n    thrd_exit(42);\n}",
+    "see_also": [
+      "libc/thrd_create",
+      "libc/thrd_join",
+      "libc/tss_create",
+      "posix/pthread_exit"
+    ],
+    "tags": [
+      "thread"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/thrd_detach",
+    "since": "C11",
+    "summary": "Detaches a thread so its resources are released automatically when it terminates.",
+    "params": [
+      {
+        "name": "thr",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Thread identifier of a joinable thread."
+      }
+    ],
+    "returns": {
+      "desc": "thrd_success on success, or thrd_error if the thread is invalid or already detached/joined.",
+      "ownership": "none",
+      "on_error": "Returns a C11 thread status code (thrd_error, thrd_nomem, thrd_busy or thrd_timedout as applicable) directly; errno is not used."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "thread detach state and lifetime bookkeeping",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/pthread_detach"
+      ]
+    },
+    "implementation": "Marks the thread as detached (maps to pthread_detach on glibc/musl). Once the thread terminates its stack, descriptor and TSS resources are reclaimed automatically without needing thrd_join; its result is discarded/unavailable. Cannot join a detached thread.",
+    "pitfalls": [
+      "A detached thread cannot later be joined; thrd_join returns error",
+      "Detach exactly once; detaching invalid or already joined thread fails",
+      "Thread resources are not freed until it actually terminates",
+      "Don't detach a thread you need the return value from"
+    ],
+    "example": "thrd_t t;\nif (thrd_create(&t, worker, arg) == thrd_success) {\n    thrd_detach(t);\n}",
+    "see_also": [
+      "libc/thrd_create",
+      "libc/thrd_join",
+      "posix/pthread_detach"
+    ],
+    "tags": [
+      "thread"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/thrd_join",
+    "since": "C11",
+    "summary": "Waits for a joinable thread to terminate and optionally retrieves its result.",
+    "params": [
+      {
+        "name": "thr",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Identifier of a joinable thread."
+      },
+      {
+        "name": "res",
+        "dir": "out",
+        "nullable": true,
+        "desc": "If non-NULL, receives the int value returned by the thread function or passed to thrd_exit; NULL to discard."
+      }
+    ],
+    "returns": {
+      "desc": "thrd_success on success, or thrd_error on failure.",
+      "ownership": "none",
+      "on_error": "Returns a C11 thread status code (thrd_error, thrd_nomem, thrd_busy or thrd_timedout as applicable) directly; errno is not used."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [
+        "res"
+      ],
+      "hidden_state": "thread control block and runtime state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/pthread_join",
+        "win32/WaitForSingleObject"
+      ]
+    },
+    "implementation": "Blocks until thread thr terminates, stores its integer result in *res if res is non-NULL, and releases the thread's stack/descriptor/TSS storage (maps to pthread_join in glibc/musl, WaitForSingleObject + CloseHandle in Windows C11 implementations). After thrd_join the thread identifier is invalid.",
+    "pitfalls": [
+      "Joining a detached thread or joining twice returns thrd_error/undefined behavior",
+      "Joining the calling thread or deadlock cycles is invalid",
+      "Check status code; errno not set",
+      "Every joinable thread should be joined or detached to prevent leaks",
+      "Thread result is int, not pointer; don't return pointers through it"
+    ],
+    "example": "int result = 0;\nthrd_t t;\nif (thrd_create(&t, worker, NULL) == thrd_success && thrd_join(t, &result) == thrd_success)\n    printf(\"result %d\\n\", result);",
+    "see_also": [
+      "libc/thrd_create",
+      "libc/thrd_detach",
+      "libc/thrd_exit",
+      "posix/pthread_join",
+      "win32/WaitForSingleObject"
+    ],
+    "tags": [
+      "thread",
+      "frees",
+      "synchronization",
+      "lifetime-pair",
+      "blocking",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/thrd_sleep",
+    "since": "C11",
+    "summary": "Suspends the calling thread for a requested duration.",
+    "params": [
+      {
+        "name": "duration",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to struct timespec specifying the relative sleep duration (tv_sec + tv_nsec nanoseconds)."
+      },
+      {
+        "name": "remaining",
+        "dir": "out",
+        "nullable": true,
+        "desc": "If interrupted by a signal and non-NULL, receives remaining sleep time; may be NULL."
+      }
+    ],
+    "returns": {
+      "desc": "0 if the requested duration elapsed, -1 if interrupted by a signal, or another negative value on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 if interrupted (remaining time stored in *remaining if provided); other negative value indicates failure (implementation-defined)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "remaining"
+      ],
+      "hidden_state": "thread scheduling state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/nanosleep",
+        "posix/clock_nanosleep",
+        "win32/Sleep"
+      ]
+    },
+    "implementation": "Sleeps for at least duration (relative) by mapping to nanosleep on POSIX (glibc/musl) or Sleep/SleepConditionVariableSRW-like wait on Windows; can return early on signal delivery, reporting remaining time in *remaining and returning -1. Absolute clocks/monotonicity behavior depends on underlying primitive.",
+    "pitfalls": [
+      "Returns -1 when interrupted by signal—not a fatal error; restart with remaining if desired",
+      "Sleep duration is a minimum, actual wake may be later due to scheduling/granularity",
+      "duration->tv_nsec must be < 1,000,000,000; tv_sec non-negative",
+      "Not async-signal-safe",
+      "Windows implementations may have coarser timer resolution (15 ms)"
+    ],
+    "example": "struct timespec d = {1, 0};\nif (thrd_sleep(&d, NULL) == -1)\n    puts(\"interrupted\");",
+    "see_also": [
+      "posix/nanosleep",
+      "posix/clock_nanosleep",
+      "win32/Sleep",
+      "libc/time"
+    ],
+    "tags": [
+      "thread",
+      "synchronization",
+      "blocking",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/thrd_equal",
+    "since": "C11",
+    "summary": "Tests whether two thread identifiers refer to the same thread.",
+    "params": [
+      {
+        "name": "thr0",
+        "dir": "in",
+        "nullable": false,
+        "desc": "First thread identifier."
+      },
+      {
+        "name": "thr1",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Second thread identifier."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero if thr0 and thr1 refer to the same thread, 0 otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Compares the opaque thrd_t values using implementation-specific rules (glibc/musl map to pthread_equal comparing thread descriptors/pointers). Required because thrd_t may not be comparable with == portably.",
+    "pitfalls": [
+      "Use thrd_equal instead of == because thrd_t may be a struct or opaque handle",
+      "Identifiers of terminated threads may be reused; results for dead/reused IDs are unreliable",
+      "Does not synchronize or join threads"
+    ],
+    "example": "if (thrd_equal(thrd_current(), main_thread)) puts(\"on main thread\");",
+    "see_also": [
+      "libc/thrd_current",
+      "libc/thrd_create",
+      "posix/pthread_equal"
+    ],
+    "tags": [
+      "thread",
+      "pure"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/call_once",
+    "since": "C11",
+    "summary": "Executes a function exactly once across all threads for a given once_flag.",
+    "params": [
+      {
+        "name": "flag",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "once_flag object initialized statically with ONCE_FLAG_INIT (or zero-initialized? use ONCE_FLAG_INIT) controlling one-time execution."
+      },
+      {
+        "name": "func",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Function void func(void) to invoke exactly once for this flag."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "flag"
+      ],
+      "hidden_state": "once_flag completion state (and synchronization primitives)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/pthread_once"
+      ]
+    },
+    "implementation": "Atomically checks the once_flag; the first caller executes func while other concurrent callers wait, and after successful completion all calls return without invoking func again. glibc/musl map call_once to pthread_once (inner function bridges return convention). If func is already running in another thread, callers block until it finishes.",
+    "pitfalls": [
+      "flag must be initialized with ONCE_FLAG_INIT before use (zeroed static storage/object)",
+      "If func recursively calls call_once on the same flag, deadlock/undefined behavior",
+      "Once completed, the flag never resets; use different flags for different initializations",
+      "func must not throw/longjmp out leaving flag inconsistent",
+      "No error return; failures in func cannot be reported through call_once"
+    ],
+    "example": "static once_flag init_flag = ONCE_FLAG_INIT;\nstatic void init(void) { puts(\"init once\"); }\nvoid setup(void) { call_once(&init_flag, init); }",
+    "see_also": [
+      "libc/thrd_create",
+      "posix/pthread_once",
+      "libc/mtx_lock"
+    ],
+    "tags": [
+      "thread",
+      "synchronization",
+      "sync",
+      "callback",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/mtx_init",
+    "since": "C11",
+    "summary": "Initializes a C11 mutex object with the requested type flags.",
+    "params": [
+      {
+        "name": "mtx",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Pointer to mtx_t object to initialize."
+      },
+      {
+        "name": "type",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Bitmask of mutex type attributes: mtx_plain, mtx_recursive, mtx_timed (can combine recursive|timed)."
+      }
+    ],
+    "returns": {
+      "desc": "thrd_success on success, or thrd_error/thrd_nomem on failure.",
+      "ownership": "none",
+      "on_error": "Returns a C11 thread status code (thrd_error, thrd_nomem, thrd_busy or thrd_timedout as applicable) directly; errno is not used."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "mtx"
+      ],
+      "hidden_state": "mutex lock state stored in mtx_t (plus OS synchronization primitives)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/pthread_mutex_init"
+      ]
+    },
+    "implementation": "Initializes a C11 mutex in place according to type flags: mtx_plain normal mutex, mtx_recursive allows recursive locking, mtx_timed enables mtx_timedlock support. glibc/musl map to pthread_mutex_init with pthread attributes; Windows implementations may use SRWLOCK/CRITICAL_SECTION wrappers.",
+    "pitfalls": [
+      "Call before mtx_lock/mtx_unlock; zero-initialized mtx_t is not equivalent to mtx_init",
+      "Destroy with mtx_destroy when no longer used and unlocked",
+      "mtx_recursive needed if same thread may lock twice",
+      "Combining invalid flag bits causes thrd_error",
+      "mtx_t must not be copied after initialization"
+    ],
+    "example": "mtx_t m;\nif (mtx_init(&m, mtx_plain) != thrd_success)\n    return 1;\nmtx_lock(&m);\n/* ... */\nmtx_unlock(&m);\nmtx_destroy(&m);",
+    "see_also": [
+      "libc/mtx_lock",
+      "libc/mtx_unlock",
+      "libc/mtx_destroy",
+      "libc/mtx_trylock",
+      "posix/pthread_mutex_init"
+    ],
+    "tags": [
+      "thread",
+      "synchronization",
+      "sync",
+      "mutates-input",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/mtx_destroy",
+    "since": "C11",
+    "summary": "Destroys an initialized mutex that is not locked and has no waiters.",
+    "params": [
+      {
+        "name": "mtx",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to an initialized, unlocked mutex to destroy."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "mtx"
+      ],
+      "hidden_state": "mutex internal state and synchronization resources",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/pthread_mutex_destroy"
+      ]
+    },
+    "implementation": "Releases any resources associated with the mutex and invalidates it (maps to pthread_mutex_destroy on glibc/musl; Windows frees/deletes underlying critical section/SRWLOCK wrapper if any). Must not be called while locked or with threads waiting on it.",
+    "pitfalls": [
+      "Destroying a locked mutex or destroying while another thread uses it is undefined behavior",
+      "Using mtx after mtx_destroy without re-init is undefined",
+      "Does not return error status; preconditions are caller's responsibility",
+      "Initialize with mtx_init before destroy if reused"
+    ],
+    "example": "mtx_t m;\nmtx_init(&m, mtx_plain);\n/* ... */\nmtx_destroy(&m);",
+    "see_also": [
+      "libc/mtx_init",
+      "libc/mtx_lock",
+      "libc/mtx_unlock",
+      "posix/pthread_mutex_destroy"
+    ],
+    "tags": [
+      "thread",
+      "synchronization",
+      "sync",
+      "mutates-input"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/mtx_lock",
+    "since": "C11",
+    "summary": "Locks a mutex, blocking until it becomes available.",
+    "params": [
+      {
+        "name": "mtx",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Initialized mutex to acquire."
+      }
+    ],
+    "returns": {
+      "desc": "thrd_success on success, or thrd_error on failure (invalid mutex or error).",
+      "ownership": "none",
+      "on_error": "Returns a C11 thread status code (thrd_error, thrd_nomem, thrd_busy or thrd_timedout as applicable) directly; errno is not used."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "mtx"
+      ],
+      "hidden_state": "mutex ownership, recursion count and wait queue",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/pthread_mutex_lock",
+        "libc/mtx_trylock"
+      ]
+    },
+    "implementation": "Acquires the C11 mutex, blocking in the OS/futex wait if held. Recursive mutexes increment a recursion count for the owning thread; plain mutexes locked twice by the same thread deadlock (or undefined/hang). Maps to pthread_mutex_lock in glibc/musl.",
+    "pitfalls": [
+      "Deadlock risk with inconsistent lock ordering or self-relock on non-recursive mutex",
+      "Always unlock on every path (including errors)",
+      "Not async-signal-safe; don't lock in signal handlers",
+      "Blocking wait can hang if owner crashes/terminates",
+      "Check thrd_error result"
+    ],
+    "example": "mtx_lock(&m);\nshared++;\nmtx_unlock(&m);",
+    "see_also": [
+      "libc/mtx_init",
+      "libc/mtx_unlock",
+      "libc/mtx_trylock",
+      "libc/mtx_timedlock",
+      "posix/pthread_mutex_lock"
+    ],
+    "tags": [
+      "thread",
+      "synchronization",
+      "sync",
+      "mutates-input",
+      "blocking"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/mtx_timedlock",
+    "since": "C11",
+    "summary": "Locks a timed mutex, blocking until available or an absolute timeout elapses.",
+    "params": [
+      {
+        "name": "mtx",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Initialized mutex created with mtx_timed attribute."
+      },
+      {
+        "name": "ts",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Absolute timeout time in UTC (TIME_UTC base) as struct timespec; must be valid timespec."
+      }
+    ],
+    "returns": {
+      "desc": "thrd_success if locked, thrd_timedout if timeout expired before lock, or thrd_error on failure.",
+      "ownership": "none",
+      "on_error": "Returns a C11 thread status code (thrd_error, thrd_nomem, thrd_busy or thrd_timedout as applicable) directly; errno is not used."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "mtx"
+      ],
+      "hidden_state": "mutex lock state and wait queue",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/pthread_mutex_timedlock",
+        "libc/mtx_lock"
+      ]
+    },
+    "implementation": "Like mtx_lock but gives up at the absolute CLOCK_REALTIME/TIME_UTC deadline ts, returning thrd_timedout (maps to pthread_mutex_timedlock on POSIX, or timed wait emulation on Windows). Requires the mutex was created with mtx_timed; otherwise behavior undefined/error.",
+    "pitfalls": [
+      "Timeout is absolute calendar time, not relative duration; compute from timespec_get(TIME_UTC)",
+      "Mutex must be initialized with mtx_timed",
+      "Spurious/short waits possible; check return thrd_success vs thrd_timedout",
+      "ts must be non-NULL and normalized (tv_nsec < 1e9)",
+      "Calendar clock (TIME_UTC) can jump, affecting timeout"
+    ],
+    "example": "struct timespec ts;\ntimespec_get(&ts, TIME_UTC);\nts.tv_sec += 1;\nif (mtx_timedlock(&m, &ts) == thrd_success) {\n    /* locked */\n    mtx_unlock(&m);\n}",
+    "see_also": [
+      "libc/mtx_init",
+      "libc/mtx_lock",
+      "libc/mtx_trylock",
+      "libc/mtx_unlock",
+      "posix/pthread_mutex_timedlock"
+    ],
+    "tags": [
+      "thread",
+      "synchronization",
+      "sync",
+      "mutates-input",
+      "blocking"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/mtx_trylock",
+    "since": "C11",
+    "summary": "Attempts to lock a mutex without blocking.",
+    "params": [
+      {
+        "name": "mtx",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Initialized mutex to try acquiring."
+      }
+    ],
+    "returns": {
+      "desc": "thrd_success if locked, thrd_busy if already locked by someone else, or thrd_error on failure.",
+      "ownership": "none",
+      "on_error": "Returns a C11 thread status code (thrd_error, thrd_nomem, thrd_busy or thrd_timedout as applicable) directly; errno is not used."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "mtx"
+      ],
+      "hidden_state": "mutex lock state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/mtx_lock",
+        "posix/pthread_mutex_trylock"
+      ]
+    },
+    "implementation": "Nonblocking lock attempt: atomically checks/acquires the mutex, returning thrd_success if acquired or thrd_busy if held elsewhere (maps to pthread_mutex_trylock in glibc/musl). Recursive mutexes succeed if caller already owns and increment count.",
+    "pitfalls": [
+      "Must handle thrd_busy gracefully (not an error)",
+      "On thrd_success caller must unlock later",
+      "Check thrd_error separately from busy",
+      "Not async-signal-safe",
+      "Trylock loops can burn CPU; add backoff/yield"
+    ],
+    "example": "if (mtx_trylock(&m) == thrd_success) {\n    /* critical section */\n    mtx_unlock(&m);\n}",
+    "see_also": [
+      "libc/mtx_lock",
+      "libc/mtx_unlock",
+      "libc/mtx_init",
+      "posix/pthread_mutex_trylock"
+    ],
+    "tags": [
+      "thread",
+      "synchronization",
+      "sync",
+      "mutates-input"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/mtx_unlock",
+    "since": "C11",
+    "summary": "Unlocks a mutex previously locked by the calling thread.",
+    "params": [
+      {
+        "name": "mtx",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Initialized mutex currently owned by the calling thread."
+      }
+    ],
+    "returns": {
+      "desc": "thrd_success on success, or thrd_error on failure.",
+      "ownership": "none",
+      "on_error": "Returns a C11 thread status code (thrd_error, thrd_nomem, thrd_busy or thrd_timedout as applicable) directly; errno is not used."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "mtx"
+      ],
+      "hidden_state": "mutex lock state and waiter queue",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/mtx_lock",
+        "posix/pthread_mutex_unlock"
+      ]
+    },
+    "implementation": "Releases ownership of the mutex (decrementing recursion count for recursive mutexes) and wakes a waiting thread if needed. Maps to pthread_mutex_unlock on glibc/musl.",
+    "pitfalls": [
+      "Unlocking a mutex not owned by the calling thread is undefined behavior",
+      "Double unlock corrupts state",
+      "Must unlock on all paths to avoid deadlocks",
+      "Check error status only if you suspect misuse; usually thrd_success"
+    ],
+    "example": "mtx_lock(&m);\n/* work */\nmtx_unlock(&m);",
+    "see_also": [
+      "libc/mtx_lock",
+      "libc/mtx_init",
+      "libc/mtx_trylock",
+      "posix/pthread_mutex_unlock"
+    ],
+    "tags": [
+      "thread",
+      "synchronization",
+      "sync",
+      "mutates-input"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/cnd_init",
+    "since": "C11",
+    "summary": "Initializes a condition variable object.",
+    "params": [
+      {
+        "name": "cond",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Pointer to cnd_t object to initialize."
+      }
+    ],
+    "returns": {
+      "desc": "thrd_success on success, or thrd_error/thrd_nomem on failure.",
+      "ownership": "none",
+      "on_error": "Returns a C11 thread status code (thrd_error, thrd_nomem, thrd_busy or thrd_timedout as applicable) directly; errno is not used."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "cond"
+      ],
+      "hidden_state": "condition variable internal state and wait queue",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/pthread_cond_init"
+      ]
+    },
+    "implementation": "Initializes a condition variable (maps to pthread_cond_init on glibc/musl, Windows condition variable/SRWLOCK wrapper). Must be paired with cnd_destroy. No attributes variant in C11.",
+    "pitfalls": [
+      "Initialize before wait/signal; zeroed cnd_t not portable substitute",
+      "Destroy with cnd_destroy when no threads wait",
+      "Condition variables must always be used with a mutex for predicate protection",
+      "Check thrd_success"
+    ],
+    "example": "cnd_t c;\nif (cnd_init(&c) != thrd_success) return 1;",
+    "see_also": [
+      "libc/cnd_destroy",
+      "libc/cnd_wait",
+      "libc/cnd_signal",
+      "libc/cnd_broadcast",
+      "posix/pthread_cond_init"
+    ],
+    "tags": [
+      "thread",
+      "synchronization",
+      "sync",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/cnd_destroy",
+    "since": "C11",
+    "summary": "Destroys a condition variable that is no longer in use.",
+    "params": [
+      {
+        "name": "cond",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Initialized condition variable with no waiting threads."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "cond"
+      ],
+      "hidden_state": "condition variable internal state and wait queue",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/pthread_cond_destroy"
+      ]
+    },
+    "implementation": "Releases internal resources of the condition variable; maps to pthread_cond_destroy in glibc/musl. Must not be called while any thread is blocked in cnd_wait/cnd_timedwait on cond.",
+    "pitfalls": [
+      "Destroying with waiters is undefined behavior",
+      "Using cond after destroy without re-init undefined",
+      "No error return; precondition enforcement is caller responsibility"
+    ],
+    "example": "cnd_t c;\ncnd_init(&c);\n/* ... */\ncnd_destroy(&c);",
+    "see_also": [
+      "libc/cnd_init",
+      "libc/cnd_wait",
+      "libc/cnd_broadcast",
+      "posix/pthread_cond_destroy"
+    ],
+    "tags": [
+      "thread",
+      "synchronization",
+      "sync",
+      "mutates-input"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/cnd_broadcast",
+    "since": "C11",
+    "summary": "Wakes all threads currently waiting on a condition variable.",
+    "params": [
+      {
+        "name": "cond",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Initialized condition variable whose waiters should be woken."
+      }
+    ],
+    "returns": {
+      "desc": "thrd_success on success, or thrd_error on failure.",
+      "ownership": "none",
+      "on_error": "Returns a C11 thread status code (thrd_error, thrd_nomem, thrd_busy or thrd_timedout as applicable) directly; errno is not used."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "cond"
+      ],
+      "hidden_state": "condition variable wait queue",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/cnd_signal",
+        "posix/pthread_cond_broadcast"
+      ]
+    },
+    "implementation": "Unblocks all threads waiting on cond (maps to pthread_cond_broadcast on glibc/musl). Woken threads must reacquire their associated mutex before returning from cnd_wait/cnd_timedwait, so they contend on the mutex. Caller should hold the mutex while modifying predicate and signaling to avoid missed wakeups.",
+    "pitfalls": [
+      "Call with the associated mutex locked to avoid lost wakeups/races",
+      "Woken threads contend for mutex; re-check predicate in while loop",
+      "Spurious wakeups happen; always loop on predicate",
+      "Does not unlock any mutex itself"
+    ],
+    "example": "mtx_lock(&m);\ndone = 1;\ncnd_broadcast(&c);\nmtx_unlock(&m);",
+    "see_also": [
+      "libc/cnd_signal",
+      "libc/cnd_wait",
+      "libc/cnd_init",
+      "posix/pthread_cond_broadcast"
+    ],
+    "tags": [
+      "thread",
+      "synchronization",
+      "sync",
+      "mutates-input"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/cnd_signal",
+    "since": "C11",
+    "summary": "Wakes at least one thread waiting on a condition variable.",
+    "params": [
+      {
+        "name": "cond",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Initialized condition variable."
+      }
+    ],
+    "returns": {
+      "desc": "thrd_success on success, or thrd_error on failure.",
+      "ownership": "none",
+      "on_error": "Returns a C11 thread status code (thrd_error, thrd_nomem, thrd_busy or thrd_timedout as applicable) directly; errno is not used."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "cond"
+      ],
+      "hidden_state": "condition variable wait queue",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/cnd_broadcast",
+        "posix/pthread_cond_signal"
+      ]
+    },
+    "implementation": "Unblocks at least one waiting thread (maps to pthread_cond_signal). Which waiter awakens is unspecified; it must reacquire its mutex. Use broadcast when multiple waiters can proceed; signal for single-item handoff.",
+    "pitfalls": [
+      "Lost wakeup if signal sent without holding mutex / predicate check race",
+      "Always re-check predicate in waiting thread loop to handle spurious wakeups and competition",
+      "May wake a thread that then finds condition false",
+      "No guarantee of FIFO order"
+    ],
+    "example": "mtx_lock(&m);\nitem_ready = 1;\ncnd_signal(&c);\nmtx_unlock(&m);",
+    "see_also": [
+      "libc/cnd_broadcast",
+      "libc/cnd_wait",
+      "libc/cnd_init",
+      "posix/pthread_cond_signal"
+    ],
+    "tags": [
+      "thread",
+      "synchronization",
+      "sync",
+      "mutates-input"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/cnd_timedwait",
+    "since": "C11",
+    "summary": "Waits on a condition variable with an absolute timeout while releasing a mutex.",
+    "params": [
+      {
+        "name": "cond",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Initialized condition variable to wait on."
+      },
+      {
+        "name": "mtx",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Locked mutex protecting the condition predicate; unlocked while waiting and reacquired before return."
+      },
+      {
+        "name": "ts",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Absolute timeout time (TIME_UTC calendar time) after which to stop waiting."
+      }
+    ],
+    "returns": {
+      "desc": "thrd_success if signaled, thrd_timedout if timeout expired, or thrd_error on failure.",
+      "ownership": "none",
+      "on_error": "Returns a C11 thread status code (thrd_error, thrd_nomem, thrd_busy or thrd_timedout as applicable) directly; errno is not used."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "cond",
+        "mtx"
+      ],
+      "hidden_state": "condition wait queue and mutex state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/cnd_wait",
+        "posix/pthread_cond_timedwait"
+      ]
+    },
+    "implementation": "Atomically unlocks mtx and blocks on cond until signaled/broadcast or the absolute TIME_UTC deadline ts, then reacquires mtx before returning (maps to pthread_cond_timedwait). Spurious wakeups may return thrd_success without condition true; caller must re-check predicate in loop and compare timespec against timespec_get(TIME_UTC).",
+    "pitfalls": [
+      "Deadline is absolute calendar time; compute from timespec_get(TIME_UTC)",
+      "Spurious wakeups and signal races require predicate loop with timeout recomputation",
+      "mtx must be locked on entry; it is re-locked on return in all cases",
+      "Returns thrd_timedout not error on expiry",
+      "System clock jumps affect timeout"
+    ],
+    "example": "struct timespec ts;\ntimespec_get(&ts, TIME_UTC);\nts.tv_sec += 1;\nmtx_lock(&m);\nwhile (!ready) {\n    if (cnd_timedwait(&c, &m, &ts) == thrd_timedout) break;\n}\nmtx_unlock(&m);",
+    "see_also": [
+      "libc/cnd_wait",
+      "libc/cnd_signal",
+      "libc/cnd_broadcast",
+      "libc/mtx_lock",
+      "posix/pthread_cond_timedwait"
+    ],
+    "tags": [
+      "thread",
+      "synchronization",
+      "sync",
+      "mutates-input",
+      "blocking"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/cnd_wait",
+    "since": "C11",
+    "summary": "Waits on a condition variable, atomically releasing a mutex while blocked.",
+    "params": [
+      {
+        "name": "cond",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Initialized condition variable to wait on."
+      },
+      {
+        "name": "mtx",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Locked mutex; unlocked during wait and reacquired before return."
+      }
+    ],
+    "returns": {
+      "desc": "thrd_success when woken, or thrd_error on failure.",
+      "ownership": "none",
+      "on_error": "Returns a C11 thread status code (thrd_error, thrd_nomem, thrd_busy or thrd_timedout as applicable) directly; errno is not used."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "cond",
+        "mtx"
+      ],
+      "hidden_state": "condition wait queue and mutex ownership state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/cnd_timedwait",
+        "posix/pthread_cond_wait"
+      ]
+    },
+    "implementation": "Atomically releases mtx and blocks on cond until another thread calls cnd_signal/cnd_broadcast, then reacquires mtx before returning (maps to pthread_cond_wait). Spurious wakeups may occur even without signal. Caller must hold mtx on entry and should check predicate in a while loop.",
+    "pitfalls": [
+      "Always call in while (!condition) cnd_wait(...) loop to handle spurious wakeups",
+      "mtx must be locked on entry and is re-locked on return",
+      "Signals without holding mtx or without predicate can be lost/missed",
+      "Not async-signal-safe"
+    ],
+    "example": "mtx_lock(&m);\nwhile (!ready)\n    cnd_wait(&c, &m);\nmtx_unlock(&m);",
+    "see_also": [
+      "libc/cnd_timedwait",
+      "libc/cnd_signal",
+      "libc/cnd_broadcast",
+      "libc/cnd_init",
+      "posix/pthread_cond_wait"
+    ],
+    "tags": [
+      "thread",
+      "synchronization",
+      "sync",
+      "mutates-input",
+      "blocking"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/tss_create",
+    "since": "C11",
+    "summary": "Creates a thread-specific storage key with an optional destructor.",
+    "params": [
+      {
+        "name": "key",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Pointer receiving the new tss_t key on success."
+      },
+      {
+        "name": "dtor",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Destructor function void (*)(void *) called for non-NULL per-thread values at thread exit, or NULL."
+      }
+    ],
+    "returns": {
+      "desc": "thrd_success on success, or thrd_error/thrd_nomem (key limit reached/out of resources).",
+      "ownership": "none",
+      "on_error": "Returns a C11 thread status code (thrd_error, thrd_nomem, thrd_busy or thrd_timedout as applicable) directly; errno is not used."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "key"
+      ],
+      "hidden_state": "process-wide TSS key table and per-thread value slots",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/pthread_key_create"
+      ]
+    },
+    "implementation": "Allocates a key in the process-wide thread-specific storage table (limited by PTHREAD_KEYS_MAX/TSS_DTOR_ITERATIONS) and stores it in *key; maps to pthread_key_create in glibc/musl. Values are NULL initially for every thread and can be set with tss_set; non-NULL values are destroyed via dtor when thread exits (up to TSS_DTOR_ITERATIONS passes).",
+    "pitfalls": [
+      "Check return; key slots are limited (often 1024 or fewer)",
+      "Destructor runs for non-NULL values at thread exit; NULL values skipped",
+      "Delete with tss_delete when no longer needed",
+      "Do not call non-async-signal-safe functions from destructors if exit is signal-ish? thread exit normal",
+      "Values persist per thread until overwritten or thread exits"
+    ],
+    "example": "static tss_t key;\nif (tss_create(&key, free) != thrd_success)\n    return 1;",
+    "see_also": [
+      "libc/tss_delete",
+      "libc/tss_set",
+      "libc/tss_get",
+      "libc/thrd_exit",
+      "posix/pthread_key_create"
+    ],
+    "tags": [
+      "thread",
+      "hidden-state",
+      "out-param",
+      "callback"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/tss_delete",
+    "since": "C11",
+    "summary": "Deletes a thread-specific storage key without running destructors.",
+    "params": [
+      {
+        "name": "key",
+        "dir": "in",
+        "nullable": false,
+        "desc": "TSS key returned by tss_create to delete."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [
+        "key"
+      ],
+      "hidden_state": "process-wide TSS key table and per-thread value slots",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/pthread_key_delete"
+      ]
+    },
+    "implementation": "Invalidates the TSS key and frees its slot in the key table (maps to pthread_key_delete in glibc/musl). Does not invoke destructor functions and does not free values stored in threads; future access with the deleted key is undefined behavior until key value is reused by a new tss_create (which returns thrd_error? invalid key).",
+    "pitfalls": [
+      "Does not call destructors or free associated values in any thread",
+      "Threads may still hold old values structurally—application must clean up before delete",
+      "Using a deleted key in tss_set/tss_get is undefined behavior",
+      "Delete once; double delete corrupts key table",
+      "Key values can be reused after deletion"
+    ],
+    "example": "tss_t key;\ntss_create(&key, NULL);\n/* ... */\ntss_delete(key);",
+    "see_also": [
+      "libc/tss_create",
+      "libc/tss_set",
+      "libc/tss_get",
+      "posix/pthread_key_delete"
+    ],
+    "tags": [
+      "thread",
+      "frees",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/tss_set",
+    "since": "C11",
+    "summary": "Sets the calling thread's value for a thread-specific storage key.",
+    "params": [
+      {
+        "name": "key",
+        "dir": "in",
+        "nullable": false,
+        "desc": "TSS key created by tss_create."
+      },
+      {
+        "name": "val",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Pointer value to associate with key for the calling thread; may be NULL to clear."
+      }
+    ],
+    "returns": {
+      "desc": "thrd_success on success, or thrd_error if key is invalid/failed.",
+      "ownership": "none",
+      "on_error": "Returns a C11 thread status code (thrd_error, thrd_nomem, thrd_busy or thrd_timedout as applicable) directly; errno is not used."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "per-thread TSS value slots",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/pthread_setspecific"
+      ]
+    },
+    "implementation": "Stores val in the calling thread's value slot for key (maps to pthread_setspecific in glibc/musl). Each thread has its own storage; values are independent across threads. The destructor registered at key creation will be invoked with non-NULL values at thread exit (or after replacement? destructors run at thread exit and repeatedly per TSS_DTOR_ITERATIONS for non-NULL values).",
+    "pitfalls": [
+      "TSS does not manage pointed-to memory; caller must allocate/free and ensure lifetime",
+      "Destructor may run on thread exit and again if value reset by destructor? constrained to TSS_DTOR_ITERATIONS",
+      "Using key deleted/never created fails thrd_error/undefined",
+      "NULL value clears the slot (no destructor call)",
+      "All per-thread slots must fit in implementation slots limit"
+    ],
+    "example": "tss_set(key, strdup(\"context\"));\n/* retrieve later with tss_get(key) */",
+    "see_also": [
+      "libc/tss_get",
+      "libc/tss_create",
+      "libc/tss_delete",
+      "posix/pthread_setspecific"
+    ],
+    "tags": [
+      "thread",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/tss_get",
+    "since": "C11",
+    "summary": "Returns the calling thread's value associated with a thread-specific storage key.",
+    "params": [
+      {
+        "name": "key",
+        "dir": "in",
+        "nullable": false,
+        "desc": "TSS key created by tss_create."
+      }
+    ],
+    "returns": {
+      "desc": "The value previously stored for key in the calling thread via tss_set, or NULL if no value is set/invalid key.",
+      "ownership": "borrowed",
+      "on_error": "Returns NULL if the thread has no value for key (NULL is also a valid stored value, indistinguishable)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "per-thread TSS value slots",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/pthread_getspecific"
+      ]
+    },
+    "implementation": "Reads the calling thread's value slot for key (maps to pthread_getspecific in glibc/musl). Returns NULL when unset; threads do not see each other's values. Key must be valid (created by tss_create and not deleted).",
+    "pitfalls": [
+      "NULL means unset or explicitly stored NULL—cannot distinguish",
+      "Pointed-to data lifetime/ownership is caller's responsibility",
+      "Using invalid/deleted key is undefined behavior",
+      "Value is per-thread; main and worker threads have independent slots",
+      "No allocation occurs; returns borrowed pointer"
+    ],
+    "example": "char *ctx = tss_get(key);\nif (ctx) puts(ctx);",
+    "see_also": [
+      "libc/tss_set",
+      "libc/tss_create",
+      "libc/tss_delete",
+      "posix/pthread_getspecific"
+    ],
+    "tags": [
+      "thread",
+      "hidden-state",
+      "borrows"
+    ],
+    "reviewed": true
+  }
+]

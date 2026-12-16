@@ -1,0 +1,5799 @@
+[
+  {
+    "id": "sdl/SDL_AcquireGPUCommandBuffer",
+    "since": "SDL3",
+    "summary": "Acquire a command buffer.",
+    "params": [
+      {
+        "name": "device",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a GPU context."
+      }
+    ],
+    "returns": {
+      "desc": "a command buffer, or NULL on failure; call SDL_GetError() for more information.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "a command buffer, or NULL on failure; call SDL_GetError() for more information.",
+        "free_with": "sdl/SDL_SubmitGPUCommandBuffer"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Acquire a command buffer. This command buffer is managed by the implementation and should not be freed by the user. The command buffer may only be used on the thread it was acquired on. The command buffer should be submitted on the thread it was acquired on. It is valid to acquire multiple command buffers on the same thread at once. In fact a common design pattern is to acquire two command buffers per frame where one is dedicated to render and compute passes and the other is dedicated to copy passes and other preparatory work such as generating mipmaps. Interleaving commands between the two command buffers reduces the total amount of passes overall which improves rendering performance.",
+    "pitfalls": [
+      "This command buffer is managed by the implementation and should not be freed by the user.",
+      "The command buffer should be submitted on the thread it was acquired on."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_SubmitGPUCommandBuffer",
+      "sdl/SDL_SubmitGPUCommandBufferAndAcquireFence"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu",
+      "ownership-transfer",
+      "allocates",
+      "lifetime-pair"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_AcquireGPUSwapchainTexture",
+    "since": "SDL3",
+    "summary": "Acquire a texture to use in presentation.",
+    "params": [
+      {
+        "name": "command_buffer",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a command buffer."
+      },
+      {
+        "name": "window",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a window that has been claimed."
+      },
+      {
+        "name": "swapchain_texture",
+        "dir": "out",
+        "nullable": null,
+        "desc": "a pointer filled in with a swapchain texture handle."
+      },
+      {
+        "name": "swapchain_texture_width",
+        "dir": "out",
+        "nullable": true,
+        "desc": "a pointer filled in with the swapchain texture width, may be NULL."
+      },
+      {
+        "name": "swapchain_texture_height",
+        "dir": "out",
+        "nullable": true,
+        "desc": "a pointer filled in with the swapchain texture height, may be NULL."
+      }
+    ],
+    "returns": {
+      "desc": "true on success, false on error; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "swapchain_texture",
+        "swapchain_texture_width",
+        "swapchain_texture_height"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Acquire a texture to use in presentation. When a swapchain texture is acquired on a command buffer, it will automatically be submitted for presentation when the command buffer is submitted. The swapchain texture should only be referenced by the command buffer used to acquire it. This function will fill the swapchain texture handle with NULL if too many frames are in flight. This is not an error. If you use this function, it is possible to create a situation where many command buffers are allocated while the rendering context waits for the GPU to catch up, which will cause memory usage to grow. You should use SDL_WaitAndAcquireGPUSwapchainTexture() unless you know what you are doing with timing. The swapchain texture is managed by the implementation and must not be freed by the user. You MUST NOT call this function from any thread other than the one that created the window.",
+    "pitfalls": [
+      "The swapchain texture should only be referenced by the command buffer used to acquire it.",
+      "You should use SDL_WaitAndAcquireGPUSwapchainTexture() unless you know what you are doing with timing.",
+      "The swapchain texture is managed by the implementation and must not be freed by the user.",
+      "You MUST NOT call this function from any thread other than the one that created the window."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_ClaimWindowForGPUDevice",
+      "sdl/SDL_SubmitGPUCommandBuffer",
+      "sdl/SDL_SubmitGPUCommandBufferAndAcquireFence",
+      "sdl/SDL_CancelGPUCommandBuffer",
+      "sdl/SDL_GetWindowSizeInPixels",
+      "sdl/SDL_WaitForGPUSwapchain",
+      "sdl/SDL_WaitAndAcquireGPUSwapchainTexture",
+      "sdl/SDL_SetGPUAllowedFramesInFlight"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu",
+      "mutates-input",
+      "out-param"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_BeginGPUComputePass",
+    "since": "SDL3",
+    "summary": "Begins a compute pass on a command buffer.",
+    "params": [
+      {
+        "name": "command_buffer",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a command buffer."
+      },
+      {
+        "name": "storage_texture_bindings",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an array of writeable storage texture binding structs."
+      },
+      {
+        "name": "num_storage_texture_bindings",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the number of storage textures to bind from the array."
+      },
+      {
+        "name": "storage_buffer_bindings",
+        "dir": "in",
+        "nullable": null,
+        "desc": "an array of writeable storage buffer binding structs."
+      },
+      {
+        "name": "num_storage_buffer_bindings",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the number of storage buffers to bind from the array."
+      }
+    ],
+    "returns": {
+      "desc": "a compute pass handle.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Begins a compute pass on a command buffer. A compute pass is defined by a set of texture subresources and buffers that may be written to by compute pipelines. These textures and buffers must have been created with the COMPUTE_STORAGE_WRITE bit or the COMPUTE_STORAGE_SIMULTANEOUS_READ_WRITE bit. If you do not create a texture with COMPUTE_STORAGE_SIMULTANEOUS_READ_WRITE, you must not read from the texture in the compute pass. All operations related to compute pipelines must take place inside of a compute pass. You must not begin another compute pass, or a render pass or copy pass before ending the compute pass. A VERY IMPORTANT NOTE - Reads and writes in compute passes are NOT implicitly synchronized. This means you may cause data races by both reading and writing a resource region in a compute pass, or by writing multiple times to a resource region. If your compute work depends on reading the completed output from a previous dispatch, you MUST end the current compute pass and begin a new one before you can safely access the data. Otherwise you will receive unexpected results. Reading and writing a texture in the same compute pass is only supported by specific texture formats. Make sure you check the format support!",
+    "pitfalls": [
+      "These textures and buffers must have been created with the COMPUTE_STORAGE_WRITE bit or the COMPUTE_STORAGE_SIMULTANEOUS_READ_WRITE bit.",
+      "If you do not create a texture with COMPUTE_STORAGE_SIMULTANEOUS_READ_WRITE, you must not read from the texture in the compute pass.",
+      "All operations related to compute pipelines must take place inside of a compute pass.",
+      "You must not begin another compute pass, or a render pass or copy pass before ending the compute pass.",
+      "If your compute work depends on reading the completed output from a previous dispatch, you MUST end the current compute pass and begin a new one before you can safely access the data."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_EndGPUComputePass"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_BeginGPUCopyPass",
+    "since": "SDL3",
+    "summary": "Begins a copy pass on a command buffer.",
+    "params": [
+      {
+        "name": "command_buffer",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a command buffer."
+      }
+    ],
+    "returns": {
+      "desc": "a copy pass handle.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Begins a copy pass on a command buffer. All operations related to copying to or from buffers or textures take place inside a copy pass. You must not begin another copy pass, or a render pass or compute pass before ending the copy pass.",
+    "pitfalls": [
+      "You must not begin another copy pass, or a render pass or compute pass before ending the copy pass."
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_BeginGPURenderPass",
+    "since": "SDL3",
+    "summary": "Begins a render pass on a command buffer.",
+    "params": [
+      {
+        "name": "command_buffer",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a command buffer."
+      },
+      {
+        "name": "color_target_infos",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an array of texture subresources with corresponding clear values and load/store ops."
+      },
+      {
+        "name": "num_color_targets",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the number of color targets in the color_target_infos array."
+      },
+      {
+        "name": "depth_stencil_target_info",
+        "dir": "in",
+        "nullable": true,
+        "desc": "a texture subresource with corresponding clear value and load/store ops, may be NULL."
+      }
+    ],
+    "returns": {
+      "desc": "a render pass handle.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Begins a render pass on a command buffer. A render pass consists of a set of texture subresources (or depth slices in the 3D texture case) which will be rendered to during the render pass, along with corresponding clear values and load/store operations. All operations related to graphics pipelines must take place inside of a render pass. A default viewport and scissor state are automatically set when this is called. You cannot begin another render pass, or begin a compute pass or copy pass until you have ended the render pass.",
+    "pitfalls": [
+      "All operations related to graphics pipelines must take place inside of a render pass.",
+      "You cannot begin another render pass, or begin a compute pass or copy pass until you have ended the render pass."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_EndGPURenderPass"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_BindGPUComputePipeline",
+    "since": "SDL3",
+    "summary": "Binds a compute pipeline on a command buffer for use in compute dispatch.",
+    "params": [
+      {
+        "name": "compute_pass",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a compute pass handle."
+      },
+      {
+        "name": "compute_pipeline",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a compute pipeline to bind."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Binds a compute pipeline on a command buffer for use in compute dispatch.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_BindGPUComputeSamplers",
+    "since": "SDL3",
+    "summary": "Binds texture-sampler pairs for use on the compute shader.",
+    "params": [
+      {
+        "name": "compute_pass",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a compute pass handle."
+      },
+      {
+        "name": "first_slot",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the compute sampler slot to begin binding from."
+      },
+      {
+        "name": "texture_sampler_bindings",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an array of texture-sampler binding structs."
+      },
+      {
+        "name": "num_bindings",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the number of texture-sampler bindings to bind from the array."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Binds texture-sampler pairs for use on the compute shader. The textures must have been created with SDL_GPU_TEXTUREUSAGE_SAMPLER. Be sure your shader is set up according to the requirements documented in SDL_CreateGPUShader().",
+    "pitfalls": [
+      "The textures must have been created with SDL_GPU_TEXTUREUSAGE_SAMPLER."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_CreateGPUShader"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_BindGPUComputeStorageBuffers",
+    "since": "SDL3",
+    "summary": "Binds storage buffers as readonly for use on the compute pipeline.",
+    "params": [
+      {
+        "name": "compute_pass",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a compute pass handle."
+      },
+      {
+        "name": "first_slot",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the compute storage buffer slot to begin binding from."
+      },
+      {
+        "name": "storage_buffers",
+        "dir": "in",
+        "nullable": null,
+        "desc": "an array of storage buffer binding structs."
+      },
+      {
+        "name": "num_bindings",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the number of storage buffers to bind from the array."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Binds storage buffers as readonly for use on the compute pipeline. These buffers must have been created with SDL_GPU_BUFFERUSAGE_COMPUTE_STORAGE_READ. Be sure your shader is set up according to the requirements documented in SDL_CreateGPUShader().",
+    "pitfalls": [
+      "These buffers must have been created with SDL_GPU_BUFFERUSAGE_COMPUTE_STORAGE_READ."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_CreateGPUShader"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_BindGPUComputeStorageTextures",
+    "since": "SDL3",
+    "summary": "Binds storage textures as readonly for use on the compute pipeline.",
+    "params": [
+      {
+        "name": "compute_pass",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a compute pass handle."
+      },
+      {
+        "name": "first_slot",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the compute storage texture slot to begin binding from."
+      },
+      {
+        "name": "storage_textures",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an array of storage textures."
+      },
+      {
+        "name": "num_bindings",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the number of storage textures to bind from the array."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Binds storage textures as readonly for use on the compute pipeline. These textures must have been created with SDL_GPU_TEXTUREUSAGE_COMPUTE_STORAGE_READ. Be sure your shader is set up according to the requirements documented in SDL_CreateGPUShader().",
+    "pitfalls": [
+      "These textures must have been created with SDL_GPU_TEXTUREUSAGE_COMPUTE_STORAGE_READ."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_CreateGPUShader"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_BindGPUFragmentSamplers",
+    "since": "SDL3",
+    "summary": "Binds texture-sampler pairs for use on the fragment shader.",
+    "params": [
+      {
+        "name": "render_pass",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a render pass handle."
+      },
+      {
+        "name": "first_slot",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the fragment sampler slot to begin binding from."
+      },
+      {
+        "name": "texture_sampler_bindings",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an array of texture-sampler binding structs."
+      },
+      {
+        "name": "num_bindings",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the number of texture-sampler pairs to bind from the array."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Binds texture-sampler pairs for use on the fragment shader. The textures must have been created with SDL_GPU_TEXTUREUSAGE_SAMPLER. Be sure your shader is set up according to the requirements documented in SDL_CreateGPUShader().",
+    "pitfalls": [
+      "The textures must have been created with SDL_GPU_TEXTUREUSAGE_SAMPLER."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_CreateGPUShader"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_BindGPUFragmentStorageBuffers",
+    "since": "SDL3",
+    "summary": "Binds storage buffers for use on the fragment shader.",
+    "params": [
+      {
+        "name": "render_pass",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a render pass handle."
+      },
+      {
+        "name": "first_slot",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the fragment storage buffer slot to begin binding from."
+      },
+      {
+        "name": "storage_buffers",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an array of storage buffers."
+      },
+      {
+        "name": "num_bindings",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the number of storage buffers to bind from the array."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Binds storage buffers for use on the fragment shader. These buffers must have been created with SDL_GPU_BUFFERUSAGE_GRAPHICS_STORAGE_READ. Be sure your shader is set up according to the requirements documented in SDL_CreateGPUShader().",
+    "pitfalls": [
+      "These buffers must have been created with SDL_GPU_BUFFERUSAGE_GRAPHICS_STORAGE_READ."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_CreateGPUShader"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_BindGPUFragmentStorageTextures",
+    "since": "SDL3",
+    "summary": "Binds storage textures for use on the fragment shader.",
+    "params": [
+      {
+        "name": "render_pass",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a render pass handle."
+      },
+      {
+        "name": "first_slot",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the fragment storage texture slot to begin binding from."
+      },
+      {
+        "name": "storage_textures",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an array of storage textures."
+      },
+      {
+        "name": "num_bindings",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the number of storage textures to bind from the array."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Binds storage textures for use on the fragment shader. These textures must have been created with SDL_GPU_TEXTUREUSAGE_GRAPHICS_STORAGE_READ. Be sure your shader is set up according to the requirements documented in SDL_CreateGPUShader().",
+    "pitfalls": [
+      "These textures must have been created with SDL_GPU_TEXTUREUSAGE_GRAPHICS_STORAGE_READ."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_CreateGPUShader"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_BindGPUGraphicsPipeline",
+    "since": "SDL3",
+    "summary": "Binds a graphics pipeline on a render pass to be used in rendering.",
+    "params": [
+      {
+        "name": "render_pass",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a render pass handle."
+      },
+      {
+        "name": "graphics_pipeline",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the graphics pipeline to bind."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Binds a graphics pipeline on a render pass to be used in rendering. A graphics pipeline must be bound before making any draw calls.",
+    "pitfalls": [
+      "A graphics pipeline must be bound before making any draw calls."
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_BindGPUIndexBuffer",
+    "since": "SDL3",
+    "summary": "Binds an index buffer on a command buffer for use with subsequent draw calls.",
+    "params": [
+      {
+        "name": "render_pass",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a render pass handle."
+      },
+      {
+        "name": "binding",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer to a struct containing an index buffer and offset."
+      },
+      {
+        "name": "index_element_size",
+        "dir": "in",
+        "nullable": null,
+        "desc": "whether the index values in the buffer are 16- or 32-bit."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Binds an index buffer on a command buffer for use with subsequent draw calls.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_BindGPUVertexBuffers",
+    "since": "SDL3",
+    "summary": "Binds vertex buffers on a command buffer for use with subsequent draw calls.",
+    "params": [
+      {
+        "name": "render_pass",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a render pass handle."
+      },
+      {
+        "name": "first_slot",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the vertex buffer slot to begin binding from."
+      },
+      {
+        "name": "bindings",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an array of SDL_GPUBufferBinding structs containing vertex buffers and offset values."
+      },
+      {
+        "name": "num_bindings",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the number of bindings in the bindings array."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Binds vertex buffers on a command buffer for use with subsequent draw calls.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_BindGPUVertexSamplers",
+    "since": "SDL3",
+    "summary": "Binds texture-sampler pairs for use on the vertex shader.",
+    "params": [
+      {
+        "name": "render_pass",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a render pass handle."
+      },
+      {
+        "name": "first_slot",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the vertex sampler slot to begin binding from."
+      },
+      {
+        "name": "texture_sampler_bindings",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an array of texture-sampler binding structs."
+      },
+      {
+        "name": "num_bindings",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the number of texture-sampler pairs to bind from the array."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Binds texture-sampler pairs for use on the vertex shader. The textures must have been created with SDL_GPU_TEXTUREUSAGE_SAMPLER. Be sure your shader is set up according to the requirements documented in SDL_CreateGPUShader().",
+    "pitfalls": [
+      "The textures must have been created with SDL_GPU_TEXTUREUSAGE_SAMPLER."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_CreateGPUShader"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_BindGPUVertexStorageBuffers",
+    "since": "SDL3",
+    "summary": "Binds storage buffers for use on the vertex shader.",
+    "params": [
+      {
+        "name": "render_pass",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a render pass handle."
+      },
+      {
+        "name": "first_slot",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the vertex storage buffer slot to begin binding from."
+      },
+      {
+        "name": "storage_buffers",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an array of buffers."
+      },
+      {
+        "name": "num_bindings",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the number of buffers to bind from the array."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Binds storage buffers for use on the vertex shader. These buffers must have been created with SDL_GPU_BUFFERUSAGE_GRAPHICS_STORAGE_READ. Be sure your shader is set up according to the requirements documented in SDL_CreateGPUShader().",
+    "pitfalls": [
+      "These buffers must have been created with SDL_GPU_BUFFERUSAGE_GRAPHICS_STORAGE_READ."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_CreateGPUShader"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_BindGPUVertexStorageTextures",
+    "since": "SDL3",
+    "summary": "Binds storage textures for use on the vertex shader.",
+    "params": [
+      {
+        "name": "render_pass",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a render pass handle."
+      },
+      {
+        "name": "first_slot",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the vertex storage texture slot to begin binding from."
+      },
+      {
+        "name": "storage_textures",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an array of storage textures."
+      },
+      {
+        "name": "num_bindings",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the number of storage texture to bind from the array."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Binds storage textures for use on the vertex shader. These textures must have been created with SDL_GPU_TEXTUREUSAGE_GRAPHICS_STORAGE_READ. Be sure your shader is set up according to the requirements documented in SDL_CreateGPUShader().",
+    "pitfalls": [
+      "These textures must have been created with SDL_GPU_TEXTUREUSAGE_GRAPHICS_STORAGE_READ."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_CreateGPUShader"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_BlitGPUTexture",
+    "since": "SDL3",
+    "summary": "Blits from a source texture region to a destination texture region.",
+    "params": [
+      {
+        "name": "command_buffer",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a command buffer."
+      },
+      {
+        "name": "info",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the blit info struct containing the blit parameters."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Blits from a source texture region to a destination texture region. This function must not be called inside of any pass.",
+    "pitfalls": [
+      "This function must not be called inside of any pass."
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_CalculateGPUTextureFormatSize",
+    "since": "SDL3",
+    "summary": "Calculate the size in bytes of a texture format with dimensions.",
+    "params": [
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a texture format."
+      },
+      {
+        "name": "width",
+        "dir": "in",
+        "nullable": false,
+        "desc": "width in pixels."
+      },
+      {
+        "name": "height",
+        "dir": "in",
+        "nullable": false,
+        "desc": "height in pixels."
+      },
+      {
+        "name": "depth_or_layer_count",
+        "dir": "in",
+        "nullable": false,
+        "desc": "depth for 3D textures or layer count otherwise."
+      }
+    ],
+    "returns": {
+      "desc": "the size of a texture with this format and dimensions.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calculate the size in bytes of a texture format with dimensions.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_CancelGPUCommandBuffer",
+    "since": "SDL3",
+    "summary": "Cancels a command buffer.",
+    "params": [
+      {
+        "name": "command_buffer",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a command buffer."
+      }
+    ],
+    "returns": {
+      "desc": "true on success, false on error; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Cancels a command buffer. None of the enqueued commands are executed. It is an error to call this function after a swapchain texture has been acquired. This must be called from the thread the command buffer was acquired on. You must not reference the command buffer after calling this function.",
+    "pitfalls": [
+      "This must be called from the thread the command buffer was acquired on.",
+      "You must not reference the command buffer after calling this function."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_WaitAndAcquireGPUSwapchainTexture",
+      "sdl/SDL_AcquireGPUCommandBuffer",
+      "sdl/SDL_AcquireGPUSwapchainTexture"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_ClaimWindowForGPUDevice",
+    "since": "SDL3",
+    "summary": "Claims a window, creating a swapchain structure for it.",
+    "params": [
+      {
+        "name": "device",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a GPU context."
+      },
+      {
+        "name": "window",
+        "dir": "in",
+        "nullable": null,
+        "desc": "an SDL_Window."
+      }
+    ],
+    "returns": {
+      "desc": "true on success, or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Claims a window, creating a swapchain structure for it. This must be called before SDL_AcquireGPUSwapchainTexture is called using the window. You should only call this function from the thread that created the window. The swapchain will be created with SDL_GPU_SWAPCHAINCOMPOSITION_SDR and SDL_GPU_PRESENTMODE_VSYNC. If you want to have different swapchain parameters, you must call SDL_SetGPUSwapchainParameters after claiming the window.",
+    "pitfalls": [
+      "This must be called before SDL_AcquireGPUSwapchainTexture is called using the window.",
+      "You should only call this function from the thread that created the window.",
+      "If you want to have different swapchain parameters, you must call SDL_SetGPUSwapchainParameters after claiming the window."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_WaitAndAcquireGPUSwapchainTexture",
+      "sdl/SDL_ReleaseWindowFromGPUDevice",
+      "sdl/SDL_WindowSupportsGPUPresentMode",
+      "sdl/SDL_WindowSupportsGPUSwapchainComposition"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_CopyGPUBufferToBuffer",
+    "since": "SDL3",
+    "summary": "Performs a buffer-to-buffer copy.",
+    "params": [
+      {
+        "name": "copy_pass",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a copy pass handle."
+      },
+      {
+        "name": "source",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the buffer and offset to copy from."
+      },
+      {
+        "name": "destination",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the buffer and offset to copy to."
+      },
+      {
+        "name": "size",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the length of the buffer to copy."
+      },
+      {
+        "name": "cycle",
+        "dir": "out",
+        "nullable": null,
+        "desc": "if true, cycles the destination buffer if it is already bound, otherwise overwrites the data."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "cycle"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Performs a buffer-to-buffer copy. This copy occurs on the GPU timeline. You may assume the copy has finished in subsequent commands.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu",
+      "mutates-input",
+      "out-param"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_CopyGPUTextureToTexture",
+    "since": "SDL3",
+    "summary": "Performs a texture-to-texture copy.",
+    "params": [
+      {
+        "name": "copy_pass",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a copy pass handle."
+      },
+      {
+        "name": "source",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a source texture region."
+      },
+      {
+        "name": "destination",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a destination texture region."
+      },
+      {
+        "name": "w",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the width of the region to copy."
+      },
+      {
+        "name": "h",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the height of the region to copy."
+      },
+      {
+        "name": "d",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the depth of the region to copy."
+      },
+      {
+        "name": "cycle",
+        "dir": "in",
+        "nullable": false,
+        "desc": "if true, cycles the destination texture if the destination texture is bound, otherwise overwrites the data."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Performs a texture-to-texture copy. This copy occurs on the GPU timeline. You may assume the copy has finished in subsequent commands.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_CreateGPUBuffer",
+    "since": "SDL3",
+    "summary": "Creates a buffer object to be used in graphics or compute workflows.",
+    "params": [
+      {
+        "name": "device",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a GPU Context."
+      },
+      {
+        "name": "createinfo",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a struct describing the state of the buffer to create."
+      }
+    ],
+    "returns": {
+      "desc": "a buffer object on success, or NULL on failure; call SDL_GetError() for more information.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "a buffer object on success, or NULL on failure; call SDL_GetError() for more information.",
+        "free_with": "sdl/SDL_ReleaseGPUBuffer"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Creates a buffer object to be used in graphics or compute workflows. The contents of this buffer are undefined until data is written to the buffer. Note that certain combinations of usage flags are invalid. For example, a buffer cannot have both the VERTEX and INDEX flags. If you use a STORAGE flag, the data in the buffer must respect std140 layout conventions. In practical terms this means you must ensure that vec3 and vec4 fields are 16-byte aligned. For better understanding of underlying concepts and memory management with SDL GPU API, you may refer this blog post. There are optional properties that can be provided through props. These are the supported properties: - SDL_PROP_GPU_BUFFER_CREATE_NAME_STRING: a name that can be displayed in debugging tools.",
+    "pitfalls": [
+      "The contents of this buffer are undefined until data is written to the buffer.",
+      "Note that certain combinations of usage flags are invalid.",
+      "For example, a buffer cannot have both the VERTEX and INDEX flags.",
+      "If you use a STORAGE flag, the data in the buffer must respect std140 layout conventions.",
+      "In practical terms this means you must ensure that vec3 and vec4 fields are 16-byte aligned."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_UploadToGPUBuffer",
+      "sdl/SDL_DownloadFromGPUBuffer",
+      "sdl/SDL_CopyGPUBufferToBuffer",
+      "sdl/SDL_BindGPUVertexBuffers",
+      "sdl/SDL_BindGPUIndexBuffer",
+      "sdl/SDL_BindGPUVertexStorageBuffers",
+      "sdl/SDL_BindGPUFragmentStorageBuffers",
+      "sdl/SDL_DrawGPUPrimitivesIndirect",
+      "sdl/SDL_DrawGPUIndexedPrimitivesIndirect",
+      "sdl/SDL_BindGPUComputeStorageBuffers"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu",
+      "ownership-transfer",
+      "allocates",
+      "lifetime-pair"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_CreateGPUComputePipeline",
+    "since": "SDL3",
+    "summary": "Creates a pipeline object to be used in a compute workflow.",
+    "params": [
+      {
+        "name": "device",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a GPU Context."
+      },
+      {
+        "name": "createinfo",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a struct describing the state of the compute pipeline to create."
+      }
+    ],
+    "returns": {
+      "desc": "a compute pipeline object on success, or NULL on failure; call SDL_GetError() for more information.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "a compute pipeline object on success, or NULL on failure; call SDL_GetError() for more information.",
+        "free_with": "sdl/SDL_ReleaseGPUComputePipeline"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Creates a pipeline object to be used in a compute workflow. Shader resource bindings must be authored to follow a particular order depending on the shader format. For SPIR-V shaders, use the following resource sets: - 0: Sampled textures, followed by read-only storage textures, followed by read-only storage buffers - 1: Read-write storage textures, followed by read-write storage buffers - 2: Uniform buffers For DXBC and DXIL shaders, use the following register order: - (t[n], space0): Sampled textures, followed by read-only storage textures, followed by read-only storage buffers - (u[n], space1): Read-write storage textures, followed by read-write storage buffers - (b[n], space2): Uniform buffers For MSL/metallib, use the following order: - [[buffer]]: Uniform buffers, followed by read-only storage buffers, followed by read-write storage buffers - [[texture]]: Sampled textures, followed by read-only storage textures, followed by read-write storage textures There are optional properties that can be provided through props. These are the supported properties: - SDL_PROP_GPU_COMPUTEPIPELINE_CREATE_NAME_STRING: a name that can be displayed in debugging tools.",
+    "pitfalls": [
+      "Shader resource bindings must be authored to follow a particular order depending on the shader format."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_BindGPUComputePipeline",
+      "sdl/SDL_ReleaseGPUComputePipeline"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu",
+      "ownership-transfer",
+      "allocates",
+      "lifetime-pair"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_CreateGPUDevice",
+    "since": "SDL3",
+    "summary": "Creates a GPU context.",
+    "params": [
+      {
+        "name": "format_flags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a bitflag indicating which shader formats the app is able to provide."
+      },
+      {
+        "name": "debug_mode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "enable debug mode properties and validations."
+      },
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": true,
+        "desc": "the preferred GPU driver, or NULL to let SDL pick the optimal driver."
+      }
+    ],
+    "returns": {
+      "desc": "a GPU context on success or NULL on failure; call SDL_GetError() for more information.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "a GPU context on success or NULL on failure; call SDL_GetError() for more information.",
+        "free_with": "sdl/SDL_DestroyGPUDevice"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Creates a GPU context.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetGPUShaderFormats",
+      "sdl/SDL_GetGPUDeviceDriver",
+      "sdl/SDL_DestroyGPUDevice",
+      "sdl/SDL_GPUSupportsShaderFormats"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu",
+      "ownership-transfer",
+      "allocates",
+      "lifetime-pair"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_CreateGPUDeviceWithProperties",
+    "since": "SDL3",
+    "summary": "Creates a GPU context.",
+    "params": [
+      {
+        "name": "props",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the properties to use."
+      }
+    ],
+    "returns": {
+      "desc": "a GPU context on success or NULL on failure; call SDL_GetError() for more information.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "a GPU context on success or NULL on failure; call SDL_GetError() for more information.",
+        "free_with": "sdl/SDL_DestroyGPUDevice"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Creates a GPU context. These are the supported properties: - SDL_PROP_GPU_DEVICE_CREATE_DEBUGMODE_BOOLEAN: enable debug mode properties and validations, defaults to true. - SDL_PROP_GPU_DEVICE_CREATE_PREFERLOWPOWER_BOOLEAN: enable to prefer energy efficiency over maximum GPU performance, defaults to false. - SDL_PROP_GPU_DEVICE_CREATE_NAME_STRING: the name of the GPU driver to use, if a specific one is desired. These are the current shader format properties: - SDL_PROP_GPU_DEVICE_CREATE_SHADERS_PRIVATE_BOOLEAN: The app is able to provide shaders for an NDA platform. - SDL_PROP_GPU_DEVICE_CREATE_SHADERS_SPIRV_BOOLEAN: The app is able to provide SPIR-V shaders if applicable. - SDL_PROP_GPU_DEVICE_CREATE_SHADERS_DXBC_BOOLEAN: The app is able to provide DXBC shaders if applicable - SDL_PROP_GPU_DEVICE_CREATE_SHADERS_DXIL_BOOLEAN: The app is able to provide DXIL shaders if applicable. - SDL_PROP_GPU_DEVICE_CREATE_SHADERS_MSL_BOOLEAN: The app is able to provide MSL shaders if applicable. - SDL_PROP_GPU_DEVICE_CREATE_SHADERS_METALLIB_BOOLEAN: The app is able to provide Metal shader libraries if applicable. With the D3D12 renderer: - SDL_PROP_GPU_DEVICE_CREATE_D3D12_SEMANTIC_NAME_STRING: the prefix to use for all vertex semantics, default is \"TEXCOORD\".",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetGPUShaderFormats",
+      "sdl/SDL_GetGPUDeviceDriver",
+      "sdl/SDL_DestroyGPUDevice",
+      "sdl/SDL_GPUSupportsProperties"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu",
+      "ownership-transfer",
+      "allocates",
+      "lifetime-pair"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_CreateGPUGraphicsPipeline",
+    "since": "SDL3",
+    "summary": "Creates a pipeline object to be used in a graphics workflow.",
+    "params": [
+      {
+        "name": "device",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a GPU Context."
+      },
+      {
+        "name": "createinfo",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a struct describing the state of the graphics pipeline to create."
+      }
+    ],
+    "returns": {
+      "desc": "a graphics pipeline object on success, or NULL on failure; call SDL_GetError() for more information.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "a graphics pipeline object on success, or NULL on failure; call SDL_GetError() for more information.",
+        "free_with": "sdl/SDL_ReleaseGPUGraphicsPipeline"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Creates a pipeline object to be used in a graphics workflow. There are optional properties that can be provided through props. These are the supported properties: - SDL_PROP_GPU_GRAPHICSPIPELINE_CREATE_NAME_STRING: a name that can be displayed in debugging tools.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_CreateGPUShader",
+      "sdl/SDL_BindGPUGraphicsPipeline",
+      "sdl/SDL_ReleaseGPUGraphicsPipeline"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu",
+      "ownership-transfer",
+      "allocates",
+      "lifetime-pair"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_CreateGPUSampler",
+    "since": "SDL3",
+    "summary": "Creates a sampler object to be used when binding textures in a graphics workflow.",
+    "params": [
+      {
+        "name": "device",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a GPU Context."
+      },
+      {
+        "name": "createinfo",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a struct describing the state of the sampler to create."
+      }
+    ],
+    "returns": {
+      "desc": "a sampler object on success, or NULL on failure; call SDL_GetError() for more information.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "a sampler object on success, or NULL on failure; call SDL_GetError() for more information.",
+        "free_with": "sdl/SDL_ReleaseGPUSampler"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Creates a sampler object to be used when binding textures in a graphics workflow. There are optional properties that can be provided through props. These are the supported properties: - SDL_PROP_GPU_SAMPLER_CREATE_NAME_STRING: a name that can be displayed in debugging tools.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_BindGPUVertexSamplers",
+      "sdl/SDL_BindGPUFragmentSamplers",
+      "sdl/SDL_ReleaseGPUSampler"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu",
+      "ownership-transfer",
+      "allocates",
+      "lifetime-pair"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_CreateGPUShader",
+    "since": "SDL3",
+    "summary": "Creates a shader to be used when creating a graphics pipeline.",
+    "params": [
+      {
+        "name": "device",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a GPU Context."
+      },
+      {
+        "name": "createinfo",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a struct describing the state of the shader to create."
+      }
+    ],
+    "returns": {
+      "desc": "a shader object on success, or NULL on failure; call SDL_GetError() for more information.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "a shader object on success, or NULL on failure; call SDL_GetError() for more information.",
+        "free_with": "sdl/SDL_ReleaseGPUShader"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Creates a shader to be used when creating a graphics pipeline. Shader resource bindings must be authored to follow a particular order depending on the shader format. For SPIR-V shaders, use the following resource sets: For vertex shaders: - 0: Sampled textures, followed by storage textures, followed by storage buffers - 1: Uniform buffers For fragment shaders: - 2: Sampled textures, followed by storage textures, followed by storage buffers - 3: Uniform buffers For DXBC and DXIL shaders, use the following register order: For vertex shaders: - (t[n], space0): Sampled textures, followed by storage textures, followed by storage buffers - (s[n], space0): Samplers with indices corresponding to the sampled textures - (b[n], space1): Uniform buffers For pixel shaders: - (t[n], space2): Sampled textures, followed by storage textures, followed by storage buffers - (s[n], space2): Samplers with indices corresponding to the sampled textures - (b[n], space3): Uniform buffers For MSL/metallib, use the following order: - [[texture]]: Sampled textures, followed by storage textures - [[sampler]]: Samplers with indices corresponding to the sampled textures - [[buffer]]: Uniform buffers, followed by storage buffers. Vertex buffer 0 is bound at [[buffer(14)]], vertex buffer 1 at [[buffer(15)]], and so on. Rather than manually authoring vertex buffer indices, use the [[stage_in]] attribute which will automatically use the vertex input information from the SDL_GPUGraphicsPipeline. Shader semantics other than system-value semantics do not matter in D3D12 and for ease of use the SDL implementation assumes that non system-value semantics will all be TEXCOORD. If you are using HLSL as the shader source language, your vertex semantics should start at TEXCOORD0 and increment like so: TEXCOORD1, TEXCOORD2, etc. If you wish to change the semantic prefix to something other than TEXCOORD you can use SDL_PROP_GPU_DEVICE_CREATE_D3D12_SEMANTIC_NAME_STRING with SDL_CreateGPUDeviceWithProperties(). There are optional properties that can be provided through props. These are the supported properties: - SDL_PROP_GPU_SHADER_CREATE_NAME_STRING: a name that can be displayed in debugging tools.",
+    "pitfalls": [
+      "Shader resource bindings must be authored to follow a particular order depending on the shader format.",
+      "Shader semantics other than system-value semantics do not matter in D3D12 and for ease of use the SDL implementation assumes that non system-value semantics will all be TEXCOORD.",
+      "If you are using HLSL as the shader source language, your vertex semantics should start at TEXCOORD0 and increment like so: TEXCOORD1, TEXCOORD2, etc."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_CreateGPUGraphicsPipeline",
+      "sdl/SDL_ReleaseGPUShader"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu",
+      "ownership-transfer",
+      "allocates",
+      "lifetime-pair"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_CreateGPUTexture",
+    "since": "SDL3",
+    "summary": "Creates a texture object to be used in graphics or compute workflows.",
+    "params": [
+      {
+        "name": "device",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a GPU Context."
+      },
+      {
+        "name": "createinfo",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a struct describing the state of the texture to create."
+      }
+    ],
+    "returns": {
+      "desc": "a texture object on success, or NULL on failure; call SDL_GetError() for more information.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "a texture object on success, or NULL on failure; call SDL_GetError() for more information.",
+        "free_with": "sdl/SDL_ReleaseGPUTexture"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Creates a texture object to be used in graphics or compute workflows. The contents of this texture are undefined until data is written to the texture. Note that certain combinations of usage flags are invalid. For example, a texture cannot have both the SAMPLER and GRAPHICS_STORAGE_READ flags. If you request a sample count higher than the hardware supports, the implementation will automatically fall back to the highest available sample count. There are optional properties that can be provided through SDL_GPUTextureCreateInfo's props. These are the supported properties: - SDL_PROP_GPU_TEXTURE_CREATE_D3D12_CLEAR_R_FLOAT: (Direct3D 12 only) if the texture usage is SDL_GPU_TEXTUREUSAGE_COLOR_TARGET, clear the texture to a color with this red intensity. Defaults to zero. - SDL_PROP_GPU_TEXTURE_CREATE_D3D12_CLEAR_G_FLOAT: (Direct3D 12 only) if the texture usage is SDL_GPU_TEXTUREUSAGE_COLOR_TARGET, clear the texture to a color with this green intensity. Defaults to zero. - SDL_PROP_GPU_TEXTURE_CREATE_D3D12_CLEAR_B_FLOAT: (Direct3D 12 only) if the texture usage is SDL_GPU_TEXTUREUSAGE_COLOR_TARGET, clear the texture to a color with this blue intensity. Defaults to zero. - SDL_PROP_GPU_TEXTURE_CREATE_D3D12_CLEAR_A_FLOAT: (Direct3D 12 only) if the texture usage is SDL_GPU_TEXTUREUSAGE_COLOR_TARGET, clear the texture to a color with this alpha intensity. Defaults to zero. - SDL_PROP_GPU_TEXTURE_CREATE_D3D12_CLEAR_DEPTH_FLOAT: (Direct3D 12 only) if the texture usage is SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET, clear the texture to a depth of this value. Defaults to zero. - SDL_PROP_GPU_TEXTURE_CREATE_D3D12_CLEAR_STENCIL_NUMBER: (Direct3D 12 only) if the texture usage is SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET, clear the texture to a stencil of this Uint8 value. Defaults to zero. - SDL_PROP_GPU_TEXTURE_CREATE_NAME_STRING: a name that can be displayed in debugging tools.",
+    "pitfalls": [
+      "The contents of this texture are undefined until data is written to the texture.",
+      "Note that certain combinations of usage flags are invalid.",
+      "For example, a texture cannot have both the SAMPLER and GRAPHICS_STORAGE_READ flags."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_UploadToGPUTexture",
+      "sdl/SDL_DownloadFromGPUTexture",
+      "sdl/SDL_BindGPUVertexSamplers",
+      "sdl/SDL_BindGPUVertexStorageTextures",
+      "sdl/SDL_BindGPUFragmentSamplers",
+      "sdl/SDL_BindGPUFragmentStorageTextures",
+      "sdl/SDL_BindGPUComputeStorageTextures",
+      "sdl/SDL_BlitGPUTexture",
+      "sdl/SDL_ReleaseGPUTexture",
+      "sdl/SDL_GPUTextureSupportsFormat"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu",
+      "ownership-transfer",
+      "allocates",
+      "lifetime-pair"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_CreateGPUTransferBuffer",
+    "since": "SDL3",
+    "summary": "Creates a transfer buffer to be used when uploading to or downloading from graphics resources.",
+    "params": [
+      {
+        "name": "device",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a GPU Context."
+      },
+      {
+        "name": "createinfo",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a struct describing the state of the transfer buffer to create."
+      }
+    ],
+    "returns": {
+      "desc": "a transfer buffer on success, or NULL on failure; call SDL_GetError() for more information.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "a transfer buffer on success, or NULL on failure; call SDL_GetError() for more information.",
+        "free_with": "sdl/SDL_ReleaseGPUTransferBuffer"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Creates a transfer buffer to be used when uploading to or downloading from graphics resources. Download buffers can be particularly expensive to create, so it is good practice to reuse them if data will be downloaded regularly. There are optional properties that can be provided through props. These are the supported properties: - SDL_PROP_GPU_TRANSFERBUFFER_CREATE_NAME_STRING: a name that can be displayed in debugging tools.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_UploadToGPUBuffer",
+      "sdl/SDL_DownloadFromGPUBuffer",
+      "sdl/SDL_UploadToGPUTexture",
+      "sdl/SDL_DownloadFromGPUTexture",
+      "sdl/SDL_ReleaseGPUTransferBuffer"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu",
+      "ownership-transfer",
+      "allocates",
+      "lifetime-pair"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_DestroyGPUDevice",
+    "since": "SDL3",
+    "summary": "Destroys a GPU context previously returned by SDL_CreateGPUDevice.",
+    "params": [
+      {
+        "name": "device",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a GPU Context to destroy."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Destroys a GPU context previously returned by SDL_CreateGPUDevice.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_CreateGPUDevice"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu",
+      "frees"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_DispatchGPUCompute",
+    "since": "SDL3",
+    "summary": "Dispatches compute work.",
+    "params": [
+      {
+        "name": "compute_pass",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a compute pass handle."
+      },
+      {
+        "name": "groupcount_x",
+        "dir": "in",
+        "nullable": false,
+        "desc": "number of local workgroups to dispatch in the X dimension."
+      },
+      {
+        "name": "groupcount_y",
+        "dir": "in",
+        "nullable": false,
+        "desc": "number of local workgroups to dispatch in the Y dimension."
+      },
+      {
+        "name": "groupcount_z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "number of local workgroups to dispatch in the Z dimension."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Dispatches compute work. You must not call this function before binding a compute pipeline. A VERY IMPORTANT NOTE If you dispatch multiple times in a compute pass, and the dispatches write to the same resource region as each other, there is no guarantee of which order the writes will occur. If the write order matters, you MUST end the compute pass and begin another one.",
+    "pitfalls": [
+      "You must not call this function before binding a compute pipeline.",
+      "If the write order matters, you MUST end the compute pass and begin another one."
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_DispatchGPUComputeIndirect",
+    "since": "SDL3",
+    "summary": "Dispatches compute work with parameters set from a buffer.",
+    "params": [
+      {
+        "name": "compute_pass",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a compute pass handle."
+      },
+      {
+        "name": "buffer",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a buffer containing dispatch parameters."
+      },
+      {
+        "name": "offset",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the offset to start reading from the dispatch buffer."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Dispatches compute work with parameters set from a buffer. The buffer layout should match the layout of SDL_GPUIndirectDispatchCommand. You must not call this function before binding a compute pipeline. A VERY IMPORTANT NOTE If you dispatch multiple times in a compute pass, and the dispatches write to the same resource region as each other, there is no guarantee of which order the writes will occur. If the write order matters, you MUST end the compute pass and begin another one.",
+    "pitfalls": [
+      "The buffer layout should match the layout of SDL_GPUIndirectDispatchCommand.",
+      "You must not call this function before binding a compute pipeline.",
+      "If the write order matters, you MUST end the compute pass and begin another one."
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_DownloadFromGPUBuffer",
+    "since": "SDL3",
+    "summary": "Copies data from a buffer to a transfer buffer on the GPU timeline.",
+    "params": [
+      {
+        "name": "copy_pass",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a copy pass handle."
+      },
+      {
+        "name": "source",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the source buffer with offset and size."
+      },
+      {
+        "name": "destination",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the destination transfer buffer with offset."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Copies data from a buffer to a transfer buffer on the GPU timeline. This data is not guaranteed to be copied until the command buffer fence is signaled.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_DownloadFromGPUTexture",
+    "since": "SDL3",
+    "summary": "Copies data from a texture to a transfer buffer on the GPU timeline.",
+    "params": [
+      {
+        "name": "copy_pass",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a copy pass handle."
+      },
+      {
+        "name": "source",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the source texture region."
+      },
+      {
+        "name": "destination",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the destination transfer buffer with image layout information."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Copies data from a texture to a transfer buffer on the GPU timeline. This data is not guaranteed to be copied until the command buffer fence is signaled.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_DrawGPUIndexedPrimitives",
+    "since": "SDL3",
+    "summary": "Draws data using bound graphics state with an index buffer and instancing enabled.",
+    "params": [
+      {
+        "name": "render_pass",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a render pass handle."
+      },
+      {
+        "name": "num_indices",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the number of indices to draw per instance."
+      },
+      {
+        "name": "num_instances",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the number of instances to draw."
+      },
+      {
+        "name": "first_index",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the starting index within the index buffer."
+      },
+      {
+        "name": "vertex_offset",
+        "dir": "in",
+        "nullable": null,
+        "desc": "value added to vertex index before indexing into the vertex buffer."
+      },
+      {
+        "name": "first_instance",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the ID of the first instance to draw."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Draws data using bound graphics state with an index buffer and instancing enabled. You must not call this function before binding a graphics pipeline. Note that the first_vertex and first_instance parameters are NOT compatible with built-in vertex/instance ID variables in shaders (for example, SV_VertexID); GPU APIs and shader languages do not define these built-in variables consistently, so if your shader depends on them, the only way to keep behavior consistent and portable is to always pass 0 for the correlating parameter in the draw calls.",
+    "pitfalls": [
+      "You must not call this function before binding a graphics pipeline."
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_DrawGPUIndexedPrimitivesIndirect",
+    "since": "SDL3",
+    "summary": "Draws data using bound graphics state with an index buffer enabled and with draw parameters set from a buffer.",
+    "params": [
+      {
+        "name": "render_pass",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a render pass handle."
+      },
+      {
+        "name": "buffer",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a buffer containing draw parameters."
+      },
+      {
+        "name": "offset",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the offset to start reading from the draw buffer."
+      },
+      {
+        "name": "draw_count",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the number of draw parameter sets that should be read from the draw buffer."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Draws data using bound graphics state with an index buffer enabled and with draw parameters set from a buffer. The buffer must consist of tightly-packed draw parameter sets that each match the layout of SDL_GPUIndexedIndirectDrawCommand. You must not call this function before binding a graphics pipeline.",
+    "pitfalls": [
+      "The buffer must consist of tightly-packed draw parameter sets that each match the layout of SDL_GPUIndexedIndirectDrawCommand.",
+      "You must not call this function before binding a graphics pipeline."
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_DrawGPUPrimitives",
+    "since": "SDL3",
+    "summary": "Draws data using bound graphics state.",
+    "params": [
+      {
+        "name": "render_pass",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a render pass handle."
+      },
+      {
+        "name": "num_vertices",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the number of vertices to draw."
+      },
+      {
+        "name": "num_instances",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the number of instances that will be drawn."
+      },
+      {
+        "name": "first_vertex",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the index of the first vertex to draw."
+      },
+      {
+        "name": "first_instance",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the ID of the first instance to draw."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Draws data using bound graphics state. You must not call this function before binding a graphics pipeline. Note that the first_vertex and first_instance parameters are NOT compatible with built-in vertex/instance ID variables in shaders (for example, SV_VertexID); GPU APIs and shader languages do not define these built-in variables consistently, so if your shader depends on them, the only way to keep behavior consistent and portable is to always pass 0 for the correlating parameter in the draw calls.",
+    "pitfalls": [
+      "You must not call this function before binding a graphics pipeline."
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_DrawGPUPrimitivesIndirect",
+    "since": "SDL3",
+    "summary": "Draws data using bound graphics state and with draw parameters set from a buffer.",
+    "params": [
+      {
+        "name": "render_pass",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a render pass handle."
+      },
+      {
+        "name": "buffer",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a buffer containing draw parameters."
+      },
+      {
+        "name": "offset",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the offset to start reading from the draw buffer."
+      },
+      {
+        "name": "draw_count",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the number of draw parameter sets that should be read from the draw buffer."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Draws data using bound graphics state and with draw parameters set from a buffer. The buffer must consist of tightly-packed draw parameter sets that each match the layout of SDL_GPUIndirectDrawCommand. You must not call this function before binding a graphics pipeline.",
+    "pitfalls": [
+      "The buffer must consist of tightly-packed draw parameter sets that each match the layout of SDL_GPUIndirectDrawCommand.",
+      "You must not call this function before binding a graphics pipeline."
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_EndGPUComputePass",
+    "since": "SDL3",
+    "summary": "Ends the current compute pass.",
+    "params": [
+      {
+        "name": "compute_pass",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a compute pass handle."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Ends the current compute pass. All bound compute state on the command buffer is unset. The compute pass handle is now invalid.",
+    "pitfalls": [
+      "The compute pass handle is now invalid."
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_EndGPUCopyPass",
+    "since": "SDL3",
+    "summary": "Ends the current copy pass.",
+    "params": [
+      {
+        "name": "copy_pass",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a copy pass handle."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Ends the current copy pass.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_EndGPURenderPass",
+    "since": "SDL3",
+    "summary": "Ends the given render pass.",
+    "params": [
+      {
+        "name": "render_pass",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a render pass handle."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Ends the given render pass. All bound graphics state on the render pass command buffer is unset. The render pass handle is now invalid.",
+    "pitfalls": [
+      "The render pass handle is now invalid."
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GenerateMipmapsForGPUTexture",
+    "since": "SDL3",
+    "summary": "Generates mipmaps for the given texture.",
+    "params": [
+      {
+        "name": "command_buffer",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a command_buffer."
+      },
+      {
+        "name": "texture",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a texture with more than 1 mip level."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Generates mipmaps for the given texture. This function must not be called inside of any pass.",
+    "pitfalls": [
+      "This function must not be called inside of any pass."
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGPUDeviceDriver",
+    "since": "SDL3",
+    "summary": "Returns the name of the backend used to create this GPU context.",
+    "params": [
+      {
+        "name": "device",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a GPU context to query."
+      }
+    ],
+    "returns": {
+      "desc": "the name of the device's driver, or NULL on error.",
+      "ownership": "borrowed",
+      "on_error": "Returns a failure value; call SDL_GetError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Returns the name of the backend used to create this GPU context.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGPUDriver",
+    "since": "SDL3",
+    "summary": "Get the name of a built in GPU driver.",
+    "params": [
+      {
+        "name": "index",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the index of a GPU driver."
+      }
+    ],
+    "returns": {
+      "desc": "the name of the GPU driver with the given **index**.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the name of a built in GPU driver. The GPU drivers are presented in the order in which they are normally checked during initialization. The names of drivers are all simple, low-ASCII identifiers, like \"vulkan\", \"metal\" or \"direct3d12\". These never have Unicode characters, and are not meant to be proper names.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetNumGPUDrivers"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGPUShaderFormats",
+    "since": "SDL3",
+    "summary": "Returns the supported shader formats for this GPU context.",
+    "params": [
+      {
+        "name": "device",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a GPU context to query."
+      }
+    ],
+    "returns": {
+      "desc": "a bitflag indicating which shader formats the driver is able to consume.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Returns the supported shader formats for this GPU context.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGPUSwapchainTextureFormat",
+    "since": "SDL3",
+    "summary": "Obtains the texture format of the swapchain for the given window.",
+    "params": [
+      {
+        "name": "device",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a GPU context."
+      },
+      {
+        "name": "window",
+        "dir": "in",
+        "nullable": null,
+        "desc": "an SDL_Window that has been claimed."
+      }
+    ],
+    "returns": {
+      "desc": "the texture format of the swapchain.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Obtains the texture format of the swapchain for the given window. Note that this format can change if the swapchain parameters change.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetNumGPUDrivers",
+    "since": "SDL3",
+    "summary": "Get the number of GPU drivers compiled into SDL.",
+    "params": [],
+    "returns": {
+      "desc": "the number of built in GPU drivers.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the number of GPU drivers compiled into SDL.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetGPUDriver"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GPUSupportsProperties",
+    "since": "SDL3",
+    "summary": "Checks for GPU runtime support.",
+    "params": [
+      {
+        "name": "props",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the properties to use."
+      }
+    ],
+    "returns": {
+      "desc": "true if supported, false otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Checks for GPU runtime support.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_CreateGPUDeviceWithProperties"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GPUSupportsShaderFormats",
+    "since": "SDL3",
+    "summary": "Checks for GPU runtime support.",
+    "params": [
+      {
+        "name": "format_flags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a bitflag indicating which shader formats the app is able to provide."
+      },
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": true,
+        "desc": "the preferred GPU driver, or NULL to let SDL pick the optimal driver."
+      }
+    ],
+    "returns": {
+      "desc": "true if supported, false otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Checks for GPU runtime support.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_CreateGPUDevice"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GPUTextureFormatTexelBlockSize",
+    "since": "SDL3",
+    "summary": "Obtains the texel block size for a texture format.",
+    "params": [
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the texture format you want to know the texel size of."
+      }
+    ],
+    "returns": {
+      "desc": "the texel block size of the texture format.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Obtains the texel block size for a texture format.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_UploadToGPUTexture"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GPUTextureSupportsFormat",
+    "since": "SDL3",
+    "summary": "Determines whether a texture format is supported for a given type and usage.",
+    "params": [
+      {
+        "name": "device",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a GPU context."
+      },
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the texture format to check."
+      },
+      {
+        "name": "type",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the type of texture (2D, 3D, Cube)."
+      },
+      {
+        "name": "usage",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a bitmask of all usage scenarios to check."
+      }
+    ],
+    "returns": {
+      "desc": "whether the texture format is supported for this type and usage.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Determines whether a texture format is supported for a given type and usage.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GPUTextureSupportsSampleCount",
+    "since": "SDL3",
+    "summary": "Determines if a sample count for a texture format is supported.",
+    "params": [
+      {
+        "name": "device",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a GPU context."
+      },
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the texture format to check."
+      },
+      {
+        "name": "sample_count",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the sample count to check."
+      }
+    ],
+    "returns": {
+      "desc": "whether the sample count is supported for this texture format.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Determines if a sample count for a texture format is supported.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_InsertGPUDebugLabel",
+    "since": "SDL3",
+    "summary": "Inserts an arbitrary string label into the command buffer callstream.",
+    "params": [
+      {
+        "name": "command_buffer",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a command buffer."
+      },
+      {
+        "name": "text",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a UTF-8 string constant to insert as the label."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Inserts an arbitrary string label into the command buffer callstream. Useful for debugging.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_MapGPUTransferBuffer",
+    "since": "SDL3",
+    "summary": "Maps a transfer buffer into application address space.",
+    "params": [
+      {
+        "name": "device",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a GPU context."
+      },
+      {
+        "name": "transfer_buffer",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a transfer buffer."
+      },
+      {
+        "name": "cycle",
+        "dir": "in",
+        "nullable": null,
+        "desc": "if true, cycles the transfer buffer if it is already bound."
+      }
+    ],
+    "returns": {
+      "desc": "the address of the mapped transfer buffer memory, or NULL on failure; call SDL_GetError() for more information.",
+      "ownership": "borrowed",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Maps a transfer buffer into application address space. You must unmap the transfer buffer before encoding upload commands. The memory is owned by the graphics driver - do NOT call SDL_free() on the returned pointer.",
+    "pitfalls": [
+      "You must unmap the transfer buffer before encoding upload commands.",
+      "The memory is owned by the graphics driver - do NOT call SDL_free() on the returned pointer."
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_PopGPUDebugGroup",
+    "since": "SDL3",
+    "summary": "Ends the most-recently pushed debug group.",
+    "params": [
+      {
+        "name": "command_buffer",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a command buffer."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Ends the most-recently pushed debug group.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_PushGPUDebugGroup"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_PushGPUComputeUniformData",
+    "since": "SDL3",
+    "summary": "Pushes data to a uniform slot on the command buffer.",
+    "params": [
+      {
+        "name": "command_buffer",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a command buffer."
+      },
+      {
+        "name": "slot_index",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the uniform slot to push data to."
+      },
+      {
+        "name": "data",
+        "dir": "in",
+        "nullable": null,
+        "desc": "client data to write."
+      },
+      {
+        "name": "length",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the length of the data to write."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Pushes data to a uniform slot on the command buffer. Subsequent draw calls will use this uniform data. The data being pushed must respect std140 layout conventions. In practical terms this means you must ensure that vec3 and vec4 fields are 16-byte aligned.",
+    "pitfalls": [
+      "The data being pushed must respect std140 layout conventions.",
+      "In practical terms this means you must ensure that vec3 and vec4 fields are 16-byte aligned."
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_PushGPUDebugGroup",
+    "since": "SDL3",
+    "summary": "Begins a debug group with an arbitrary name.",
+    "params": [
+      {
+        "name": "command_buffer",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a command buffer."
+      },
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a UTF-8 string constant that names the group."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Begins a debug group with an arbitrary name. Used for denoting groups of calls when viewing the command buffer callstream in a graphics debugging tool. Each call to SDL_PushGPUDebugGroup must have a corresponding call to SDL_PopGPUDebugGroup. On some backends (e.g. Metal), pushing a debug group during a render/blit/compute pass will create a group that is scoped to the native pass rather than the command buffer. For best results, if you push a debug group during a pass, always pop it in the same pass.",
+    "pitfalls": [
+      "Each call to SDL_PushGPUDebugGroup must have a corresponding call to SDL_PopGPUDebugGroup."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_PopGPUDebugGroup"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_PushGPUFragmentUniformData",
+    "since": "SDL3",
+    "summary": "Pushes data to a fragment uniform slot on the command buffer.",
+    "params": [
+      {
+        "name": "command_buffer",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a command buffer."
+      },
+      {
+        "name": "slot_index",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the fragment uniform slot to push data to."
+      },
+      {
+        "name": "data",
+        "dir": "in",
+        "nullable": null,
+        "desc": "client data to write."
+      },
+      {
+        "name": "length",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the length of the data to write."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Pushes data to a fragment uniform slot on the command buffer. Subsequent draw calls will use this uniform data. The data being pushed must respect std140 layout conventions. In practical terms this means you must ensure that vec3 and vec4 fields are 16-byte aligned.",
+    "pitfalls": [
+      "The data being pushed must respect std140 layout conventions.",
+      "In practical terms this means you must ensure that vec3 and vec4 fields are 16-byte aligned."
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_PushGPUVertexUniformData",
+    "since": "SDL3",
+    "summary": "Pushes data to a vertex uniform slot on the command buffer.",
+    "params": [
+      {
+        "name": "command_buffer",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a command buffer."
+      },
+      {
+        "name": "slot_index",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the vertex uniform slot to push data to."
+      },
+      {
+        "name": "data",
+        "dir": "in",
+        "nullable": null,
+        "desc": "client data to write."
+      },
+      {
+        "name": "length",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the length of the data to write."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Pushes data to a vertex uniform slot on the command buffer. Subsequent draw calls will use this uniform data. The data being pushed must respect std140 layout conventions. In practical terms this means you must ensure that vec3 and vec4 fields are 16-byte aligned.",
+    "pitfalls": [
+      "The data being pushed must respect std140 layout conventions.",
+      "In practical terms this means you must ensure that vec3 and vec4 fields are 16-byte aligned."
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_QueryGPUFence",
+    "since": "SDL3",
+    "summary": "Checks the status of a fence.",
+    "params": [
+      {
+        "name": "device",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a GPU context."
+      },
+      {
+        "name": "fence",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a fence."
+      }
+    ],
+    "returns": {
+      "desc": "true if the fence is signaled, false if it is not.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Checks the status of a fence.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_SubmitGPUCommandBufferAndAcquireFence"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_ReleaseGPUBuffer",
+    "since": "SDL3",
+    "summary": "Frees the given buffer as soon as it is safe to do so.",
+    "params": [
+      {
+        "name": "device",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a GPU context."
+      },
+      {
+        "name": "buffer",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a buffer to be destroyed."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Frees the given buffer as soon as it is safe to do so. You must not reference the buffer after calling this function.",
+    "pitfalls": [
+      "You must not reference the buffer after calling this function."
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu",
+      "frees"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_ReleaseGPUComputePipeline",
+    "since": "SDL3",
+    "summary": "Frees the given compute pipeline as soon as it is safe to do so.",
+    "params": [
+      {
+        "name": "device",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a GPU context."
+      },
+      {
+        "name": "compute_pipeline",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a compute pipeline to be destroyed."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Frees the given compute pipeline as soon as it is safe to do so. You must not reference the compute pipeline after calling this function.",
+    "pitfalls": [
+      "You must not reference the compute pipeline after calling this function."
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu",
+      "frees"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_ReleaseGPUFence",
+    "since": "SDL3",
+    "summary": "Releases a fence obtained from SDL_SubmitGPUCommandBufferAndAcquireFence.",
+    "params": [
+      {
+        "name": "device",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a GPU context."
+      },
+      {
+        "name": "fence",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a fence."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Releases a fence obtained from SDL_SubmitGPUCommandBufferAndAcquireFence. You must not reference the fence after calling this function.",
+    "pitfalls": [
+      "You must not reference the fence after calling this function."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_SubmitGPUCommandBufferAndAcquireFence"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu",
+      "frees"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_ReleaseGPUGraphicsPipeline",
+    "since": "SDL3",
+    "summary": "Frees the given graphics pipeline as soon as it is safe to do so.",
+    "params": [
+      {
+        "name": "device",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a GPU context."
+      },
+      {
+        "name": "graphics_pipeline",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a graphics pipeline to be destroyed."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Frees the given graphics pipeline as soon as it is safe to do so. You must not reference the graphics pipeline after calling this function.",
+    "pitfalls": [
+      "You must not reference the graphics pipeline after calling this function."
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu",
+      "frees"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_ReleaseGPUSampler",
+    "since": "SDL3",
+    "summary": "Frees the given sampler as soon as it is safe to do so.",
+    "params": [
+      {
+        "name": "device",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a GPU context."
+      },
+      {
+        "name": "sampler",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a sampler to be destroyed."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Frees the given sampler as soon as it is safe to do so. You must not reference the sampler after calling this function.",
+    "pitfalls": [
+      "You must not reference the sampler after calling this function."
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu",
+      "frees"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_ReleaseGPUShader",
+    "since": "SDL3",
+    "summary": "Frees the given shader as soon as it is safe to do so.",
+    "params": [
+      {
+        "name": "device",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a GPU context."
+      },
+      {
+        "name": "shader",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a shader to be destroyed."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Frees the given shader as soon as it is safe to do so. You must not reference the shader after calling this function.",
+    "pitfalls": [
+      "You must not reference the shader after calling this function."
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu",
+      "frees"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_ReleaseGPUTexture",
+    "since": "SDL3",
+    "summary": "Frees the given texture as soon as it is safe to do so.",
+    "params": [
+      {
+        "name": "device",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a GPU context."
+      },
+      {
+        "name": "texture",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a texture to be destroyed."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Frees the given texture as soon as it is safe to do so. You must not reference the texture after calling this function.",
+    "pitfalls": [
+      "You must not reference the texture after calling this function."
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu",
+      "frees"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_ReleaseGPUTransferBuffer",
+    "since": "SDL3",
+    "summary": "Frees the given transfer buffer as soon as it is safe to do so.",
+    "params": [
+      {
+        "name": "device",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a GPU context."
+      },
+      {
+        "name": "transfer_buffer",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a transfer buffer to be destroyed."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Frees the given transfer buffer as soon as it is safe to do so. You must not reference the transfer buffer after calling this function.",
+    "pitfalls": [
+      "You must not reference the transfer buffer after calling this function."
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu",
+      "frees"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_ReleaseWindowFromGPUDevice",
+    "since": "SDL3",
+    "summary": "Unclaims a window, destroying its swapchain structure.",
+    "params": [
+      {
+        "name": "device",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a GPU context."
+      },
+      {
+        "name": "window",
+        "dir": "in",
+        "nullable": null,
+        "desc": "an SDL_Window that has been claimed."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Unclaims a window, destroying its swapchain structure.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_ClaimWindowForGPUDevice"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu",
+      "frees"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_SetGPUAllowedFramesInFlight",
+    "since": "SDL3",
+    "summary": "Configures the maximum allowed number of frames in flight.",
+    "params": [
+      {
+        "name": "device",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a GPU context."
+      },
+      {
+        "name": "allowed_frames_in_flight",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the maximum number of frames that can be pending on the GPU."
+      }
+    ],
+    "returns": {
+      "desc": "true if successful, false on error; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Configures the maximum allowed number of frames in flight. The default value when the device is created is 2. This means that after you have submitted 2 frames for presentation, if the GPU has not finished working on the first frame, SDL_AcquireGPUSwapchainTexture() will fill the swapchain texture pointer with NULL, and SDL_WaitAndAcquireGPUSwapchainTexture() will block. Higher values increase throughput at the expense of visual latency. Lower values decrease visual latency at the expense of throughput. Note that calling this function will stall and flush the command queue to prevent synchronization issues. The minimum value of allowed frames in flight is 1, and the maximum is 3.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_SetGPUBlendConstants",
+    "since": "SDL3",
+    "summary": "Sets the current blend constants on a command buffer.",
+    "params": [
+      {
+        "name": "render_pass",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a render pass handle."
+      },
+      {
+        "name": "blend_constants",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the blend constant color."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Sets the current blend constants on a command buffer.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_SetGPUBufferName",
+    "since": "SDL3",
+    "summary": "Sets an arbitrary string constant to label a buffer.",
+    "params": [
+      {
+        "name": "device",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a GPU Context."
+      },
+      {
+        "name": "buffer",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a buffer to attach the name to."
+      },
+      {
+        "name": "text",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a UTF-8 string constant to mark as the name of the buffer."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Sets an arbitrary string constant to label a buffer. You should use SDL_PROP_GPU_BUFFER_CREATE_NAME_STRING with SDL_CreateGPUBuffer instead of this function to avoid thread safety issues.",
+    "pitfalls": [
+      "You should use SDL_PROP_GPU_BUFFER_CREATE_NAME_STRING with SDL_CreateGPUBuffer instead of this function to avoid thread safety issues."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_CreateGPUBuffer"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_SetGPUScissor",
+    "since": "SDL3",
+    "summary": "Sets the current scissor state on a command buffer.",
+    "params": [
+      {
+        "name": "render_pass",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a render pass handle."
+      },
+      {
+        "name": "scissor",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the scissor area to set."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Sets the current scissor state on a command buffer.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_SetGPUStencilReference",
+    "since": "SDL3",
+    "summary": "Sets the current stencil reference value on a command buffer.",
+    "params": [
+      {
+        "name": "render_pass",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a render pass handle."
+      },
+      {
+        "name": "reference",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the stencil reference value to set."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Sets the current stencil reference value on a command buffer.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_SetGPUSwapchainParameters",
+    "since": "SDL3",
+    "summary": "Changes the swapchain parameters for the given claimed window.",
+    "params": [
+      {
+        "name": "device",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a GPU context."
+      },
+      {
+        "name": "window",
+        "dir": "in",
+        "nullable": null,
+        "desc": "an SDL_Window that has been claimed."
+      },
+      {
+        "name": "swapchain_composition",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the desired composition of the swapchain."
+      },
+      {
+        "name": "present_mode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the desired present mode for the swapchain."
+      }
+    ],
+    "returns": {
+      "desc": "true if successful, false on error; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Changes the swapchain parameters for the given claimed window. This function will fail if the requested present mode or swapchain composition are unsupported by the device. Check if the parameters are supported via SDL_WindowSupportsGPUPresentMode / SDL_WindowSupportsGPUSwapchainComposition prior to calling this function. SDL_GPU_PRESENTMODE_VSYNC with SDL_GPU_SWAPCHAINCOMPOSITION_SDR are always supported.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_WindowSupportsGPUPresentMode",
+      "sdl/SDL_WindowSupportsGPUSwapchainComposition"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_SetGPUTextureName",
+    "since": "SDL3",
+    "summary": "Sets an arbitrary string constant to label a texture.",
+    "params": [
+      {
+        "name": "device",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a GPU Context."
+      },
+      {
+        "name": "texture",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a texture to attach the name to."
+      },
+      {
+        "name": "text",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a UTF-8 string constant to mark as the name of the texture."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Sets an arbitrary string constant to label a texture. You should use SDL_PROP_GPU_TEXTURE_CREATE_NAME_STRING with SDL_CreateGPUTexture instead of this function to avoid thread safety issues.",
+    "pitfalls": [
+      "You should use SDL_PROP_GPU_TEXTURE_CREATE_NAME_STRING with SDL_CreateGPUTexture instead of this function to avoid thread safety issues."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_CreateGPUTexture"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_SetGPUViewport",
+    "since": "SDL3",
+    "summary": "Sets the current viewport state on a command buffer.",
+    "params": [
+      {
+        "name": "render_pass",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a render pass handle."
+      },
+      {
+        "name": "viewport",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the viewport to set."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Sets the current viewport state on a command buffer.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_SubmitGPUCommandBuffer",
+    "since": "SDL3",
+    "summary": "Submits a command buffer so its commands can be processed on the GPU.",
+    "params": [
+      {
+        "name": "command_buffer",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a command buffer."
+      }
+    ],
+    "returns": {
+      "desc": "true on success, false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Submits a command buffer so its commands can be processed on the GPU. It is invalid to use the command buffer after this is called. This must be called from the thread the command buffer was acquired on. All commands in the submission are guaranteed to begin executing before any command in a subsequent submission begins executing.",
+    "pitfalls": [
+      "It is invalid to use the command buffer after this is called.",
+      "This must be called from the thread the command buffer was acquired on."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_AcquireGPUCommandBuffer",
+      "sdl/SDL_WaitAndAcquireGPUSwapchainTexture",
+      "sdl/SDL_AcquireGPUSwapchainTexture",
+      "sdl/SDL_SubmitGPUCommandBufferAndAcquireFence"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_SubmitGPUCommandBufferAndAcquireFence",
+    "since": "SDL3",
+    "summary": "Submits a command buffer so its commands can be processed on the GPU, and acquires a fence associated with the command buffer.",
+    "params": [
+      {
+        "name": "command_buffer",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a command buffer."
+      }
+    ],
+    "returns": {
+      "desc": "a fence associated with the command buffer, or NULL on failure; call SDL_GetError() for more information.",
+      "ownership": "borrowed",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Submits a command buffer so its commands can be processed on the GPU, and acquires a fence associated with the command buffer. You must release this fence when it is no longer needed or it will cause a leak. It is invalid to use the command buffer after this is called. This must be called from the thread the command buffer was acquired on. All commands in the submission are guaranteed to begin executing before any command in a subsequent submission begins executing.",
+    "pitfalls": [
+      "You must release this fence when it is no longer needed or it will cause a leak.",
+      "It is invalid to use the command buffer after this is called.",
+      "This must be called from the thread the command buffer was acquired on."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_AcquireGPUCommandBuffer",
+      "sdl/SDL_WaitAndAcquireGPUSwapchainTexture",
+      "sdl/SDL_AcquireGPUSwapchainTexture",
+      "sdl/SDL_SubmitGPUCommandBuffer",
+      "sdl/SDL_ReleaseGPUFence"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_UnmapGPUTransferBuffer",
+    "since": "SDL3",
+    "summary": "Unmaps a previously mapped transfer buffer.",
+    "params": [
+      {
+        "name": "device",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a GPU context."
+      },
+      {
+        "name": "transfer_buffer",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a previously mapped transfer buffer."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Unmaps a previously mapped transfer buffer.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_UploadToGPUBuffer",
+    "since": "SDL3",
+    "summary": "Uploads data from a transfer buffer to a buffer.",
+    "params": [
+      {
+        "name": "copy_pass",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a copy pass handle."
+      },
+      {
+        "name": "source",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the source transfer buffer with offset."
+      },
+      {
+        "name": "destination",
+        "dir": "out",
+        "nullable": null,
+        "desc": "the destination buffer with offset and size."
+      },
+      {
+        "name": "cycle",
+        "dir": "in",
+        "nullable": null,
+        "desc": "if true, cycles the buffer if it is already bound, otherwise overwrites the data."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "destination"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Uploads data from a transfer buffer to a buffer. The upload occurs on the GPU timeline. You may assume that the upload has finished in subsequent commands.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu",
+      "mutates-input",
+      "out-param"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_UploadToGPUTexture",
+    "since": "SDL3",
+    "summary": "Uploads data from a transfer buffer to a texture.",
+    "params": [
+      {
+        "name": "copy_pass",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a copy pass handle."
+      },
+      {
+        "name": "source",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the source transfer buffer with image layout information."
+      },
+      {
+        "name": "destination",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the destination texture region."
+      },
+      {
+        "name": "cycle",
+        "dir": "in",
+        "nullable": false,
+        "desc": "if true, cycles the texture if the texture is bound, otherwise overwrites the data."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Uploads data from a transfer buffer to a texture. The upload occurs on the GPU timeline. You may assume that the upload has finished in subsequent commands. You must align the data in the transfer buffer to a multiple of the texel size of the texture format.",
+    "pitfalls": [
+      "You must align the data in the transfer buffer to a multiple of the texel size of the texture format."
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_WaitAndAcquireGPUSwapchainTexture",
+    "since": "SDL3",
+    "summary": "Blocks the thread until a swapchain texture is available to be acquired, and then acquires it.",
+    "params": [
+      {
+        "name": "command_buffer",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a command buffer."
+      },
+      {
+        "name": "window",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a window that has been claimed."
+      },
+      {
+        "name": "swapchain_texture",
+        "dir": "out",
+        "nullable": null,
+        "desc": "a pointer filled in with a swapchain texture handle."
+      },
+      {
+        "name": "swapchain_texture_width",
+        "dir": "out",
+        "nullable": true,
+        "desc": "a pointer filled in with the swapchain texture width, may be NULL."
+      },
+      {
+        "name": "swapchain_texture_height",
+        "dir": "out",
+        "nullable": true,
+        "desc": "a pointer filled in with the swapchain texture height, may be NULL."
+      }
+    ],
+    "returns": {
+      "desc": "true on success, false on error; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "swapchain_texture",
+        "swapchain_texture_width",
+        "swapchain_texture_height"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Blocks the thread until a swapchain texture is available to be acquired, and then acquires it. When a swapchain texture is acquired on a command buffer, it will automatically be submitted for presentation when the command buffer is submitted. The swapchain texture should only be referenced by the command buffer used to acquire it. It is an error to call SDL_CancelGPUCommandBuffer() after a swapchain texture is acquired. This function can fill the swapchain texture handle with NULL in certain cases, for example if the window is minimized. This is not an error. You should always make sure to check whether the pointer is NULL before actually using it. The swapchain texture is managed by the implementation and must not be freed by the user. You MUST NOT call this function from any thread other than the one that created the window. The swapchain texture is write-only and cannot be used as a sampler or for another reading operation.",
+    "pitfalls": [
+      "The swapchain texture should only be referenced by the command buffer used to acquire it.",
+      "You should always make sure to check whether the pointer is NULL before actually using it.",
+      "The swapchain texture is managed by the implementation and must not be freed by the user.",
+      "You MUST NOT call this function from any thread other than the one that created the window.",
+      "The swapchain texture is write-only and cannot be used as a sampler or for another reading operation."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_SubmitGPUCommandBuffer",
+      "sdl/SDL_SubmitGPUCommandBufferAndAcquireFence",
+      "sdl/SDL_AcquireGPUSwapchainTexture"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu",
+      "mutates-input",
+      "out-param"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_WaitForGPUFences",
+    "since": "SDL3",
+    "summary": "Blocks the thread until the given fences are signaled.",
+    "params": [
+      {
+        "name": "device",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a GPU context."
+      },
+      {
+        "name": "wait_all",
+        "dir": "in",
+        "nullable": false,
+        "desc": "if 0, wait for any fence to be signaled, if 1, wait for all fences to be signaled."
+      },
+      {
+        "name": "fences",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an array of fences to wait on."
+      },
+      {
+        "name": "num_fences",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the number of fences in the fences array."
+      }
+    ],
+    "returns": {
+      "desc": "true on success, false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Blocks the thread until the given fences are signaled.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_SubmitGPUCommandBufferAndAcquireFence",
+      "sdl/SDL_WaitForGPUIdle"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_WaitForGPUIdle",
+    "since": "SDL3",
+    "summary": "Blocks the thread until the GPU is completely idle.",
+    "params": [
+      {
+        "name": "device",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a GPU context."
+      }
+    ],
+    "returns": {
+      "desc": "true on success, false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Blocks the thread until the GPU is completely idle.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_WaitForGPUFences"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_WaitForGPUSwapchain",
+    "since": "SDL3",
+    "summary": "Blocks the thread until a swapchain texture is available to be acquired.",
+    "params": [
+      {
+        "name": "device",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a GPU context."
+      },
+      {
+        "name": "window",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a window that has been claimed."
+      }
+    ],
+    "returns": {
+      "desc": "true on success, false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Blocks the thread until a swapchain texture is available to be acquired.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_AcquireGPUSwapchainTexture",
+      "sdl/SDL_WaitAndAcquireGPUSwapchainTexture",
+      "sdl/SDL_SetGPUAllowedFramesInFlight"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_WindowSupportsGPUPresentMode",
+    "since": "SDL3",
+    "summary": "Determines whether a presentation mode is supported by the window.",
+    "params": [
+      {
+        "name": "device",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a GPU context."
+      },
+      {
+        "name": "window",
+        "dir": "in",
+        "nullable": null,
+        "desc": "an SDL_Window."
+      },
+      {
+        "name": "present_mode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the presentation mode to check."
+      }
+    ],
+    "returns": {
+      "desc": "true if supported, false if unsupported.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Determines whether a presentation mode is supported by the window. The window must be claimed before calling this function.",
+    "pitfalls": [
+      "The window must be claimed before calling this function."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_ClaimWindowForGPUDevice"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_WindowSupportsGPUSwapchainComposition",
+    "since": "SDL3",
+    "summary": "Determines whether a swapchain composition is supported by the window.",
+    "params": [
+      {
+        "name": "device",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a GPU context."
+      },
+      {
+        "name": "window",
+        "dir": "in",
+        "nullable": null,
+        "desc": "an SDL_Window."
+      },
+      {
+        "name": "swapchain_composition",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the swapchain composition to check."
+      }
+    ],
+    "returns": {
+      "desc": "true if supported, false if unsupported.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Determines whether a swapchain composition is supported by the window. The window must be claimed before calling this function.",
+    "pitfalls": [
+      "The window must be claimed before calling this function."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_ClaimWindowForGPUDevice"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  }
+]

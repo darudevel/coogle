@@ -1,0 +1,60 @@
+[
+  {
+    "id": "posix/uname",
+    "since": "POSIX.1-2001",
+    "summary": "Returns system identification information (OS name, hostname, release, version, machine architecture).",
+    "params": [
+      {
+        "name": "buf",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives struct utsname with NUL-terminated fields sysname, nodename, release, version, machine (and domainname on Linux)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EFAULT (invalid buffer); uname itself has no other common errors."
+    },
+    "errno": [
+      "EFAULT"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "buf"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls SYS_uname (or reads /proc/sys/kernel/* via kernel); on Linux the kernel fills new_utsname from uts_namespace (sysname \"Linux\", nodename hostname, release kernel version like \"6.8.0\", version build string, machine \"x86_64\", plus domainname if struct has it). musl/glibc zero-fill the caller struct before filling fields.",
+    "pitfalls": [
+      "Fields are fixed-size arrays (often 65 bytes); long hostnames/domain may truncate",
+      "nodename can change at runtime via sethostname but kernel caches/updates utsname",
+      "domainname field is a Linux extension, not guaranteed by POSIX struct layout",
+      "Release/version strings are not a portable API for feature detection; use sysconf/feature tests"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/sysconf",
+      "posix/getrlimit"
+    ],
+    "tags": [
+      "posix",
+      "platform",
+      "out-param"
+    ],
+    "reviewed": true
+  }
+]

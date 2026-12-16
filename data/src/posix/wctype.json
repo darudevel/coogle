@@ -1,0 +1,1082 @@
+[
+  {
+    "id": "posix/iswalnum_l",
+    "since": "POSIX.1-2008",
+    "summary": "Tests whether a wide character is alphanumeric wide character (wide letter or digit) in an explicit locale.",
+    "params": [
+      {
+        "name": "wc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide character value (wint_t) to test, or WEOF."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object supplying wide-character class definitions."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero if wc is a alphanumeric wide character (wide letter or digit) according to locale, zero otherwise (including WEOF and non-representable characters).",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "iswalnum_l classifies the wide character using the character class tables of the supplied locale_t instead of the current global locale. glibc/musl implement wide ctype via per-locale wctype tables; characters not representable in the locale are classified false and WEOF always returns 0. Added in POSIX.1-2008; Windows CRT lacks the _l wide variants.",
+    "pitfalls": [
+      "wc should be WEOF or a valid wint_t wide character; unrepresentable values return 0",
+      "Result depends on locale object's character set and rules",
+      "Locale object must remain valid; not async-signal-safe"
+    ],
+    "example": "if (iswalnum_l(L'\\u00e9', loc)) { /* matches in locale */ }",
+    "see_also": [
+      "posix/newlocale",
+      "posix/wctype_l",
+      "libc/wctype"
+    ],
+    "tags": [
+      "posix",
+      "wide-char",
+      "string",
+      "locale-dependent",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/iswalpha_l",
+    "since": "POSIX.1-2008",
+    "summary": "Tests whether a wide character is alphabetic wide character in an explicit locale.",
+    "params": [
+      {
+        "name": "wc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide character value (wint_t) to test, or WEOF."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object supplying wide-character class definitions."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero if wc is a alphabetic wide character according to locale, zero otherwise (including WEOF and non-representable characters).",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "iswalpha_l classifies the wide character using the character class tables of the supplied locale_t instead of the current global locale. glibc/musl implement wide ctype via per-locale wctype tables; characters not representable in the locale are classified false and WEOF always returns 0. Added in POSIX.1-2008; Windows CRT lacks the _l wide variants.",
+    "pitfalls": [
+      "wc should be WEOF or a valid wint_t wide character; unrepresentable values return 0",
+      "Result depends on locale object's character set and rules",
+      "Locale object must remain valid; not async-signal-safe"
+    ],
+    "example": "if (iswalpha_l(L'\\u00e9', loc)) { /* matches in locale */ }",
+    "see_also": [
+      "posix/newlocale",
+      "posix/wctype_l",
+      "libc/wctype"
+    ],
+    "tags": [
+      "posix",
+      "wide-char",
+      "string",
+      "locale-dependent",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/iswblank_l",
+    "since": "POSIX.1-2008",
+    "summary": "Tests whether a wide character is blank wide character (wide space/tab plus locale blanks) in an explicit locale.",
+    "params": [
+      {
+        "name": "wc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide character value (wint_t) to test, or WEOF."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object supplying wide-character class definitions."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero if wc is a blank wide character (wide space/tab plus locale blanks) according to locale, zero otherwise (including WEOF and non-representable characters).",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "iswblank_l classifies the wide character using the character class tables of the supplied locale_t instead of the current global locale. glibc/musl implement wide ctype via per-locale wctype tables; characters not representable in the locale are classified false and WEOF always returns 0. Added in POSIX.1-2008; Windows CRT lacks the _l wide variants.",
+    "pitfalls": [
+      "wc should be WEOF or a valid wint_t wide character; unrepresentable values return 0",
+      "Result depends on locale object's character set and rules",
+      "Locale object must remain valid; not async-signal-safe"
+    ],
+    "example": "if (iswblank_l(L'\\u00e9', loc)) { /* matches in locale */ }",
+    "see_also": [
+      "posix/newlocale",
+      "posix/wctype_l",
+      "libc/wctype"
+    ],
+    "tags": [
+      "posix",
+      "wide-char",
+      "string",
+      "locale-dependent",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/iswcntrl_l",
+    "since": "POSIX.1-2008",
+    "summary": "Tests whether a wide character is control wide character in an explicit locale.",
+    "params": [
+      {
+        "name": "wc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide character value (wint_t) to test, or WEOF."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object supplying wide-character class definitions."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero if wc is a control wide character according to locale, zero otherwise (including WEOF and non-representable characters).",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "iswcntrl_l classifies the wide character using the character class tables of the supplied locale_t instead of the current global locale. glibc/musl implement wide ctype via per-locale wctype tables; characters not representable in the locale are classified false and WEOF always returns 0. Added in POSIX.1-2008; Windows CRT lacks the _l wide variants.",
+    "pitfalls": [
+      "wc should be WEOF or a valid wint_t wide character; unrepresentable values return 0",
+      "Result depends on locale object's character set and rules",
+      "Locale object must remain valid; not async-signal-safe"
+    ],
+    "example": "if (iswcntrl_l(L'\\u00e9', loc)) { /* matches in locale */ }",
+    "see_also": [
+      "posix/newlocale",
+      "posix/wctype_l",
+      "libc/wctype"
+    ],
+    "tags": [
+      "posix",
+      "wide-char",
+      "string",
+      "locale-dependent",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/iswdigit_l",
+    "since": "POSIX.1-2008",
+    "summary": "Tests whether a wide character is decimal-digit wide character in an explicit locale.",
+    "params": [
+      {
+        "name": "wc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide character value (wint_t) to test, or WEOF."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object supplying wide-character class definitions."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero if wc is a decimal-digit wide character according to locale, zero otherwise (including WEOF and non-representable characters).",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "iswdigit_l classifies the wide character using the character class tables of the supplied locale_t instead of the current global locale. glibc/musl implement wide ctype via per-locale wctype tables; characters not representable in the locale are classified false and WEOF always returns 0. Added in POSIX.1-2008; Windows CRT lacks the _l wide variants.",
+    "pitfalls": [
+      "wc should be WEOF or a valid wint_t wide character; unrepresentable values return 0",
+      "Result depends on locale object's character set and rules",
+      "Locale object must remain valid; not async-signal-safe"
+    ],
+    "example": "if (iswdigit_l(L'\\u00e9', loc)) { /* matches in locale */ }",
+    "see_also": [
+      "posix/newlocale",
+      "posix/wctype_l",
+      "libc/wctype"
+    ],
+    "tags": [
+      "posix",
+      "wide-char",
+      "string",
+      "locale-dependent",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/iswgraph_l",
+    "since": "POSIX.1-2008",
+    "summary": "Tests whether a wide character is printing wide character other than space in an explicit locale.",
+    "params": [
+      {
+        "name": "wc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide character value (wint_t) to test, or WEOF."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object supplying wide-character class definitions."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero if wc is a printing wide character other than space according to locale, zero otherwise (including WEOF and non-representable characters).",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "iswgraph_l classifies the wide character using the character class tables of the supplied locale_t instead of the current global locale. glibc/musl implement wide ctype via per-locale wctype tables; characters not representable in the locale are classified false and WEOF always returns 0. Added in POSIX.1-2008; Windows CRT lacks the _l wide variants.",
+    "pitfalls": [
+      "wc should be WEOF or a valid wint_t wide character; unrepresentable values return 0",
+      "Result depends on locale object's character set and rules",
+      "Locale object must remain valid; not async-signal-safe"
+    ],
+    "example": "if (iswgraph_l(L'\\u00e9', loc)) { /* matches in locale */ }",
+    "see_also": [
+      "posix/newlocale",
+      "posix/wctype_l",
+      "libc/wctype"
+    ],
+    "tags": [
+      "posix",
+      "wide-char",
+      "string",
+      "locale-dependent",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/iswlower_l",
+    "since": "POSIX.1-2008",
+    "summary": "Tests whether a wide character is lowercase wide character in an explicit locale.",
+    "params": [
+      {
+        "name": "wc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide character value (wint_t) to test, or WEOF."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object supplying wide-character class definitions."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero if wc is a lowercase wide character according to locale, zero otherwise (including WEOF and non-representable characters).",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "iswlower_l classifies the wide character using the character class tables of the supplied locale_t instead of the current global locale. glibc/musl implement wide ctype via per-locale wctype tables; characters not representable in the locale are classified false and WEOF always returns 0. Added in POSIX.1-2008; Windows CRT lacks the _l wide variants.",
+    "pitfalls": [
+      "wc should be WEOF or a valid wint_t wide character; unrepresentable values return 0",
+      "Result depends on locale object's character set and rules",
+      "Locale object must remain valid; not async-signal-safe"
+    ],
+    "example": "if (iswlower_l(L'\\u00e9', loc)) { /* matches in locale */ }",
+    "see_also": [
+      "posix/newlocale",
+      "posix/wctype_l",
+      "libc/wctype"
+    ],
+    "tags": [
+      "posix",
+      "wide-char",
+      "string",
+      "locale-dependent",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/iswprint_l",
+    "since": "POSIX.1-2008",
+    "summary": "Tests whether a wide character is printing wide character including space in an explicit locale.",
+    "params": [
+      {
+        "name": "wc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide character value (wint_t) to test, or WEOF."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object supplying wide-character class definitions."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero if wc is a printing wide character including space according to locale, zero otherwise (including WEOF and non-representable characters).",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "iswprint_l classifies the wide character using the character class tables of the supplied locale_t instead of the current global locale. glibc/musl implement wide ctype via per-locale wctype tables; characters not representable in the locale are classified false and WEOF always returns 0. Added in POSIX.1-2008; Windows CRT lacks the _l wide variants.",
+    "pitfalls": [
+      "wc should be WEOF or a valid wint_t wide character; unrepresentable values return 0",
+      "Result depends on locale object's character set and rules",
+      "Locale object must remain valid; not async-signal-safe"
+    ],
+    "example": "if (iswprint_l(L'\\u00e9', loc)) { /* matches in locale */ }",
+    "see_also": [
+      "posix/newlocale",
+      "posix/wctype_l",
+      "libc/wctype"
+    ],
+    "tags": [
+      "posix",
+      "wide-char",
+      "string",
+      "locale-dependent",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/iswpunct_l",
+    "since": "POSIX.1-2008",
+    "summary": "Tests whether a wide character is punctuation wide character in an explicit locale.",
+    "params": [
+      {
+        "name": "wc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide character value (wint_t) to test, or WEOF."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object supplying wide-character class definitions."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero if wc is a punctuation wide character according to locale, zero otherwise (including WEOF and non-representable characters).",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "iswpunct_l classifies the wide character using the character class tables of the supplied locale_t instead of the current global locale. glibc/musl implement wide ctype via per-locale wctype tables; characters not representable in the locale are classified false and WEOF always returns 0. Added in POSIX.1-2008; Windows CRT lacks the _l wide variants.",
+    "pitfalls": [
+      "wc should be WEOF or a valid wint_t wide character; unrepresentable values return 0",
+      "Result depends on locale object's character set and rules",
+      "Locale object must remain valid; not async-signal-safe"
+    ],
+    "example": "if (iswpunct_l(L'\\u00e9', loc)) { /* matches in locale */ }",
+    "see_also": [
+      "posix/newlocale",
+      "posix/wctype_l",
+      "libc/wctype"
+    ],
+    "tags": [
+      "posix",
+      "wide-char",
+      "string",
+      "locale-dependent",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/iswspace_l",
+    "since": "POSIX.1-2008",
+    "summary": "Tests whether a wide character is white-space wide character in an explicit locale.",
+    "params": [
+      {
+        "name": "wc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide character value (wint_t) to test, or WEOF."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object supplying wide-character class definitions."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero if wc is a white-space wide character according to locale, zero otherwise (including WEOF and non-representable characters).",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "iswspace_l classifies the wide character using the character class tables of the supplied locale_t instead of the current global locale. glibc/musl implement wide ctype via per-locale wctype tables; characters not representable in the locale are classified false and WEOF always returns 0. Added in POSIX.1-2008; Windows CRT lacks the _l wide variants.",
+    "pitfalls": [
+      "wc should be WEOF or a valid wint_t wide character; unrepresentable values return 0",
+      "Result depends on locale object's character set and rules",
+      "Locale object must remain valid; not async-signal-safe"
+    ],
+    "example": "if (iswspace_l(L'\\u00e9', loc)) { /* matches in locale */ }",
+    "see_also": [
+      "posix/newlocale",
+      "posix/wctype_l",
+      "libc/wctype"
+    ],
+    "tags": [
+      "posix",
+      "wide-char",
+      "string",
+      "locale-dependent",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/iswupper_l",
+    "since": "POSIX.1-2008",
+    "summary": "Tests whether a wide character is uppercase wide character in an explicit locale.",
+    "params": [
+      {
+        "name": "wc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide character value (wint_t) to test, or WEOF."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object supplying wide-character class definitions."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero if wc is a uppercase wide character according to locale, zero otherwise (including WEOF and non-representable characters).",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "iswupper_l classifies the wide character using the character class tables of the supplied locale_t instead of the current global locale. glibc/musl implement wide ctype via per-locale wctype tables; characters not representable in the locale are classified false and WEOF always returns 0. Added in POSIX.1-2008; Windows CRT lacks the _l wide variants.",
+    "pitfalls": [
+      "wc should be WEOF or a valid wint_t wide character; unrepresentable values return 0",
+      "Result depends on locale object's character set and rules",
+      "Locale object must remain valid; not async-signal-safe"
+    ],
+    "example": "if (iswupper_l(L'\\u00e9', loc)) { /* matches in locale */ }",
+    "see_also": [
+      "posix/newlocale",
+      "posix/wctype_l",
+      "libc/wctype"
+    ],
+    "tags": [
+      "posix",
+      "wide-char",
+      "string",
+      "locale-dependent",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/iswxdigit_l",
+    "since": "POSIX.1-2008",
+    "summary": "Tests whether a wide character is hexadecimal-digit wide character in an explicit locale.",
+    "params": [
+      {
+        "name": "wc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide character value (wint_t) to test, or WEOF."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object supplying wide-character class definitions."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero if wc is a hexadecimal-digit wide character according to locale, zero otherwise (including WEOF and non-representable characters).",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "iswxdigit_l classifies the wide character using the character class tables of the supplied locale_t instead of the current global locale. glibc/musl implement wide ctype via per-locale wctype tables; characters not representable in the locale are classified false and WEOF always returns 0. Added in POSIX.1-2008; Windows CRT lacks the _l wide variants.",
+    "pitfalls": [
+      "wc should be WEOF or a valid wint_t wide character; unrepresentable values return 0",
+      "Result depends on locale object's character set and rules",
+      "Locale object must remain valid; not async-signal-safe"
+    ],
+    "example": "if (iswxdigit_l(L'\\u00e9', loc)) { /* matches in locale */ }",
+    "see_also": [
+      "posix/newlocale",
+      "posix/wctype_l",
+      "libc/wctype"
+    ],
+    "tags": [
+      "posix",
+      "wide-char",
+      "string",
+      "locale-dependent",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/towlower_l",
+    "since": "POSIX.1-2008",
+    "summary": "Converts a wide character to lowercase in an explicit locale.",
+    "params": [
+      {
+        "name": "wc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide character (wint_t) to convert, or WEOF."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object supplying wide-character case mappings."
+      }
+    ],
+    "returns": {
+      "desc": "The lowercase equivalent of wc in locale, or wc unchanged if it has no lowercase mapping (WEOF stays WEOF).",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "towlower_l maps the wide character wc to its lowercase equivalent using the towlower tables of the supplied locale_t instead of the global locale; if wc has no lowercase mapping or is WEOF it is returned unchanged. glibc/musl implement per-locale wide mapping tables.",
+    "pitfalls": [
+      "Result is a wint_t (may equal wc when unchanged); compare against WEOF as wint_t",
+      "Uses the locale object, not the calling thread current locale",
+      "Locale object must remain valid; not async-signal-safe"
+    ],
+    "example": "wint_t lower = towlower_l(L'\\u00c9', loc);",
+    "see_also": [
+      "posix/towupper_l",
+      "posix/wcscasecmp_l",
+      "posix/towctrans_l",
+      "posix/newlocale"
+    ],
+    "tags": [
+      "posix",
+      "wide-char",
+      "conversion",
+      "locale-dependent",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/towupper_l",
+    "since": "POSIX.1-2008",
+    "summary": "Converts a wide character to uppercase in an explicit locale.",
+    "params": [
+      {
+        "name": "wc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide character (wint_t) to convert, or WEOF."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object supplying wide-character case mappings."
+      }
+    ],
+    "returns": {
+      "desc": "The uppercase equivalent of wc in locale, or wc unchanged if it has no uppercase mapping (WEOF stays WEOF).",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "towupper_l maps the wide character wc to its uppercase equivalent using the wide-character case tables of the supplied locale_t rather than the global locale; characters with no uppercase mapping and WEOF are returned unchanged.",
+    "pitfalls": [
+      "WEOF is returned unchanged",
+      "Uses the supplied locale object, independent of setlocale/uselocale",
+      "Not async-signal-safe; locale must remain valid"
+    ],
+    "example": "wint_t upper = towupper_l(L'\\u00e9', loc);",
+    "see_also": [
+      "posix/towlower_l",
+      "posix/wcscasecmp_l",
+      "posix/towctrans_l",
+      "posix/newlocale"
+    ],
+    "tags": [
+      "posix",
+      "wide-char",
+      "conversion",
+      "locale-dependent",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/towctrans_l",
+    "since": "POSIX.1-2008",
+    "summary": "Applies a wide-character mapping descriptor to a wide character in an explicit locale.",
+    "params": [
+      {
+        "name": "wc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide character (wint_t) to transform."
+      },
+      {
+        "name": "desc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Mapping descriptor obtained from wctrans_l (for example \"tolower\" or \"toupper\")."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object in which the mapping is defined."
+      }
+    ],
+    "returns": {
+      "desc": "The transformed wide character, or wc unchanged if desc has no mapping for wc (WEOF stays WEOF).",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Looks up desc in the supplied locale and applies the corresponding wide-character mapping to wc (toupper/tolower or implementation-defined mappings). If desc is not valid for locale or no mapping exists, returns wc unchanged. The descriptor comes from wctrans_l and must be used with a compatible locale. Added in POSIX.1-2008.",
+    "pitfalls": [
+      "desc must be a wctrans_t returned by wctrans_l; arbitrary values are invalid/undefined",
+      "Result is wint_t; WEOF passes through unchanged",
+      "Locale object must remain valid during the call"
+    ],
+    "example": "wctrans_t lower = wctrans_l(\"tolower\", loc);\nwint_t r = towctrans_l(L'A', lower, loc);",
+    "see_also": [
+      "posix/wctrans_l",
+      "posix/towlower_l",
+      "posix/towupper_l",
+      "posix/newlocale"
+    ],
+    "tags": [
+      "posix",
+      "wide-char",
+      "conversion",
+      "locale-dependent",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/wctrans_l",
+    "since": "POSIX.1-2008",
+    "summary": "Obtains a wide-character mapping descriptor by name from an explicit locale.",
+    "params": [
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Mapping name string such as \"tolower\" or \"toupper\"."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object defining the named mapping."
+      }
+    ],
+    "returns": {
+      "desc": "A wctrans_t descriptor for the named mapping in locale, or (wctrans_t)0 if the name is not recognized.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Searches the supplied locale for a named wide-character mapping (\"tolower\", \"toupper\" standard) and returns an opaque wctrans_t descriptor for use with towctrans_l. Returns (wctrans_t)0 for unknown names or locales without mappings. Descriptors are typically small integer/table indices valid while the locale exists. Added in POSIX.1-2008.",
+    "pitfalls": [
+      "Returns 0 if the mapping name is not supported; check before calling towctrans_l",
+      "Descriptor is tied to the locale implementation and must not be freed",
+      "Passing an invalid locale_t is undefined"
+    ],
+    "example": "wctrans_t tr = wctrans_l(\"toupper\", loc);\nif (tr) { wint_t u = towctrans_l(L'a', tr, loc); }",
+    "see_also": [
+      "posix/towctrans_l",
+      "posix/wctype_l",
+      "posix/newlocale"
+    ],
+    "tags": [
+      "posix",
+      "wide-char",
+      "locale-dependent",
+      "conversion",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/wctype_l",
+    "since": "POSIX.1-2008",
+    "summary": "Obtains a wide-character classification descriptor by name from an explicit locale.",
+    "params": [
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Character class name such as \"alnum\", \"alpha\", \"blank\", \"cntrl\", \"digit\", \"graph\", \"lower\", \"print\", \"punct\", \"space\", \"upper\" or \"xdigit\"."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object defining the class."
+      }
+    ],
+    "returns": {
+      "desc": "A wctype_t descriptor for the named class in locale, or (wctype_t)0 if the name is not recognized.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Resolves the class name string against the wide-character class definitions of the supplied locale_t and returns a wctype_t handle for use with iswctype/wctype query functions. Returns (wctype_t)0 for unknown names. Added in POSIX.1-2008; glibc/musl provide locale-specific class tables.",
+    "pitfalls": [
+      "Returns 0 for unknown/unsupported class names—check before calling iswctype",
+      "The handle is an opaque implementation value, not a pointer to free",
+      "Must be used with a compatible locale; invalid locale_t is undefined"
+    ],
+    "example": "wctype_t alpha = wctype_l(\"alpha\", loc);\nif (alpha) { int r = iswctype(L'a', alpha); }",
+    "see_also": [
+      "posix/iswalpha_l",
+      "posix/wctrans_l",
+      "libc/wctype",
+      "posix/newlocale"
+    ],
+    "tags": [
+      "posix",
+      "wide-char",
+      "locale-dependent",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  }
+]

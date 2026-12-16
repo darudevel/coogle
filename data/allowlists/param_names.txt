@@ -66,3 +66,1056 @@ strtok_r: str, delim, saveptr
 strtod: nptr, endptr
 time: timer
 write: fd, buf, count
+
+# Phase 9 expansion chunk A: libc string/ctype/time/inttypes/locale/uchar/signal/setjmp/fenv
+isalnum: c
+isblank: c
+iscntrl: c
+isgraph: c
+islower: c
+isprint: c
+ispunct: c
+isspace: c
+isupper: c
+isxdigit: c
+tolower: c
+toupper: c
+feclearexcept: excepts
+fegetexceptflag: flagp, excepts
+feraiseexcept: excepts
+fesetexceptflag: flagp, excepts
+fetestexcept: excepts
+fesetround: round
+fegetenv: envp
+feholdexcept: envp
+fesetenv: envp
+feupdateenv: envp
+imaxabs: n
+imaxdiv: numer, denom
+strtoimax: nptr, endptr, base
+strtoumax: nptr, endptr, base
+wcstoimax: nptr, endptr, base
+wcstoumax: nptr, endptr, base
+setlocale: category, locale
+setjmp: env
+longjmp: env, val
+signal: signum, handler
+raise: sig
+memset: dest, c, n
+memcmp: s1, s2, n
+memchr: s, c, n
+strcat: dest, src
+strncat: dest, src, n
+strncmp: s1, s2, n
+strcoll: s1, s2
+strxfrm: dest, src, n
+strchr: s, c
+strrchr: s, c
+strcspn: s, reject
+strspn: s, accept
+strpbrk: s, accept
+strstr: haystack, needle
+strndup: s, n
+memccpy: dest, src, c, n
+difftime: time1, time2
+mktime: timeptr
+gmtime: timer
+localtime: timer
+ctime: timer
+timespec_get: ts, base
+c16rtomb: s, c16, ps
+mbrtoc16: pc16, s, n, ps
+c32rtomb: s, c32, ps
+mbrtoc32: pc32, s, n, ps
+
+# Phase 9 expansion chunk B: libc stdio + stdlib
+freopen: pathname, mode, stream
+remove: pathname
+rename: oldpath, newpath
+feof: stream
+ferror: stream
+clearerr: stream
+fseek: stream, offset, whence
+ftell: stream
+rewind: stream
+fgetpos: stream, pos
+fsetpos: stream, pos
+fgetc: stream
+getc: stream
+ungetc: c, stream
+fputc: c, stream
+putc: c, stream
+putchar: c
+fputs: s, stream
+puts: s
+fprintf: stream, format
+sprintf: dest, format
+snprintf: dest, size, format
+vprintf: format, ap
+vfprintf: stream, format, ap
+vsprintf: dest, format, ap
+vsnprintf: dest, size, format, ap
+scanf: format
+fscanf: stream, format
+sscanf: str, format
+vscanf: format, ap
+vfscanf: stream, format, ap
+vsscanf: str, format, ap
+perror: s
+setvbuf: stream, buf, mode, size
+setbuf: stream, buf
+tmpnam: s
+atol: nptr
+atoll: nptr
+atof: nptr
+strtof: nptr, endptr
+strtold: nptr, endptr
+strtoul: nptr, endptr, base
+strtoll: nptr, endptr, base
+strtoull: nptr, endptr, base
+srand: seed
+aligned_alloc: alignment, size
+atexit: func
+exit: status
+_Exit: status
+at_quick_exit: func
+quick_exit: status
+system: command
+abs: n
+labs: n
+llabs: n
+div: numer, denom
+ldiv: numer, denom
+lldiv: numer, denom
+mblen: s, n
+mbtowc: pwc, s, n
+wctomb: s, wc
+mbstowcs: dest, src, n
+wcstombs: dest, src, n
+reallocarray: ptr, nmemb, size
+
+# Phase 9 expansion chunk C: libc wchar + wctype
+wcscpy: dest, src
+wcsncpy: dest, src, n
+wcscat: dest, src
+wcsncat: dest, src, n
+wcscmp: s1, s2
+wcsncmp: s1, s2, n
+wcscoll: s1, s2
+wcsxfrm: dest, src, n
+wcschr: s, c
+wcsrchr: s, c
+wcscspn: s, reject
+wcsspn: s, accept
+wcspbrk: s, accept
+wcstok: str, delim, ptr
+wcslen: s
+wcsstr: haystack, needle
+wmemchr: s, c, n
+wmemcmp: s1, s2, n
+wmemcpy: dest, src, n
+wmemmove: dest, src, n
+wmemset: dest, c, n
+btowc: c
+wctob: c
+mbsinit: ps
+mbrtowc: pwc, s, n, ps
+wcrtomb: s, wc, ps
+mbrlen: s, n, ps
+mbsrtowcs: dst, src, len, ps
+wcsrtombs: dst, src, len, ps
+wcstof: nptr, endptr
+wcstod: nptr, endptr
+wcstold: nptr, endptr
+wcstol: nptr, endptr, base
+wcstoul: nptr, endptr, base
+wcstoll: nptr, endptr, base
+wcstoull: nptr, endptr, base
+fwide: stream, mode
+wprintf: format
+fwprintf: stream, format
+swprintf: dest, size, format
+vwprintf: format, ap
+vfwprintf: stream, format, ap
+vswprintf: dest, size, format, ap
+wscanf: format
+fwscanf: stream, format
+swscanf: str, format
+vwscanf: format, ap
+vfwscanf: stream, format, ap
+vswscanf: str, format, ap
+fgetwc: stream
+getwc: stream
+fputwc: wc, stream
+putwc: wc, stream
+putwchar: wc
+fgetws: ws, n, stream
+fputws: ws, stream
+ungetwc: wc, stream
+wcsftime: s, maxsize, format, timeptr
+wcsdup: s
+iswalnum: wc
+iswalpha: wc
+iswblank: wc
+iswcntrl: wc
+iswdigit: wc
+iswgraph: wc
+iswlower: wc
+iswprint: wc
+iswpunct: wc
+iswspace: wc
+iswupper: wc
+iswxdigit: wc
+iswctype: wc, desc
+towctrans: wc, desc
+towlower: wc
+towupper: wc
+wctrans: property
+wctype: property
+
+# Phase 9 expansion chunk D: libc threads.h
+thrd_create: thr, func, arg
+thrd_exit: res
+thrd_detach: thr
+thrd_join: thr, res
+thrd_sleep: duration, remaining
+thrd_equal: thr0, thr1
+call_once: flag, func
+mtx_init: mtx, type
+mtx_destroy: mtx
+mtx_lock: mtx
+mtx_timedlock: mtx, ts
+mtx_trylock: mtx
+mtx_unlock: mtx
+cnd_init: cond
+cnd_destroy: cond
+cnd_broadcast: cond
+cnd_signal: cond
+cnd_timedwait: cond, mtx, ts
+cnd_wait: cond, mtx
+tss_create: key, dtor
+tss_delete: key
+tss_set: key, val
+tss_get: key
+
+# Phase 9 expansion chunk E: POSIX unistd + fcntl
+pipe: fds
+dup: oldfd
+dup2: oldfd, newfd
+lseek: fd, offset, whence
+fsync: fd
+fdatasync: fd
+pread: fd, buf, count, offset
+pwrite: fd, buf, count, offset
+chown: path, owner, group
+fchown: fd, owner, group
+lchown: path, owner, group
+fchownat: dirfd, path, owner, group, flags
+link: oldpath, newpath
+linkat: olddirfd, oldpath, newdirfd, newpath, flags
+symlink: target, linkpath
+symlinkat: target, newdirfd, linkpath
+readlink: path, buf, bufsiz
+readlinkat: dirfd, path, buf, bufsiz
+unlink: path
+unlinkat: dirfd, path, flags
+rmdir: path
+truncate: path, length
+ftruncate: fd, length
+access: path, mode
+faccessat: dirfd, path, mode, flags
+chdir: path
+fchdir: fd
+getcwd: buf, size
+alarm: seconds
+sleep: seconds
+execve: path, argv, envp
+execv: path, argv
+execle: path, arg
+execl: path, arg
+execvp: file, argv
+execlp: file, arg
+fexecve: fd, argv, envp
+_exit: status
+getpgid: pid
+setpgid: pid, pgid
+getsid: pid
+ttyname: fd
+ttyname_r: fd, buf, buflen
+isatty: fd
+tcgetpgrp: fd
+tcsetpgrp: fd, pgrp
+getgroups: size, list
+setuid: uid
+seteuid: uid
+setgid: gid
+setegid: gid
+getlogin_r: name, namesize
+gethostname: name, len
+getopt: argc, argv, optstring
+pathconf: path, name
+fpathconf: fd, name
+sysconf: name
+confstr: name, buf, len
+setreuid: ruid, euid
+setregid: rgid, egid
+lockf: fd, cmd, len
+nice: inc
+swab: from, to, n
+usleep: usec
+chroot: path
+sethostname: name, len
+getdomainname: name, len
+creat: pathname, mode
+fcntl: fd, cmd
+openat: dirfd, pathname, flags
+posix_fadvise: fd, offset, len, advice
+posix_fallocate: fd, offset, len
+
+# Phase 9 expansion chunk F1: POSIX socket, dirent, stdio
+socketpair: domain, type, protocol, sv
+shutdown: sockfd, how
+connect: sockfd, addr, addrlen
+getsockname: sockfd, addr, addrlen
+getpeername: sockfd, addr, addrlen
+send: sockfd, buf, len, flags
+recv: sockfd, buf, len, flags
+sendto: sockfd, buf, len, flags, dest_addr, addrlen
+recvfrom: sockfd, buf, len, flags, src_addr, addrlen
+sendmsg: sockfd, msg, flags
+recvmsg: sockfd, msg, flags
+getsockopt: sockfd, level, optname, optval, optlen
+setsockopt: sockfd, level, optname, optval, optlen
+sockatmark: sockfd
+closedir: dirp
+fdopendir: fd
+readdir_r: dirp, entry, result
+rewinddir: dirp
+dirfd: dirp
+alphasort: a, b
+scandir: dirp, namelist, filter, compar
+seekdir: dirp, loc
+telldir: dirp
+fmemopen: buf, size, mode
+open_memstream: bufp, sizep
+fdopen: fd, mode
+popen: command, type
+pclose: stream
+fileno: stream
+fseeko: stream, offset, whence
+ftello: stream
+dprintf: fd, format
+vdprintf: fd, format, ap
+flockfile: stream
+ftrylockfile: stream
+funlockfile: stream
+getc_unlocked: stream
+putc_unlocked: c, stream
+putchar_unlocked: c
+getdelim: lineptr, n, delim, stream
+renameat: olddirfd, oldpath, newdirfd, newpath
+ctermid: s
+tempnam: dir, prefix
+
+# Phase 9 expansion chunk F2: POSIX signal + time
+kill: pid, sig
+sigemptyset: set
+sigfillset: set
+sigaddset: set, signum
+sigdelset: set, signum
+sigismember: set, signum
+sigprocmask: how, set, oldset
+sigsuspend: mask
+sigaction: signum, act, oldact
+sigpending: set
+sigwait: set, sig
+sigwaitinfo: set, info
+sigtimedwait: set, info, timeout
+sigqueue: pid, sig, value
+pthread_sigmask: how, set, oldset
+pthread_kill: thread, sig
+psiginfo: pinfo, s
+psignal: sig, s
+killpg: pgrp, sig
+sigaltstack: ss, old_ss
+strftime_l: s, maxsize, format, timeptr, loc
+gmtime_r: timer, result
+localtime_r: timer, result
+asctime_r: timeptr, buf
+ctime_r: timer, buf
+nanosleep: req, rem
+clock_getres: clockid, res
+clock_gettime: clockid, tp
+clock_settime: clockid, tp
+clock_nanosleep: clockid, flags, req, rem
+clock_getcpuclockid: pid, clockid
+timer_create: clockid, sevp, timerid
+timer_delete: timerid
+timer_settime: timerid, flags, new_value, old_value
+timer_gettime: timerid, curr_value
+timer_getoverrun: timerid
+strptime: s, format, tm
+
+# Phase 9 expansion chunk G1: POSIX sched/semaphore/mqueue/netdb/inet/netif/netinet/select/poll
+sched_get_priority_max: policy
+sched_get_priority_min: policy
+sched_getparam: pid, param
+sched_getscheduler: pid
+sched_rr_get_interval: pid, interval
+sched_setparam: pid, param
+sched_setscheduler: pid, policy, param
+sem_close: sem
+sem_destroy: sem
+sem_getvalue: sem, sval
+sem_init: sem, pshared, value
+sem_open: name, oflag
+sem_post: sem
+sem_timedwait: sem, abs_timeout
+sem_trywait: sem
+sem_unlink: name
+sem_wait: sem
+mq_close: mqdes
+mq_getattr: mqdes, mqstat
+mq_notify: mqdes, notification
+mq_open: name, oflag
+mq_receive: mqdes, msg_ptr, msg_len, msg_prio
+mq_send: mqdes, msg_ptr, msg_len, msg_prio
+mq_setattr: mqdes, mqstat, omqstat
+mq_timedreceive: mqdes, msg_ptr, msg_len, msg_prio, abs_timeout
+mq_timedsend: mqdes, msg_ptr, msg_len, msg_prio, abs_timeout
+mq_unlink: name
+getaddrinfo: node, service, hints, res
+freeaddrinfo: ai
+getnameinfo: sa, salen, host, hostlen, serv, servlen, flags
+gai_strerror: ecode
+sethostent: stayopen
+setnetent: stayopen
+getnetbyaddr: net, type
+getnetbyname: name
+setservent: stayopen
+getservbyname: name, proto
+getservbyport: port, proto
+setprotoent: stayopen
+getprotobyname: name
+getprotobynumber: proto
+gethostbyname: name
+gethostbyaddr: addr, len, type
+herror: s
+hstrerror: err
+inet_addr: cp
+inet_ntoa: in
+inet_pton: af, src, dst
+inet_ntop: af, src, dst, size
+if_nametoindex: ifname
+if_indextoname: ifindex, ifname
+if_freenameindex: ptr
+htonl: hostlong
+htons: hostshort
+ntohl: netlong
+ntohs: netshort
+select: nfds, readfds, writefds, exceptfds, timeout
+pselect: nfds, readfds, writefds, exceptfds, timeout, sigmask
+poll: fds, nfds, timeout
+
+# Phase 9 expansion chunk G2: POSIX pthread.h
+pthread_detach: thread
+pthread_exit: retval
+pthread_equal: thread1, thread2
+pthread_setcancelstate: state, oldstate
+pthread_setcanceltype: type, oldtype
+pthread_cancel: thread
+pthread_getschedparam: thread, policy, param
+pthread_setschedparam: thread, policy, param
+pthread_setschedprio: thread, prio
+pthread_once: once_control, init_routine
+pthread_mutex_unlock: mutex
+pthread_mutex_trylock: mutex
+pthread_mutex_timedlock: mutex, abs_timeout
+pthread_mutex_destroy: mutex
+pthread_mutex_consistent: mutex
+pthread_mutex_getprioceiling: mutex, prioceiling
+pthread_mutex_setprioceiling: mutex, prioceiling, old_ceiling
+pthread_cond_init: cond, attr
+pthread_cond_destroy: cond
+pthread_cond_wait: cond, mutex
+pthread_cond_timedwait: cond, mutex, abstime
+pthread_cond_broadcast: cond
+pthread_cond_signal: cond
+pthread_rwlock_init: rwlock, attr
+pthread_rwlock_destroy: rwlock
+pthread_rwlock_rdlock: rwlock
+pthread_rwlock_tryrdlock: rwlock
+pthread_rwlock_timedrdlock: rwlock, abs_timeout
+pthread_rwlock_wrlock: rwlock
+pthread_rwlock_trywrlock: rwlock
+pthread_rwlock_timedwrlock: rwlock, abs_timeout
+pthread_rwlock_unlock: rwlock
+pthread_spin_init: lock, pshared
+pthread_spin_destroy: lock
+pthread_spin_lock: lock
+pthread_spin_trylock: lock
+pthread_spin_unlock: lock
+pthread_barrier_init: barrier, attr, count
+pthread_barrier_destroy: barrier
+pthread_barrier_wait: barrier
+pthread_key_create: key, destructor
+pthread_key_delete: key
+pthread_getspecific: key
+pthread_setspecific: key, value
+pthread_attr_init: attr
+pthread_attr_destroy: attr
+pthread_attr_getguardsize: attr, guardsize
+pthread_attr_setguardsize: attr, guardsize
+pthread_attr_getstacksize: attr, stacksize
+pthread_attr_setstacksize: attr, stacksize
+pthread_attr_getdetachstate: attr, detachstate
+pthread_attr_setdetachstate: attr, detachstate
+pthread_attr_getstack: attr, stackaddr, stacksize
+pthread_attr_setstack: attr, stackaddr, stacksize
+pthread_attr_getscope: attr, scope
+pthread_attr_setscope: attr, scope
+pthread_attr_getschedpolicy: attr, policy
+pthread_attr_setschedpolicy: attr, policy
+pthread_attr_getschedparam: attr, param
+pthread_attr_setschedparam: attr, param
+pthread_attr_getinheritsched: attr, inheritsched
+pthread_attr_setinheritsched: attr, inheritsched
+pthread_mutexattr_destroy: attr
+pthread_mutexattr_getprioceiling: attr, prioceiling
+pthread_mutexattr_getprotocol: attr, protocol
+pthread_mutexattr_getpshared: attr, pshared
+pthread_mutexattr_getrobust: attr, robust
+pthread_mutexattr_gettype: attr, type
+pthread_mutexattr_init: attr
+pthread_mutexattr_setprioceiling: attr, prioceiling
+pthread_mutexattr_setprotocol: attr, protocol
+pthread_mutexattr_setpshared: attr, pshared
+pthread_mutexattr_setrobust: attr, robust
+pthread_mutexattr_settype: attr, type
+pthread_condattr_init: attr
+pthread_condattr_destroy: attr
+pthread_condattr_setclock: attr, clock_id
+pthread_condattr_setpshared: attr, pshared
+pthread_condattr_getclock: attr, clock_id
+pthread_condattr_getpshared: attr, pshared
+pthread_rwlockattr_init: attr
+pthread_rwlockattr_destroy: attr
+pthread_rwlockattr_setpshared: attr, pshared
+pthread_rwlockattr_getpshared: attr, pshared
+pthread_barrierattr_destroy: attr
+pthread_barrierattr_getpshared: attr, pshared
+pthread_barrierattr_init: attr
+pthread_barrierattr_setpshared: attr, pshared
+pthread_atfork: prepare, parent, child
+pthread_setconcurrency: new_level
+pthread_getcpuclockid: thread, clockid
+
+# libc math.h and complex.h parameter names
+acos: x
+acosf: x
+acosl: x
+acosh: x
+acoshf: x
+acoshl: x
+asin: x
+asinf: x
+asinl: x
+asinh: x
+asinhf: x
+asinhl: x
+atan: x
+atanf: x
+atanl: x
+atan2: y, x
+atan2f: y, x
+atan2l: y, x
+atanh: x
+atanhf: x
+atanhl: x
+cbrt: x
+cbrtf: x
+cbrtl: x
+ceil: x
+ceilf: x
+ceill: x
+copysign: x, y
+copysignf: x, y
+copysignl: x, y
+cos: x
+cosf: x
+cosl: x
+cosh: x
+coshf: x
+coshl: x
+erf: x
+erff: x
+erfl: x
+erfc: x
+erfcf: x
+erfcl: x
+exp: x
+expf: x
+expl: x
+exp2: x
+exp2f: x
+exp2l: x
+expm1: x
+expm1f: x
+expm1l: x
+fabs: x
+fabsf: x
+fabsl: x
+fdim: x, y
+fdimf: x, y
+fdiml: x, y
+floor: x
+floorf: x
+floorl: x
+fma: x, y, z
+fmaf: x, y, z
+fmal: x, y, z
+fmax: x, y
+fmaxf: x, y
+fmaxl: x, y
+fmin: x, y
+fminf: x, y
+fminl: x, y
+fmod: x, y
+fmodf: x, y
+fmodl: x, y
+frexp: x, exp
+frexpf: x, exp
+frexpl: x, exp
+hypot: x, y
+hypotf: x, y
+hypotl: x, y
+ilogb: x
+ilogbf: x
+ilogbl: x
+ldexp: x, exp
+ldexpf: x, exp
+ldexpl: x, exp
+lgamma: x
+lgammaf: x
+lgammal: x
+llrint: x
+llrintf: x
+llrintl: x
+llround: x
+llroundf: x
+llroundl: x
+log: x
+logf: x
+logl: x
+log10: x
+log10f: x
+log10l: x
+log1p: x
+log1pf: x
+log1pl: x
+log2: x
+log2f: x
+log2l: x
+logb: x
+logbf: x
+logbl: x
+lrint: x
+lrintf: x
+lrintl: x
+lround: x
+lroundf: x
+lroundl: x
+modf: x, iptr
+modff: x, iptr
+modfl: x, iptr
+nan: tagp
+nanf: tagp
+nanl: tagp
+nearbyint: x
+nearbyintf: x
+nearbyintl: x
+nextafter: x, y
+nextafterf: x, y
+nextafterl: x, y
+nexttoward: x, y
+nexttowardf: x, y
+nexttowardl: x, y
+pow: x, y
+powf: x, y
+powl: x, y
+remainder: x, y
+remainderf: x, y
+remainderl: x, y
+remquo: x, y, quo
+remquof: x, y, quo
+remquol: x, y, quo
+rint: x
+rintf: x
+rintl: x
+round: x
+roundf: x
+roundl: x
+scalbln: x, exp
+scalblnf: x, exp
+scalblnl: x, exp
+scalbn: x, exp
+scalbnf: x, exp
+scalbnl: x, exp
+sin: x
+sinf: x
+sinl: x
+sinh: x
+sinhf: x
+sinhl: x
+sqrt: x
+sqrtf: x
+sqrtl: x
+tan: x
+tanf: x
+tanl: x
+tanh: x
+tanhf: x
+tanhl: x
+tgamma: x
+tgammaf: x
+tgammal: x
+trunc: x
+truncf: x
+truncl: x
+cacos: z
+cacosf: z
+cacosl: z
+casin: z
+casinf: z
+casinl: z
+catan: z
+catanf: z
+catanl: z
+ccos: z
+ccosf: z
+ccosl: z
+csin: z
+csinf: z
+csinl: z
+ctan: z
+ctanf: z
+ctanl: z
+cacosh: z
+cacoshf: z
+cacoshl: z
+casinh: z
+casinhf: z
+casinhl: z
+catanh: z
+catanhf: z
+catanhl: z
+ccosh: z
+ccoshf: z
+ccoshl: z
+csinh: z
+csinhf: z
+csinhl: z
+ctanh: z
+ctanhf: z
+ctanhl: z
+cexp: z
+cexpf: z
+cexpl: z
+clog: z
+clogf: z
+clogl: z
+cabs: z
+cabsf: z
+cabsl: z
+cpow: x, y
+cpowf: x, y
+cpowl: x, y
+csqrt: z
+csqrtf: z
+csqrtl: z
+carg: z
+cargf: z
+cargl: z
+cimag: z
+cimagf: z
+cimagl: z
+conj: z
+conjf: z
+conjl: z
+cproj: z
+cprojf: z
+cprojl: z
+creal: z
+crealf: z
+creall: z
+
+# Merged override batches (POSIX coverage + libc math/complex)
+aio_cancel: fd, aiocb
+aio_error: aiocb
+aio_fsync: op, aiocb
+aio_read: aiocb
+aio_return: aiocb
+aio_suspend: list, nent, timeout
+aio_write: aiocb
+basename: path
+cfgetispeed: termios_p
+cfgetospeed: termios_p
+cfsetispeed: termios_p, speed
+cfsetospeed: termios_p, speed
+cfsetspeed: termios_p, speed
+chmod: path, mode
+dirname: path
+dlclose: handle
+dlopen: filename, flags
+dlsym: handle, symbol
+fchmod: fd, mode
+fchmodat: dirfd, path, mode, flags
+fmtmsg: classification, label, severity, text, action, tag
+fnmatch: pattern, string, flags
+freeifaddrs: ifap
+fstat: fd, buf
+fstatat: dirfd, path, buf, flags
+fstatvfs: fd, buf
+ftok: pathname, proj_id
+ftw: path, fn, nopenfd
+futimens: fd, times
+futimes: fd, times
+futimesat: dirfd, path, times
+getifaddrs: ifap
+getitimer: which, curr_value
+getpriority: which, who
+getrlimit: process, rlim
+getrusage: who, usage
+gettimeofday: tv, tz
+getutxid: id
+getutxline: line
+glob: pattern, flags, errfunc, pglob
+globfree: pglob
+ioctl: fd, request
+lio_listio: mode, list, nent, sevp
+lstat: path, buf
+mkdir: path, mode
+mkdirat: dirfd, path, mode
+mkfifo: path, mode
+mkfifoat: dirfd, path, mode
+mknod: path, mode, dev
+mknodat: dirfd, path, mode, dev
+mlock: addr, len
+mlockall: flags
+mmap: addr, length, prot, flags, fd, offset
+mprotect: addr, len, prot
+msgctl: msqid, cmd, buf
+msgget: key, msgflg
+msgrcv: msqid, msgp, msgsz, msgtyp, msgflg
+msgsnd: msqid, msgp, msgsz, msgflg
+msync: addr, len, flags
+munlock: addr, len
+munmap: addr, length
+nftw: path, fn, nopenfd, flags
+posix_madvise: addr, len, advice
+preadv: fd, iov, iovcnt, offset
+pututxline: utmpx
+pwritev: fd, iov, iovcnt, offset
+readv: fd, iov, iovcnt
+regcomp: preg, pattern, cflags
+regerror: errcode, preg, errbuf, errbuf_size
+regexec: preg, string, nmatch, pmatch, eflags
+regfree: preg
+semctl: semid, semnum, cmd
+semget: key, nsems, semflg
+semop: semid, sops, nsops
+setitimer: which, new_value, old_value
+setpriority: which, who, prio
+setrlimit: process, rlim
+settimeofday: tv, tz
+shm_open: name, oflag, mode
+shm_unlink: name
+shmat: shmid, shmaddr, shmflg
+shmctl: shmid, cmd, buf
+shmdt: shmaddr
+shmget: key, size, shmflg
+stat: path, buf
+statvfs: path, buf
+tcdrain: fd
+tcflow: fd, action
+tcflush: fd, queue_selector
+tcgetattr: fd, termios_p
+tcgetsid: fd
+tcsendbreak: fd, duration
+tcsetattr: fd, optional_actions, termios_p
+times: buf
+umask: mask
+uname: buf
+updwtmpx: file, utmpx
+utime: path, times
+utimensat: dirfd, path, times, flags
+utimes: path, times
+utmpxname: file
+wait: status
+waitid: idtype, id, infop, options
+waitpid: pid, status, options
+wordexp: words, pwordexp, flags
+wordfree: pwordexp
+writev: fd, iov, iovcnt
+posix_spawn: pid, path, file_actions, attrp, argv, envp
+posix_spawnp: pid, file, file_actions, attrp, argv, envp
+posix_spawnattr_init: attr
+posix_spawnattr_destroy: attr
+posix_spawnattr_setflags: attr, flags
+posix_spawnattr_getflags: attr, flags
+posix_spawnattr_setpgroup: attr, pgroup
+posix_spawnattr_getpgroup: attr, pgroup
+posix_spawnattr_setsigmask: attr, sigmask
+posix_spawnattr_getsigmask: attr, sigmask
+posix_spawnattr_setsigdefault: attr, sigdefault
+posix_spawnattr_getsigdefault: attr, sigdefault
+posix_spawnattr_setschedparam: attr, schedparam
+posix_spawnattr_getschedparam: attr, schedparam
+posix_spawnattr_setschedpolicy: attr, schedpolicy
+posix_spawnattr_getschedpolicy: attr, schedpolicy
+posix_spawn_file_actions_init: file_actions
+posix_spawn_file_actions_destroy: file_actions
+posix_spawn_file_actions_addopen: file_actions, fildes, path, oflag, mode
+posix_spawn_file_actions_addclose: file_actions, fildes
+posix_spawn_file_actions_adddup2: file_actions, fildes, newfildes
+j0: x
+j1: x
+jn: n, x
+y0: x
+y1: x
+yn: n, x
+j0f: x
+j1f: x
+jnf: n, x
+y0f: x
+y1f: x
+ynf: n, x
+hcreate: nel
+hsearch: item, action
+insque: element, pred
+remque: element
+lsearch: key, base, nelp, width, compar
+lfind: key, base, nelp, width, compar
+tdelete: key, rootp, compar
+tfind: key, rootp, compar
+tsearch: key, rootp, compar
+twalk: root, action
+getpwuid: uid
+getpwnam: name
+getpwuid_r: uid, pwd, buf, buflen, result
+getpwnam_r: name, pwd, buf, buflen, result
+getgrgid: gid
+getgrnam: name
+getgrgid_r: gid, grp, buf, buflen, result
+getgrnam_r: name, grp, buf, buflen, result
+openlog: ident, logopt, facility
+setlogmask: maskpri
+syslog: priority, message
+vsyslog: priority, message, ap
+sigsetjmp: env, savemask
+siglongjmp: env, val
+_setjmp: env
+_longjmp: env, val
+getcontext: ucp
+makecontext: ucp, func, argc
+setcontext: ucp
+swapcontext: oucp, ucp
+a64l: str
+catclose: catd
+catgets: catd, set_id, msg_id, s
+catopen: name, oflag
+duplocale: locobj
+erand48: xsubi
+ffs: i
+freelocale: locobj
+getsubopt: optionp, tokens, valuep
+grantpt: fildes
+iconv: cd, inbuf, inbytesleft, outbuf, outbytesleft
+iconv_close: cd
+iconv_open: tocode, fromcode
+initstate: seed, state, size
+isalnum_l: c, locale
+isalpha_l: c, locale
+isblank_l: c, locale
+iscntrl_l: c, locale
+isdigit_l: c, locale
+isgraph_l: c, locale
+islower_l: c, locale
+isprint_l: c, locale
+ispunct_l: c, locale
+isspace_l: c, locale
+isupper_l: c, locale
+iswalnum_l: wc, locale
+iswalpha_l: wc, locale
+iswblank_l: wc, locale
+iswcntrl_l: wc, locale
+iswdigit_l: wc, locale
+iswgraph_l: wc, locale
+iswlower_l: wc, locale
+iswprint_l: wc, locale
+iswpunct_l: wc, locale
+iswspace_l: wc, locale
+iswupper_l: wc, locale
+iswxdigit_l: wc, locale
+isxdigit_l: c, locale
+jrand48: xsubi
+l64a: value
+lcong48: params
+mkdtemp: template
+mkstemp: template
+newlocale: mask, locale, base
+nl_langinfo: item
+nl_langinfo_l: item, locale
+nrand48: xsubi
+open_wmemstream: ptr, sizeloc
+posix_memalign: memptr, alignment, size
+posix_openpt: oflag
+ptsname: fildes
+ptsname_r: fildes, buf, buflen
+putenv: string
+rand_r: seed
+realpath: path, resolved_path
+seed48: seed16v
+setstate: state
+srand48: seedval
+srandom: seed
+stpcpy: dest, src
+stpncpy: dest, src, n
+strcasecmp: s1, s2
+strcasecmp_l: s1, s2, locale
+strcoll_l: s1, s2, locale
+strerror_l: errnum, locale
+strerror_r: errnum, buf, buflen
+strfmon: s, maxsize, format
+strfmon_l: s, maxsize, locale, format
+strncasecmp: s1, s2, n
+strncasecmp_l: s1, s2, n, locale
+strnlen: s, maxlen
+strsignal: sig
+strtod_l: nptr, endptr, locale
+strtof_l: nptr, endptr, locale
+strtold_l: nptr, endptr, locale
+strxfrm_l: dest, src, n, locale
+tolower_l: c, locale
+toupper_l: c, locale
+towctrans_l: wc, desc, locale
+towlower_l: wc, locale
+towupper_l: wc, locale
+unlockpt: fildes
+unsetenv: name
+uselocale: newloc
+wcpcpy: ws1, ws2
+wcpncpy: ws1, ws2, n
+wcscasecmp: s1, s2
+wcscasecmp_l: s1, s2, locale
+wcscoll_l: s1, s2, locale
+wcsftime_l: wcs, maxsize, format, timeptr, locale
+wcsncasecmp: s1, s2, n
+wcsncasecmp_l: s1, s2, n, locale
+wcsnlen: s, maxlen
+wcsnrtombs: dst, src, nwc, len, ps
+wcswidth: pwcs, n
+wcsxfrm_l: ws1, ws2, n, locale
+wctrans_l: name, locale
+wctype_l: name, locale
+wcwidth: wc

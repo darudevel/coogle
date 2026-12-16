@@ -1,0 +1,1007 @@
+[
+  {
+    "id": "posix/wcsftime_l",
+    "since": "POSIX.1-2008",
+    "summary": "Formats a date/time into a wide-character string using an explicit locale.",
+    "params": [
+      {
+        "name": "wcs",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Wide-character buffer receiving the formatted date/time and terminating L'\\0'.",
+        "size_param": "maxsize"
+      },
+      {
+        "name": "maxsize",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Capacity of the output buffer in wide characters."
+      },
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide format string using strftime/wcsftime conversion specifiers."
+      },
+      {
+        "name": "timeptr",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to a broken-down time structure providing the date/time fields."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object supplying month/day names, date/time formats and am/pm strings."
+      }
+    ],
+    "returns": {
+      "desc": "Number of wide characters written to the buffer excluding the terminating L'\\0', or 0 if the formatted result would not fit or an error occurred.",
+      "ownership": "none",
+      "on_error": "Returns 0 when output exceeds maxsize or a conversion fails; buffer contents are indeterminate on 0."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "wcs"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Expands format using the locale-specific LC_TIME data from the given locale_t instead of the global locale: month/day names, abbreviated names, date/time format strings, era/AM-PM strings are read from the locale object and multi-byte strings converted to wide chars in the locale's encoding. Writes at most maxsize wide chars including L'\\0'. POSIX.1-2008; glibc and musl provide wcsftime_l (Windows has wcsftime only with no locale_t parameter).",
+    "pitfalls": [
+      "Returns 0 both when maxsize is too small and on invalid format/encoding; ensure buffer >= 256 wide chars for typical formats",
+      "Returned data depends on the locale object's LC_TIME and encoding",
+      "wcsftime_l requires POSIX.1-2008 support; MSVC lacks it",
+      "An empty format produces an empty string and also returns 0; guard against confusing it with truncation"
+    ],
+    "example": "locale_t loc = newlocale(LC_TIME_MASK, \"C\", (locale_t)0);\ntime_t t = time(NULL);\nstruct tm tmv;\nlocaltime_r(&t, &tmv);\nwchar_t buf[128];\nif (wcsftime_l(buf, 128, L\"%A %d %B %Y\", &tmv, loc) == 0) { /* too small/error */ }",
+    "see_also": [
+      "posix/nl_langinfo_l",
+      "posix/newlocale",
+      "libc/wcsftime"
+    ],
+    "tags": [
+      "posix",
+      "wide-char",
+      "time",
+      "formatting",
+      "locale-dependent",
+      "bounds-checked",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/open_wmemstream",
+    "since": "POSIX.1-2008",
+    "summary": "Opens a memory stream that accumulates wide characters in a growable buffer.",
+    "params": [
+      {
+        "name": "ptr",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives a pointer to the stream's internal wide-character buffer; valid until fclose (and updated as it grows)."
+      },
+      {
+        "name": "sizeloc",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the current size of the buffer in wide characters, updated as writes occur."
+      }
+    ],
+    "returns": {
+      "desc": "Newly opened FILE* memory stream for writing wide characters, or NULL on failure. Close with fclose; do not free the buffer directly.",
+      "ownership": "owned",
+      "on_error": "Returns NULL and sets errno ENOMEM (or EINVAL) on failure."
+    },
+    "errno": [
+      "ENOMEM",
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": {
+        "what": "wide-character memory stream, growable wide buffer and FILE object",
+        "free_with": "libc/fclose"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "memory stream write position and internal growable wide buffer",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Creates a dynamic FILE stream that stores wide chars written via fputwc/fwprintf etc. in a memory buffer, reallocating as it grows; *ptr is updated to point to the buffer and *sizeloc to its current wide-character length (no NUL terminator is added automatically). The buffer remains owned by the stream and is released by fclose. glibc/musl implement open_wmemstream (POSIX.1-2008; Windows UCRT lacks it).",
+    "pitfalls": [
+      "Close with fclose; never free the buffer returned through ptr yourself",
+      "Buffer pointer can change as the stream reallocates—read *ptr after writes/flush, not before",
+      "Does not NUL-terminate the wide buffer; use sizeloc",
+      "Writes are wide-oriented; mixing byte and wide I/O on the stream is undefined"
+    ],
+    "example": "wchar_t *buf = NULL;\nsize_t len = 0;\nFILE *f = open_wmemstream(&buf, &len);\nif (f) {\n    fputws(L\"hello\", f);\n    fclose(f); /* buf owned/freed by stream */\n}",
+    "see_also": [
+      "libc/fclose",
+      "posix/wcsnrtombs"
+    ],
+    "tags": [
+      "posix",
+      "wide-char",
+      "io",
+      "file",
+      "allocates",
+      "out-param",
+      "ownership-transfer",
+      "handle",
+      "errno",
+      "thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/wcsnrtombs",
+    "since": "POSIX.1-2008",
+    "summary": "Converts a bounded sequence of wide characters to a multibyte string with restartable state.",
+    "params": [
+      {
+        "name": "dst",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Destination multibyte buffer, or NULL to compute the required length without storing.",
+        "size_param": "len"
+      },
+      {
+        "name": "src",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to source wide-string pointer; advanced past converted wide characters."
+      },
+      {
+        "name": "nwc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of wide characters to convert from *src."
+      },
+      {
+        "name": "len",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of bytes to store in dst."
+      },
+      {
+        "name": "ps",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "Conversion state object (may be NULL to use an internal state, which is not thread-safe)."
+      }
+    ],
+    "returns": {
+      "desc": "Number of bytes stored in dst (excluding any terminating null byte) or, when dst is NULL, the number of bytes that would be stored; (size_t)-1 on encoding error with errno EILSEQ.",
+      "ownership": "none",
+      "on_error": "Returns (size_t)-1 and sets errno EILSEQ if a wide character cannot be converted; leaves partial progress in src/ps."
+    },
+    "errno": [
+      "EILSEQ"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "dst",
+        "src",
+        "ps"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Converts up to nwc wide characters starting at *src through the stateful multibyte encoding described by ps into dst, stopping after len bytes, at a L'\\0' wide char (converted to NUL if room) or after nwc chars; updates *src to point past converted wide chars and updates *ps. If dst is NULL, len is ignored and only the required byte count is computed. The conversion state makes it possible to process streams incrementally. Windows lacks wcsnrtombs (C11 provides wcsrtombs without nwc bound).",
+    "pitfalls": [
+      "When ps is NULL an internal static state is used—not thread-safe; pass a zero-initialized mbstate_t per thread/stream",
+      "Check for (size_t)-1 and errno EILSEQ; partial output may already have been written before the error",
+      "len counts bytes, not characters; ensure dst has len bytes of space",
+      "Avoid relying on ps state after a dst==NULL length query on stateful encodings; pass a copy of mbstate_t if you need to preserve state"
+    ],
+    "example": "mbstate_t st = {0};\nconst wchar_t *src = L\"h\\u00e9llo\";\nchar out[32];\nsize_t n = wcsnrtombs(out, &src, 5, sizeof out, &st);\nif (n == (size_t)-1) perror(\"wcsnrtombs\");",
+    "see_also": [
+      "libc/wcsrtombs",
+      "libc/wcrtomb",
+      "posix/wcsftime_l"
+    ],
+    "tags": [
+      "posix",
+      "wide-char",
+      "conversion",
+      "encoding",
+      "unicode",
+      "out-param",
+      "mutates-input",
+      "bounds-checked",
+      "locale-dependent",
+      "errno"
+    ],
+    "reviewed": true,
+    "notes_uncertain": [
+      "When ps is NULL, libc uses an internal mbstate_t and is not thread-safe; with a caller-supplied mbstate_t the function is reentrant across threads."
+    ]
+  },
+  {
+    "id": "posix/wcsnlen",
+    "since": "POSIX.1-2008",
+    "summary": "Computes the length of a wide string, examining at most maxlen wide characters.",
+    "params": [
+      {
+        "name": "s",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to a wide string or bounded buffer."
+      },
+      {
+        "name": "maxlen",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of wide characters to inspect."
+      }
+    ],
+    "returns": {
+      "desc": "Number of wide characters before the first L'\\0', or maxlen if no NUL occurs within maxlen characters.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Scans s for up to maxlen wide characters stopping at L'\\0'; returns its index or maxlen when unterminated. Useful to safely measure fixed-size wchar_t buffers. POSIX.1-2008; C11/C23 and glibc/musl provide it; Windows UCRT offers wcsnlen_s.",
+    "pitfalls": [
+      "maxlen is in wide characters, not bytes",
+      "Result maxlen does not mean NUL-terminated",
+      "s must be readable for up to maxlen wide chars when no NUL present"
+    ],
+    "example": "wchar_t buf[8] = L\"hi\";\nsize_t n = wcsnlen(buf, 8); /* 2 */",
+    "see_also": [
+      "posix/strnlen",
+      "posix/wcsnrtombs"
+    ],
+    "tags": [
+      "posix",
+      "wide-char",
+      "string",
+      "pure",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/wcpcpy",
+    "since": "POSIX.1-2008",
+    "summary": "Copies a wide string and returns a pointer to its terminating L'\\0'.",
+    "params": [
+      {
+        "name": "ws1",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Destination wide-character buffer large enough for the source plus L'\\0'."
+      },
+      {
+        "name": "ws2",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Source NUL-terminated wide string."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the terminating L'\\0' written in ws1.",
+      "ownership": "borrowed",
+      "on_error": "None; overflow is undefined behavior."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "ws1"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": "ws1",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": []
+    },
+    "implementation": "Copies each wide char of ws2 into ws1 including the terminating L'\\0' and returns &ws1[wcslen(ws2)], enabling cheap concatenation. POSIX.1-2008; glibc/musl/BSD provide it (Windows CRT lacks wcpcpy).",
+    "pitfalls": [
+      "No size bound: ws1 must be large enough or overflow occurs",
+      "Behavior undefined for overlapping ws1/ws2",
+      "Returned pointer points into ws1, not its start"
+    ],
+    "example": "wchar_t buf[32];\nwchar_t *end = wcpcpy(buf, L\"hello\");\nwcpcpy(end, L\" world\");",
+    "see_also": [
+      "posix/wcpncpy",
+      "posix/wcsnlen"
+    ],
+    "tags": [
+      "posix",
+      "wide-char",
+      "string",
+      "mutates-input",
+      "returns-pointer-into",
+      "no-bounds-check",
+      "dangerous",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/wcpncpy",
+    "since": "POSIX.1-2008",
+    "summary": "Copies at most n wide characters of a wide string, padding with L'\\0', and returns pointer to first NUL or end.",
+    "params": [
+      {
+        "name": "ws1",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Destination wide buffer receiving up to n wide chars; padded with L'\\0' if ws2 is shorter.",
+        "size_param": "n"
+      },
+      {
+        "name": "ws2",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Source NUL-terminated wide string."
+      },
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of wide characters to write."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the first L'\\0' written in ws1 if ws2 fit within n chars, or ws1+n when truncated (not NUL-terminated in that case).",
+      "ownership": "borrowed",
+      "on_error": "None."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "ws1"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": "ws1",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Copies up to n wide characters from ws2; if src ends early, fills the remaining positions up to n with L'\\0'. Returns a pointer to the terminating NUL if the source fit, otherwise ws1+n. POSIX.1-2008; glibc/musl provide it.",
+    "pitfalls": [
+      "Not NUL-terminated when truncation occurs; use returned pointer",
+      "Always writes up to n wide chars (padding) even for short source",
+      "No overlap between ws1 and ws2"
+    ],
+    "example": "wchar_t buf[8];\nwchar_t *end = wcpncpy(buf, L\"abc\", 8);",
+    "see_also": [
+      "posix/wcpcpy",
+      "libc/wcsncpy",
+      "posix/wcsnlen"
+    ],
+    "tags": [
+      "posix",
+      "wide-char",
+      "string",
+      "mutates-input",
+      "returns-pointer-into",
+      "bounds-checked",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/wcscasecmp",
+    "since": "POSIX.1-2008",
+    "summary": "Compares two wide strings case-insensitively in the current locale.",
+    "params": [
+      {
+        "name": "s1",
+        "dir": "in",
+        "nullable": false,
+        "desc": "First NUL-terminated wide string."
+      },
+      {
+        "name": "s2",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Second NUL-terminated wide string."
+      }
+    ],
+    "returns": {
+      "desc": "Integer less than, equal to, or greater than zero according to case-insensitive wide-character comparison in the current locale.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Compares wide characters of s1 and s2 after applying towlower() in the current locale, stopping at L'\\0' or first difference. Wide-character analogue of strcasecmp. POSIX.1-2008; glibc/musl/BSD implement it (Windows CRT lacks wcscasecmp; use _wcsicmp).",
+    "pitfalls": [
+      "Case folding follows the current locale's towlower rules, not full Unicode casefold",
+      "Changing global locale concurrently affects results",
+      "Not for collation ordering—use wcscoll/wcscoll_l"
+    ],
+    "example": "if (wcscasecmp(argv_w, L\"help\") == 0) usage();",
+    "see_also": [
+      "libc/wcscmp",
+      "posix/wcsncasecmp",
+      "posix/wcscasecmp_l",
+      "posix/wcscoll_l"
+    ],
+    "tags": [
+      "posix",
+      "wide-char",
+      "string",
+      "locale-dependent",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/wcscasecmp_l",
+    "since": "POSIX.1-2008",
+    "summary": "Compares two wide strings case-insensitively using an explicit locale.",
+    "params": [
+      {
+        "name": "s1",
+        "dir": "in",
+        "nullable": false,
+        "desc": "First NUL-terminated wide string."
+      },
+      {
+        "name": "s2",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Second NUL-terminated wide string."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object supplying wide-character case mappings."
+      }
+    ],
+    "returns": {
+      "desc": "Integer less than, equal to, or greater than zero according to case-insensitive wide comparison in locale.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Compares wide strings using towlower_l with the supplied locale_t instead of the global locale; independent of concurrent locale switches. POSIX.1-2008.",
+    "pitfalls": [
+      "Uses locale-specific towlower_l mapping, not Unicode full case folding",
+      "Both strings must be valid wide NUL-terminated strings",
+      "locale object must remain alive for the call"
+    ],
+    "example": "int eq = wcscasecmp_l(a, b, loc) == 0;",
+    "see_also": [
+      "posix/wcscasecmp",
+      "posix/wcsncasecmp_l",
+      "posix/newlocale"
+    ],
+    "tags": [
+      "posix",
+      "wide-char",
+      "string",
+      "locale-dependent",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/wcsncasecmp",
+    "since": "POSIX.1-2008",
+    "summary": "Compares at most n wide characters of two wide strings case-insensitively.",
+    "params": [
+      {
+        "name": "s1",
+        "dir": "in",
+        "nullable": false,
+        "desc": "First NUL-terminated wide string."
+      },
+      {
+        "name": "s2",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Second NUL-terminated wide string."
+      },
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of wide characters to compare."
+      }
+    ],
+    "returns": {
+      "desc": "Integer less than, equal to, or greater than zero for the compared prefix (0 if equal within n wide chars).",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Compares up to n wide characters of s1 and s2 after towlower() folding in the current locale, stopping at NUL or n chars. POSIX.1-2008.",
+    "pitfalls": [
+      "n counts wide characters, not bytes",
+      "Locale-dependent case folding; not Unicode casefold",
+      "Stops at first NUL in either string"
+    ],
+    "example": "int eq = wcsncasecmp(a, L\"prefix\", 6) == 0;",
+    "see_also": [
+      "posix/wcscasecmp",
+      "posix/wcsncasecmp_l"
+    ],
+    "tags": [
+      "posix",
+      "wide-char",
+      "string",
+      "locale-dependent",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/wcsncasecmp_l",
+    "since": "POSIX.1-2008",
+    "summary": "Compares at most n wide characters of two strings case-insensitively in an explicit locale.",
+    "params": [
+      {
+        "name": "s1",
+        "dir": "in",
+        "nullable": false,
+        "desc": "First NUL-terminated wide string."
+      },
+      {
+        "name": "s2",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Second NUL-terminated wide string."
+      },
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of wide characters to compare."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object supplying case mapping."
+      }
+    ],
+    "returns": {
+      "desc": "Integer less than, equal to, or greater than zero for the compared prefix (0 when equal).",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Bounded wide-character case-insensitive comparison using the given locale_t's towlower mapping instead of the global locale. POSIX.1-2008.",
+    "pitfalls": [
+      "n is wide characters, not bytes",
+      "Locale object must be valid during call",
+      "Not a full Unicode casefold"
+    ],
+    "example": "int eq = wcsncasecmp_l(a, b, 4, loc) == 0;",
+    "see_also": [
+      "posix/wcsncasecmp",
+      "posix/wcscasecmp_l",
+      "posix/newlocale"
+    ],
+    "tags": [
+      "posix",
+      "wide-char",
+      "string",
+      "locale-dependent",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/wcscoll_l",
+    "since": "POSIX.1-2008",
+    "summary": "Compares two wide strings according to the collation rules of an explicit locale.",
+    "params": [
+      {
+        "name": "s1",
+        "dir": "in",
+        "nullable": false,
+        "desc": "First NUL-terminated wide string."
+      },
+      {
+        "name": "s2",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Second NUL-terminated wide string."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object supplying LC_COLLATE rules for wide characters."
+      }
+    ],
+    "returns": {
+      "desc": "Integer less than, equal to, or greater than zero according to the locale's wide collation order.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Wide-character counterpart of strcoll_l: compares s1 and s2 using the collation tables/rules of locale. The explicit locale_t makes the call independent of global locale changes and safe to run with different locales across threads. POSIX.1-2008.",
+    "pitfalls": [
+      "Collation order differs from wcscmp (case, accents, locale tailoring)",
+      "Strings must be NUL-terminated wide strings in the locale's encoding",
+      "Locale object must remain valid"
+    ],
+    "example": "int cmp = wcscoll_l(a, b, loc);",
+    "see_also": [
+      "libc/wcscoll",
+      "posix/wcsxfrm_l",
+      "posix/strcoll_l",
+      "posix/newlocale"
+    ],
+    "tags": [
+      "posix",
+      "wide-char",
+      "string",
+      "locale-dependent",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/wcsxfrm_l",
+    "since": "POSIX.1-2008",
+    "summary": "Transforms a wide string for locale-specific collation using an explicit locale.",
+    "params": [
+      {
+        "name": "ws1",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Destination wide buffer receiving transformed string, or NULL when n is 0 to query length.",
+        "size_param": "n"
+      },
+      {
+        "name": "ws2",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Source NUL-terminated wide string."
+      },
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Capacity of ws1 in wide characters including the terminating L'\\0'."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object whose collation transformation is used."
+      }
+    ],
+    "returns": {
+      "desc": "Length of the transformed wide string excluding L'\\0'; if >= n the destination was truncated/insufficient.",
+      "ownership": "none",
+      "on_error": "None."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "ws1"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Wide-character version of strxfrm_l: applies the LC_COLLATE transformation for locale to ws2 and writes transformed wide chars into ws1 (up to n incl. NUL), returning the full required length so callers can size the buffer. Comparing transformed strings with wcscmp yields wcscoll_l ordering. POSIX.1-2008.",
+    "pitfalls": [
+      "Check return value >= n to resize buffer",
+      "When n==0 ws1 may be NULL; query length first",
+      "Transform is only meaningful for the same locale used for comparison"
+    ],
+    "example": "size_t need = wcsxfrm_l(NULL, s, 0, loc);\nwchar_t *buf = malloc((need + 1) * sizeof *buf);\nwcsxfrm_l(buf, s, need + 1, loc);",
+    "see_also": [
+      "libc/wcsxfrm",
+      "posix/wcscoll_l",
+      "posix/strxfrm_l",
+      "posix/newlocale"
+    ],
+    "tags": [
+      "posix",
+      "wide-char",
+      "string",
+      "locale-dependent",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/wcwidth",
+    "since": "POSIX.1-2001",
+    "summary": "Returns the number of terminal column cells occupied by a wide character.",
+    "params": [
+      {
+        "name": "wc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide character (wchar_t) to measure, or a non-printable/control code."
+      }
+    ],
+    "returns": {
+      "desc": "Number of column positions: 0 for non-printing/combining/zero-width characters, 1 for ordinary printable characters, 2 for wide East Asian/fullwidth characters; -1 if wc is not printable.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Looks up wc in the current locale's character width tables (glibc/musl use generated width/combining tables reflecting Unicode East Asian Width; Windows/MSVC lacks wcwidth) and returns 0, 1, 2 or -1. Combined with wcswidth it is used by terminal libraries to align UTF-8 text. POSIX.1-2001 (XSI).",
+    "pitfalls": [
+      "Result depends on LC_CTYPE/current locale; changing locale concurrently affects values",
+      "Returns -1 for control characters/unassigned code points; handle before summing",
+      "Combining marks return 0, so widths are not always >= 1",
+      "Not available in MSVC CRT"
+    ],
+    "example": "int w = wcwidth(L'\\u754c'); /* CJK character -> 2 on typical UTF-8 locales */",
+    "see_also": [
+      "posix/wcswidth",
+      "posix/nl_langinfo"
+    ],
+    "tags": [
+      "posix",
+      "wide-char",
+      "unicode",
+      "locale-dependent",
+      "pure",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/wcswidth",
+    "since": "POSIX.1-2001",
+    "summary": "Returns the total terminal column width of a wide string.",
+    "params": [
+      {
+        "name": "pwcs",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide string to measure."
+      },
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of wide characters to inspect."
+      }
+    ],
+    "returns": {
+      "desc": "Sum of wcwidth() values for the characters of pwcs up to n or the terminating L'\\0'; -1 if any character is non-printable (wcwidth returns -1).",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Walks at most n wide characters of pwcs (stopping at L'\\0') summing wcwidth() for each; if any character has width -1, returns -1 immediately. Useful for column alignment in terminal UIs. POSIX.1-2001 (XSI); glibc/musl implement, Windows CRT lacks it.",
+    "pitfalls": [
+      "Stops at NUL or n chars, whichever first; result counts terminal columns not chars",
+      "Returns -1 if any char non-printable; do not treat as count",
+      "Locale-dependent widths; concurrent setlocale changes affect results"
+    ],
+    "example": "int cols = wcswidth(L\"Caf\\u00e9 \\u754c\", 6); /* terminal columns */",
+    "see_also": [
+      "posix/wcwidth",
+      "posix/wcsnlen"
+    ],
+    "tags": [
+      "posix",
+      "wide-char",
+      "unicode",
+      "locale-dependent",
+      "pure",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  }
+]

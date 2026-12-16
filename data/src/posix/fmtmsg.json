@@ -1,0 +1,93 @@
+[
+  {
+    "id": "posix/fmtmsg",
+    "since": "POSIX.1-2001",
+    "summary": "Displays a formatted system message to stderr and/or the console with a standard label/severity format.",
+    "params": [
+      {
+        "name": "classification",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Message classification bitmask: MM_PRINT (write to stderr) and/or MM_CONSOLE (write to console), combined with source MM_HARD/MM_SOFT/MM_FIRM, MM_APPL/MM_UTIL/MM_OPSYS, MM_RECOVER/MM_NRECOV."
+      },
+      {
+        "name": "label",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Message source label; if non-NULL it must contain two colons (e.g. \"UX:cat:NOTE\")."
+      },
+      {
+        "name": "severity",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Severity: MM_NOSEV (no prefix), MM_HALT, MM_ERROR, MM_WARNING, MM_INFO; message text formatting differs."
+      },
+      {
+        "name": "text",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated message text."
+      },
+      {
+        "name": "action",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional action message text (e.g. \"TO FIX: ...\"), or NULL."
+      },
+      {
+        "name": "tag",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional message identifier tag string, or NULL."
+      }
+    ],
+    "returns": {
+      "desc": "Returns MM_OK (0) on success, MM_NOMSG/MM_NOCON status flags if stderr/console output failed, or MM_NOTOK on failure.",
+      "ownership": "none",
+      "on_error": "Returns status flags (MM_NOMSG, MM_NOCON, MM_NOTOK) when requested outputs cannot be written; errno may be set by underlying I/O."
+    },
+    "errno": [
+      "EIO",
+      "ENOMEM"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Formats the message as a line: label: severity: text, optional tag and \"TO FIX: action\" lines, filtered by the MM_PRINT/MM_CONSOLE bits in classification. MM_PRINT writes to standard error via fputs/fprintf; MM_CONSOLE opens/writes the kernel/console device on some systems (Linux fmtmsg writes to /dev/console if permitted). Severity names and message catalog/severity table lookup may be locale-dependent; returns status bits (MM_OK/MM_NOMSG/MM_NOCON/MM_NOTOK).",
+    "pitfalls": [
+      "label format must include two colons (source:module:msgid) or message may be rejected/malformed",
+      "MM_CONSOLE writes require permissions to /dev/console and may fail (MM_NOCON) in non-interactive sessions",
+      "Output format/severity text is locale-dependent and implementation-specific; not suitable for machine parsing",
+      "May write to stderr (buffered stdio) and console; synchronization with other output is not guaranteed"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/write"
+    ],
+    "tags": [
+      "posix",
+      "console",
+      "error-handling",
+      "output",
+      "formatting"
+    ],
+    "reviewed": true,
+    "notes_uncertain": [
+      "fmtmsg writes to stderr and/or console and may consult locale/stdandout severity tables; thread-safety and reentrancy depend on libc implementation."
+    ]
+  }
+]

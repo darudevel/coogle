@@ -22,7 +22,7 @@
       "frees": false,
       "mutates": [],
       "hidden_state": "static 26-byte buffer shared with ctime",
-      "returns_ptr_into": null,
+      "returns_ptr_into": "static",
       "pair": null
     },
     "safety": {
@@ -32,7 +32,11 @@
       "bounds_checked": false,
       "deprecated": true,
       "dangerous": false,
-      "alternatives": ["posix/asctime_r", "libc/strftime", "posix/ctime_r"]
+      "alternatives": [
+        "posix/asctime_r",
+        "libc/strftime",
+        "posix/ctime_r"
+      ]
     },
     "implementation": "Writes into a static char buffer using the fixed English day and month abbreviations (Sun..Sat, Jan..Dec), always two-digit zero-padded day, hour, minute, second and four-digit year, followed by a newline. The day of week and month come from the struct tm fields you supply (tm_wday, tm_mon); the function does not validate consistency with the calendar or call mktime. glibc, musl and UCRT all use a static buffer (UCRT uses per-thread storage, so it is thread-safe on Windows, but portably it is not). C23 marks asctime and ctime as obsolescent/deprecated; strftime is preferred.",
     "pitfalls": [
@@ -44,8 +48,23 @@
       "Deprecated in C23; use strftime or asctime_r"
     ],
     "example": "time_t now = time(NULL);\nstruct tm *tm = localtime(&now);\nif (tm) fputs(asctime(tm), stdout);",
-    "see_also": ["libc/ctime", "libc/gmtime", "libc/localtime", "libc/mktime", "libc/strftime", "posix/asctime_r", "posix/ctime_r"],
-    "tags": ["time", "formatting", "static-buffer", "hidden-state", "not-thread-safe", "deprecated"],
+    "see_also": [
+      "libc/ctime",
+      "libc/gmtime",
+      "libc/localtime",
+      "libc/mktime",
+      "libc/strftime",
+      "posix/asctime_r",
+      "posix/ctime_r"
+    ],
+    "tags": [
+      "time",
+      "formatting",
+      "static-buffer",
+      "hidden-state",
+      "not-thread-safe",
+      "deprecated"
+    ],
     "reviewed": true
   },
   {
@@ -111,7 +130,7 @@
     "tags": [
       "time"
     ],
-    "reviewed": false
+    "reviewed": true
   },
   {
     "id": "libc/strftime",
@@ -198,6 +217,434 @@
       "bounds-checked",
       "mutates-input"
     ],
-    "reviewed": false
+    "reviewed": true
+  },
+  {
+    "id": "libc/clock",
+    "since": "C89",
+    "summary": "Returns the processor time used by the program so far.",
+    "params": [],
+    "returns": {
+      "desc": "Processor time used by the program, measured in clock ticks (divide by CLOCKS_PER_SEC for seconds), or (clock_t)-1 if the value is unavailable or cannot be represented.",
+      "ownership": "none",
+      "on_error": "Returns (clock_t)-1 if processor time is unavailable; does not set errno in standard C."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process CPU-time accounting state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/time",
+        "libc/timespec_get"
+      ]
+    },
+    "implementation": "On POSIX-like systems glibc/musl implement clock() with clock_gettime(CLOCK_PROCESS_CPUTIME_ID), returning CPU time (user+system of all threads) scaled to CLOCKS_PER_SEC (1,000,000 on POSIX). The Windows UCRT uses the process kernel/user time via GetProcessTimes and CLOCKS_PER_SEC = 1000. It measures CPU time consumed, not wall-clock elapsed time, and starts near process start.",
+    "pitfalls": [
+      "Measures processor time, not wall time; sleeping/blocked time does not advance it",
+      "CLOCKS_PER_SEC varies (1000 on Windows, 1000000 on POSIX); use the macro",
+      "On 32-bit clock_t the value wraps after about 72 minutes at 1 MHz",
+      "If a second thread uses CPU, that time counts too (process-wide)",
+      "Not a high-resolution timer; (clock_t)-1 must be checked"
+    ],
+    "example": "clock_t start = clock();\n/* work */\nclock_t ticks = clock() - start;\nprintf(\"%.3f s CPU\\n\", (double)ticks / CLOCKS_PER_SEC);",
+    "see_also": [
+      "libc/time",
+      "libc/timespec_get",
+      "libc/difftime"
+    ],
+    "tags": [
+      "time",
+      "libc"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/difftime",
+    "since": "C89",
+    "summary": "Returns the difference between two calendar times in seconds as a double.",
+    "params": [
+      {
+        "name": "time1",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Later time value."
+      },
+      {
+        "name": "time2",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Earlier time value."
+      }
+    ],
+    "returns": {
+      "desc": "The difference time1 - time2 expressed in seconds as a double.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "C standard specifies the result in seconds as a double; because time_t may be a floating type or a type wider than double on some platforms, implementations subtract in the appropriate type and convert. glibc/musl simply cast and subtract time_t values (usually integer seconds, no leap-second awareness).",
+    "pitfalls": [
+      "Difference is in seconds but resolution depends on time_t (typically 1 second); use timespec_get/clock_gettime for nanoseconds",
+      "Subtracting time_t values in unsigned type can wrap; use difftime",
+      "Calendar time can jump (NTP/DST); not monotonic",
+      "No error indication; result can be negative"
+    ],
+    "example": "time_t a = time(NULL);\n/* ... */\ntime_t b = time(NULL);\nprintf(\"elapsed %.0f s\\n\", difftime(b, a));",
+    "see_also": [
+      "libc/time",
+      "libc/clock",
+      "libc/timespec_get"
+    ],
+    "tags": [
+      "time",
+      "pure"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/mktime",
+    "since": "C89",
+    "summary": "Converts a broken-down local time into a time_t value, normalizing fields.",
+    "params": [
+      {
+        "name": "timeptr",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "struct tm with local calendar time fields; fields such as tm_wday, tm_yday and out-of-range components are normalized and written back."
+      }
+    ],
+    "returns": {
+      "desc": "Calendar time as time_t corresponding to the local time in *timeptr, or (time_t)-1 if the time cannot be represented.",
+      "ownership": "none",
+      "on_error": "Returns (time_t)-1 if the represented time cannot be converted (overflow/out of range) or fails; since -1 is also a valid time, clear/inspect errno where supported (POSIX may set EOVERFLOW)."
+    },
+    "errno": [
+      "EOVERFLOW"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "timeptr"
+      ],
+      "hidden_state": "process timezone state used for local time conversion",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Interprets fields in *timeptr as local time using the current timezone rules (as if tzset had been called), normalizes out-of-range fields by carrying seconds -> minutes -> hours -> days -> months -> years, computes the UTC time_t (adjusting for DST, which can make tm_isdst ambiguous), and stores normalized tm_wday/tm_yday/other fields back into *timeptr. glibc/musl implement civil-date and TZ rule conversion; tm_isdst <0 asks the implementation to determine DST.",
+    "pitfalls": [
+      "Returns (time_t)-1 on failure, which is also the valid time 1969-12-31 23:59:59 UTC; set errno = 0 and check",
+      "Interprets fields as local time using the process TZ/timezone state; not thread-safe if TZ changes concurrently",
+      "tm_year is years since 1900 and tm_mon is 0-11 (common off-by-one bugs)",
+      "Fields are modified/normalized in place; tm_isdst influences DST choice",
+      "Ambiguous or nonexistent local times during DST transitions map implementation-defined ways",
+      "Passing non-normalized fields is allowed and auto-normalized, but tm_wday/tm_yday are ignored on input"
+    ],
+    "example": "struct tm t = {0};\nt.tm_year = 2024 - 1900;\nt.tm_mon = 0;\nt.tm_mday = 15;\nt.tm_hour = 12;\ntime_t ts = mktime(&t);\nif (ts != (time_t)-1) printf(\"%lld\\n\", (long long)ts);",
+    "see_also": [
+      "libc/localtime",
+      "libc/gmtime",
+      "libc/time",
+      "libc/strftime",
+      "posix/tzset"
+    ],
+    "tags": [
+      "time",
+      "locale-dependent",
+      "hidden-state",
+      "mutates-input",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/gmtime",
+    "since": "C89",
+    "summary": "Converts a time_t value to UTC broken-down time in a static struct tm.",
+    "params": [
+      {
+        "name": "timer",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to the time_t value to convert (seconds since the Unix epoch)."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to a static struct tm representing the UTC calendar time, or NULL if the time cannot be represented.",
+      "ownership": "static",
+      "on_error": "Returns NULL if the calendar time cannot be represented in struct tm fields."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "static struct tm buffer shared with gmtime/localtime/asctime/ctime",
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/gmtime_r"
+      ]
+    },
+    "implementation": "Divides the time_t seconds-since-1970-01-01T00:00:00Z into days and seconds of day, then converts the day count to Gregorian year/month/day using civil-from-days arithmetic (glibc/musl). Fills tm_sec, tm_min, tm_hour, tm_mday, tm_mon (0-11), tm_year (years since 1900), tm_wday (0=Sunday), tm_yday (0-365) and tm_isdst=0. The result lives in a static struct overwritten by the next call.",
+    "pitfalls": [
+      "Static result buffer is overwritten by later gmtime/localtime/asctime/ctime calls and not thread-safe; use gmtime_r",
+      "Requires a valid non-NULL timer pointer; passing huge/negative values may fail or overflow fields",
+      "tm_year is years since 1900, tm_mon 0-11",
+      "Does not apply timezone offsets or DST (always UTC); use localtime for local time",
+      "Handling of leap seconds is not included (POSIX time ignores them)"
+    ],
+    "example": "time_t now = time(NULL);\nstruct tm *utc = gmtime(&now);\nif (utc) printf(\"UTC %04d-%02d-%02d\\n\", utc->tm_year + 1900, utc->tm_mon + 1, utc->tm_mday);",
+    "see_also": [
+      "libc/localtime",
+      "libc/mktime",
+      "libc/time",
+      "libc/strftime",
+      "posix/gmtime_r"
+    ],
+    "tags": [
+      "time",
+      "static-buffer",
+      "hidden-state",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/localtime",
+    "since": "C89",
+    "summary": "Converts a time_t value to local broken-down time in a static struct tm.",
+    "params": [
+      {
+        "name": "timer",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to the time_t value to convert."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to a static struct tm representing local calendar time (after applying timezone and DST rules), or NULL if the time cannot be represented.",
+      "ownership": "static",
+      "on_error": "Returns NULL if the time cannot be converted/represented."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "static struct tm buffer and process timezone state (timezone/DST rules)",
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/localtime_r"
+      ]
+    },
+    "implementation": "Behaves like gmtime followed by conversion to local civil time using the current timezone data (as if tzset() were called), including DST offset selection and setting tm_isdst to 0 or 1 (or negative? typically 0/1). Fills the struct fields and returns a pointer to one of the C library's static struct tm objects (often shared with gmtime).",
+    "pitfalls": [
+      "Static result overwritten by later gmtime/localtime/asctime/ctime calls; not thread-safe—use localtime_r",
+      "Depends on TZ environment/timezone database and current DST rules; concurrent TZ/setlocale changes race",
+      "tm_isdst is set to indicate DST; mktime uses it if round-tripping",
+      "Returns NULL on failure; check before dereferencing",
+      "Local time can be ambiguous or skip an hour at DST transitions"
+    ],
+    "example": "time_t now = time(NULL);\nstruct tm *lt = localtime(&now);\nif (lt) printf(\"%02d:%02d\\n\", lt->tm_hour, lt->tm_min);",
+    "see_also": [
+      "libc/gmtime",
+      "libc/mktime",
+      "libc/time",
+      "libc/strftime",
+      "posix/localtime_r",
+      "posix/tzset"
+    ],
+    "tags": [
+      "time",
+      "static-buffer",
+      "hidden-state",
+      "not-thread-safe",
+      "locale-dependent"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/ctime",
+    "since": "C89",
+    "summary": "Formats a time_t value as a local-time date string in a static buffer.",
+    "params": [
+      {
+        "name": "timer",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to the time_t value to format."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to a static 26-character string of the form \"Www Mmm dd hh:mm:ss yyyy\\n\", or NULL if the time cannot be converted.",
+      "ownership": "static",
+      "on_error": "Returns NULL if the time cannot be represented locally."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "static string buffer shared with asctime and static struct tm from localtime",
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": true,
+      "dangerous": false,
+      "alternatives": [
+        "posix/ctime_r",
+        "libc/strftime",
+        "libc/asctime"
+      ]
+    },
+    "implementation": "Equivalent to asctime(localtime(timer)): converts the time_t to local time using current timezone rules, then formats it with fixed English day/month abbreviations, two-digit fields and four-digit year, ending in a newline, into a static buffer. C23 marks ctime/asctime obsolescent; glibc/musl/UCRT share static storage with asctime/localtime.",
+    "pitfalls": [
+      "Static buffer overwritten by later ctime/asctime/localtime/gmtime calls; not thread-safe",
+      "Always English abbreviations regardless of locale; use strftime for locale-aware formatting",
+      "Result includes a trailing newline and assumes 4-digit years; years outside range are undefined",
+      "Deprecated/obsolescent in C23; prefer strftime, ctime_r or localtime_r + strftime",
+      "Returns NULL for times out of representable range"
+    ],
+    "example": "time_t now = time(NULL);\nchar *s = ctime(&now);\nif (s) fputs(s, stdout);",
+    "see_also": [
+      "libc/asctime",
+      "libc/localtime",
+      "libc/strftime",
+      "posix/ctime_r"
+    ],
+    "tags": [
+      "time",
+      "formatting",
+      "static-buffer",
+      "hidden-state",
+      "not-thread-safe",
+      "deprecated"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/timespec_get",
+    "since": "C11",
+    "summary": "Fills a struct timespec with the current calendar time for a given time base.",
+    "params": [
+      {
+        "name": "ts",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Pointer to a struct timespec receiving seconds and nanoseconds."
+      },
+      {
+        "name": "base",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Time base constant; TIME_UTC (1) requests seconds since the epoch and nanoseconds."
+      }
+    ],
+    "returns": {
+      "desc": "Returns base on success (for example TIME_UTC), or 0 if the time base is not supported or the time cannot be obtained.",
+      "ownership": "none",
+      "on_error": "Returns 0 if the requested base is unsupported or the call fails; ts contents are unspecified in that case."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "ts"
+      ],
+      "hidden_state": "system real-time clock",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "For TIME_UTC obtains the current UTC wall-clock time with nanosecond resolution: glibc/musl call clock_gettime(CLOCK_REALTIME), Windows UCRT uses the system time APIs (GetSystemTimePreciseAsFileTime/GetSystemTimeAsFileTime) converting to seconds+nanoseconds. C11 only requires TIME_UTC; C23 adds TIME_MONOTONIC, TIME_ACTIVE and TIME_THREAD_ACTIVE bases.",
+    "pitfalls": [
+      "Only TIME_UTC is portable in C11; other base constants are C23 or implementation extensions",
+      "Wall-clock time can jump (NTP/settimeofday); not monotonic—use clock_gettime(CLOCK_MONOTONIC) for intervals",
+      "On Windows pre-Win8 resolution may be coarse (~15 ms) despite nanosecond field",
+      "Always check the return value: nonzero (base) on success, 0 on failure",
+      "Leap seconds are not represented; timestamps are POSIX-like UTC seconds"
+    ],
+    "example": "struct timespec ts;\nif (timespec_get(&ts, TIME_UTC) != 0)\n    printf(\"%lld.%09ld\\n\", (long long)ts.tv_sec, ts.tv_nsec);",
+    "see_also": [
+      "libc/time",
+      "libc/clock",
+      "posix/clock_gettime"
+    ],
+    "tags": [
+      "time",
+      "out-param",
+      "libc"
+    ],
+    "reviewed": true
   }
 ]

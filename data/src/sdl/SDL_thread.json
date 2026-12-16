@@ -1,0 +1,680 @@
+[
+  {
+    "id": "sdl/SDL_CleanupTLS",
+    "since": "SDL3",
+    "summary": "Cleanup all TLS data for this thread.",
+    "params": [],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Cleanup all TLS data for this thread. If you are creating your threads outside of SDL and then calling SDL functions, you should call this function before your thread exits, to properly clean up SDL memory.",
+    "pitfalls": [
+      "If you are creating your threads outside of SDL and then calling SDL functions, you should call this function before your thread exits, to properly clean up SDL memory."
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "thread",
+      "sync",
+      "synchronization",
+      "frees",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_CreateThreadRuntime",
+    "since": "SDL3",
+    "summary": "The actual entry point for SDL_CreateThread.",
+    "params": [
+      {
+        "name": "fn",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_ThreadFunction function to call in the new thread"
+      },
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the name of the thread"
+      },
+      {
+        "name": "data",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer that is passed to fn"
+      },
+      {
+        "name": "pfnBeginThread",
+        "dir": "in",
+        "nullable": true,
+        "desc": "the C runtime's _beginthreadex (or whatnot). Can be NULL."
+      },
+      {
+        "name": "pfnEndThread",
+        "dir": "in",
+        "nullable": true,
+        "desc": "the C runtime's _endthreadex (or whatnot). Can be NULL."
+      }
+    ],
+    "returns": {
+      "desc": "an opaque pointer to the new thread object on success, NULL if the new thread could not be created; call SDL_GetError() for more information.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "an opaque pointer to the new thread object on success, NULL if the new thread could not be created; call SDL_GetError() for more information.",
+        "free_with": "sdl/SDL_WaitThread"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "The actual entry point for SDL_CreateThread.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_WaitThread"
+    ],
+    "tags": [
+      "sdl",
+      "thread",
+      "sync",
+      "synchronization",
+      "ownership-transfer",
+      "allocates",
+      "lifetime-pair"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_CreateThreadWithPropertiesRuntime",
+    "since": "SDL3",
+    "summary": "The actual entry point for SDL_CreateThreadWithProperties.",
+    "params": [
+      {
+        "name": "props",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the properties to use"
+      },
+      {
+        "name": "pfnBeginThread",
+        "dir": "in",
+        "nullable": true,
+        "desc": "the C runtime's _beginthreadex (or whatnot). Can be NULL."
+      },
+      {
+        "name": "pfnEndThread",
+        "dir": "in",
+        "nullable": true,
+        "desc": "the C runtime's _endthreadex (or whatnot). Can be NULL."
+      }
+    ],
+    "returns": {
+      "desc": "an opaque pointer to the new thread object on success, NULL if the new thread could not be created; call SDL_GetError() for more information.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "an opaque pointer to the new thread object on success, NULL if the new thread could not be created; call SDL_GetError() for more information.",
+        "free_with": "sdl/SDL_WaitThread"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "The actual entry point for SDL_CreateThreadWithProperties.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_WaitThread"
+    ],
+    "tags": [
+      "sdl",
+      "thread",
+      "sync",
+      "synchronization",
+      "ownership-transfer",
+      "allocates",
+      "lifetime-pair"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_DetachThread",
+    "since": "SDL3",
+    "summary": "Let a thread clean up on exit without intervention.",
+    "params": [
+      {
+        "name": "thread",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the SDL_Thread pointer that was returned from the SDL_CreateThread() call that started this thread."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Let a thread clean up on exit without intervention. A thread may be \"detached\" to signify that it should not remain until another thread has called SDL_WaitThread() on it. Detaching a thread is useful for long-running threads that nothing needs to synchronize with or further manage. When a detached thread is done, it simply goes away. There is no way to recover the return code of a detached thread. If you need this, don't detach the thread and instead use SDL_WaitThread(). Once a thread is detached, you should usually assume the SDL_Thread isn't safe to reference again, as it will become invalid immediately upon the detached thread's exit, instead of remaining until someone has called SDL_WaitThread() to finally clean it up. As such, don't detach the same thread more than once. If a thread has already exited when passed to SDL_DetachThread(), it will stop waiting for a call to SDL_WaitThread() and clean up immediately. It is not safe to detach a thread that might be used with SDL_WaitThread(). You may not call SDL_WaitThread() on a thread that has been detached. Use either that function or this one, but not both, or behavior is undefined. It is safe to pass NULL to this function; it is a no-op.",
+    "pitfalls": [
+      "A thread may be \"detached\" to signify that it should not remain until another thread has called SDL_WaitThread() on it.",
+      "If you need this, don't detach the thread and instead use SDL_WaitThread().",
+      "Once a thread is detached, you should usually assume the SDL_Thread isn't safe to reference again, as it will become invalid immediately upon the detached thread's exit, instead of remaining until someone has called SDL_WaitThread() to finally clean it up.",
+      "As such, don't detach the same thread more than once.",
+      "Use either that function or this one, but not both, or behavior is undefined."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_WaitThread"
+    ],
+    "tags": [
+      "sdl",
+      "thread",
+      "sync",
+      "synchronization"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetCurrentThreadID",
+    "since": "SDL3",
+    "summary": "Get the thread identifier for the current thread.",
+    "params": [],
+    "returns": {
+      "desc": "the ID of the current thread.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the thread identifier for the current thread. This thread identifier is as reported by the underlying operating system. If SDL is running on a platform that does not support threads the return value will always be zero. This function also returns a valid thread ID when called from the main thread.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetThreadID"
+    ],
+    "tags": [
+      "sdl",
+      "thread",
+      "sync",
+      "synchronization"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetThreadID",
+    "since": "SDL3",
+    "summary": "Get the thread identifier for the specified thread.",
+    "params": [
+      {
+        "name": "thread",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the thread to query."
+      }
+    ],
+    "returns": {
+      "desc": "the ID of the specified thread, or the ID of the current thread if thread is NULL.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the thread identifier for the specified thread. This thread identifier is as reported by the underlying operating system. If SDL is running on a platform that does not support threads the return value will always be zero.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetCurrentThreadID"
+    ],
+    "tags": [
+      "sdl",
+      "thread",
+      "sync",
+      "synchronization"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetThreadName",
+    "since": "SDL3",
+    "summary": "Get the thread name as it was specified in SDL_CreateThread().",
+    "params": [
+      {
+        "name": "thread",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the thread to query."
+      }
+    ],
+    "returns": {
+      "desc": "a pointer to a UTF-8 string that names the specified thread, or NULL if it doesn't have a name.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the thread name as it was specified in SDL_CreateThread().",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "thread",
+      "sync",
+      "synchronization"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetThreadState",
+    "since": "SDL3",
+    "summary": "Get the current state of a thread.",
+    "params": [
+      {
+        "name": "thread",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the thread to query."
+      }
+    ],
+    "returns": {
+      "desc": "the current state of a thread, or SDL_THREAD_UNKNOWN if the thread isn't valid.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the current state of a thread.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "thread",
+      "sync",
+      "synchronization"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetTLS",
+    "since": "SDL3",
+    "summary": "Get the current thread's value associated with a thread local storage ID.",
+    "params": [
+      {
+        "name": "id",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a pointer to the thread local storage ID, may not be NULL."
+      }
+    ],
+    "returns": {
+      "desc": "the value associated with the ID for the current thread or NULL if no value has been set; call SDL_GetError() for more information.",
+      "ownership": "borrowed",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the current thread's value associated with a thread local storage ID.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_SetTLS"
+    ],
+    "tags": [
+      "sdl",
+      "thread",
+      "sync",
+      "synchronization",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_SetCurrentThreadPriority",
+    "since": "SDL3",
+    "summary": "Set the priority for the current thread.",
+    "params": [
+      {
+        "name": "priority",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_ThreadPriority to set."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set the priority for the current thread. Note that some platforms will not let you alter the priority (or at least, promote the thread to a higher priority) at all, and some require you to be an administrator account. Be prepared for this to fail.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "thread",
+      "sync",
+      "synchronization"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_SetTLS",
+    "since": "SDL3",
+    "summary": "Set the current thread's value associated with a thread local storage ID.",
+    "params": [
+      {
+        "name": "id",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a pointer to the thread local storage ID, may not be NULL."
+      },
+      {
+        "name": "value",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the value to associate with the ID for the current thread."
+      },
+      {
+        "name": "destructor",
+        "dir": "in",
+        "nullable": true,
+        "desc": "a function called when the thread exits, to free the value, may be NULL."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set the current thread's value associated with a thread local storage ID. If the thread local storage ID is not initialized (the value is 0), a new ID will be created in a thread-safe way, so all calls using a pointer to the same ID will refer to the same local storage. Note that replacing a value from a previous call to this function on the same thread does _not_ call the previous value's destructor! destructor can be NULL; it is assumed that value does not need to be cleaned up if so.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetTLS"
+    ],
+    "tags": [
+      "sdl",
+      "thread",
+      "sync",
+      "synchronization",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_WaitThread",
+    "since": "SDL3",
+    "summary": "Wait for a thread to finish.",
+    "params": [
+      {
+        "name": "thread",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the SDL_Thread pointer that was returned from the SDL_CreateThread() call that started this thread."
+      },
+      {
+        "name": "status",
+        "dir": "out",
+        "nullable": true,
+        "desc": "a pointer filled in with the value returned from the thread function by its 'return', or -1 if the thread has been detached or isn't valid, may be NULL."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "status"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Wait for a thread to finish. Threads that haven't been detached will remain until this function cleans them up. Not doing so is a resource leak. Once a thread has been cleaned up through this function, the SDL_Thread that references it becomes invalid and should not be referenced again. As such, only one thread may call SDL_WaitThread() on another. The return code from the thread function is placed in the area pointed to by status, if status is not NULL. You may not wait on a thread that has been used in a call to SDL_DetachThread(). Use either that function or this one, but not both, or behavior is undefined. It is safe to pass a NULL thread to this function; it is a no-op. Note that the thread pointer is freed by this function and is not valid afterward.",
+    "pitfalls": [
+      "Once a thread has been cleaned up through this function, the SDL_Thread that references it becomes invalid and should not be referenced again.",
+      "Use either that function or this one, but not both, or behavior is undefined."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_DetachThread"
+    ],
+    "tags": [
+      "sdl",
+      "thread",
+      "sync",
+      "synchronization",
+      "mutates-input",
+      "out-param"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  }
+]

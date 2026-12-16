@@ -1,0 +1,65 @@
+[
+  {
+    "id": "win32/IsWow64Process",
+    "since": "Win32",
+    "summary": "Determines whether a process is running under WOW64 (32-bit emulation on 64-bit Windows).",
+    "params": [
+      {
+        "name": "hProcess",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the process with PROCESS_QUERY_INFORMATION or PROCESS_QUERY_LIMITED_INFORMATION access."
+      },
+      {
+        "name": "Wow64Process",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives TRUE if the process is running under WOW64 (32-bit process on 64-bit Windows), FALSE otherwise."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE if the query succeeded (result in Wow64Process); FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "Wow64Process"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtQueryInformationProcess(ProcessWow64Information) which returns the 32-bit PEB address (nonzero for a WOW64 process); on ARM64, x86 emulation may also be reported depending on Windows version.",
+    "pitfalls": [
+      "A 32-bit process calling this on itself on 64-bit Windows returns TRUE",
+      "On ARM64 with x86-on-ARM64 emulation, behavior varies by Windows build",
+      "A 64-bit process is never WOW64 (returns FALSE)",
+      "Do not use to infer OS bitness alone in heterogeneous cases"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetNativeSystemInfo",
+      "win32/GetSystemInfo"
+    ],
+    "tags": [
+      "windows",
+      "process",
+      "platform",
+      "out-param"
+    ],
+    "reviewed": true
+  }
+]

@@ -1,0 +1,289 @@
+[
+  {
+    "id": "posix/shmat",
+    "since": "POSIX.1-2001",
+    "summary": "Attaches a System V shared memory segment to the process address space.",
+    "params": [
+      {
+        "name": "shmid",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Shared memory segment identifier returned by shmget."
+      },
+      {
+        "name": "shmaddr",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Desired attach address: NULL lets kernel choose; non-NULL is rounded down to SHMLBA if SHM_RND is set, otherwise must be page-aligned."
+      },
+      {
+        "name": "shmflg",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Flags: SHM_RDONLY (attach read-only), SHM_RND (round address to SHMLBA), SHM_REMAP (Linux, replace existing mapping), SHM_EXEC (Linux, executable)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the attached shared memory address on success, or (void *)-1 on error with errno set.",
+      "ownership": "owned",
+      "on_error": "Returns (void *)-1 and sets errno: EACCES, EINVAL (invalid shmid/alignment/flags), ENOMEM."
+    },
+    "errno": [
+      "EACCES",
+      "EINVAL",
+      "ENOMEM"
+    ],
+    "memory": {
+      "allocates": {
+        "what": "attached shared memory segment mapping in the process address space",
+        "free_with": "posix/shmdt"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls shmat syscall; the kernel looks up the shared memory segment by shmid, checks permissions/read-only flag, chooses or validates shmaddr (aligned; SHM_RND rounds down; SHM_REMAP replaces mappings on Linux), maps the segment pages into the calling process and increments segment attach count; returns the virtual address.",
+    "pitfalls": [
+      "Check for (void *)-1, not NULL",
+      "Detach with shmdt(addr) when done; process exit detaches automatically but explicit cleanup is cleaner",
+      "shmaddr with SHM_RND rounds down to SHMLBA (page size); SHM_REMAP/SHM_EXEC are Linux-specific",
+      "Segment permissions (SHM_RDONLY etc.) must be compatible with the requested access on shmget",
+      "Attaching at fixed address can collide with existing mappings; prefer NULL",
+      "Shared memory persists in kernel until IPC_RMID and all detaches"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/shmdt",
+      "posix/shmget",
+      "posix/shmctl"
+    ],
+    "tags": [
+      "posix",
+      "ipc",
+      "memory",
+      "handle",
+      "allocates",
+      "ownership-transfer"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/shmdt",
+    "since": "POSIX.1-2001",
+    "summary": "Detaches a System V shared memory segment from the process address space.",
+    "params": [
+      {
+        "name": "shmaddr",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Address of the attached segment returned by shmat."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EINVAL (shmaddr is not an attached segment address)."
+    },
+    "errno": [
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls shmdt syscall; the kernel finds the attachment at shmaddr, unmaps it and decrements the segment attach count; if the segment was marked IPC_RMID and this was the last attachment, the segment is destroyed.",
+    "pitfalls": [
+      "shmaddr must be the exact address returned by shmat (not a pointer inside the segment)",
+      "Accessing mapped memory after shmdt causes SIGSEGV",
+      "Detaching does not remove the segment from the system; use shmctl(IPC_RMID)",
+      "All processes must detach before an IPC_RMID segment is actually destroyed"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/shmat",
+      "posix/shmctl"
+    ],
+    "tags": [
+      "posix",
+      "ipc",
+      "memory",
+      "frees"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/shmctl",
+    "since": "POSIX.1-2001",
+    "summary": "Performs control operations on a System V shared memory segment.",
+    "params": [
+      {
+        "name": "shmid",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Shared memory segment identifier."
+      },
+      {
+        "name": "cmd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Command: IPC_STAT, IPC_SET, IPC_RMID (and Linux SHM_LOCK/SHM_UNLOCK/SHM_INFO/SHM_STAT)."
+      },
+      {
+        "name": "buf",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "Pointer to shmid_ds for IPC_STAT (output) / IPC_SET (input); ignored and may be NULL for IPC_RMID."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success (Linux info commands may return a value); -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EACCES, EFAULT, EINVAL, EPERM."
+    },
+    "errno": [
+      "EACCES",
+      "EFAULT",
+      "EINVAL",
+      "EPERM"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "buf"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls shmctl syscall; the kernel validates shmid and permissions, then executes IPC_STAT (copy shmid_ds), IPC_SET (update shm_perm uid/gid/mode and shm_ctime with owner/capability checks), or IPC_RMID (mark segment for destruction; if no attached processes free immediately, else set SHM_DEST and destroy on last shmdt). Linux extensions SHM_LOCK/SHM_UNLOCK lock pages in RAM.",
+    "pitfalls": [
+      "IPC_RMID does not immediately free memory while segments remain attached; use shmat/shmdt lifecycle",
+      "IPC_STAT/IPC_SET need appropriate read/write permissions (owner/capability for changing uid/gid)",
+      "shmid_ds fields/units/time representation are not portable across architectures/kernels",
+      "SysV shared memory has system limits (SHMMNI, SHMMAX, SHMALL) and is per IPC namespace"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/shmat",
+      "posix/shmdt",
+      "posix/shmget"
+    ],
+    "tags": [
+      "posix",
+      "ipc",
+      "memory",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/shmget",
+    "since": "POSIX.1-2001",
+    "summary": "Creates or obtains a System V shared memory segment identifier.",
+    "params": [
+      {
+        "name": "key",
+        "dir": "in",
+        "nullable": false,
+        "desc": "IPC key (from ftok) or IPC_PRIVATE."
+      },
+      {
+        "name": "size",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Requested segment size in bytes (rounded up to page size); must be >0 when creating and can be 0 when opening an existing segment on Linux."
+      },
+      {
+        "name": "shmflg",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Permission bits in the low 9 bits plus IPC_CREAT and optional IPC_EXCL; Linux also recognizes SHM_HUGETLB and SHM_NORESERVE."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the shared memory segment identifier on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EACCES, EEXIST, EINVAL (size invalid or too large/alignment), ENOENT, ENOMEM (memory/overcommit or SHMALL limit), ENOSPC (SHMMNI limit)."
+    },
+    "errno": [
+      "EACCES",
+      "EEXIST",
+      "EINVAL",
+      "ENOENT",
+      "ENOMEM",
+      "ENOSPC"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls shmget syscall; the kernel searches the IPC namespace by key, checks permissions, or with IPC_CREAT creates a new shared memory file/segment of rounded-up size (checks SHMMAX/SHMALL limits and memory availability), sets uid/gid/mode from shmflg and returns shmid. The segment exists in kernel until IPC_RMID or system shutdown.",
+    "pitfalls": [
+      "Since Linux 3.14 SHM_NORESERVE/overcommit behavior; returning ENOMEM if size exceeds SHMMAX or SHMALL",
+      "Size is rounded up to page size; actual segment size can be queried via shmctl IPC_STAT",
+      "Creating with IPC_PRIVATE still requires passing the shmid to other processes (fork inheritance)",
+      "Mode bits are masked to 0777 and are not affected by umask on Linux.",
+      "Limits are per IPC namespace and configurable"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/shmat",
+      "posix/shmctl",
+      "posix/ftok"
+    ],
+    "tags": [
+      "posix",
+      "ipc",
+      "memory",
+      "handle"
+    ],
+    "reviewed": true
+  }
+]

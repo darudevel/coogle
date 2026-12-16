@@ -1,0 +1,403 @@
+[
+  {
+    "id": "win32/CreatePipe",
+    "since": "Win32",
+    "summary": "Creates an anonymous pipe and returns read and write handles.",
+    "params": [
+      {
+        "name": "hReadPipe",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the read handle of the pipe."
+      },
+      {
+        "name": "hWritePipe",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the write handle of the pipe."
+      },
+      {
+        "name": "lpPipeAttributes",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional SECURITY_ATTRIBUTES controlling handle inheritance (bInheritHandle) and security; NULL gives non-inheritable handles with default security."
+      },
+      {
+        "name": "nSize",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Suggested pipe buffer size in bytes; 0 lets the system choose a default buffer size."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; hReadPipe and hWritePipe receive the two pipe handles. Returns FALSE on failure.",
+      "ownership": "owned",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "anonymous pipe handles and pipe buffer",
+        "free_with": "win32/CloseHandle"
+      },
+      "frees": false,
+      "mutates": [
+        "hReadPipe",
+        "hWritePipe"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtCreateNamedPipeFile with a unique generated name and immediately opens the client end, returning handles for the read end and write end; data written is buffered in the pipe object until read.",
+    "pitfalls": [
+      "Both handles must be closed with CloseHandle",
+      "Set bInheritHandle in SECURITY_ATTRIBUTES if the pipe is intended for child process stdio",
+      "Pipe buffer size is only a suggestion; writes can block when full unless overlapped",
+      "Anonymous pipes are unidirectional and cannot be reopened by name"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/CloseHandle",
+      "win32/PeekNamedPipe",
+      "win32/ReadFile",
+      "win32/WriteFile"
+    ],
+    "tags": [
+      "windows",
+      "ipc",
+      "io",
+      "handle",
+      "allocates",
+      "ownership-transfer",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/ConnectNamedPipe",
+    "since": "Win32",
+    "summary": "Waits for a client process to connect to a named pipe instance on the server.",
+    "params": [
+      {
+        "name": "hNamedPipe",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the server end of a named pipe created with CreateNamedPipe."
+      },
+      {
+        "name": "lpOverlapped",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "Optional OVERLAPPED structure for asynchronous operation; NULL waits synchronously."
+      }
+    ],
+    "returns": {
+      "desc": "Returns nonzero if the client connected (or connection already occurred with ERROR_PIPE_CONNECTED); FALSE on failure or pending.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError(). ERROR_PIPE_CONNECTED means a client connected between creation and call (success-like); ERROR_NO_DATA means client connected then closed; ERROR_IO_PENDING with overlapped means asynchronous wait."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpOverlapped"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Issues a listen/connect IRP on the server pipe instance (NtFsControlFile FSCTL_PIPE_LISTEN); the call blocks or returns pending until a client opens the pipe name or DisconnectNamedPipe is called; if the client connected in the meantime the kernel sets ERROR_PIPE_CONNECTED.",
+    "pitfalls": [
+      "With synchronous pipes and no client, blocks forever; a dedicated thread or overlapped I/O is standard for servers",
+      "ERROR_PIPE_CONNECTED is treated as success by servers",
+      "Must call DisconnectNamedPipe to reuse an instance with a new client"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/CreateNamedPipeW",
+      "win32/DisconnectNamedPipe",
+      "win32/PeekNamedPipe",
+      "win32/GetOverlappedResult"
+    ],
+    "tags": [
+      "windows",
+      "ipc",
+      "io",
+      "handle",
+      "blocking"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/DisconnectNamedPipe",
+    "since": "Win32",
+    "summary": "Disconnects the server end of a named pipe from the connected client.",
+    "params": [
+      {
+        "name": "hNamedPipe",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the server end of a named pipe instance currently connected to a client."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Sends an FSCTL_PIPE_DISCONNECT control to the pipe instance, breaking the connection for the client (client reads get ERROR_BROKEN_PIPE/ERROR_PIPE_NOT_CONNECTED) while keeping the server handle open so it can be reused with ConnectNamedPipe.",
+    "pitfalls": [
+      "Any unread data in the pipe is discarded",
+      "The server handle remains open and must be re-listened on with ConnectNamedPipe",
+      "The client sees broken-pipe errors on subsequent I/O",
+      "Do not call on a pipe that is not connected"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/CreateNamedPipeW",
+      "win32/ConnectNamedPipe"
+    ],
+    "tags": [
+      "windows",
+      "ipc",
+      "io",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/PeekNamedPipe",
+    "since": "Win32",
+    "summary": "Copies available data from a pipe without removing it, and returns pipe state information.",
+    "params": [
+      {
+        "name": "hNamedPipe",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to a pipe (anonymous or named, read end/server end) to inspect."
+      },
+      {
+        "name": "lpBuffer",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional buffer receiving bytes from the pipe without removing them; may be NULL to only query available bytes."
+      },
+      {
+        "name": "nBufferSize",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of lpBuffer in bytes."
+      },
+      {
+        "name": "lpBytesRead",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional pointer receiving the number of bytes copied into lpBuffer."
+      },
+      {
+        "name": "lpTotalBytesAvail",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional pointer receiving total bytes available to read from the pipe."
+      },
+      {
+        "name": "lpBytesLeftThisMessage",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional pointer receiving bytes remaining in the current message (0 for byte-mode pipes)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError(). ERROR_BROKEN_PIPE if the other end closed with no data; ERROR_PIPE_NOT_CONNECTED if not connected."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpBuffer",
+        "lpBytesRead",
+        "lpTotalBytesAvail",
+        "lpBytesLeftThisMessage"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Queries pipe information (NtQueryInformationFile FilePipeLocalInformation/FilePipeInformation) and peeks buffered data via FSCTL_PIPE_PEEK without consuming it; copies up to nBufferSize bytes and reports total available and message boundaries.",
+    "pitfalls": [
+      "Peeking does not block; use it for polling/checking data availability",
+      "The amount of data available can change immediately after the call due to other readers",
+      "For byte-mode pipes lpBytesLeftThisMessage is always 0",
+      "If lpBuffer is NULL, lpBytesRead is not meaningful/0"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/CreatePipe",
+      "win32/CreateNamedPipeW",
+      "win32/ReadFile"
+    ],
+    "tags": [
+      "windows",
+      "ipc",
+      "io",
+      "handle",
+      "out-param",
+      "bounds-checked"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/CreateNamedPipeW",
+    "since": "Win32",
+    "summary": "Creates an instance of a named pipe and returns a server-side pipe handle.",
+    "params": [
+      {
+        "name": "lpName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Unique pipe name in the form \\\\.\\pipe\\name (wide string)."
+      },
+      {
+        "name": "dwOpenMode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Open mode flags: PIPE_ACCESS_DUPLEX, PIPE_ACCESS_INBOUND, PIPE_ACCESS_OUTBOUND plus FILE_FLAG_OVERLAPPED, FILE_FLAG_WRITE_THROUGH, WRITE_DAC, etc."
+      },
+      {
+        "name": "dwPipeMode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pipe type/read/write mode: PIPE_TYPE_BYTE or PIPE_TYPE_MESSAGE, PIPE_READMODE_BYTE/MESSAGE, PIPE_WAIT/NOWAIT, PIPE_ACCEPT_REMOTE_CLIENTS/REJECT_REMOTE_CLIENTS."
+      },
+      {
+        "name": "nMaxInstances",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of pipe instances that can be created (1..PIPE_UNLIMITED_INSTANCES = 255)."
+      },
+      {
+        "name": "nOutBufferSize",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Suggested output buffer size in bytes (0 for default)."
+      },
+      {
+        "name": "nInBufferSize",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Suggested input buffer size in bytes (0 for default)."
+      },
+      {
+        "name": "nDefaultTimeOut",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Default timeout in milliseconds for WaitNamedPipe clients (0 uses default)."
+      },
+      {
+        "name": "lpSecurityAttributes",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional SECURITY_ATTRIBUTES for security descriptor and inheritance; NULL gives default security and non-inheritable handle."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a handle to the named pipe server instance, or INVALID_HANDLE_VALUE on failure.",
+      "ownership": "owned",
+      "on_error": "Returns INVALID_HANDLE_VALUE; call GetLastError(). ERROR_ACCESS_DENIED, ERROR_PIPE_SERVER_EXISTS when max instances are reached, ERROR_INVALID_PARAMETER."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "named pipe server instance handle and pipe buffers",
+        "free_with": "win32/CloseHandle"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtCreateNamedPipeFile, creating a pipe object under the NPFS namespace with the given name (\\Device\\NamedPipe\\name) and parameters; the server must call ConnectNamedPipe before clients can exchange data.",
+    "pitfalls": [
+      "The name must begin with \\\\.\\pipe\\ and be unique on the machine",
+      "For message-mode pipes specify PIPE_TYPE_MESSAGE | PIPE_READMODE_MESSAGE for message boundaries",
+      "Use FILE_FLAG_OVERLAPPED for nonblocking server designs",
+      "CloseHandle closes the instance; clients see ERROR_BROKEN_PIPE",
+      "Set a security descriptor to restrict clients by user/SID"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/ConnectNamedPipe",
+      "win32/DisconnectNamedPipe"
+    ],
+    "tags": [
+      "windows",
+      "ipc",
+      "io",
+      "handle",
+      "allocates",
+      "ownership-transfer",
+      "unicode"
+    ],
+    "reviewed": true
+  }
+]

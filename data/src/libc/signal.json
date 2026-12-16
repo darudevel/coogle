@@ -1,0 +1,134 @@
+[
+  {
+    "id": "libc/signal",
+    "since": "C89",
+    "summary": "Installs a handler for a signal in a possibly implementation-dependent way.",
+    "params": [
+      {
+        "name": "signum",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Signal number (for example SIGINT, SIGABRT, SIGSEGV)."
+      },
+      {
+        "name": "handler",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Signal disposition: SIG_DFL, SIG_IGN or a function pointer void (*)(int)."
+      }
+    ],
+    "returns": {
+      "desc": "Previous handler for signum on success, or SIG_ERR on failure.",
+      "ownership": "none",
+      "on_error": "Returns SIG_ERR (typically (void (*)(int))-1) and may set errno = EINVAL for an invalid signal number or unresolvable handler."
+    },
+    "errno": [
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process-wide signal disposition table and per-thread pending signal state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/sigaction"
+      ]
+    },
+    "implementation": "Sets the disposition for signum in the process/thread according to C semantics; glibc maps signal() to sigaction with traditional SysV semantics (handler stays installed, interrupted syscalls may fail with EINTR) while musl may use BSD semantics (SA_RESTART, handler reset? implementations differ historically). Prefer POSIX sigaction for portable control of masking, flags and handler reset. Signal dispositions are process-wide but delivered to a thread; handlers run asynchronously on some thread.",
+    "pitfalls": [
+      "Semantics for interrupted system calls and handler reset differ between SysV and BSD; use sigaction for explicit flags",
+      "Calling non-async-signal-safe functions from a handler is undefined behavior",
+      "Only async-signal-safe operations and atomic variables (volatile sig_atomic_t) are safe in a handler",
+      "Races with signal delivery: block signals with sigprocmask or use sigaction when setting up handlers",
+      "signal() is not suitable for multithreaded signal management; consider pthread_sigmask/sigwait",
+      "Handler return value/last error behavior varies; check SIG_ERR carefully"
+    ],
+    "example": "static volatile sig_atomic_t stop = 0;\nstatic void on_int(int sig) { (void)sig; stop = 1; }\nif (signal(SIGINT, on_int) == SIG_ERR) perror(\"signal\");\nwhile (!stop) pause();",
+    "see_also": [
+      "libc/raise",
+      "posix/sigaction",
+      "posix/kill",
+      "libc/abort"
+    ],
+    "tags": [
+      "signal",
+      "hidden-state",
+      "not-thread-safe",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/raise",
+    "since": "C89",
+    "summary": "Sends a signal to the calling thread or process.",
+    "params": [
+      {
+        "name": "sig",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Signal number to deliver."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or a non-zero value on failure.",
+      "ownership": "none",
+      "on_error": "Returns a non-zero value if the signal could not be sent (for example an invalid signal number; errno may be set to EINVAL by POSIX implementations)."
+    },
+    "errno": [
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "calling thread's signal mask and process signal state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/kill",
+        "posix/pthread_kill"
+      ]
+    },
+    "implementation": "POSIX raise() sends sig to the calling thread (implemented via tgkill/gettid or pthread_kill in glibc/musl); the C standard specifies it as raising the signal as if by the abstract machine's signal mechanism. Windows UCRT maps supported C signals (SIGINT, SIGABRT, SIGTERM, etc.) to console/termination behavior. If the signal is blocked, it remains pending until unblocked.",
+    "pitfalls": [
+      "Success returns 0, failure returns non-zero—not necessarily -1",
+      "Signals like SIGKILL/SIGSTOP cannot be caught and terminate/stop the process",
+      "Raising a blocked signal leaves it pending; use sigprocmask/sigsuspend to manage",
+      "In a multithreaded process delivery targets the calling thread, unlike kill(pid, sig)",
+      "Handlers run synchronously before raise returns if unblocked (on POSIX)"
+    ],
+    "example": "if (raise(SIGTERM) != 0)\n    perror(\"raise\");",
+    "see_also": [
+      "posix/kill",
+      "posix/pthread_kill",
+      "libc/signal",
+      "posix/sigaction",
+      "libc/abort"
+    ],
+    "tags": [
+      "signal",
+      "async-signal-safe",
+      "errno"
+    ],
+    "reviewed": true
+  }
+]

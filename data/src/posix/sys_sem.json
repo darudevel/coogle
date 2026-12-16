@@ -1,0 +1,229 @@
+[
+  {
+    "id": "posix/semctl",
+    "since": "POSIX.1-2001",
+    "summary": "Performs control operations on a System V semaphore set or one semaphore in it.",
+    "params": [
+      {
+        "name": "semid",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Semaphore set identifier returned by semget."
+      },
+      {
+        "name": "semnum",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Index of the semaphore within the set (0..nsems-1) for per-semaphore commands; ignored for set-wide commands (GETALL/SETALL/IPC_RMID/IPC_STAT/IPC_SET/GETPID)."
+      },
+      {
+        "name": "cmd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Command: IPC_STAT, IPC_SET, IPC_RMID, GETVAL, SETVAL, GETALL, SETALL, GETPID, GETNCNT, GETZCNT (and Linux IPC_INFO/SEM_INFO/SEM_STAT). Variadic fourth argument union semun is required for SETVAL/SETALL/GETALL/IPC_STAT/IPC_SET."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a nonnegative command-dependent value on success (e.g. GETVAL value, GETPID pid, GETNCNT/GETZCNT counts) or 0 for SET/REMOVE; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EACCES, EFAULT, EINVAL, EPERM, ERANGE (SETVAL/SETALL value out of range)."
+    },
+    "errno": [
+      "EACCES",
+      "EFAULT",
+      "EINVAL",
+      "EPERM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls semctl syscall; the kernel finds the semaphore set by semid, verifies permissions, and executes GETVAL/SETVAL/GETALL/SETALL (reading/updating semvals and waking waiters), GETPID (last semop PID), GETNCNT/GETZCNT (waiter counts), IPC_STAT/IPC_SET (semid_ds) or IPC_RMID (removing the set and waking waiters with EIDRM). The variadic fourth argument is the union semun value supplied by the caller.",
+    "pitfalls": [
+      "Variadic fourth argument for SETVAL/GETALL/SETALL/IPC_STAT is passed by value; on Linux/glibc the caller must define union semun; passing wrong type/size corrupts data",
+      "semnum must be valid for per-semaphore commands (EINVAL otherwise)",
+      "SETVAL can wake waiters; value range 0..SEMVMX (often 32767)",
+      "IPC_RMID removes the whole set and wakes blocked semop with EIDRM",
+      "SysV semaphores are per IPC namespace and have system limits (SEMMNI etc.)"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/semget",
+      "posix/semop"
+    ],
+    "tags": [
+      "posix",
+      "ipc",
+      "synchronization",
+      "sync"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/semget",
+    "since": "POSIX.1-2001",
+    "summary": "Creates or obtains a System V semaphore set identifier.",
+    "params": [
+      {
+        "name": "key",
+        "dir": "in",
+        "nullable": false,
+        "desc": "IPC key (from ftok) or IPC_PRIVATE."
+      },
+      {
+        "name": "nsems",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of semaphores in the set when creating (must be >0 and <= SEMMSL); for an existing set it may be ignored or validated against the existing size."
+      },
+      {
+        "name": "semflg",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Permission bits in low 9 plus IPC_CREAT and optional IPC_EXCL."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the semaphore set identifier (nonnegative) on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EACCES, EEXIST, EINVAL (nsems invalid or > SEMMSL), ENOENT, ENOSPC (SEMMNI/SEMMNS limits)."
+    },
+    "errno": [
+      "EACCES",
+      "EEXIST",
+      "EINVAL",
+      "ENOENT",
+      "ENOSPC"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls semget syscall; it searches the IPC namespace by key, checks permissions, or with IPC_CREAT allocates a new set with nsems semaphores initialized to 0 (Linux) and stores mode/uid/gid from semflg, returning semid.",
+    "pitfalls": [
+      "Opening an existing set with a different nsems may fail with EINVAL on Linux; pass 0 or match the existing count.",
+      "IPC_PRIVATE creates a new private set each call",
+      "SEM_UNDO state belongs to each process and is undone on process exit.",
+      "Set limits are system-wide per IPC namespace"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/semctl",
+      "posix/semop",
+      "posix/ftok"
+    ],
+    "tags": [
+      "posix",
+      "ipc",
+      "synchronization",
+      "sync",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/semop",
+    "since": "POSIX.1-2001",
+    "summary": "Atomically performs a set of semaphore operations on a System V semaphore set.",
+    "params": [
+      {
+        "name": "semid",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Semaphore set identifier."
+      },
+      {
+        "name": "sops",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Array of struct sembuf operations {sem_num, sem_op, sem_flg}; positive increments, negative decrements/waits, zero tests-for-zero."
+      },
+      {
+        "name": "nsops",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of operations in sops (must be >0 and <= SEMOPM)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: E2BIG (nsops > SEMOPM), EACCES, EAGAIN (IPC_NOWAIT and blocked), EFBIG (sem_num >= nsems), EIDRM, EINTR, EINVAL, ERANGE."
+    },
+    "errno": [
+      "E2BIG",
+      "EACCES",
+      "EAGAIN",
+      "EFBIG",
+      "EIDRM",
+      "EINTR",
+      "EINVAL",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls semtimedop/semop syscall; the kernel validates the operations array and checks atomically whether all operations can proceed (subtractions only if semval >= |sem_op|, zero operations only if semval == 0; SEM_UNDO records adjustments per process). If all succeed simultaneously, semvals are updated and waiting processes wake; otherwise the calling thread blocks (unless IPC_NOWAIT) and re-evaluates when values change, handling signals (EINTR) and undo adjustments on process exit.",
+    "pitfalls": [
+      "Operations are applied atomically as a group; if the call blocks and is interrupted (EINTR), no operations are performed.",
+      "SEM_UNDO adjustments are applied on process exit to prevent deadlocks but can be complex",
+      "Increasing a semaphore beyond SEMVMX yields ERANGE; decrementing below 0 blocks or EAGAIN",
+      "sops array length nsops limited by SEMOPM; each sem_num must be < nsems",
+      "Not async-signal-safe; blocking can deadlock if processes hold resources out of order"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/semget",
+      "posix/semctl"
+    ],
+    "tags": [
+      "posix",
+      "ipc",
+      "synchronization",
+      "sync",
+      "blocking"
+    ],
+    "reviewed": true
+  }
+]

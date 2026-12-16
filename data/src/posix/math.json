@@ -1,0 +1,824 @@
+[
+  {
+    "id": "posix/j0",
+    "since": "POSIX.1-2001",
+    "summary": "Computes the Bessel function of the first kind of order 0, J0(x).",
+    "params": [
+      {
+        "name": "x",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Input value at which to evaluate J0(x)."
+      }
+    ],
+    "returns": {
+      "desc": "J0(x) as a double. Returns NaN if x is NaN; returns +0 if x is +Inf; returns 0.0 (with a range error) when |x| is too large or the correct result underflows.",
+      "ownership": "none",
+      "on_error": "Returns 0.0 and may set errno to ERANGE (when MATH_ERRNO is enabled) or raise FE_UNDERFLOW when |x| is too large or the result underflows; no other errors occur (NaN input returns NaN)."
+    },
+    "errno": [
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Evaluates the order-0 Bessel function of the first kind J0(x). glibc and musl use rational polynomial approximations on small |x| and asymptotic expansions (amplitude and phase) for larger |x|; the function oscillates with infinitely many positive zeros and decays like sqrt(2/(pi*x)) * cos(x - 1*pi/4).",
+    "pitfalls": [
+      "Oscillates with infinitely many zeros; for very large |x| the result decays toward 0 and may underflow",
+      "Range errors are only stored in errno when (math_errhandling & MATH_ERRNO) is non-zero; otherwise check floating-point exceptions (FE_UNDERFLOW)",
+      "If x is NaN the result is NaN; check for NaN explicitly with isnan()"
+    ],
+    "example": "double v = j0(2.4048255577); /* ~0 at the first positive zero of J0 */",
+    "see_also": [
+      "posix/j1",
+      "posix/jn",
+      "posix/y0",
+      "posix/y1",
+      "posix/yn",
+      "posix/j0f",
+      "posix/j1f",
+      "posix/jnf",
+      "posix/y0f",
+      "posix/y1f",
+      "posix/ynf"
+    ],
+    "tags": [
+      "posix",
+      "math"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/j1",
+    "since": "POSIX.1-2001",
+    "summary": "Computes the Bessel function of the first kind of order 1, J1(x).",
+    "params": [
+      {
+        "name": "x",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Input value at which to evaluate J1(x)."
+      }
+    ],
+    "returns": {
+      "desc": "J1(x) as a double. Returns NaN if x is NaN; returns +0 if x is +Inf; returns 0.0 (with a range error) when |x| is too large or the correct result underflows.",
+      "ownership": "none",
+      "on_error": "Returns 0.0 and may set errno to ERANGE (when MATH_ERRNO is enabled) or raise FE_UNDERFLOW when |x| is too large or the result underflows; no other errors occur (NaN input returns NaN)."
+    },
+    "errno": [
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Evaluates the order-1 Bessel function of the first kind J1(x). glibc and musl use rational polynomial approximations on small |x| and asymptotic expansions (amplitude and phase) for larger |x|; the function oscillates with infinitely many positive zeros and decays like sqrt(2/(pi*x)) * cos(x - 3*pi/4).",
+    "pitfalls": [
+      "Oscillates with infinitely many zeros; for very large |x| the result decays toward 0 and may underflow",
+      "Range errors are only stored in errno when (math_errhandling & MATH_ERRNO) is non-zero; otherwise check floating-point exceptions (FE_UNDERFLOW)",
+      "If x is NaN the result is NaN; check for NaN explicitly with isnan()"
+    ],
+    "example": "double v = j1(1.8411837813); /* ~0.58 near the first positive zero of J1' */",
+    "see_also": [
+      "posix/j0",
+      "posix/jn",
+      "posix/y0",
+      "posix/y1",
+      "posix/yn",
+      "posix/j0f",
+      "posix/j1f",
+      "posix/jnf",
+      "posix/y0f",
+      "posix/y1f",
+      "posix/ynf"
+    ],
+    "tags": [
+      "posix",
+      "math"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/jn",
+    "since": "POSIX.1-2001",
+    "summary": "Computes the Bessel function of the first kind of integer order n, Jn(x).",
+    "params": [
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Integer order of the Bessel function."
+      },
+      {
+        "name": "x",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Input value at which to evaluate Jn(x)."
+      }
+    ],
+    "returns": {
+      "desc": "Jn(x) as a double. Returns NaN if x is NaN; returns +0 if x is +Inf; returns 0.0 (with a range error) when |x| is too large or the correct result underflows.",
+      "ownership": "none",
+      "on_error": "Returns 0.0 and may set errno to ERANGE (when MATH_ERRNO is enabled) or raise FE_UNDERFLOW when |x| is too large or the result underflows; no other errors occur (NaN input returns NaN)."
+    },
+    "errno": [
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Evaluates the integer-order Bessel function of the first kind Jn(x). glibc and musl combine rational/polynomial approximations for small orders and arguments, stable upward/downward recurrences over n and asymptotic expansions of Jn(x) ~ sqrt(2/(pi*x)) cos(x - n*pi/2 - pi/4) for large |x| so the result stays accurate across orders.",
+    "pitfalls": [
+      "Oscillates with infinitely many zeros; for very large |x| the result decays toward 0 and may underflow",
+      "Range errors are only stored in errno when (math_errhandling & MATH_ERRNO) is non-zero; otherwise check floating-point exceptions (FE_UNDERFLOW)",
+      "If x is NaN the result is NaN; check for NaN explicitly with isnan()"
+    ],
+    "example": "double v = jn(2, 1.5);",
+    "see_also": [
+      "posix/j0",
+      "posix/j1",
+      "posix/y0",
+      "posix/y1",
+      "posix/yn",
+      "posix/j0f",
+      "posix/j1f",
+      "posix/jnf",
+      "posix/y0f",
+      "posix/y1f",
+      "posix/ynf"
+    ],
+    "tags": [
+      "posix",
+      "math"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/y0",
+    "since": "POSIX.1-2001",
+    "summary": "Computes the Bessel function of the second kind (Neumann function) of order 0, Y0(x).",
+    "params": [
+      {
+        "name": "x",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Input value at which to evaluate Y0(x); must be non-negative (x = 0 is a pole)."
+      }
+    ],
+    "returns": {
+      "desc": "Y0(x) as a double. Returns NaN if x is NaN; returns -HUGE_VAL for x = 0 (pole; +HUGE_VAL for yn with an odd negative n); for negative x returns NaN or the x = 0 result with a domain error; returns +0 for x = +Inf; underflow returns 0.0 and overflow returns -HUGE_VAL (or +HUGE_VAL for yn with odd negative n).",
+      "ownership": "none",
+      "on_error": "Negative x is a domain error (returns NaN or the x = 0 value and may set errno to EDOM); x = 0 is a pole error (returns -HUGE_VAL and may set errno to ERANGE); overflow/underflow may set errno to ERANGE (only when MATH_ERRNO is enabled)."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Evaluates the order-0 Bessel function of the second kind Y0(x) (Neumann function). glibc and musl use rational polynomial approximations on small positive |x| and asymptotic expansions for larger |x|; Y0 has a logarithmic singularity at x = 0 and decays like sqrt(2/(pi*x)) * sin(x - 1*pi/4) for large x.",
+    "pitfalls": [
+      "Singular at x = 0 (logarithmic pole): y0(0) and y1(0) return -HUGE_VAL",
+      "Negative x is outside the real domain: returns NaN or -HUGE_VAL/-HUGE_VAL-like value and may set errno to EDOM",
+      "errno can be ERANGE both for the pole at x = 0 and for overflow/underflow",
+      "For very large x the function oscillates and decays; arguments beyond the representable range can underflow to 0",
+      "These XSI Bessel functions are not available on all platforms (for example MSVC lacks them)"
+    ],
+    "example": "double v = y0(1.0);",
+    "see_also": [
+      "posix/j0",
+      "posix/j1",
+      "posix/jn",
+      "posix/y1",
+      "posix/yn",
+      "posix/j0f",
+      "posix/j1f",
+      "posix/jnf",
+      "posix/y0f",
+      "posix/y1f",
+      "posix/ynf"
+    ],
+    "tags": [
+      "posix",
+      "math"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/y1",
+    "since": "POSIX.1-2001",
+    "summary": "Computes the Bessel function of the second kind (Neumann function) of order 1, Y1(x).",
+    "params": [
+      {
+        "name": "x",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Input value at which to evaluate Y1(x); must be non-negative (x = 0 is a pole)."
+      }
+    ],
+    "returns": {
+      "desc": "Y1(x) as a double. Returns NaN if x is NaN; returns -HUGE_VAL for x = 0 (pole; +HUGE_VAL for yn with an odd negative n); for negative x returns NaN or the x = 0 result with a domain error; returns +0 for x = +Inf; underflow returns 0.0 and overflow returns -HUGE_VAL (or +HUGE_VAL for yn with odd negative n).",
+      "ownership": "none",
+      "on_error": "Negative x is a domain error (returns NaN or the x = 0 value and may set errno to EDOM); x = 0 is a pole error (returns -HUGE_VAL and may set errno to ERANGE); overflow/underflow may set errno to ERANGE (only when MATH_ERRNO is enabled)."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Evaluates the order-1 Bessel function of the second kind Y1(x) (Neumann function). glibc and musl use rational polynomial approximations on small positive |x| and asymptotic expansions for larger |x|; Y1 has a logarithmic singularity at x = 0 and decays like sqrt(2/(pi*x)) * sin(x - 3*pi/4) for large x.",
+    "pitfalls": [
+      "Singular at x = 0 (logarithmic pole): y0(0) and y1(0) return -HUGE_VAL",
+      "Negative x is outside the real domain: returns NaN or -HUGE_VAL/-HUGE_VAL-like value and may set errno to EDOM",
+      "errno can be ERANGE both for the pole at x = 0 and for overflow/underflow",
+      "For very large x the function oscillates and decays; arguments beyond the representable range can underflow to 0",
+      "These XSI Bessel functions are not available on all platforms (for example MSVC lacks them)"
+    ],
+    "example": "double v = y1(1.0);",
+    "see_also": [
+      "posix/j0",
+      "posix/j1",
+      "posix/jn",
+      "posix/y0",
+      "posix/yn",
+      "posix/j0f",
+      "posix/j1f",
+      "posix/jnf",
+      "posix/y0f",
+      "posix/y1f",
+      "posix/ynf"
+    ],
+    "tags": [
+      "posix",
+      "math"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/yn",
+    "since": "POSIX.1-2001",
+    "summary": "Computes the Bessel function of the second kind (Neumann function) of integer order n, Yn(x).",
+    "params": [
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Integer order of the Bessel function."
+      },
+      {
+        "name": "x",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Input value at which to evaluate Yn(x); must be non-negative (x = 0 is a pole)."
+      }
+    ],
+    "returns": {
+      "desc": "Yn(x) as a double. Returns NaN if x is NaN; returns -HUGE_VAL for x = 0 (pole; +HUGE_VAL for yn with an odd negative n); for negative x returns NaN or the x = 0 result with a domain error; returns +0 for x = +Inf; underflow returns 0.0 and overflow returns -HUGE_VAL (or +HUGE_VAL for yn with odd negative n).",
+      "ownership": "none",
+      "on_error": "Negative x is a domain error (returns NaN or the x = 0 value and may set errno to EDOM); x = 0 is a pole error (returns -HUGE_VAL and may set errno to ERANGE); overflow/underflow may set errno to ERANGE (only when MATH_ERRNO is enabled)."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Evaluates the integer-order Bessel function of the second kind Yn(x) (Neumann function). glibc and musl compute it using polynomial approximations for small orders/arguments, stable recurrences over n and asymptotic expansions of Yn(x) ~ sqrt(2/(pi*x)) sin(x - n*pi/2 - pi/4) for large x; the function has a logarithmic singularity at x = 0.",
+    "pitfalls": [
+      "Singular at x = 0 (logarithmic pole): y0(0) and y1(0) return -HUGE_VAL",
+      "Negative x is outside the real domain: returns NaN or -HUGE_VAL/-HUGE_VAL-like value and may set errno to EDOM",
+      "errno can be ERANGE both for the pole at x = 0 and for overflow/underflow",
+      "For very large x the function oscillates and decays; arguments beyond the representable range can underflow to 0",
+      "These XSI Bessel functions are not available on all platforms (for example MSVC lacks them)"
+    ],
+    "example": "double v = yn(1, 2.0);",
+    "see_also": [
+      "posix/j0",
+      "posix/j1",
+      "posix/jn",
+      "posix/y0",
+      "posix/y1",
+      "posix/j0f",
+      "posix/j1f",
+      "posix/jnf",
+      "posix/y0f",
+      "posix/y1f",
+      "posix/ynf"
+    ],
+    "tags": [
+      "posix",
+      "math"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/j0f",
+    "since": "unknown",
+    "summary": "Computes the Bessel function of the first kind of order 0, J0(x) (single precision).",
+    "params": [
+      {
+        "name": "x",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Single-precision input value at which to evaluate J0(x)."
+      }
+    ],
+    "returns": {
+      "desc": "J0(x) as a float. Returns NaN if x is NaN; returns +0 if x is +Inf; returns 0.0f (with a range error) when |x| is too large or the correct result underflows.",
+      "ownership": "none",
+      "on_error": "Returns 0.0f and may set errno to ERANGE (when MATH_ERRNO is enabled) or raise FE_UNDERFLOW when |x| is too large or the result underflows; no other errors occur (NaN input returns NaN)."
+    },
+    "errno": [
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Single-precision variant of j0: evaluates the Bessel function of the first kind of order 0 in float arithmetic using float polynomial approximations for small |x| and asymptotic expansions for large |x|. Provided by glibc and musl as an extension to the POSIX XSI Bessel functions.",
+    "pitfalls": [
+      "Oscillates with infinitely many zeros; for very large |x| the result decays toward 0 and may underflow",
+      "Range errors are only stored in errno when (math_errhandling & MATH_ERRNO) is non-zero; otherwise check floating-point exceptions (FE_UNDERFLOW)",
+      "If x is NaN the result is NaN; check for NaN explicitly with isnan()",
+      "Non-POSIX extension: j0f/j1f/jnf are provided by glibc and musl but not standardized by POSIX; since is unknown"
+    ],
+    "example": "float v = j0f(1.0f);",
+    "see_also": [
+      "posix/j0",
+      "posix/j1",
+      "posix/jn",
+      "posix/y0",
+      "posix/y1",
+      "posix/yn",
+      "posix/j1f",
+      "posix/jnf",
+      "posix/y0f",
+      "posix/y1f",
+      "posix/ynf"
+    ],
+    "tags": [
+      "posix",
+      "math"
+    ],
+    "reviewed": true,
+    "notes_uncertain": [
+      "j0f/j1f/jnf/y0f/y1f/ynf are float variants supplied by glibc and musl (C99-style extensions), not specified by POSIX.1-2001 through POSIX.1-2024; since is unknown."
+    ]
+  },
+  {
+    "id": "posix/j1f",
+    "since": "unknown",
+    "summary": "Computes the Bessel function of the first kind of order 1, J1(x) (single precision).",
+    "params": [
+      {
+        "name": "x",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Single-precision input value at which to evaluate J1(x)."
+      }
+    ],
+    "returns": {
+      "desc": "J1(x) as a float. Returns NaN if x is NaN; returns +0 if x is +Inf; returns 0.0f (with a range error) when |x| is too large or the correct result underflows.",
+      "ownership": "none",
+      "on_error": "Returns 0.0f and may set errno to ERANGE (when MATH_ERRNO is enabled) or raise FE_UNDERFLOW when |x| is too large or the result underflows; no other errors occur (NaN input returns NaN)."
+    },
+    "errno": [
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Single-precision variant of j1: evaluates the Bessel function of the first kind of order 1 in float arithmetic using float polynomial approximations for small |x| and asymptotic expansions for large |x|. Provided by glibc and musl as an extension to the POSIX XSI Bessel functions.",
+    "pitfalls": [
+      "Oscillates with infinitely many zeros; for very large |x| the result decays toward 0 and may underflow",
+      "Range errors are only stored in errno when (math_errhandling & MATH_ERRNO) is non-zero; otherwise check floating-point exceptions (FE_UNDERFLOW)",
+      "If x is NaN the result is NaN; check for NaN explicitly with isnan()",
+      "Non-POSIX extension: j0f/j1f/jnf are provided by glibc and musl but not standardized by POSIX; since is unknown"
+    ],
+    "example": "float v = j1f(1.0f);",
+    "see_also": [
+      "posix/j0",
+      "posix/j1",
+      "posix/jn",
+      "posix/y0",
+      "posix/y1",
+      "posix/yn",
+      "posix/j0f",
+      "posix/jnf",
+      "posix/y0f",
+      "posix/y1f",
+      "posix/ynf"
+    ],
+    "tags": [
+      "posix",
+      "math"
+    ],
+    "reviewed": true,
+    "notes_uncertain": [
+      "j0f/j1f/jnf/y0f/y1f/ynf are float variants supplied by glibc and musl (C99-style extensions), not specified by POSIX.1-2001 through POSIX.1-2024; since is unknown."
+    ]
+  },
+  {
+    "id": "posix/jnf",
+    "since": "unknown",
+    "summary": "Computes the Bessel function of the first kind of integer order n, Jn(x) (single precision).",
+    "params": [
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Integer order of the Bessel function."
+      },
+      {
+        "name": "x",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Single-precision input value at which to evaluate Jn(x)."
+      }
+    ],
+    "returns": {
+      "desc": "Jn(x) as a float. Returns NaN if x is NaN; returns +0 if x is +Inf; returns 0.0f (with a range error) when |x| is too large or the correct result underflows.",
+      "ownership": "none",
+      "on_error": "Returns 0.0f and may set errno to ERANGE (when MATH_ERRNO is enabled) or raise FE_UNDERFLOW when |x| is too large or the result underflows; no other errors occur (NaN input returns NaN)."
+    },
+    "errno": [
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Single-precision variant of jn: evaluates the Bessel function of the first kind of order n in float arithmetic using float polynomial approximations for small |x| and asymptotic expansions for large |x|. Provided by glibc and musl as an extension to the POSIX XSI Bessel functions.",
+    "pitfalls": [
+      "Oscillates with infinitely many zeros; for very large |x| the result decays toward 0 and may underflow",
+      "Range errors are only stored in errno when (math_errhandling & MATH_ERRNO) is non-zero; otherwise check floating-point exceptions (FE_UNDERFLOW)",
+      "If x is NaN the result is NaN; check for NaN explicitly with isnan()",
+      "Non-POSIX extension: j0f/j1f/jnf are provided by glibc and musl but not standardized by POSIX; since is unknown"
+    ],
+    "example": "float v = jnf(2, 1.5f);",
+    "see_also": [
+      "posix/j0",
+      "posix/j1",
+      "posix/jn",
+      "posix/y0",
+      "posix/y1",
+      "posix/yn",
+      "posix/j0f",
+      "posix/j1f",
+      "posix/y0f",
+      "posix/y1f",
+      "posix/ynf"
+    ],
+    "tags": [
+      "posix",
+      "math"
+    ],
+    "reviewed": true,
+    "notes_uncertain": [
+      "j0f/j1f/jnf/y0f/y1f/ynf are float variants supplied by glibc and musl (C99-style extensions), not specified by POSIX.1-2001 through POSIX.1-2024; since is unknown."
+    ]
+  },
+  {
+    "id": "posix/y0f",
+    "since": "unknown",
+    "summary": "Computes the Bessel function of the second kind (Neumann function) of order 0, Y0(x) (single precision).",
+    "params": [
+      {
+        "name": "x",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Single-precision input value at which to evaluate Y0(x); must be non-negative (x = 0 is a pole)."
+      }
+    ],
+    "returns": {
+      "desc": "Y0(x) as a float. Returns NaN if x is NaN; returns -HUGE_VAL for x = 0 (pole; +HUGE_VAL for yn with an odd negative n); for negative x returns NaN or the x = 0 result with a domain error; returns +0 for x = +Inf; underflow returns 0.0f and overflow returns -HUGE_VAL (or +HUGE_VAL for yn with odd negative n).",
+      "ownership": "none",
+      "on_error": "Negative x is a domain error (returns NaN or the x = 0 value and may set errno to EDOM); x = 0 is a pole error (returns -HUGE_VAL and may set errno to ERANGE); overflow/underflow may set errno to ERANGE (only when MATH_ERRNO is enabled)."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Single-precision variant of y0: evaluates the Bessel function of the second kind of order 0 in float arithmetic using float polynomial approximations and asymptotic expansions; supplied by glibc and musl as a float extension to the POSIX XSI Bessel functions.",
+    "pitfalls": [
+      "Singular at x = 0 (logarithmic pole): y0(0) and y1(0) return -HUGE_VAL",
+      "Negative x is outside the real domain: returns NaN or -HUGE_VAL/-HUGE_VAL-like value and may set errno to EDOM",
+      "errno can be ERANGE both for the pole at x = 0 and for overflow/underflow",
+      "For very large x the function oscillates and decays; arguments beyond the representable range can underflow to 0",
+      "These XSI Bessel functions are not available on all platforms (for example MSVC lacks them)",
+      "Non-POSIX extension: y0f/y1f/ynf are provided by glibc and musl but not standardized by POSIX; since is unknown"
+    ],
+    "example": "float v = y0f(1.0f);",
+    "see_also": [
+      "posix/j0",
+      "posix/j1",
+      "posix/jn",
+      "posix/y0",
+      "posix/y1",
+      "posix/yn",
+      "posix/j0f",
+      "posix/j1f",
+      "posix/jnf",
+      "posix/y1f",
+      "posix/ynf"
+    ],
+    "tags": [
+      "posix",
+      "math"
+    ],
+    "reviewed": true,
+    "notes_uncertain": [
+      "y0f/y1f/ynf are float variants supplied by glibc and musl (C99-style extensions), not specified by POSIX.1-2001 through POSIX.1-2024; since is unknown."
+    ]
+  },
+  {
+    "id": "posix/y1f",
+    "since": "unknown",
+    "summary": "Computes the Bessel function of the second kind (Neumann function) of order 1, Y1(x) (single precision).",
+    "params": [
+      {
+        "name": "x",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Single-precision input value at which to evaluate Y1(x); must be non-negative (x = 0 is a pole)."
+      }
+    ],
+    "returns": {
+      "desc": "Y1(x) as a float. Returns NaN if x is NaN; returns -HUGE_VAL for x = 0 (pole; +HUGE_VAL for yn with an odd negative n); for negative x returns NaN or the x = 0 result with a domain error; returns +0 for x = +Inf; underflow returns 0.0f and overflow returns -HUGE_VAL (or +HUGE_VAL for yn with odd negative n).",
+      "ownership": "none",
+      "on_error": "Negative x is a domain error (returns NaN or the x = 0 value and may set errno to EDOM); x = 0 is a pole error (returns -HUGE_VAL and may set errno to ERANGE); overflow/underflow may set errno to ERANGE (only when MATH_ERRNO is enabled)."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Single-precision variant of y1: evaluates the Bessel function of the second kind of order 1 in float arithmetic using float polynomial approximations and asymptotic expansions; supplied by glibc and musl as a float extension to the POSIX XSI Bessel functions.",
+    "pitfalls": [
+      "Singular at x = 0 (logarithmic pole): y0(0) and y1(0) return -HUGE_VAL",
+      "Negative x is outside the real domain: returns NaN or -HUGE_VAL/-HUGE_VAL-like value and may set errno to EDOM",
+      "errno can be ERANGE both for the pole at x = 0 and for overflow/underflow",
+      "For very large x the function oscillates and decays; arguments beyond the representable range can underflow to 0",
+      "These XSI Bessel functions are not available on all platforms (for example MSVC lacks them)",
+      "Non-POSIX extension: y0f/y1f/ynf are provided by glibc and musl but not standardized by POSIX; since is unknown"
+    ],
+    "example": "float v = y1f(1.0f);",
+    "see_also": [
+      "posix/j0",
+      "posix/j1",
+      "posix/jn",
+      "posix/y0",
+      "posix/y1",
+      "posix/yn",
+      "posix/j0f",
+      "posix/j1f",
+      "posix/jnf",
+      "posix/y0f",
+      "posix/ynf"
+    ],
+    "tags": [
+      "posix",
+      "math"
+    ],
+    "reviewed": true,
+    "notes_uncertain": [
+      "y0f/y1f/ynf are float variants supplied by glibc and musl (C99-style extensions), not specified by POSIX.1-2001 through POSIX.1-2024; since is unknown."
+    ]
+  },
+  {
+    "id": "posix/ynf",
+    "since": "unknown",
+    "summary": "Computes the Bessel function of the second kind (Neumann function) of integer order n, Yn(x) (single precision).",
+    "params": [
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Integer order of the Bessel function."
+      },
+      {
+        "name": "x",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Single-precision input value at which to evaluate Yn(x); must be non-negative (x = 0 is a pole)."
+      }
+    ],
+    "returns": {
+      "desc": "Yn(x) as a float. Returns NaN if x is NaN; returns -HUGE_VAL for x = 0 (pole; +HUGE_VAL for yn with an odd negative n); for negative x returns NaN or the x = 0 result with a domain error; returns +0 for x = +Inf; underflow returns 0.0f and overflow returns -HUGE_VAL (or +HUGE_VAL for yn with odd negative n).",
+      "ownership": "none",
+      "on_error": "Negative x is a domain error (returns NaN or the x = 0 value and may set errno to EDOM); x = 0 is a pole error (returns -HUGE_VAL and may set errno to ERANGE); overflow/underflow may set errno to ERANGE (only when MATH_ERRNO is enabled)."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Single-precision variant of yn: evaluates the Bessel function of the second kind of order n in float arithmetic using float polynomial approximations and asymptotic expansions; supplied by glibc and musl as a float extension to the POSIX XSI Bessel functions.",
+    "pitfalls": [
+      "Singular at x = 0 (logarithmic pole): y0(0) and y1(0) return -HUGE_VAL",
+      "Negative x is outside the real domain: returns NaN or -HUGE_VAL/-HUGE_VAL-like value and may set errno to EDOM",
+      "errno can be ERANGE both for the pole at x = 0 and for overflow/underflow",
+      "For very large x the function oscillates and decays; arguments beyond the representable range can underflow to 0",
+      "These XSI Bessel functions are not available on all platforms (for example MSVC lacks them)",
+      "Non-POSIX extension: y0f/y1f/ynf are provided by glibc and musl but not standardized by POSIX; since is unknown"
+    ],
+    "example": "float v = ynf(1, 2.0f);",
+    "see_also": [
+      "posix/j0",
+      "posix/j1",
+      "posix/jn",
+      "posix/y0",
+      "posix/y1",
+      "posix/yn",
+      "posix/j0f",
+      "posix/j1f",
+      "posix/jnf",
+      "posix/y0f",
+      "posix/y1f"
+    ],
+    "tags": [
+      "posix",
+      "math"
+    ],
+    "reviewed": true,
+    "notes_uncertain": [
+      "y0f/y1f/ynf are float variants supplied by glibc and musl (C99-style extensions), not specified by POSIX.1-2001 through POSIX.1-2024; since is unknown."
+    ]
+  }
+]

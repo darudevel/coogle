@@ -1,0 +1,1201 @@
+[
+  {
+    "id": "sdl/SDL_ClearProperty",
+    "since": "SDL3",
+    "summary": "Clear a property from a group of properties.",
+    "params": [
+      {
+        "name": "props",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the properties to modify."
+      },
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the name of the property to clear."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Clear a property from a group of properties.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "memory",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_CopyProperties",
+    "since": "SDL3",
+    "summary": "Copy a group of properties.",
+    "params": [
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the properties to copy."
+      },
+      {
+        "name": "dst",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the destination properties."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Copy a group of properties. Copy all the properties from one group of properties to another, with the exception of properties requiring cleanup (set using SDL_SetPointerPropertyWithCleanup()), which will not be copied. Any property that already exists on dst will be overwritten.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "memory",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_CreateProperties",
+    "since": "SDL3",
+    "summary": "Create a group of properties.",
+    "params": [],
+    "returns": {
+      "desc": "an ID for a new group of properties, or 0 on failure; call SDL_GetError() for more information.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "an ID for a new group of properties, or 0 on failure; call SDL_GetError() for more information.",
+        "free_with": "sdl/SDL_DestroyProperties"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Create a group of properties. All properties are automatically destroyed when SDL_Quit() is called.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_DestroyProperties"
+    ],
+    "tags": [
+      "sdl",
+      "memory",
+      "ownership-transfer",
+      "allocates",
+      "thread-safe",
+      "lifetime-pair"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_DestroyProperties",
+    "since": "SDL3",
+    "summary": "Destroy a group of properties.",
+    "params": [
+      {
+        "name": "props",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the properties to destroy."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Destroy a group of properties. All properties are deleted and their cleanup functions will be called, if any.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_CreateProperties"
+    ],
+    "tags": [
+      "sdl",
+      "memory",
+      "frees"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_EnumerateProperties",
+    "since": "SDL3",
+    "summary": "Enumerate the properties contained in a group of properties.",
+    "params": [
+      {
+        "name": "props",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the properties to query."
+      },
+      {
+        "name": "callback",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the function to call for each property."
+      },
+      {
+        "name": "userdata",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer that is passed to callback."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Enumerate the properties contained in a group of properties. The callback function is called for each property in the group of properties. The properties are locked during enumeration.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "memory",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_GetBooleanProperty",
+    "since": "SDL3",
+    "summary": "Get a boolean property from a group of properties.",
+    "params": [
+      {
+        "name": "props",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the properties to query."
+      },
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the name of the property to query."
+      },
+      {
+        "name": "default_value",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the default value of the property."
+      }
+    ],
+    "returns": {
+      "desc": "the value of the property, or default_value if it is not set or not a boolean property.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get a boolean property from a group of properties. You can use SDL_GetPropertyType() to query whether the property exists and is a boolean property.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetPropertyType",
+      "sdl/SDL_HasProperty",
+      "sdl/SDL_SetBooleanProperty"
+    ],
+    "tags": [
+      "sdl",
+      "memory",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_GetFloatProperty",
+    "since": "SDL3",
+    "summary": "Get a floating point property from a group of properties.",
+    "params": [
+      {
+        "name": "props",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the properties to query."
+      },
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the name of the property to query."
+      },
+      {
+        "name": "default_value",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the default value of the property."
+      }
+    ],
+    "returns": {
+      "desc": "the value of the property, or default_value if it is not set or not a float property.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get a floating point property from a group of properties. You can use SDL_GetPropertyType() to query whether the property exists and is a floating point property.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetPropertyType",
+      "sdl/SDL_HasProperty",
+      "sdl/SDL_SetFloatProperty"
+    ],
+    "tags": [
+      "sdl",
+      "memory",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_GetGlobalProperties",
+    "since": "SDL3",
+    "summary": "Get the global SDL properties.",
+    "params": [],
+    "returns": {
+      "desc": "a valid property ID on success or 0 on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the global SDL properties.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "memory"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetNumberProperty",
+    "since": "SDL3",
+    "summary": "Get a number property from a group of properties.",
+    "params": [
+      {
+        "name": "props",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the properties to query."
+      },
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the name of the property to query."
+      },
+      {
+        "name": "default_value",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the default value of the property."
+      }
+    ],
+    "returns": {
+      "desc": "the value of the property, or default_value if it is not set or not a number property.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get a number property from a group of properties. You can use SDL_GetPropertyType() to query whether the property exists and is a number property.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetPropertyType",
+      "sdl/SDL_HasProperty",
+      "sdl/SDL_SetNumberProperty"
+    ],
+    "tags": [
+      "sdl",
+      "memory",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_GetPointerProperty",
+    "since": "SDL3",
+    "summary": "Get a pointer property from a group of properties.",
+    "params": [
+      {
+        "name": "props",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the properties to query."
+      },
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the name of the property to query."
+      },
+      {
+        "name": "default_value",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the default value of the property."
+      }
+    ],
+    "returns": {
+      "desc": "the value of the property, or default_value if it is not set or not a pointer property.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get a pointer property from a group of properties. By convention, the names of properties that SDL exposes on objects will start with \"SDL.\", and properties that SDL uses internally will start with \"SDL.internal.\". These should be considered read-only and should not be modified by applications.",
+    "pitfalls": [
+      "These should be considered read-only and should not be modified by applications."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetBooleanProperty",
+      "sdl/SDL_GetFloatProperty",
+      "sdl/SDL_GetNumberProperty",
+      "sdl/SDL_GetPropertyType",
+      "sdl/SDL_GetStringProperty",
+      "sdl/SDL_HasProperty",
+      "sdl/SDL_SetPointerProperty"
+    ],
+    "tags": [
+      "sdl",
+      "memory",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_GetPropertyType",
+    "since": "SDL3",
+    "summary": "Get the type of a property in a group of properties.",
+    "params": [
+      {
+        "name": "props",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the properties to query."
+      },
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the name of the property to query."
+      }
+    ],
+    "returns": {
+      "desc": "the type of the property, or SDL_PROPERTY_TYPE_INVALID if it is not set.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the type of a property in a group of properties.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_HasProperty"
+    ],
+    "tags": [
+      "sdl",
+      "memory",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_GetStringProperty",
+    "since": "SDL3",
+    "summary": "Get a string property from a group of properties.",
+    "params": [
+      {
+        "name": "props",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the properties to query."
+      },
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the name of the property to query."
+      },
+      {
+        "name": "default_value",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the default value of the property."
+      }
+    ],
+    "returns": {
+      "desc": "the value of the property, or default_value if it is not set or not a string property.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get a string property from a group of properties.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetPropertyType",
+      "sdl/SDL_HasProperty",
+      "sdl/SDL_SetStringProperty"
+    ],
+    "tags": [
+      "sdl",
+      "memory",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_HasProperty",
+    "since": "SDL3",
+    "summary": "Return whether a property exists in a group of properties.",
+    "params": [
+      {
+        "name": "props",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the properties to query."
+      },
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the name of the property to query."
+      }
+    ],
+    "returns": {
+      "desc": "true if the property exists, or false if it doesn't.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Return whether a property exists in a group of properties.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetPropertyType"
+    ],
+    "tags": [
+      "sdl",
+      "memory",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_LockProperties",
+    "since": "SDL3",
+    "summary": "Lock a group of properties.",
+    "params": [
+      {
+        "name": "props",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the properties to lock."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Lock a group of properties. Obtain a multi-threaded lock for these properties. Other threads will wait while trying to lock these properties until they are unlocked. Properties must be unlocked before they are destroyed. The lock is automatically taken when setting individual properties, this function is only needed when you want to set several properties atomically or want to guarantee that properties being queried aren't freed in another thread.",
+    "pitfalls": [
+      "Properties must be unlocked before they are destroyed."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_UnlockProperties"
+    ],
+    "tags": [
+      "sdl",
+      "memory",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_SetBooleanProperty",
+    "since": "SDL3",
+    "summary": "Set a boolean property in a group of properties.",
+    "params": [
+      {
+        "name": "props",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the properties to modify."
+      },
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the name of the property to modify."
+      },
+      {
+        "name": "value",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the new value of the property."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set a boolean property in a group of properties.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetBooleanProperty"
+    ],
+    "tags": [
+      "sdl",
+      "memory",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_SetFloatProperty",
+    "since": "SDL3",
+    "summary": "Set a floating point property in a group of properties.",
+    "params": [
+      {
+        "name": "props",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the properties to modify."
+      },
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the name of the property to modify."
+      },
+      {
+        "name": "value",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the new value of the property."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set a floating point property in a group of properties.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetFloatProperty"
+    ],
+    "tags": [
+      "sdl",
+      "memory",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_SetNumberProperty",
+    "since": "SDL3",
+    "summary": "Set an integer property in a group of properties.",
+    "params": [
+      {
+        "name": "props",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the properties to modify."
+      },
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the name of the property to modify."
+      },
+      {
+        "name": "value",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the new value of the property."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set an integer property in a group of properties.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetNumberProperty"
+    ],
+    "tags": [
+      "sdl",
+      "memory",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_SetPointerProperty",
+    "since": "SDL3",
+    "summary": "Set a pointer property in a group of properties.",
+    "params": [
+      {
+        "name": "props",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the properties to modify."
+      },
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the name of the property to modify."
+      },
+      {
+        "name": "value",
+        "dir": "in",
+        "nullable": true,
+        "desc": "the new value of the property, or NULL to delete the property."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set a pointer property in a group of properties.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetPointerProperty",
+      "sdl/SDL_HasProperty",
+      "sdl/SDL_SetBooleanProperty",
+      "sdl/SDL_SetFloatProperty",
+      "sdl/SDL_SetNumberProperty",
+      "sdl/SDL_SetPointerPropertyWithCleanup",
+      "sdl/SDL_SetStringProperty"
+    ],
+    "tags": [
+      "sdl",
+      "memory",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_SetPointerPropertyWithCleanup",
+    "since": "SDL3",
+    "summary": "Set a pointer property in a group of properties with a cleanup function that is called when the property is deleted.",
+    "params": [
+      {
+        "name": "props",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the properties to modify."
+      },
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the name of the property to modify."
+      },
+      {
+        "name": "value",
+        "dir": "in",
+        "nullable": true,
+        "desc": "the new value of the property, or NULL to delete the property."
+      },
+      {
+        "name": "cleanup",
+        "dir": "in",
+        "nullable": true,
+        "desc": "the function to call when this property is deleted, or NULL if no cleanup is necessary."
+      },
+      {
+        "name": "userdata",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer that is passed to the cleanup function."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set a pointer property in a group of properties with a cleanup function that is called when the property is deleted. The cleanup function is also called if setting the property fails for any reason. For simply setting basic data types, like numbers, bools, or strings, use SDL_SetNumberProperty, SDL_SetBooleanProperty, or SDL_SetStringProperty instead, as those functions will handle cleanup on your behalf. This function is only for more complex, custom data.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetPointerProperty",
+      "sdl/SDL_SetPointerProperty"
+    ],
+    "tags": [
+      "sdl",
+      "memory",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_SetStringProperty",
+    "since": "SDL3",
+    "summary": "Set a string property in a group of properties.",
+    "params": [
+      {
+        "name": "props",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the properties to modify."
+      },
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the name of the property to modify."
+      },
+      {
+        "name": "value",
+        "dir": "in",
+        "nullable": true,
+        "desc": "the new value of the property, or NULL to delete the property."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set a string property in a group of properties. This function makes a copy of the string; the caller does not have to preserve the data after this call completes.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetStringProperty"
+    ],
+    "tags": [
+      "sdl",
+      "memory",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_UnlockProperties",
+    "since": "SDL3",
+    "summary": "Unlock a group of properties.",
+    "params": [
+      {
+        "name": "props",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the properties to unlock."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Unlock a group of properties.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_LockProperties"
+    ],
+    "tags": [
+      "sdl",
+      "memory",
+      "thread-safe"
+    ],
+    "reviewed": false
+  }
+]

@@ -1,0 +1,946 @@
+[
+  {
+    "id": "win32/GetCommandLineW",
+    "since": "Win32",
+    "summary": "Returns a pointer to the command-line string of the current process as UTF-16.",
+    "params": [],
+    "returns": {
+      "desc": "Returns a pointer to the NUL-terminated command-line string for the current process. The pointer is valid for the lifetime of the process.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Returns the lpCommandLine pointer stored in the process parameters created by CreateProcess (PEB.ProcessParameters->CommandLine.Buffer). The string is owned by the process environment and must not be freed or modified.",
+    "pitfalls": [
+      "Do not modify or free the returned pointer",
+      "The string is in Unicode; an ANSI version is available through GetCommandLineA",
+      "The command line is a single unparsed string; use CommandLineToArgvW or the CRT parser to split it"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetCommandLineA",
+      "win32/CreateProcessW"
+    ],
+    "tags": [
+      "windows",
+      "process",
+      "unicode",
+      "string"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetCommandLineA",
+    "since": "Win32",
+    "summary": "Returns a pointer to the command-line string of the current process as an ANSI string.",
+    "params": [],
+    "returns": {
+      "desc": "Returns a pointer to the NUL-terminated ANSI command-line string, valid for the lifetime of the process.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Converts the Unicode process command line to the system ANSI code page (cached by the system) and returns the string owned by the process environment.",
+    "pitfalls": [
+      "Non-ANSI characters are converted with possible data loss",
+      "Do not free or modify the returned pointer",
+      "Prefer GetCommandLineW for fidelity"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetCommandLineW"
+    ],
+    "tags": [
+      "windows",
+      "process",
+      "string"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/SetCurrentDirectoryW",
+    "since": "Win32",
+    "summary": "Changes the current working directory of the calling process to a UTF-16 path.",
+    "params": [
+      {
+        "name": "lpPathName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path of the new current directory (wide string); must exist and be accessible."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError() (ERROR_PATH_NOT_FOUND, ERROR_ACCESS_DENIED, ERROR_INVALID_NAME)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Resolves the path relative to the current drive/directory and updates the process current-directory entries in the PEB (one per drive, plus environment variables like =C:). The setting is process-wide and inherited by child processes unless overridden.",
+    "pitfalls": [
+      "The current directory is process-wide (not thread-local); changing it concurrently breaks relative-path APIs",
+      "It is stored per drive; relative paths on another drive start at that drive's current directory",
+      "If the directory is removed or renamed, relative operations fail; keep an absolute path or handle",
+      "Setting the current directory to a directory on a removable/network drive can cause issues when disconnected"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/SetCurrentDirectoryA",
+      "win32/GetCurrentDirectoryW",
+      "win32/GetFullPathNameW"
+    ],
+    "tags": [
+      "windows",
+      "file",
+      "path",
+      "process",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/SetCurrentDirectoryA",
+    "since": "Win32",
+    "summary": "Changes the current working directory of the calling process to an ANSI path.",
+    "params": [
+      {
+        "name": "lpPathName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path of the new current directory (ANSI string)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Converts the ANSI path to UTF-16 and forwards to SetCurrentDirectoryW, updating the process current-directory entries in the PEB.",
+    "pitfalls": [
+      "Use SetCurrentDirectoryW for Unicode paths",
+      "The current directory is process-wide and affects relative path resolution in all threads"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/SetCurrentDirectoryW"
+    ],
+    "tags": [
+      "windows",
+      "file",
+      "path",
+      "process"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetCurrentDirectoryA",
+    "since": "Win32",
+    "summary": "Retrieves the current working directory of the calling process as ANSI code-page.",
+    "params": [
+      {
+        "name": "nBufferLength",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of lpBuffer in characters (bytes for the A variant)."
+      },
+      {
+        "name": "lpBuffer",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Buffer that receives the NUL-terminated current directory path."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the length of the path in characters excluding the NUL terminator on success. If the buffer is too small, returns the required size including the NUL terminator.",
+      "ownership": "none",
+      "on_error": "Returns 0 on failure; call GetLastError(). If the buffer is too small the required size is returned and lpBuffer is truncated/undefined."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpBuffer"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Reads the current-directory entry for the current drive from the process parameters (PEB) and copies the path into lpBuffer, NUL-terminating it on success. The wide version is native; the ANSI version converts the resulting path.",
+    "pitfalls": [
+      "A returned value greater than nBufferLength means truncation and the value includes the NUL terminator",
+      "The current directory is process-wide and can change concurrently",
+      "Use GetFullPathName to normalize relative paths before changing directories"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetCurrentDirectoryW",
+      "win32/SetCurrentDirectoryA"
+    ],
+    "tags": [
+      "windows",
+      "file",
+      "path",
+      "process",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetCurrentDirectoryW",
+    "since": "Win32",
+    "summary": "Retrieves the current working directory of the calling process as UTF-16 (wide).",
+    "params": [
+      {
+        "name": "nBufferLength",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of lpBuffer in characters (bytes for the A variant)."
+      },
+      {
+        "name": "lpBuffer",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Buffer that receives the NUL-terminated current directory path."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the length of the path in characters excluding the NUL terminator on success. If the buffer is too small, returns the required size including the NUL terminator.",
+      "ownership": "none",
+      "on_error": "Returns 0 on failure; call GetLastError(). If the buffer is too small the required size is returned and lpBuffer is truncated/undefined."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpBuffer"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Reads the current-directory entry for the current drive from the process parameters (PEB) and copies the path into lpBuffer, NUL-terminating it on success. The wide version is native; the ANSI version converts the resulting path.",
+    "pitfalls": [
+      "A returned value greater than nBufferLength means truncation and the value includes the NUL terminator",
+      "The current directory is process-wide and can change concurrently",
+      "Use GetFullPathName to normalize relative paths before changing directories"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetCurrentDirectoryA",
+      "win32/SetCurrentDirectoryW"
+    ],
+    "tags": [
+      "windows",
+      "file",
+      "path",
+      "process",
+      "out-param",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetEnvironmentStringsW",
+    "since": "Win32",
+    "summary": "Returns a snapshot of the environment variables of the calling process as a double-NUL-terminated Unicode block.",
+    "params": [],
+    "returns": {
+      "desc": "Returns a pointer to the environment block (sequence of \"NAME=value\\0\" strings terminated by an extra NUL), or NULL on failure.",
+      "ownership": "owned",
+      "on_error": "Returns NULL; call GetLastError()."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "process environment string block snapshot",
+        "free_with": "win32/FreeEnvironmentStringsW"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Copies the process environment strings into a newly allocated block ordered alphabetically (case-insensitive) with a final empty string terminator; entries beginning with \"=\" hold per-drive current directories.",
+    "pitfalls": [
+      "Must be freed with FreeEnvironmentStringsW",
+      "The block is a snapshot; GetEnvironmentVariable reads the live environment",
+      "Parsing must handle \"NAME=value\" strings including names beginning with \"=\" for hidden drive variables"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/FreeEnvironmentStringsW",
+      "win32/GetEnvironmentVariableW",
+      "win32/SetEnvironmentVariableW"
+    ],
+    "tags": [
+      "windows",
+      "environment",
+      "unicode",
+      "allocates",
+      "ownership-transfer"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetStdHandle",
+    "since": "Win32",
+    "summary": "Retrieves a handle to the standard input, output or error device for the calling process.",
+    "params": [
+      {
+        "name": "nStdHandle",
+        "dir": "in",
+        "nullable": false,
+        "desc": "One of STD_INPUT_HANDLE (-10), STD_OUTPUT_HANDLE (-11) or STD_ERROR_HANDLE (-12)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a handle to the standard device, INVALID_HANDLE_VALUE on failure, or NULL if the process has no associated standard handle.",
+      "ownership": "borrowed",
+      "on_error": "Returns INVALID_HANDLE_VALUE or NULL; call GetLastError() for details (e.g. ERROR_INVALID_HANDLE)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Reads the process PEB/standard-handle table entry set by the parent or SetStdHandle (or inherited console/file/pipe handles); the handle is effectively owned by the process environment.",
+    "pitfalls": [
+      "Do not close the returned handle unless you know it is not shared/inherited; it is a borrowed process handle",
+      "It can be NULL or INVALID_HANDLE_VALUE if the process has no std handle (service/detached GUI)",
+      "Handles can be redirected to files, pipes or NUL; GetConsoleMode/GetFileType can detect type",
+      "Use SetStdHandle carefully: changes affect the whole process and child inheritance"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/SetStdHandle",
+      "win32/GetConsoleMode",
+      "win32/GetFileType"
+    ],
+    "tags": [
+      "windows",
+      "console",
+      "handle",
+      "io"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/SetStdHandle",
+    "since": "Win32",
+    "summary": "Sets the handle for the standard input, output or error device of the calling process.",
+    "params": [
+      {
+        "name": "nStdHandle",
+        "dir": "in",
+        "nullable": false,
+        "desc": "One of STD_INPUT_HANDLE, STD_OUTPUT_HANDLE or STD_ERROR_HANDLE."
+      },
+      {
+        "name": "hHandle",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Handle to assign to the standard device, or NULL to detach/clear it."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Updates the standard-handle table in the process PEB (and the process parameters) so subsequent GetStdHandle calls use hHandle.",
+    "pitfalls": [
+      "Does not close the previous standard handle; the caller owns it and may leak if forgotten",
+      "The CRT caches stdio FILE* wrappers; changing the OS handle may not affect already-opened stdout/stderr streams",
+      "Child processes inherit std handles based on inheritance flags at CreateProcess time"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetStdHandle"
+    ],
+    "tags": [
+      "windows",
+      "console",
+      "handle",
+      "io"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/ExpandEnvironmentStringsA",
+    "since": "Win32",
+    "summary": "Expands environment-variable references in a string using ANSI code-page text.",
+    "params": [
+      {
+        "name": "lpSrc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Input string (ANSI code-page) containing %VARNAME% references."
+      },
+      {
+        "name": "lpDst",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Buffer receiving the expanded ANSI string."
+      },
+      {
+        "name": "nSize",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of lpDst in characters (bytes for A)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the number of characters copied, including the NUL terminator, on success. If the buffer is too small, returns the required size including the NUL terminator.",
+      "ownership": "none",
+      "on_error": "Returns 0 on failure; call GetLastError(). A too-small buffer returns the required size (including NUL) and may leave lpDst truncated."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpDst"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Scans lpSrc for %NAME% sequences, looks up each in the process environment and substitutes its value; unknown variables are left unchanged (%NAME%). The result is copied into lpDst with a NUL terminator.",
+    "pitfalls": [
+      "The return value includes the terminating NUL on success (unlike most length-returning APIs)",
+      "A single pass is performed; expanded values containing %VAR% are not recursively expanded",
+      "Check nSize vs required size; use a loop growing the buffer",
+      "Variable names are case-insensitive but values preserve case"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/ExpandEnvironmentStringsW",
+      "win32/GetEnvironmentVariableA"
+    ],
+    "tags": [
+      "windows",
+      "environment",
+      "string",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/ExpandEnvironmentStringsW",
+    "since": "Win32",
+    "summary": "Expands environment-variable references in a string using UTF-16 (wide) text.",
+    "params": [
+      {
+        "name": "lpSrc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Input string (UTF-16 (wide)) containing %VARNAME% references."
+      },
+      {
+        "name": "lpDst",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Buffer receiving the expanded wide string."
+      },
+      {
+        "name": "nSize",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of lpDst in characters (bytes for A)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the number of characters copied, including the NUL terminator, on success. If the buffer is too small, returns the required size including the NUL terminator.",
+      "ownership": "none",
+      "on_error": "Returns 0 on failure; call GetLastError(). A too-small buffer returns the required size (including NUL) and may leave lpDst truncated."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpDst"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Scans lpSrc for %NAME% sequences, looks up each in the process environment and substitutes its value; unknown variables are left unchanged (%NAME%). The result is copied into lpDst with a NUL terminator.",
+    "pitfalls": [
+      "The return value includes the terminating NUL on success (unlike most length-returning APIs)",
+      "A single pass is performed; expanded values containing %VAR% are not recursively expanded",
+      "Check nSize vs required size; use a loop growing the buffer",
+      "Variable names are case-insensitive but values preserve case"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/ExpandEnvironmentStringsA",
+      "win32/GetEnvironmentVariableW"
+    ],
+    "tags": [
+      "windows",
+      "environment",
+      "string",
+      "out-param",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/FreeEnvironmentStringsW",
+    "since": "Win32",
+    "summary": "Frees an environment block returned by GetEnvironmentStringsW.",
+    "params": [
+      {
+        "name": "penv",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to the environment block returned by GetEnvironmentStringsW."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE if the block was freed; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Releases the memory allocated for the environment snapshot returned by GetEnvironmentStringsW; passing NULL or an invalid pointer is not allowed.",
+    "pitfalls": [
+      "Only free pointers returned by GetEnvironmentStringsW",
+      "Free exactly once; do not free individual strings inside the block",
+      "After freeing, the block cannot be read"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetEnvironmentStringsW"
+    ],
+    "tags": [
+      "windows",
+      "environment",
+      "frees"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetEnvironmentVariableA",
+    "since": "Win32",
+    "summary": "Retrieves the value of an environment variable of the calling process as ANSI code-page.",
+    "params": [
+      {
+        "name": "lpName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Name of the environment variable (case-insensitive)."
+      },
+      {
+        "name": "lpBuffer",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional buffer receiving the NUL-terminated value (ANSI code-page); may be NULL to query the required size."
+      },
+      {
+        "name": "nSize",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of lpBuffer in characters (bytes for A); required when a buffer is supplied."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the number of characters stored in lpBuffer excluding the NUL terminator. If lpBuffer is too small, returns the required size including the NUL terminator. Returns 0 if the variable does not exist.",
+      "ownership": "none",
+      "on_error": "Returns 0; GetLastError() is ERROR_ENVVAR_NOT_FOUND if missing, or ERROR_SUCCESS if the variable exists but is empty. Check GetLastError() to distinguish."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpBuffer"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Looks up the name in the process environment block (case-insensitive for ASCII) and copies up to nSize characters of the value into lpBuffer, NUL-terminating when it fits; the ANSI wrapper converts both name and value from/to the ANSI code page.",
+    "pitfalls": [
+      "A 0 return is ambiguous between missing and empty variable: set last error to ERROR_SUCCESS before the call or check GetLastError()",
+      "To query required size pass NULL/0 or a too-small buffer; returned size includes NUL when too small",
+      "Environment can change concurrently in other threads; snapshot semantics are per-call",
+      "Values can be longer than MAX_PATH; do not truncate silently"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetEnvironmentVariableW",
+      "win32/SetEnvironmentVariableA",
+      "win32/GetEnvironmentStringsW"
+    ],
+    "tags": [
+      "windows",
+      "environment",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetEnvironmentVariableW",
+    "since": "Win32",
+    "summary": "Retrieves the value of an environment variable of the calling process as UTF-16 (wide).",
+    "params": [
+      {
+        "name": "lpName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Name of the environment variable (case-insensitive)."
+      },
+      {
+        "name": "lpBuffer",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional buffer receiving the NUL-terminated value (UTF-16 (wide)); may be NULL to query the required size."
+      },
+      {
+        "name": "nSize",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of lpBuffer in characters (bytes for A); required when a buffer is supplied."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the number of characters stored in lpBuffer excluding the NUL terminator. If lpBuffer is too small, returns the required size including the NUL terminator. Returns 0 if the variable does not exist.",
+      "ownership": "none",
+      "on_error": "Returns 0; GetLastError() is ERROR_ENVVAR_NOT_FOUND if missing, or ERROR_SUCCESS if the variable exists but is empty. Check GetLastError() to distinguish."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpBuffer"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Looks up the name in the process environment block (case-insensitive for ASCII) and copies up to nSize characters of the value into lpBuffer, NUL-terminating when it fits; the ANSI wrapper converts both name and value from/to the ANSI code page.",
+    "pitfalls": [
+      "A 0 return is ambiguous between missing and empty variable: set last error to ERROR_SUCCESS before the call or check GetLastError()",
+      "To query required size pass NULL/0 or a too-small buffer; returned size includes NUL when too small",
+      "Environment can change concurrently in other threads; snapshot semantics are per-call",
+      "Values can be longer than MAX_PATH; do not truncate silently"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetEnvironmentVariableA",
+      "win32/SetEnvironmentVariableW",
+      "win32/GetEnvironmentStringsW"
+    ],
+    "tags": [
+      "windows",
+      "environment",
+      "out-param",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/SetEnvironmentVariableA",
+    "since": "Win32",
+    "summary": "Sets or deletes an environment variable of the calling process using ANSI code-page strings.",
+    "params": [
+      {
+        "name": "lpName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Name of the environment variable (case-insensitive)."
+      },
+      {
+        "name": "lpValue",
+        "dir": "in",
+        "nullable": true,
+        "desc": "New value (ANSI code-page), or NULL to delete the variable."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Updates the process environment block (RtlSetEnvironmentVariable): inserts or replaces NAME=value or removes the entry when lpValue is NULL. Changes affect the current process and are inherited by future child processes.",
+    "pitfalls": [
+      "Not thread-safe against concurrent environment access in the CRT/other threads; synchronize if needed",
+      "Setting a variable with an empty string creates an empty value; NULL deletes it",
+      "Does not affect system/user registry environment (only the current process)",
+      "Environment names cannot contain \"=\""
+    ],
+    "example": "",
+    "see_also": [
+      "win32/SetEnvironmentVariableW",
+      "win32/GetEnvironmentVariableA"
+    ],
+    "tags": [
+      "windows",
+      "environment"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/SetEnvironmentVariableW",
+    "since": "Win32",
+    "summary": "Sets or deletes an environment variable of the calling process using UTF-16 (wide) strings.",
+    "params": [
+      {
+        "name": "lpName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Name of the environment variable (case-insensitive)."
+      },
+      {
+        "name": "lpValue",
+        "dir": "in",
+        "nullable": true,
+        "desc": "New value (UTF-16 (wide)), or NULL to delete the variable."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Updates the process environment block (RtlSetEnvironmentVariable): inserts or replaces NAME=value or removes the entry when lpValue is NULL. Changes affect the current process and are inherited by future child processes.",
+    "pitfalls": [
+      "Not thread-safe against concurrent environment access in the CRT/other threads; synchronize if needed",
+      "Setting a variable with an empty string creates an empty value; NULL deletes it",
+      "Does not affect system/user registry environment (only the current process)",
+      "Environment names cannot contain \"=\""
+    ],
+    "example": "",
+    "see_also": [
+      "win32/SetEnvironmentVariableA",
+      "win32/GetEnvironmentVariableW"
+    ],
+    "tags": [
+      "windows",
+      "environment",
+      "unicode"
+    ],
+    "reviewed": true
+  }
+]

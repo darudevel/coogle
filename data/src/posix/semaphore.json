@@ -1,0 +1,722 @@
+[
+  {
+    "id": "posix/sem_init",
+    "since": "POSIX.1-2001",
+    "summary": "Initializes an unnamed semaphore in caller-provided memory.",
+    "params": [
+      {
+        "name": "sem",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Pointer to sem_t storage to initialize."
+      },
+      {
+        "name": "pshared",
+        "dir": "in",
+        "nullable": false,
+        "desc": "0 for thread-shared within process, non-zero for process-shared (must be in shared memory mapping)."
+      },
+      {
+        "name": "value",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Initial semaphore count (>= 0)."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EINVAL (value > SEM_VALUE_MAX or invalid), ENOSYS (pshared unsupported), EPERM?"
+    },
+    "errno": [
+      "EINVAL",
+      "ENOSYS"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "sem"
+      ],
+      "hidden_state": "semaphore count and kernel wait queue",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/sem_open",
+        "posix/sem_destroy",
+        "posix/sem_wait",
+        "posix/sem_post"
+      ]
+    },
+    "implementation": "Initializes unnamed semaphore sem_t in place with count value (sem_init(3)); pshared nonzero makes it process-shared requiring memory in shared mmap/shm region. glibc/musl use futex-based sem_t; pshared support limited on some platforms (ENOSYS, e.g. macOS no unnamed pshared). Must call sem_destroy before freeing storage.",
+    "pitfalls": [
+      "sem_t storage must remain valid for lifetime and not be copied",
+      "Process-shared requires shared memory and OS support (ENOSYS on macOS)",
+      "value must be <= SEM_VALUE_MAX (EINVAL)",
+      "Undefined behavior to re-init without destroy",
+      "Do not use after sem_destroy"
+    ],
+    "example": "sem_t s;\nif (sem_init(&s, 0, 1) != 0) return 1;\nsem_wait(&s);\nsem_post(&s);\nsem_destroy(&s);",
+    "see_also": [
+      "posix/sem_destroy",
+      "posix/sem_wait",
+      "posix/sem_post",
+      "posix/sem_open",
+      "posix/mmap"
+    ],
+    "tags": [
+      "posix",
+      "synchronization",
+      "sync",
+      "out-param",
+      "hidden-state",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/sem_destroy",
+    "since": "POSIX.1-2001",
+    "summary": "Destroys an unnamed semaphore initialized by sem_init.",
+    "params": [
+      {
+        "name": "sem",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Initialized unnamed semaphore."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EINVAL (invalid semaphore), EBUSY (still in use/waiters on some systems)."
+    },
+    "errno": [
+      "EBUSY",
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [
+        "sem"
+      ],
+      "hidden_state": "semaphore kernel wait resources",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/sem_init",
+        "posix/sem_close"
+      ]
+    },
+    "implementation": "Destroys unnamed sem_t, freeing any associated synchronization resources (sem_destroy(3)); must be called only when no threads are waiting/using it. Storage memory remains caller's responsibility to free after destruction. Linux implementation mostly invalidates futex word; error EBUSY if waiters on some systems (POSIX allows).",
+    "pitfalls": [
+      "Destroying with waiters/while in use is undefined/EBUSY on some systems",
+      "Calling wait/post after destroy undefined",
+      "Storage itself not freed (stack/shared mmap memory)",
+      "Do not reuse without sem_init again"
+    ],
+    "example": "sem_t s;\nsem_init(&s, 0, 0);\n/* use */\nsem_destroy(&s);",
+    "see_also": [
+      "posix/sem_init",
+      "posix/sem_close",
+      "posix/sem_wait",
+      "posix/sem_post"
+    ],
+    "tags": [
+      "posix",
+      "synchronization",
+      "sync",
+      "frees",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/sem_close",
+    "since": "POSIX.1-2001",
+    "summary": "Closes a named semaphore handle obtained from sem_open.",
+    "params": [
+      {
+        "name": "sem",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Named semaphore handle to close."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EINVAL (invalid semaphore), EINTR?"
+    },
+    "errno": [
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": "named semaphore handle/reference count",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/sem_open",
+        "posix/sem_unlink",
+        "posix/sem_destroy"
+      ]
+    },
+    "implementation": "Closes the calling process's reference to named semaphore sem (sem_close(3)); the semaphore remains in the system and other processes' handles valid until sem_unlink removes its name and all handles close. glibc/musl close backing fd/unmap.",
+    "pitfalls": [
+      "Does not delete semaphore; use sem_unlink",
+      "Unlink after all opens? Name removal persists handles; call sem_unlink typically after open with O_CREAT/O_EXCL",
+      "Using handle after close undefined",
+      "Each sem_open success needs sem_close",
+      "Named semaphores often files in /dev/shm on Linux"
+    ],
+    "example": "sem_t *s = sem_open(\"/mysem\", 0);\nif (s != SEM_FAILED) { /* use */ sem_close(s); }",
+    "see_also": [
+      "posix/sem_open",
+      "posix/sem_unlink",
+      "posix/sem_destroy",
+      "posix/sem_wait"
+    ],
+    "tags": [
+      "posix",
+      "synchronization",
+      "sync",
+      "frees",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/sem_getvalue",
+    "since": "POSIX.1-2001",
+    "summary": "Returns the current value of a semaphore.",
+    "params": [
+      {
+        "name": "sem",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Semaphore to query."
+      },
+      {
+        "name": "sval",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives current semaphore value; if waiters exist may be 0 or negative (absolute count of waiting threads on some systems)."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno = EINVAL for invalid semaphore."
+    },
+    "errno": [
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "sval"
+      ],
+      "hidden_state": "semaphore count and waiters",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/sem_wait",
+        "posix/sem_post",
+        "posix/sem_trywait"
+      ]
+    },
+    "implementation": "Reads current semaphore count into *sval via sem_getvalue(3); value is snapshot and may change immediately. POSIX allows negative value when threads are blocked (value = -waiters on Linux), or 0 on some systems.",
+    "pitfalls": [
+      "Snapshot value races with other wait/post operations",
+      "May return negative count of waiters or 0 depending OS; don't rely on exact waiters",
+      "Invalid semaphore EINVAL"
+    ],
+    "example": "int v;\nif (sem_getvalue(&s, &v) == 0) printf(\"%d\\n\", v);",
+    "see_also": [
+      "posix/sem_wait",
+      "posix/sem_post",
+      "posix/sem_init",
+      "posix/sem_open"
+    ],
+    "tags": [
+      "posix",
+      "synchronization",
+      "sync",
+      "out-param",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/sem_open",
+    "since": "POSIX.1-2001",
+    "summary": "Opens or creates a named POSIX semaphore.",
+    "params": [
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Semaphore name starting with '/' (e.g. \"/mysem\"); implementation-defined namespace/name length."
+      },
+      {
+        "name": "oflag",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Open flags: O_RDONLY/O_WRONLY/O_RDWR plus optional O_CREAT and O_EXCL; variadic mode_t mode and unsigned value follow when O_CREAT is used."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to sem_t handle on success, or SEM_FAILED ((sem_t*)-1) on error with errno set.",
+      "ownership": "owned",
+      "on_error": "Returns SEM_FAILED and sets errno: EACCES, EEXIST, EINTR, EINVAL, EMFILE, ENFILE, ENOENT, ENOSPC, ENAMETOOLONG, ENOSYS?"
+    },
+    "errno": [
+      "EACCES",
+      "EEXIST",
+      "EINTR",
+      "EINVAL",
+      "EMFILE",
+      "ENFILE",
+      "ENAMETOOLONG",
+      "ENOENT",
+      "ENOSPC"
+    ],
+    "memory": {
+      "allocates": {
+        "what": "named semaphore handle/reference to kernel semaphore",
+        "free_with": "posix/sem_close"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "kernel persistent named semaphore (filesystem-like namespace)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/sem_init",
+        "posix/sem_close",
+        "posix/sem_unlink"
+      ]
+    },
+    "implementation": "Opens/creates named semaphore via sem_open(3); name must begin with '/', no other slashes (Linux uses /dev/shm/sem.name). With O_CREAT, mode (permission bits subject umask) and initial value are variadic args; O_EXCL fails if exists. Returns handle or SEM_FAILED; named semaphore persists until sem_unlink and all handles closed.",
+    "pitfalls": [
+      "Variadic mode/value required when O_CREAT set; missing args UB",
+      "Check for SEM_FAILED, not NULL",
+      "Name format begins with '/' and length limitations",
+      "Permission/mode affected by umask; O_CREAT owner permissions",
+      "Unlink name after creation to avoid stale semaphore; leaked leftovers in /dev/shm",
+      "Each sem_open must match with sem_close"
+    ],
+    "example": "sem_t *s = sem_open(\"/mysem\", O_CREAT | O_EXCL, 0600, 1);\nif (s == SEM_FAILED) { perror(\"sem_open\"); return 1; }\nsem_wait(s);\nsem_post(s);\nsem_close(s);\nsem_unlink(\"/mysem\");",
+    "see_also": [
+      "posix/sem_close",
+      "posix/sem_unlink",
+      "posix/sem_init",
+      "posix/sem_wait",
+      "posix/sem_post"
+    ],
+    "tags": [
+      "posix",
+      "synchronization",
+      "sync",
+      "allocates",
+      "ownership-transfer",
+      "lifetime-pair",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/sem_post",
+    "since": "POSIX.1-2001",
+    "summary": "Increments a semaphore, potentially waking a waiting thread.",
+    "params": [
+      {
+        "name": "sem",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Semaphore to signal/increment."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EINVAL, EOVERFLOW (semaphore value would exceed SEM_VALUE_MAX)."
+    },
+    "errno": [
+      "EINVAL",
+      "EOVERFLOW"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "sem"
+      ],
+      "hidden_state": "semaphore count and wait queue",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/sem_wait",
+        "posix/sem_trywait",
+        "posix/sem_getvalue"
+      ]
+    },
+    "implementation": "Atomically increments semaphore value and wakes one blocked sem_wait/sem_timedwait waiter if any (sem_post(3)); returns 0 or error. Async-signal-safe in POSIX, so usable to unblock main loop from signal handler. glibc/musl futex implementation; Windows POSIX layers use semaphore objects.",
+    "pitfalls": [
+      "Increment beyond SEM_VALUE_MAX fails EOVERFLOW",
+      "Posting too many times can desynchronize producer/consumer logic",
+      "Does not track identity; any waiter may proceed",
+      "On some platforms sem_post is wake-all? POSIX says one waiter",
+      "Invalid semaphore EINVAL"
+    ],
+    "example": "if (sem_post(&s) != 0) perror(\"sem_post\");",
+    "see_also": [
+      "posix/sem_wait",
+      "posix/sem_trywait",
+      "posix/sem_timedwait",
+      "posix/sem_init",
+      "posix/sem_getvalue"
+    ],
+    "tags": [
+      "posix",
+      "synchronization",
+      "sync",
+      "async-signal-safe",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/sem_timedwait",
+    "since": "POSIX.1-2001",
+    "summary": "Decrements a semaphore, blocking until available or an absolute timeout expires.",
+    "params": [
+      {
+        "name": "sem",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Semaphore to decrement."
+      },
+      {
+        "name": "abs_timeout",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Absolute timeout time based on CLOCK_REALTIME as struct timespec."
+      }
+    ],
+    "returns": {
+      "desc": "0 if semaphore was decremented, or -1 on error/timeout.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: ETIMEDOUT (timeout expired), EINTR (signal interrupted), EINVAL, EDEADLK (optional)."
+    },
+    "errno": [
+      "EDEADLK",
+      "EINTR",
+      "EINVAL",
+      "ETIMEDOUT"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "sem"
+      ],
+      "hidden_state": "semaphore count and wait queue",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/sem_wait",
+        "posix/sem_trywait",
+        "posix/clock_gettime"
+      ]
+    },
+    "implementation": "Waits on semaphore until decrementable or absolute CLOCK_REALTIME deadline abs_timeout reached (sem_timedwait(3)); returns ETIMEDOUT on expiry, EINTR if interrupted. Timeout absolute wall-clock; compute from clock_gettime(CLOCK_REALTIME) + relative timeout.",
+    "pitfalls": [
+      "Timeout is absolute CLOCK_REALTIME, affected by system clock changes",
+      "Check return errno ETIMEDOUT vs EINTR",
+      "abs_timeout must be normalized (tv_nsec < 1e9)",
+      "Not async-signal-safe",
+      "If interrupted, semaphore not decremented"
+    ],
+    "example": "struct timespec ts;\nclock_gettime(CLOCK_REALTIME, &ts);\nts.tv_sec += 2;\nif (sem_timedwait(&s, &ts) != 0) perror(\"sem_timedwait\");",
+    "see_also": [
+      "posix/sem_wait",
+      "posix/sem_trywait",
+      "posix/sem_post",
+      "posix/clock_gettime"
+    ],
+    "tags": [
+      "posix",
+      "synchronization",
+      "sync",
+      "blocking",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/sem_trywait",
+    "since": "POSIX.1-2001",
+    "summary": "Attempts to decrement a semaphore without blocking.",
+    "params": [
+      {
+        "name": "sem",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Semaphore to try decrementing."
+      }
+    ],
+    "returns": {
+      "desc": "0 if semaphore was decremented, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EAGAIN if semaphore value is zero (would block), EINVAL, EINTR?"
+    },
+    "errno": [
+      "EAGAIN",
+      "EINVAL",
+      "EINTR"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "sem"
+      ],
+      "hidden_state": "semaphore count and waiters",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/sem_wait",
+        "posix/sem_timedwait",
+        "posix/sem_post"
+      ]
+    },
+    "implementation": "Nonblocking decrement attempt (sem_trywait(3)); succeeds (returns 0) if count > 0 or fails -1 errno EAGAIN if 0. glibc/musl atomic futex compare; may loop internally briefly? POSIX allows EINTR if interrupted by signal.",
+    "pitfalls": [
+      "EAGAIN is normal \"busy\" condition, not fatal",
+      "Not async-signal-safe",
+      "Does not reserve/block",
+      "On success caller owns token; balance with sem_post",
+      "EINTR possible if interrupted while waiting after? handle"
+    ],
+    "example": "if (sem_trywait(&s) == 0) {\n    /* got token */\n    sem_post(&s);\n}",
+    "see_also": [
+      "posix/sem_wait",
+      "posix/sem_timedwait",
+      "posix/sem_post",
+      "posix/sem_getvalue"
+    ],
+    "tags": [
+      "posix",
+      "synchronization",
+      "sync",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/sem_unlink",
+    "since": "POSIX.1-2001",
+    "summary": "Removes a named semaphore from the system namespace.",
+    "params": [
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Name of the named semaphore (starting with '/')."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EACCES, EINVAL, ENOENT, ENAMETOOLONG."
+    },
+    "errno": [
+      "EACCES",
+      "EINVAL",
+      "ENAMETOOLONG",
+      "ENOENT"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "named semaphore namespace / persistent semaphore object",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/sem_open",
+        "posix/sem_close"
+      ]
+    },
+    "implementation": "Removes semaphore name from system namespace (sem_unlink(3)); underlying semaphore destroyed once all open handles closed. Existing sem_t* in processes remain usable until sem_close. Returns 0 or -1 errno. Name format same as sem_open.",
+    "pitfalls": [
+      "Must unlink to avoid leaving stale named semaphores in /dev/shm",
+      "Unlink before all processes open can make later sem_open fail ENOENT",
+      "Existing handles still valid after unlink until sem_close",
+      "Name must start with '/' (except maybe empty invalid)",
+      "Permissions checked on parent namespace"
+    ],
+    "example": "if (sem_unlink(\"/mysem\") != 0 && errno != ENOENT)\n    perror(\"sem_unlink\");",
+    "see_also": [
+      "posix/sem_open",
+      "posix/sem_close",
+      "posix/sem_init"
+    ],
+    "tags": [
+      "posix",
+      "synchronization",
+      "sync",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/sem_wait",
+    "since": "POSIX.1-2001",
+    "summary": "Decrements a semaphore, blocking while its value is zero.",
+    "params": [
+      {
+        "name": "sem",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Semaphore to wait on/decrement."
+      }
+    ],
+    "returns": {
+      "desc": "0 if the semaphore was decremented, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EINTR (interrupted by signal), EINVAL, EDEADLK (deadlock detection optional)."
+    },
+    "errno": [
+      "EDEADLK",
+      "EINTR",
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "sem"
+      ],
+      "hidden_state": "semaphore count and kernel wait queue",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/sem_trywait",
+        "posix/sem_timedwait",
+        "posix/sem_post"
+      ]
+    },
+    "implementation": "Atomically decrements semaphore if > 0, otherwise blocks until another thread/process calls sem_post (sem_wait(3), P operation). Returns 0 on success; if interrupted by signal handler, returns -1/EINTR without decrementing. glibc/musl futex-based; sem_wait not async-signal-safe.",
+    "pitfalls": [
+      "EINTR: handler interrupted wait; retry loop needed unless avoiding signals",
+      "Not async-signal-safe (blocks)",
+      "Deadlock if semaphore never posted",
+      "Calling sem_wait on semaphore initialized 0? decomposable",
+      "Unnamed sem_t must be initialized before wait",
+      "Semaphore can be posted from signal handler with sem_post"
+    ],
+    "example": "if (sem_wait(&s) != 0) {\n    if (errno == EINTR) { /* retry */ }\n    else perror(\"sem_wait\");\n} else {\n    /* acquired */\n    sem_post(&s);\n}",
+    "see_also": [
+      "posix/sem_post",
+      "posix/sem_trywait",
+      "posix/sem_timedwait",
+      "posix/sem_init",
+      "posix/sem_getvalue"
+    ],
+    "tags": [
+      "posix",
+      "synchronization",
+      "sync",
+      "blocking",
+      "errno"
+    ],
+    "reviewed": true
+  }
+]

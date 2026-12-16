@@ -1,0 +1,1226 @@
+[
+  {
+    "id": "sdl/SDL_hid_ble_scan",
+    "since": "SDL3",
+    "summary": "Start or stop a BLE scan on iOS and tvOS to pair Steam Controllers.",
+    "params": [
+      {
+        "name": "active",
+        "dir": "in",
+        "nullable": false,
+        "desc": "true to start the scan, false to stop the scan."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Start or stop a BLE scan on iOS and tvOS to pair Steam Controllers.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "platform"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_hid_close",
+    "since": "SDL3",
+    "summary": "Close a HID device.",
+    "params": [
+      {
+        "name": "dev",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a device handle returned from SDL_hid_open()."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success or a negative error code on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Close a HID device.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "platform"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_hid_device_change_count",
+    "since": "SDL3",
+    "summary": "Check to see if devices may have been added or removed.",
+    "params": [],
+    "returns": {
+      "desc": "a change counter that is incremented with each potential device change, or 0 if device change detection isn't available.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Check to see if devices may have been added or removed. Enumerating the HID devices is an expensive operation, so you can call this to see if there have been any system device changes since the last call to this function. A change in the counter returned doesn't necessarily mean that anything has changed, but you can call SDL_hid_enumerate() to get an updated device list. Calling this function for the first time may cause a thread or other system resource to be allocated to track device change notifications.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_hid_enumerate"
+    ],
+    "tags": [
+      "sdl",
+      "platform"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_hid_enumerate",
+    "since": "SDL3",
+    "summary": "Enumerate the HID Devices.",
+    "params": [
+      {
+        "name": "vendor_id",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the Vendor ID (VID) of the types of device to open, or 0 to match any vendor."
+      },
+      {
+        "name": "product_id",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the Product ID (PID) of the types of device to open, or 0 to match any product."
+      }
+    ],
+    "returns": {
+      "desc": "a pointer to a linked list of type SDL_hid_device_info, containing information about the HID devices attached to the system, or NULL in the case of failure. Free this linked list by calling SDL_hid_free_enumeration().",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Enumerate the HID Devices. This function returns a linked list of all the HID devices attached to the system which match vendor_id and product_id. If vendor_id is set to 0 then any vendor matches. If product_id is set to 0 then any product matches. If vendor_id and product_id are both set to 0, then all HID devices will be returned. By default SDL will only enumerate controllers, to reduce risk of hanging or crashing on bad drivers, but SDL_HINT_HIDAPI_ENUMERATE_ONLY_CONTROLLERS can be set to \"0\" to enumerate all HID devices.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_hid_device_change_count"
+    ],
+    "tags": [
+      "sdl",
+      "platform"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_hid_exit",
+    "since": "SDL3",
+    "summary": "Finalize the HIDAPI library.",
+    "params": [],
+    "returns": {
+      "desc": "0 on success or a negative error code on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Finalize the HIDAPI library. This function frees all of the static data associated with HIDAPI. It should be called at the end of execution to avoid memory leaks.",
+    "pitfalls": [
+      "It should be called at the end of execution to avoid memory leaks."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_hid_init"
+    ],
+    "tags": [
+      "sdl",
+      "platform"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_hid_free_enumeration",
+    "since": "SDL3",
+    "summary": "Free an enumeration linked list.",
+    "params": [
+      {
+        "name": "devs",
+        "dir": "in",
+        "nullable": null,
+        "desc": "pointer to a list of struct_device returned from SDL_hid_enumerate()."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Free an enumeration linked list. This function frees a linked list created by SDL_hid_enumerate().",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "platform"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_hid_get_device_info",
+    "since": "SDL3",
+    "summary": "Get the device info from a HID device.",
+    "params": [
+      {
+        "name": "dev",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a device handle returned from SDL_hid_open()."
+      }
+    ],
+    "returns": {
+      "desc": "a pointer to the SDL_hid_device_info for this hid_device or NULL on failure; call SDL_GetError() for more information. This struct is valid until the device is closed with SDL_hid_close().",
+      "ownership": "borrowed",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the device info from a HID device.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "platform"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_hid_get_feature_report",
+    "since": "SDL3",
+    "summary": "Get a feature report from a HID device.",
+    "params": [
+      {
+        "name": "dev",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a device handle returned from SDL_hid_open()."
+      },
+      {
+        "name": "data",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a buffer to put the read data into, including the Report ID. Set the first byte of data to the Report ID of the report to be read, or set it to zero if your device does not use numbered reports."
+      },
+      {
+        "name": "length",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the number of bytes to read, including an extra byte for the report ID. The buffer can be longer than the actual report."
+      }
+    ],
+    "returns": {
+      "desc": "the number of bytes read plus one for the report ID (which is still in the first byte), or -1 on on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get a feature report from a HID device. Set the first byte of data to the Report ID of the report to be read. Make sure to allow space for this extra byte in data. Upon return, the first byte will still contain the Report ID, and the report data will start in data[1].",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "platform"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_hid_get_indexed_string",
+    "since": "SDL3",
+    "summary": "Get a string from a HID device, based on its string index.",
+    "params": [
+      {
+        "name": "dev",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a device handle returned from SDL_hid_open()."
+      },
+      {
+        "name": "string_index",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the index of the string to get."
+      },
+      {
+        "name": "string",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a wide string buffer to put the data into."
+      },
+      {
+        "name": "maxlen",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the length of the buffer in multiples of wchar_t."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success or a negative error code on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get a string from a HID device, based on its string index.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "platform"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_hid_get_input_report",
+    "since": "SDL3",
+    "summary": "Get an input report from a HID device.",
+    "params": [
+      {
+        "name": "dev",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a device handle returned from SDL_hid_open()."
+      },
+      {
+        "name": "data",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a buffer to put the read data into, including the Report ID. Set the first byte of data to the Report ID of the report to be read, or set it to zero if your device does not use numbered reports."
+      },
+      {
+        "name": "length",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the number of bytes to read, including an extra byte for the report ID. The buffer can be longer than the actual report."
+      }
+    ],
+    "returns": {
+      "desc": "the number of bytes read plus one for the report ID (which is still in the first byte), or -1 on on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get an input report from a HID device. Set the first byte of data to the Report ID of the report to be read. Make sure to allow space for this extra byte in data. Upon return, the first byte will still contain the Report ID, and the report data will start in data[1].",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "platform"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_hid_get_manufacturer_string",
+    "since": "SDL3",
+    "summary": "Get The Manufacturer String from a HID device.",
+    "params": [
+      {
+        "name": "dev",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a device handle returned from SDL_hid_open()."
+      },
+      {
+        "name": "string",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a wide string buffer to put the data into."
+      },
+      {
+        "name": "maxlen",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the length of the buffer in multiples of wchar_t."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success or a negative error code on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get The Manufacturer String from a HID device.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "platform"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_hid_get_product_string",
+    "since": "SDL3",
+    "summary": "Get The Product String from a HID device.",
+    "params": [
+      {
+        "name": "dev",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a device handle returned from SDL_hid_open()."
+      },
+      {
+        "name": "string",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a wide string buffer to put the data into."
+      },
+      {
+        "name": "maxlen",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the length of the buffer in multiples of wchar_t."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success or a negative error code on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get The Product String from a HID device.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "platform"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_hid_get_report_descriptor",
+    "since": "SDL3",
+    "summary": "Get a report descriptor from a HID device.",
+    "params": [
+      {
+        "name": "dev",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a device handle returned from SDL_hid_open()."
+      },
+      {
+        "name": "buf",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the buffer to copy descriptor into."
+      },
+      {
+        "name": "buf_size",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the size of the buffer in bytes."
+      }
+    ],
+    "returns": {
+      "desc": "the number of bytes actually copied or -1 on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get a report descriptor from a HID device. User has to provide a preallocated buffer where descriptor will be copied to. The recommended size for a preallocated buffer is 4096 bytes.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "platform"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_hid_get_serial_number_string",
+    "since": "SDL3",
+    "summary": "Get The Serial Number String from a HID device.",
+    "params": [
+      {
+        "name": "dev",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a device handle returned from SDL_hid_open()."
+      },
+      {
+        "name": "string",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a wide string buffer to put the data into."
+      },
+      {
+        "name": "maxlen",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the length of the buffer in multiples of wchar_t."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success or a negative error code on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get The Serial Number String from a HID device.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "platform"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_hid_init",
+    "since": "SDL3",
+    "summary": "Initialize the HIDAPI library.",
+    "params": [],
+    "returns": {
+      "desc": "0 on success or a negative error code on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Initialize the HIDAPI library. This function initializes the HIDAPI library. Calling it is not strictly necessary, as it will be called automatically by SDL_hid_enumerate() and any of the SDL_hid_open_*() functions if it is needed. This function should be called at the beginning of execution however, if there is a chance of HIDAPI handles being opened by different threads simultaneously. Each call to this function should have a matching call to SDL_hid_exit()",
+    "pitfalls": [
+      "This function should be called at the beginning of execution however, if there is a chance of HIDAPI handles being opened by different threads simultaneously.",
+      "Each call to this function should have a matching call to SDL_hid_exit()"
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_hid_exit"
+    ],
+    "tags": [
+      "sdl",
+      "platform"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_hid_open",
+    "since": "SDL3",
+    "summary": "Open a HID device using a Vendor ID (VID), Product ID (PID) and optionally a serial number.",
+    "params": [
+      {
+        "name": "vendor_id",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the Vendor ID (VID) of the device to open."
+      },
+      {
+        "name": "product_id",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the Product ID (PID) of the device to open."
+      },
+      {
+        "name": "serial_number",
+        "dir": "in",
+        "nullable": true,
+        "desc": "the Serial Number of the device to open (Optionally NULL)."
+      }
+    ],
+    "returns": {
+      "desc": "a pointer to a SDL_hid_device object on success or NULL on failure; call SDL_GetError() for more information.",
+      "ownership": "borrowed",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Open a HID device using a Vendor ID (VID), Product ID (PID) and optionally a serial number. If serial_number is NULL, the first device with the specified VID and PID is opened.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "platform"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_hid_open_path",
+    "since": "SDL3",
+    "summary": "Open a HID device by its path name.",
+    "params": [
+      {
+        "name": "path",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the path name of the device to open."
+      }
+    ],
+    "returns": {
+      "desc": "a pointer to a SDL_hid_device object on success or NULL on failure; call SDL_GetError() for more information.",
+      "ownership": "borrowed",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Open a HID device by its path name. The path name be determined by calling SDL_hid_enumerate(), or a platform-specific path name can be used (eg: /dev/hidraw0 on Linux).",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "platform"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_hid_read",
+    "since": "SDL3",
+    "summary": "Read an Input report from a HID device.",
+    "params": [
+      {
+        "name": "dev",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a device handle returned from SDL_hid_open()."
+      },
+      {
+        "name": "data",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a buffer to put the read data into."
+      },
+      {
+        "name": "length",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the number of bytes to read. For devices with multiple reports, make sure to read an extra byte for the report number."
+      }
+    ],
+    "returns": {
+      "desc": "the actual number of bytes read and -1 on failure; call SDL_GetError() for more information. If no packet was available to be read and the handle is in non-blocking mode, this function returns 0.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Read an Input report from a HID device. Input reports are returned to the host through the INTERRUPT IN endpoint. The first byte will contain the Report number if the device uses numbered reports.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "platform"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_hid_read_timeout",
+    "since": "SDL3",
+    "summary": "Read an Input report from a HID device with timeout.",
+    "params": [
+      {
+        "name": "dev",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a device handle returned from SDL_hid_open()."
+      },
+      {
+        "name": "data",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a buffer to put the read data into."
+      },
+      {
+        "name": "length",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the number of bytes to read. For devices with multiple reports, make sure to read an extra byte for the report number."
+      },
+      {
+        "name": "milliseconds",
+        "dir": "in",
+        "nullable": false,
+        "desc": "timeout in milliseconds or -1 for blocking wait."
+      }
+    ],
+    "returns": {
+      "desc": "the actual number of bytes read and -1 on on failure; call SDL_GetError() for more information. If no packet was available to be read within the timeout period, this function returns 0.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Read an Input report from a HID device with timeout. Input reports are returned to the host through the INTERRUPT IN endpoint. The first byte will contain the Report number if the device uses numbered reports.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "platform"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_hid_send_feature_report",
+    "since": "SDL3",
+    "summary": "Send a Feature report to the device.",
+    "params": [
+      {
+        "name": "dev",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a device handle returned from SDL_hid_open()."
+      },
+      {
+        "name": "data",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the data to send, including the report number as the first byte."
+      },
+      {
+        "name": "length",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the length in bytes of the data to send, including the report number."
+      }
+    ],
+    "returns": {
+      "desc": "the actual number of bytes written and -1 on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Send a Feature report to the device. Feature reports are sent over the Control endpoint as a Set_Report transfer. The first byte of data must contain the Report ID. For devices which only support a single report, this must be set to 0x0. The remaining bytes contain the report data. Since the Report ID is mandatory, calls to SDL_hid_send_feature_report() will always contain one more byte than the report contains. For example, if a hid report is 16 bytes long, 17 bytes must be passed to SDL_hid_send_feature_report(): the Report ID (or 0x0, for devices which do not use numbered reports), followed by the report data (16 bytes). In this example, the length passed in would be 17.",
+    "pitfalls": [
+      "The first byte of data must contain the Report ID.",
+      "For devices which only support a single report, this must be set to 0x0.",
+      "For example, if a hid report is 16 bytes long, 17 bytes must be passed to SDL_hid_send_feature_report(): the Report ID (or 0x0, for devices which do not use numbered reports), followed by the report data (16 bytes)."
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "platform"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_hid_set_nonblocking",
+    "since": "SDL3",
+    "summary": "Set the device handle to be non-blocking.",
+    "params": [
+      {
+        "name": "dev",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a device handle returned from SDL_hid_open()."
+      },
+      {
+        "name": "nonblock",
+        "dir": "in",
+        "nullable": false,
+        "desc": "enable or not the nonblocking reads - 1 to enable nonblocking - 0 to disable nonblocking."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success or a negative error code on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set the device handle to be non-blocking. In non-blocking mode calls to SDL_hid_read() will return immediately with a value of 0 if there is no data to be read. In blocking mode, SDL_hid_read() will wait (block) until there is data to read before returning. Nonblocking can be turned on and off at any time.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "platform"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_hid_write",
+    "since": "SDL3",
+    "summary": "Write an Output report to a HID device.",
+    "params": [
+      {
+        "name": "dev",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a device handle returned from SDL_hid_open()."
+      },
+      {
+        "name": "data",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the data to send, including the report number as the first byte."
+      },
+      {
+        "name": "length",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the length in bytes of the data to send."
+      }
+    ],
+    "returns": {
+      "desc": "the actual number of bytes written and -1 on on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Write an Output report to a HID device. The first byte of data must contain the Report ID. For devices which only support a single report, this must be set to 0x0. The remaining bytes contain the report data. Since the Report ID is mandatory, calls to SDL_hid_write() will always contain one more byte than the report contains. For example, if a hid report is 16 bytes long, 17 bytes must be passed to SDL_hid_write(), the Report ID (or 0x0, for devices with a single report), followed by the report data (16 bytes). In this example, the length passed in would be 17. SDL_hid_write() will send the data on the first OUT endpoint, if one exists. If it does not, it will send the data through the Control Endpoint (Endpoint 0).",
+    "pitfalls": [
+      "The first byte of data must contain the Report ID.",
+      "For devices which only support a single report, this must be set to 0x0.",
+      "For example, if a hid report is 16 bytes long, 17 bytes must be passed to SDL_hid_write(), the Report ID (or 0x0, for devices with a single report), followed by the report data (16 bytes)."
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "platform"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  }
+]

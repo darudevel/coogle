@@ -1,0 +1,1040 @@
+[
+  {
+    "id": "sdl/SDL_GetDefaultLogOutputFunction",
+    "since": "SDL3",
+    "summary": "Get the default log output function.",
+    "params": [],
+    "returns": {
+      "desc": "the default log output callback.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the default log output function.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_SetLogOutputFunction",
+      "sdl/SDL_GetLogOutputFunction"
+    ],
+    "tags": [
+      "sdl",
+      "error-handling",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_GetLogOutputFunction",
+    "since": "SDL3",
+    "summary": "Get the current log output function.",
+    "params": [
+      {
+        "name": "callback",
+        "dir": "out",
+        "nullable": null,
+        "desc": "an SDL_LogOutputFunction filled in with the current log callback."
+      },
+      {
+        "name": "userdata",
+        "dir": "out",
+        "nullable": null,
+        "desc": "a pointer filled in with the pointer that is passed to callback."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "callback",
+        "userdata"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the current log output function.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetDefaultLogOutputFunction",
+      "sdl/SDL_SetLogOutputFunction"
+    ],
+    "tags": [
+      "sdl",
+      "error-handling",
+      "mutates-input",
+      "out-param",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_GetLogPriority",
+    "since": "SDL3",
+    "summary": "Get the priority of a particular log category.",
+    "params": [
+      {
+        "name": "category",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the category to query."
+      }
+    ],
+    "returns": {
+      "desc": "the SDL_LogPriority for the requested category.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the priority of a particular log category.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_SetLogPriority"
+    ],
+    "tags": [
+      "sdl",
+      "error-handling",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_Log",
+    "since": "SDL3",
+    "summary": "Log a message with SDL_LOG_CATEGORY_APPLICATION and SDL_LOG_PRIORITY_INFO.",
+    "params": [
+      {
+        "name": "fmt",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a printf() style message format string."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Log a message with SDL_LOG_CATEGORY_APPLICATION and SDL_LOG_PRIORITY_INFO. any.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_LogCritical",
+      "sdl/SDL_LogDebug",
+      "sdl/SDL_LogError",
+      "sdl/SDL_LogInfo",
+      "sdl/SDL_LogMessage",
+      "sdl/SDL_LogMessageV",
+      "sdl/SDL_LogTrace",
+      "sdl/SDL_LogVerbose",
+      "sdl/SDL_LogWarn"
+    ],
+    "tags": [
+      "sdl",
+      "error-handling",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_LogCritical",
+    "since": "SDL3",
+    "summary": "Log a message with SDL_LOG_PRIORITY_CRITICAL.",
+    "params": [
+      {
+        "name": "category",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the category of the message."
+      },
+      {
+        "name": "fmt",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a printf() style message format string."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Log a message with SDL_LOG_PRIORITY_CRITICAL. if any.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_Log",
+      "sdl/SDL_LogDebug",
+      "sdl/SDL_LogError",
+      "sdl/SDL_LogInfo",
+      "sdl/SDL_LogMessage",
+      "sdl/SDL_LogMessageV",
+      "sdl/SDL_LogTrace",
+      "sdl/SDL_LogVerbose",
+      "sdl/SDL_LogWarn"
+    ],
+    "tags": [
+      "sdl",
+      "error-handling",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_LogDebug",
+    "since": "SDL3",
+    "summary": "Log a message with SDL_LOG_PRIORITY_DEBUG.",
+    "params": [
+      {
+        "name": "category",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the category of the message."
+      },
+      {
+        "name": "fmt",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a printf() style message format string."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Log a message with SDL_LOG_PRIORITY_DEBUG. if any.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_Log",
+      "sdl/SDL_LogCritical",
+      "sdl/SDL_LogError",
+      "sdl/SDL_LogInfo",
+      "sdl/SDL_LogMessage",
+      "sdl/SDL_LogMessageV",
+      "sdl/SDL_LogTrace",
+      "sdl/SDL_LogVerbose",
+      "sdl/SDL_LogWarn"
+    ],
+    "tags": [
+      "sdl",
+      "error-handling",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_LogError",
+    "since": "SDL3",
+    "summary": "Log a message with SDL_LOG_PRIORITY_ERROR.",
+    "params": [
+      {
+        "name": "category",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the category of the message."
+      },
+      {
+        "name": "fmt",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a printf() style message format string."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Log a message with SDL_LOG_PRIORITY_ERROR. if any.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_Log",
+      "sdl/SDL_LogCritical",
+      "sdl/SDL_LogDebug",
+      "sdl/SDL_LogInfo",
+      "sdl/SDL_LogMessage",
+      "sdl/SDL_LogMessageV",
+      "sdl/SDL_LogTrace",
+      "sdl/SDL_LogVerbose",
+      "sdl/SDL_LogWarn"
+    ],
+    "tags": [
+      "sdl",
+      "error-handling",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_LogInfo",
+    "since": "SDL3",
+    "summary": "Log a message with SDL_LOG_PRIORITY_INFO.",
+    "params": [
+      {
+        "name": "category",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the category of the message."
+      },
+      {
+        "name": "fmt",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a printf() style message format string."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Log a message with SDL_LOG_PRIORITY_INFO. if any.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_Log",
+      "sdl/SDL_LogCritical",
+      "sdl/SDL_LogDebug",
+      "sdl/SDL_LogError",
+      "sdl/SDL_LogMessage",
+      "sdl/SDL_LogMessageV",
+      "sdl/SDL_LogTrace",
+      "sdl/SDL_LogVerbose",
+      "sdl/SDL_LogWarn"
+    ],
+    "tags": [
+      "sdl",
+      "error-handling",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_LogMessage",
+    "since": "SDL3",
+    "summary": "Log a message with the specified category and priority.",
+    "params": [
+      {
+        "name": "category",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the category of the message."
+      },
+      {
+        "name": "priority",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the priority of the message."
+      },
+      {
+        "name": "fmt",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a printf() style message format string."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Log a message with the specified category and priority. if any.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_Log",
+      "sdl/SDL_LogCritical",
+      "sdl/SDL_LogDebug",
+      "sdl/SDL_LogError",
+      "sdl/SDL_LogInfo",
+      "sdl/SDL_LogMessageV",
+      "sdl/SDL_LogTrace",
+      "sdl/SDL_LogVerbose",
+      "sdl/SDL_LogWarn"
+    ],
+    "tags": [
+      "sdl",
+      "error-handling",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_LogMessageV",
+    "since": "SDL3",
+    "summary": "Log a message with the specified category and priority.",
+    "params": [
+      {
+        "name": "category",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the category of the message."
+      },
+      {
+        "name": "priority",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the priority of the message."
+      },
+      {
+        "name": "fmt",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a printf() style message format string."
+      },
+      {
+        "name": "ap",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a variable argument list."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Log a message with the specified category and priority.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_Log",
+      "sdl/SDL_LogCritical",
+      "sdl/SDL_LogDebug",
+      "sdl/SDL_LogError",
+      "sdl/SDL_LogInfo",
+      "sdl/SDL_LogMessage",
+      "sdl/SDL_LogTrace",
+      "sdl/SDL_LogVerbose",
+      "sdl/SDL_LogWarn"
+    ],
+    "tags": [
+      "sdl",
+      "error-handling",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_LogTrace",
+    "since": "SDL3",
+    "summary": "Log a message with SDL_LOG_PRIORITY_TRACE.",
+    "params": [
+      {
+        "name": "category",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the category of the message."
+      },
+      {
+        "name": "fmt",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a printf() style message format string."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Log a message with SDL_LOG_PRIORITY_TRACE. if any.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_Log",
+      "sdl/SDL_LogCritical",
+      "sdl/SDL_LogDebug",
+      "sdl/SDL_LogError",
+      "sdl/SDL_LogInfo",
+      "sdl/SDL_LogMessage",
+      "sdl/SDL_LogMessageV",
+      "sdl/SDL_LogVerbose",
+      "sdl/SDL_LogWarn"
+    ],
+    "tags": [
+      "sdl",
+      "error-handling",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_LogVerbose",
+    "since": "SDL3",
+    "summary": "Log a message with SDL_LOG_PRIORITY_VERBOSE.",
+    "params": [
+      {
+        "name": "category",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the category of the message."
+      },
+      {
+        "name": "fmt",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a printf() style message format string."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Log a message with SDL_LOG_PRIORITY_VERBOSE. if any.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_Log",
+      "sdl/SDL_LogCritical",
+      "sdl/SDL_LogDebug",
+      "sdl/SDL_LogError",
+      "sdl/SDL_LogInfo",
+      "sdl/SDL_LogMessage",
+      "sdl/SDL_LogMessageV",
+      "sdl/SDL_LogWarn"
+    ],
+    "tags": [
+      "sdl",
+      "error-handling",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_LogWarn",
+    "since": "SDL3",
+    "summary": "Log a message with SDL_LOG_PRIORITY_WARN.",
+    "params": [
+      {
+        "name": "category",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the category of the message."
+      },
+      {
+        "name": "fmt",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a printf() style message format string."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Log a message with SDL_LOG_PRIORITY_WARN. if any.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_Log",
+      "sdl/SDL_LogCritical",
+      "sdl/SDL_LogDebug",
+      "sdl/SDL_LogError",
+      "sdl/SDL_LogInfo",
+      "sdl/SDL_LogMessage",
+      "sdl/SDL_LogMessageV",
+      "sdl/SDL_LogTrace",
+      "sdl/SDL_LogVerbose"
+    ],
+    "tags": [
+      "sdl",
+      "error-handling",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_ResetLogPriorities",
+    "since": "SDL3",
+    "summary": "Reset all priorities to default.",
+    "params": [],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Reset all priorities to default. This is called by SDL_Quit().",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_SetLogPriorities",
+      "sdl/SDL_SetLogPriority"
+    ],
+    "tags": [
+      "sdl",
+      "error-handling",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_SetLogOutputFunction",
+    "since": "SDL3",
+    "summary": "Replace the default log output function with one of your own.",
+    "params": [
+      {
+        "name": "callback",
+        "dir": "in",
+        "nullable": null,
+        "desc": "an SDL_LogOutputFunction to call instead of the default."
+      },
+      {
+        "name": "userdata",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer that is passed to callback."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Replace the default log output function with one of your own.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetDefaultLogOutputFunction",
+      "sdl/SDL_GetLogOutputFunction"
+    ],
+    "tags": [
+      "sdl",
+      "error-handling",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_SetLogPriorities",
+    "since": "SDL3",
+    "summary": "Set the priority of all log categories.",
+    "params": [
+      {
+        "name": "priority",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_LogPriority to assign."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set the priority of all log categories.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_ResetLogPriorities",
+      "sdl/SDL_SetLogPriority"
+    ],
+    "tags": [
+      "sdl",
+      "error-handling",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_SetLogPriority",
+    "since": "SDL3",
+    "summary": "Set the priority of a particular log category.",
+    "params": [
+      {
+        "name": "category",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the category to assign a priority to."
+      },
+      {
+        "name": "priority",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_LogPriority to assign."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set the priority of a particular log category.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetLogPriority",
+      "sdl/SDL_ResetLogPriorities",
+      "sdl/SDL_SetLogPriorities"
+    ],
+    "tags": [
+      "sdl",
+      "error-handling",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_SetLogPriorityPrefix",
+    "since": "SDL3",
+    "summary": "Set the text prepended to log messages of a given priority.",
+    "params": [
+      {
+        "name": "priority",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_LogPriority to modify."
+      },
+      {
+        "name": "prefix",
+        "dir": "in",
+        "nullable": true,
+        "desc": "the prefix to use for that log priority, or NULL to use no prefix."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set the text prepended to log messages of a given priority. By default SDL_LOG_PRIORITY_INFO and below have no prefix, and SDL_LOG_PRIORITY_WARN and higher have a prefix showing their priority, e.g. \"WARNING: \".",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_SetLogPriorities",
+      "sdl/SDL_SetLogPriority"
+    ],
+    "tags": [
+      "sdl",
+      "error-handling",
+      "thread-safe"
+    ],
+    "reviewed": false
+  }
+]

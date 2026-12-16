@@ -1,0 +1,87 @@
+[
+  {
+    "id": "posix/poll",
+    "since": "POSIX.1-2001",
+    "summary": "Waits for events on an array of file descriptors without the select fd limit.",
+    "params": [
+      {
+        "name": "fds",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Array of pollfd structures (fd, events requested, revents returned); entries with fd<0 ignored.",
+        "size_param": "nfds"
+      },
+      {
+        "name": "nfds",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of elements in fds."
+      },
+      {
+        "name": "timeout",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Timeout in milliseconds: negative waits indefinitely, 0 returns immediately."
+      }
+    ],
+    "returns": {
+      "desc": "Number of elements with non-zero revents (may include POLLHUP/POLLERR/POLLNVAL), 0 on timeout, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EINTR (signal), EINVAL (nfds exceeds limit), ENOMEM, EFAULT."
+    },
+    "errno": [
+      "EFAULT",
+      "EINTR",
+      "EINVAL",
+      "ENOMEM"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "fds"
+      ],
+      "hidden_state": "kernel wait queues for polled descriptors",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/select",
+        "posix/pselect"
+      ]
+    },
+    "implementation": "Waits for events on an array of pollfd via poll(2)/ppoll; supports any number of descriptors (no FD_SETSIZE limit), POLLIN/POLLOUT/POLLPRI events and revents POLLERR/POLLHUP/POLLNVAL. Kernel scans/polls descriptors; O(n) per call but simpler/faster than select for moderate fds. Linux ppoll supports signal mask/ns timeout but this API uses ms.",
+    "pitfalls": [
+      "timeout is milliseconds (int), not timespec; rounding/scheduling can overshoot",
+      "On EINTR may return -1 without reporting which fds ready",
+      "Always inspect revents (POLLERR/POLLHUP/POLLNVAL generated regardless of events)",
+      "fd<0 entries ignored for events but revents set to 0",
+      "Doesn't reset revents automatically? caller initializes events and poll sets revents each call; clear revents before reuse if needed",
+      "Readiness doesn't guarantee full read/write; use nonblocking I/O"
+    ],
+    "example": "struct pollfd pfd = { .fd = fd, .events = POLLIN };\nint n = poll(&pfd, 1, 1000);\nif (n > 0 && (pfd.revents & POLLIN)) { /* readable */ }",
+    "see_also": [
+      "posix/select",
+      "posix/pselect",
+      "posix/read",
+      "posix/write",
+      "posix/fcntl"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "synchronization",
+      "blocking",
+      "mutates-input",
+      "errno"
+    ],
+    "reviewed": true
+  }
+]

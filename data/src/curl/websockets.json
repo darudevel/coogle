@@ -1,0 +1,318 @@
+[
+  {
+    "id": "curl/curl_ws_recv",
+    "since": "curl 8.x",
+    "summary": "Receives WebSocket frame data from a WebSocket connection.",
+    "params": [
+      {
+        "name": "curl",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Easy handle that completed a WebSocket handshake (CURLOPT_CONNECT_ONLY = 2L)."
+      },
+      {
+        "name": "buffer",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Buffer receiving payload bytes.",
+        "size_param": "buflen"
+      },
+      {
+        "name": "buflen",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Capacity of buffer in bytes."
+      },
+      {
+        "name": "recv",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the number of payload bytes copied into buffer."
+      },
+      {
+        "name": "metap",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional pointer receiving metadata about the current WebSocket frame, or NULL."
+      }
+    ],
+    "returns": {
+      "desc": "CURLE_OK when data was read (check *recv; zero may indicate close/control frame metadata), CURLE_AGAIN when no data is available yet, or another CURLcode error.",
+      "ownership": "none",
+      "on_error": "Returns CURLE_AGAIN when the socket would block; connection errors return the corresponding CURLcode."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "curl",
+        "buffer",
+        "recv",
+        "metap"
+      ],
+      "hidden_state": "handle-owned WebSocket connection state and current frame metadata",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "After curl_easy_perform with CURLOPT_CONNECT_ONLY set to 2 performed the WebSocket handshake, curl_ws_recv reads payload bytes from the negotiated socket through libcurl's WebSocket framing layer. It returns data for the current frame; *_recv gets the byte count and *metap, when supplied, points to a curl_ws_frame describing flags (text/binary/continuation/close/ping/pong), offset, length and remaining bytes. When CURLE_AGAIN is returned the application waits for socket readability (CURLINFO_ACTIVESOCKET) and retries.",
+    "pitfalls": [
+      "Requires a WebSocket URL (ws:// or wss://) and CURLOPT_CONNECT_ONLY = 2L followed by curl_easy_perform",
+      "The metadata pointer is owned by libcurl and valid only until the next call on the handle",
+      "*recv may be less than buflen and may be zero for control frames; inspect metadata",
+      "Handle CURLE_AGAIN by polling the active socket, not busy-looping"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_ws_send",
+      "curl/curl_ws_meta",
+      "curl/curl_ws_start_frame",
+      "curl/curl_easy_setopt"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "protocol",
+      "network",
+      "socket",
+      "io",
+      "error-handling",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_ws_send",
+    "since": "curl 8.x",
+    "summary": "Sends data or control frames over a WebSocket connection.",
+    "params": [
+      {
+        "name": "curl",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Easy handle with an established WebSocket connection."
+      },
+      {
+        "name": "buffer_arg",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Payload bytes to send, or NULL when buflen is 0 / for metadata-only frames.",
+        "size_param": "buflen"
+      },
+      {
+        "name": "buflen",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of payload bytes to send."
+      },
+      {
+        "name": "sent",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional pointer receiving the number of payload bytes sent, or NULL."
+      },
+      {
+        "name": "fragsize",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Total size of the message/fragment for fragmented sends, or 0 when not fragmenting (curl_off_t)."
+      },
+      {
+        "name": "flags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Frame flags: CURLWS_TEXT, CURLWS_BINARY, CURLWS_CONT, CURLWS_CLOSE, CURLWS_PING, CURLWS_PONG, CURLWS_OFFSET."
+      }
+    ],
+    "returns": {
+      "desc": "CURLE_OK on success (check *sent), CURLE_AGAIN if the socket would block, or another CURLcode error.",
+      "ownership": "none",
+      "on_error": "Returns CURLE_AGAIN when the socket would block; protocol or connection errors return other CURLcode values."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "curl",
+        "sent"
+      ],
+      "hidden_state": "handle-owned WebSocket connection state and frame encoder state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Encodes and sends WebSocket data after the handshake set up by CURLOPT_CONNECT_ONLY = 2L. For a complete unfragmented message pass CURLWS_TEXT or CURLWS_BINARY with fragsize 0; for fragmentation pass CURLWS_OFFSET on each call and fragsize as the full message length, using CURLWS_CONT on continuation pieces. Control frames CURLWS_PING/PONG/CLOSE carry small payloads. libcurl may queue partial sends; *sent reports progress and CURLE_AGAIN asks the caller to wait for writability.",
+    "pitfalls": [
+      "Requires a WebSocket connection established with CONNECT_ONLY=2L and curl_easy_perform",
+      "Handle partial sends via *sent and CURLE_AGAIN; do not assume all bytes went out",
+      "Flags describe frame type; using TEXT with invalid UTF-8 violates the WebSocket protocol",
+      "For fragmented messages fragsize must be the total message size and flags CURLWS_OFFSET/CONT must be consistent"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_ws_recv",
+      "curl/curl_ws_start_frame",
+      "curl/curl_ws_meta",
+      "curl/curl_easy_setopt"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "protocol",
+      "network",
+      "socket",
+      "io",
+      "error-handling",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_ws_start_frame",
+    "since": "curl 8.x",
+    "summary": "Sends a WebSocket frame header describing a new frame with an explicit type and length.",
+    "params": [
+      {
+        "name": "curl",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Easy handle with an established WebSocket connection."
+      },
+      {
+        "name": "flags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Frame flags such as CURLWS_TEXT, CURLWS_BINARY, CURLWS_CLOSE, CURLWS_PING, CURLWS_PONG."
+      },
+      {
+        "name": "frame_len",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Declared payload length of the frame in bytes, or 0 when unknown/unspecified."
+      }
+    ],
+    "returns": {
+      "desc": "CURLE_OK when the frame header was queued/sent, CURLE_AGAIN if the socket would block, or another CURLcode error.",
+      "ownership": "none",
+      "on_error": "Returns CURLE_AGAIN for would-block; other CURLcode values indicate protocol/socket failures."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "curl"
+      ],
+      "hidden_state": "handle-owned WebSocket frame encoder state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Emits a WebSocket frame header with the specified opcode flags and length before the caller streams payload bytes with curl_ws_send. It is useful for APIs that need to announce the payload size up front (for example when proxying a known-length blob) instead of relying on curl_ws_send's automatic framing. After the header, send exactly frame_len payload bytes using curl_ws_send.",
+    "pitfalls": [
+      "Requires the WebSocket handshake via CURLOPT_CONNECT_ONLY = 2L",
+      "Must send exactly frame_len payload bytes after the header or the peer sees a truncated frame",
+      "Sending a header separately from data adds extra writes; use curl_ws_send for ordinary messages",
+      "Handle CURLE_AGAIN by waiting for writability"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_ws_send",
+      "curl/curl_ws_recv",
+      "curl/curl_ws_meta"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "protocol",
+      "network",
+      "socket",
+      "error-handling",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_ws_meta",
+    "since": "curl 8.x",
+    "summary": "Returns metadata about the current incoming WebSocket frame inside a write callback.",
+    "params": [
+      {
+        "name": "curl",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Easy handle receiving WebSocket data."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to a curl_ws_frame structure describing the current frame (flags, offset, length, bytesleft), or NULL if called outside a WebSocket write callback.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "While libcurl delivers received WebSocket payload through the CURLOPT_WRITEFUNCTION callback, curl_ws_meta returns a pointer to the handle's current frame metadata. The struct reports flags (CURLWS_TEXT/BINARY/CONT/CLOSE/PING/PONG), frame offset, total length and remaining bytes, allowing the callback to distinguish text, binary and control frames without using curl_ws_recv. The pointer is valid only during that callback invocation.",
+    "pitfalls": [
+      "Only valid inside the write callback while receiving WebSocket data; returns NULL elsewhere",
+      "Do not store the pointer after the callback returns; copy fields or data if needed",
+      "The callback can be invoked multiple times for one large frame; use offset/bytesleft to assemble"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_ws_recv",
+      "curl/curl_ws_send",
+      "curl/curl_easy_setopt"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "protocol",
+      "callback",
+      "socket",
+      "borrows"
+    ],
+    "reviewed": true
+  }
+]

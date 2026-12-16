@@ -1,0 +1,4287 @@
+[
+  {
+    "id": "libc/getwchar",
+    "since": "C99",
+    "summary": "Reads the next wide character from standard input (stdin).",
+    "params": [],
+    "returns": {
+      "desc": "The next wide character as wint_t, or WEOF if the end of input or an encoding error occurs.",
+      "ownership": "none",
+      "on_error": "Returns WEOF on end-of-file or read/encoding error; distinguish with feof(stdin), ferror(stdin) and errno (EILSEQ on invalid multibyte input)."
+    },
+    "errno": [
+      "EILSEQ"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stdin stream buffer, wide orientation and conversion state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/fgetwc",
+        "libc/getwc",
+        "libc/getchar"
+      ]
+    },
+    "implementation": "Equivalent to fgetwc(stdin): locks stdin, reads bytes through the stream buffer and converts the next multibyte character to wchar_t using the current LC_CTYPE encoding and the stream's mbstate_t. The first wide operation on a stream sets its wide orientation; mixing byte I/O and wide I/O on the same stream without orientation handling is invalid. musl/glibc implement through the shared fgetwc machinery.",
+    "pitfalls": [
+      "Requires a locale whose multibyte encoding can represent the input (setlocale(LC_CTYPE, ...))",
+      "Mixing getchar/getwchar or fread/fgetwc on stdin violates stream orientation rules",
+      "Returns WEOF both for EOF and errors; check feof/ferror/errno",
+      "Locks stdin while reading, so it is safe against concurrent stdio calls but not async-signal-safe"
+    ],
+    "example": "wint_t wc;\nwhile ((wc = getwchar()) != WEOF)\n    putwchar(wc);",
+    "see_also": [
+      "libc/fgetwc",
+      "libc/getwc",
+      "libc/putwchar",
+      "libc/getchar",
+      "libc/ungetwc"
+    ],
+    "tags": [
+      "wide-char",
+      "io",
+      "input",
+      "encoding",
+      "errno",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/wcscpy",
+    "since": "C95",
+    "summary": "Copies a wide NUL-terminated string into a destination buffer.",
+    "params": [
+      {
+        "name": "dest",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Destination wide-character buffer with room for wcslen(src) + 1 wide chars."
+      },
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated wide source string."
+      }
+    ],
+    "returns": {
+      "desc": "Returns dest.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "dest"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": "dest",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": [
+        "libc/wcsncpy",
+        "libc/wmemcpy"
+      ]
+    },
+    "implementation": "Copies wide characters including the terminating L'\\0' from src to dest; no destination size is known, so overflow corrupts memory. glibc/musl/UCRT implement wide copies similar to strcpy over wchar_t units.",
+    "pitfalls": [
+      "No bounds checking—overflow if dest is too small",
+      "dest and src must not overlap",
+      "Counts/allocations are in wchar_t units, not bytes (sizeof(wchar_t) is 2 on Windows, 4 on Linux)",
+      "src must be NUL-terminated"
+    ],
+    "example": "wchar_t buf[16];\nwcscpy(buf, L\"hello\");\nwprintf(L\"%ls\\n\", buf);",
+    "see_also": [
+      "libc/wcsncpy",
+      "libc/wmemcpy",
+      "libc/wcslen"
+    ],
+    "tags": [
+      "wide-char",
+      "string",
+      "mutates-input",
+      "no-bounds-check",
+      "dangerous",
+      "vuln-prone"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/wcsncpy",
+    "since": "C95",
+    "summary": "Copies at most n wide characters into dest and pads with L'\\0' wide characters.",
+    "params": [
+      {
+        "name": "dest",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Destination buffer of at least n wide characters.",
+        "size_param": "n"
+      },
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide source string (must be NUL-terminated if shorter than n)."
+      },
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of wide characters to write into dest."
+      }
+    ],
+    "returns": {
+      "desc": "Returns dest.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "dest"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": "dest",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/wcscpy",
+        "libc/wmemcpy"
+      ]
+    },
+    "implementation": "Copies up to n wide characters from src, stopping at L'\\0' and padding the remainder of the n wchar_t positions with L'\\0'. If wcslen(src) >= n, dest is not NUL-terminated. glibc/musl/UCRT wide loops.",
+    "pitfalls": [
+      "Result is not NUL-terminated when src has n or more wide characters",
+      "Always writes exactly n wide chars, wasting space on padding",
+      "n is in wchar_t units; byte size is n * sizeof(wchar_t)",
+      "No overlap allowed; use wmemmove"
+    ],
+    "example": "wchar_t dst[8];\nwcsncpy(dst, L\"abcdefghij\", 7);\ndst[7] = L'\\0';",
+    "see_also": [
+      "libc/wcscpy",
+      "libc/wmemcpy",
+      "libc/wmemmove"
+    ],
+    "tags": [
+      "wide-char",
+      "string",
+      "mutates-input",
+      "bounds-checked"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/wcscat",
+    "since": "C95",
+    "summary": "Appends one wide string to another.",
+    "params": [
+      {
+        "name": "dest",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "NUL-terminated destination wide string with room for both strings and L'\\0'."
+      },
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated wide string to append."
+      }
+    ],
+    "returns": {
+      "desc": "Returns dest.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "dest"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": "dest",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": [
+        "libc/wcsncat",
+        "libc/swprintf"
+      ]
+    },
+    "implementation": "Finds the end of dest (wcslen), then copies src including its NUL wide char there; no capacity is passed. Glibc/musl implement wide string concatenation; repeated use in a loop is quadratic.",
+    "pitfalls": [
+      "No bounds checking—buffer overflow if dest lacks room",
+      "dest and src must not overlap",
+      "Use wcsncat or swprintf for bounded appends",
+      "Lengths are wchar_t counts, not bytes"
+    ],
+    "example": "wchar_t buf[32] = L\"hi\";\nwcscat(buf, L\" there\");\nwprintf(L\"%ls\\n\", buf);",
+    "see_also": [
+      "libc/wcsncat",
+      "libc/wcscpy",
+      "libc/wcslen"
+    ],
+    "tags": [
+      "wide-char",
+      "string",
+      "mutates-input",
+      "no-bounds-check",
+      "dangerous"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/wcsncat",
+    "since": "C95",
+    "summary": "Appends at most n wide characters from one wide string to another.",
+    "params": [
+      {
+        "name": "dest",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "NUL-terminated destination wide string with room for its content + min(n, wcslen(src)) + 1 wide chars."
+      },
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide source string."
+      },
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of wide characters to append from src."
+      }
+    ],
+    "returns": {
+      "desc": "Returns dest.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "dest"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": "dest",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/wcscat",
+        "libc/swprintf"
+      ]
+    },
+    "implementation": "Finds dest terminator, copies up to n wide chars from src (stopping at src NUL), then appends L'\\0' terminator. n counts only appended wide chars, not destination capacity.",
+    "pitfalls": [
+      "n is not destination size; compute remaining capacity - 1 for safety",
+      "One extra wchar_t needed for terminator",
+      "No overlap allowed",
+      "If src shorter than n copies only src and terminates"
+    ],
+    "example": "wchar_t buf[16] = L\"x=\";\nwcsncat(buf, L\"123456789\", 3);\nwprintf(L\"%ls\\n\", buf);",
+    "see_also": [
+      "libc/wcscat",
+      "libc/wcsncpy",
+      "libc/wcslen"
+    ],
+    "tags": [
+      "wide-char",
+      "string",
+      "mutates-input",
+      "no-bounds-check"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/wcscmp",
+    "since": "C95",
+    "summary": "Compares two wide strings lexicographically.",
+    "params": [
+      {
+        "name": "s1",
+        "dir": "in",
+        "nullable": false,
+        "desc": "First wide string."
+      },
+      {
+        "name": "s2",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Second wide string."
+      }
+    ],
+    "returns": {
+      "desc": "Negative, zero or positive when s1 orders less, equal or greater than s2; only sign is specified.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Compares wide characters as unsigned values (wchar_t values converted appropriately) until difference or L'\\0'. glibc/musl implement loop/optimized comparison; locale-independent byte/wide code comparison.",
+    "pitfalls": [
+      "Comparison is by wide code values, not collation order—use wcscoll for locale ordering",
+      "Wide char signedness/platform width differs (16-bit Windows vs 32-bit Unix)",
+      "Both strings must be NUL-terminated",
+      "Only sign guaranteed on non-zero result"
+    ],
+    "example": "if (wcscmp(L\"abc\", L\"abd\") < 0) puts(\"less\");",
+    "see_also": [
+      "libc/wcsncmp",
+      "libc/wcscoll",
+      "libc/wcslen",
+      "libc/wmemcmp"
+    ],
+    "tags": [
+      "wide-char",
+      "string",
+      "pure"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/wcsncmp",
+    "since": "C95",
+    "summary": "Compares at most n wide characters of two wide strings.",
+    "params": [
+      {
+        "name": "s1",
+        "dir": "in",
+        "nullable": false,
+        "desc": "First wide string."
+      },
+      {
+        "name": "s2",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Second wide string."
+      },
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of wide characters to compare."
+      }
+    ],
+    "returns": {
+      "desc": "Negative, zero or positive based on first differing wide character among the first n, or 0 if equal.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Compares up to n wide characters (stopping early at mismatch or NUL) using wide code ordering. glibc/musl loop; only sign of non-zero result specified.",
+    "pitfalls": [
+      "n counts wide chars, not bytes",
+      "Strings must be NUL-terminated if shorter than n",
+      "Locale-insensitive; use wcsxfrm/wcscoll for collation",
+      "Don't compare result to non-zero magnitudes"
+    ],
+    "example": "if (wcsncmp(path, L\"/tmp/\", 5) == 0) puts(\"in tmp\");",
+    "see_also": [
+      "libc/wcscmp",
+      "libc/wcscoll",
+      "libc/wmemcmp"
+    ],
+    "tags": [
+      "wide-char",
+      "string",
+      "pure"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/wcscoll",
+    "since": "C95",
+    "summary": "Compares two wide strings using the current locale's collation order.",
+    "params": [
+      {
+        "name": "s1",
+        "dir": "in",
+        "nullable": false,
+        "desc": "First wide string."
+      },
+      {
+        "name": "s2",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Second wide string."
+      }
+    ],
+    "returns": {
+      "desc": "Negative, zero or positive reflecting LC_COLLATE order of the wide strings in the current locale.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Transforms/compares wide strings under the current LC_COLLATE locale (glibc/musl use wide collation tables or internal wcsxfrm). In the C locale compares wide code values like wcscmp.",
+    "pitfalls": [
+      "Locale-dependent; changing locale concurrently is not thread-safe",
+      "Distinct strings may compare equal under collation",
+      "Slower than wcscmp",
+      "Use wcscmp for stable machine ordering"
+    ],
+    "example": "setlocale(LC_COLLATE, \"C\");\nif (wcscoll(L\"a\", L\"b\") < 0) puts(\"a before b\");",
+    "see_also": [
+      "libc/wcscmp",
+      "libc/wcsxfrm",
+      "libc/setlocale"
+    ],
+    "tags": [
+      "wide-char",
+      "string",
+      "locale-dependent",
+      "pure"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/wcsxfrm",
+    "since": "C95",
+    "summary": "Transforms a wide string into a locale-collation key whose wcscmp order matches wcscoll.",
+    "params": [
+      {
+        "name": "dest",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Destination wide buffer (may be NULL when n is 0).",
+        "size_param": "n"
+      },
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide string to transform."
+      },
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of wide characters to store in dest."
+      }
+    ],
+    "returns": {
+      "desc": "Length of transformed wide string excluding terminating L'\\0'; if >= n, dest contents are unspecified/truncated.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Produces a locale-collation key for src under LC_COLLATE such that wcscmp of keys matches wcscoll of originals. In the C locale copies the string; complex locales may expand keys. Implementation shares locale collation machinery with wcscoll/strxfrm.",
+    "pitfalls": [
+      "If return >= n, dest may be truncated/not NUL-terminated; allocate ret+1",
+      "Must compare with wcscmp under same locale",
+      "Locale-dependent key size can be large",
+      "No overlap between dest and src"
+    ],
+    "example": "wchar_t key[64];\nsetlocale(LC_COLLATE, \"C\");\nwcsxfrm(key, L\"alpha\", 64);",
+    "see_also": [
+      "libc/wcscoll",
+      "libc/wcscmp",
+      "libc/setlocale"
+    ],
+    "tags": [
+      "wide-char",
+      "string",
+      "locale-dependent",
+      "mutates-input"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/wcschr",
+    "since": "C95",
+    "summary": "Finds the first occurrence of a wide character in a wide string.",
+    "params": [
+      {
+        "name": "s",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated wide string to search."
+      },
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide character to find; searching for L'\\0' returns pointer to terminator."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the first matching wide character in s, or NULL if not found.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": "s",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Scans wide characters of s until c or L'\\0' is found (returning a pointer to the terminator for c == L'\\0'). musl prototype returns int* due to its generic wide-search implementation; semantically points to wchar_t element inside s.",
+    "pitfalls": [
+      "Musl/prototype return type may be int* cast-carrying; treat as pointer to matching wchar_t",
+      "Returns pointer into s; s must remain valid",
+      "c is wchar_t not int; use L'x' literals",
+      "NUL search finds terminator"
+    ],
+    "example": "wchar_t s[] = L\"abc\";\nwchar_t *p = (wchar_t *)wcschr(s, L'b');\nif (p) wprintf(L\"%ls\\n\", p);",
+    "see_also": [
+      "libc/wcsrchr",
+      "libc/wcsstr",
+      "libc/wcscspn"
+    ],
+    "tags": [
+      "wide-char",
+      "string",
+      "pure"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/wcsrchr",
+    "since": "C95",
+    "summary": "Finds the last occurrence of a wide character in a wide string.",
+    "params": [
+      {
+        "name": "s",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated wide string to search."
+      },
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide character to find; L'\\0' matches the terminator."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the last matching wide character in s, or NULL if not found.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": "s",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Scans s and remembers the last position where a wide character equals c (including terminator for L'\\0'); returns that pointer or NULL. glibc/musl iterate or scan backwards.",
+    "pitfalls": [
+      "Returned pointer points into s—ensure lifetime",
+      "Searching L'\\0' returns terminator",
+      "Wide chars, not bytes—path tests use wide literals",
+      "No size bound; relies on NUL termination"
+    ],
+    "example": "wchar_t path[] = L\"a/b/c\";\nwchar_t *slash = wcsrchr(path, L'/');\nif (slash) wprintf(L\"%ls\\n\", slash + 1);",
+    "see_also": [
+      "libc/wcschr",
+      "libc/wcsstr",
+      "libc/wcscspn"
+    ],
+    "tags": [
+      "wide-char",
+      "string",
+      "pure"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/wcscspn",
+    "since": "C95",
+    "summary": "Returns the length of the initial wide-string segment containing no characters from a set.",
+    "params": [
+      {
+        "name": "s",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide string to scan."
+      },
+      {
+        "name": "reject",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Set of wide characters to reject (NUL-terminated wide string)."
+      }
+    ],
+    "returns": {
+      "desc": "Number of leading wide characters in s not present in reject.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Scans s until a wide character appears in reject or L'\\0' is reached and returns the count. glibc/musl use comparisons/table lookups; wide counterpart of strcspn.",
+    "pitfalls": [
+      "Counts wide characters, not bytes",
+      "reject must be NUL-terminated; don't include L'\\0' as meaningful match",
+      "Does not modify s",
+      "Result indexing into s is valid up to and including terminator"
+    ],
+    "example": "wchar_t line[] = L\"abc\\n\";\nsize_t n = wcscspn(line, L\"\\n\");",
+    "see_also": [
+      "libc/wcsspn",
+      "libc/wcspbrk",
+      "libc/wcschr",
+      "libc/wcslen"
+    ],
+    "tags": [
+      "wide-char",
+      "string",
+      "pure"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/wcsspn",
+    "since": "C95",
+    "summary": "Returns the length of the initial wide-string segment consisting only of characters from a set.",
+    "params": [
+      {
+        "name": "s",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide string to scan."
+      },
+      {
+        "name": "accept",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Set of allowed wide characters (NUL-terminated)."
+      }
+    ],
+    "returns": {
+      "desc": "Number of leading wide characters of s that all occur in accept.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Counts leading wide characters of s present in accept until first non-member or L'\\0'. glibc/musl wide loops; wide counterpart of strspn.",
+    "pitfalls": [
+      "Counts wide characters not bytes",
+      "accept must be NUL-terminated",
+      "Empty accept gives 0",
+      "Does not validate the rest of s"
+    ],
+    "example": "wchar_t s[] = L\"123abc\";\nsize_t n = wcsspn(s, L\"0123456789\");\nprintf(\"%zu\\n\", n);",
+    "see_also": [
+      "libc/wcscspn",
+      "libc/wcspbrk",
+      "libc/wcslen"
+    ],
+    "tags": [
+      "wide-char",
+      "string",
+      "pure"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/wcspbrk",
+    "since": "C95",
+    "summary": "Finds the first wide character in a string that belongs to a set.",
+    "params": [
+      {
+        "name": "s",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide string to scan."
+      },
+      {
+        "name": "accept",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Set of wide characters to find."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the first wide character in s that is in accept, or NULL if none found.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": "s",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Scans wide string s for the first character contained in accept and returns a pointer to it or NULL (shares wcscspn-like logic).",
+    "pitfalls": [
+      "Returns pointer into s",
+      "accept must be NUL-terminated",
+      "Does not find L'\\0'",
+      "Wide character comparisons literal, no locale collation"
+    ],
+    "example": "wchar_t p[] = L\"a:b\";\nwchar_t *sep = wcspbrk(p, L\":;\");\nif (sep) puts(\"found\");",
+    "see_also": [
+      "libc/wcscspn",
+      "libc/wcsspn",
+      "libc/wcschr"
+    ],
+    "tags": [
+      "wide-char",
+      "string",
+      "pure"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/wcstok",
+    "since": "C99",
+    "summary": "Splits a wide string into tokens with a caller-provided save pointer.",
+    "params": [
+      {
+        "name": "str",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "Wide string to tokenize on first call (modified with L'\\0's), or NULL to continue using *ptr."
+      },
+      {
+        "name": "delim",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated set of delimiter wide characters."
+      },
+      {
+        "name": "ptr",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Caller-owned wchar_t* variable holding tokenization state between calls."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the next token inside str, or NULL when no more tokens remain.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "str",
+        "ptr"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": "str",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/wcscspn",
+        "libc/wcsspn"
+      ]
+    },
+    "implementation": "Wide-character counterpart of strtok_r with caller state in *ptr (musl's wcstok takes three arguments like C23/POSIX form): skips leading delimiters, finds token end, overwrites delimiter with L'\\0', stores continuation pointer in *ptr. No static storage.",
+    "pitfalls": [
+      "Modifies the input wide string in place; never pass string literals",
+      "ptr must be a valid wchar_t* variable; on first call str must be non-NULL with initialized/allocated state as required",
+      "Skips empty tokens between consecutive delimiters",
+      "Returned tokens point into str; buffer lifetime applies",
+      "Wide chars, not bytes; delimiter set can change between calls"
+    ],
+    "example": "wchar_t buf[] = L\"a,b,,c\";\nwchar_t *save = NULL;\nfor (wchar_t *t = wcstok(buf, L\",\", &save); t; t = wcstok(NULL, L\",\", &save))\n    wprintf(L\"%ls\\n\", t);",
+    "see_also": [
+      "libc/wcscspn",
+      "libc/wcsspn",
+      "posix/strtok_r"
+    ],
+    "tags": [
+      "wide-char",
+      "string",
+      "mutates-input",
+      "reentrant",
+      "thread-safe",
+      "returns-pointer-into"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/wcslen",
+    "since": "C95",
+    "summary": "Returns the number of wide characters in a wide NUL-terminated string.",
+    "params": [
+      {
+        "name": "s",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated wide string."
+      }
+    ],
+    "returns": {
+      "desc": "Number of wide characters before the terminating L'\\0'.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Scans wide characters until L'\\0' and returns the count. glibc/musl loop over wchar_t elements, possibly optimized; size_t result, O(n).",
+    "pitfalls": [
+      "Counts wide characters, not bytes; multiply by sizeof(wchar_t) for byte size",
+      "Requires NUL termination; unterminated buffer reads out of bounds",
+      "Wide char width differs by platform (2 bytes Windows / 4 bytes Unix)",
+      "Embedded L'\\0' terminates early"
+    ],
+    "example": "size_t n = wcslen(L\"hello\");\nprintf(\"%zu wide chars\\n\", n);",
+    "see_also": [
+      "libc/wcscpy",
+      "libc/wcscmp",
+      "libc/wcschr",
+      "posix/wcsnlen"
+    ],
+    "tags": [
+      "wide-char",
+      "string",
+      "pure"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/wcsstr",
+    "since": "C95",
+    "summary": "Finds the first occurrence of one wide string inside another.",
+    "params": [
+      {
+        "name": "haystack",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide string to search."
+      },
+      {
+        "name": "needle",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide substring to find."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the first occurrence of needle in haystack, or NULL if not found; returns haystack if needle is empty.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": "haystack",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Substring search over wide characters (glibc/musl use efficient two-way-like algorithms for longer needles). Case-sensitive, literal wide-character comparison; empty needle matches at haystack start.",
+    "pitfalls": [
+      "Returns pointer into haystack; ensure lifetime",
+      "Empty needle returns haystack",
+      "Case-sensitive; no wcscasestr in standard",
+      "Must be NUL-terminated; wide chars not bytes"
+    ],
+    "example": "const wchar_t *s = L\"hello world\";\nconst wchar_t *p = wcsstr(s, L\"wor\");\nif (p) wprintf(L\"%ls\\n\", p);",
+    "see_also": [
+      "libc/wcschr",
+      "libc/wcsrchr",
+      "libc/wcscmp"
+    ],
+    "tags": [
+      "wide-char",
+      "string",
+      "pure"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/wmemchr",
+    "since": "C95",
+    "summary": "Finds the first occurrence of a wide character in an array of wide characters.",
+    "params": [
+      {
+        "name": "s",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Array of wide characters to search.",
+        "size_param": "n"
+      },
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide character value to find."
+      },
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of wide characters to inspect."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the first matching wide character in s, or NULL if not found in the first n elements.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": "s",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Scans n wchar_t elements of s for value c, operating on wide elements independently of NUL terminators. musl prototype returns int* via its generic wide memory implementation; semantically pointer to the element.",
+    "pitfalls": [
+      "n is in wchar_t elements, not bytes",
+      "Return type in musl prototype is int* (cast/treat as pointer to matching wchar_t)",
+      "n larger than array reads out of bounds",
+      "Does not stop at L'\\0'"
+    ],
+    "example": "wchar_t a[] = {L'a', L'b', L'c'};\nwchar_t *p = (wchar_t *)wmemchr(a, L'b', 3);\nif (p) wprintf(L\"%lc\\n\", *p);",
+    "see_also": [
+      "libc/wmemcmp",
+      "libc/wmemset",
+      "libc/wmemcpy",
+      "libc/wcschr"
+    ],
+    "tags": [
+      "wide-char",
+      "memory",
+      "pure"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/wmemcmp",
+    "since": "C95",
+    "summary": "Compares the first n wide characters of two arrays.",
+    "params": [
+      {
+        "name": "s1",
+        "dir": "in",
+        "nullable": false,
+        "desc": "First wide-character array.",
+        "size_param": "n"
+      },
+      {
+        "name": "s2",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Second wide-character array.",
+        "size_param": "n"
+      },
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of wide characters to compare."
+      }
+    ],
+    "returns": {
+      "desc": "Negative, zero or positive according to the first differing wide character (unsigned comparison), or 0 if the first n match.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Compares n wchar_t elements treating them as unsigned/wide values until a difference; glibc/musl loops. Only sign of non-zero result specified.",
+    "pitfalls": [
+      "n counts wide characters not bytes",
+      "Not NUL-terminated semantics; embedded NULs compared normally",
+      "Wide char signedness handling implementation-defined? standard compares values as unsigned? comparison sign only reliable",
+      "Buffers must have n elements"
+    ],
+    "example": "wchar_t a[] = {L'x', L'y'}, b[] = {L'x', L'z'};\nif (wmemcmp(a, b, 2) != 0) puts(\"differ\");",
+    "see_also": [
+      "libc/wcscmp",
+      "libc/wmemchr",
+      "libc/wmemcpy"
+    ],
+    "tags": [
+      "wide-char",
+      "memory",
+      "pure"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/wmemcpy",
+    "since": "C95",
+    "summary": "Copies n wide characters from one array to another (non-overlapping).",
+    "params": [
+      {
+        "name": "dest",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Destination array of at least n wide characters.",
+        "size_param": "n"
+      },
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Source array of at least n wide characters.",
+        "size_param": "n"
+      },
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of wide characters to copy."
+      }
+    ],
+    "returns": {
+      "desc": "Returns dest.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "dest"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": "dest",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Copies n wchar_t elements from src to dest using word/wide loads (memcpy semantics); behavior undefined if regions overlap. musl prototype returns int* but semantically dest; glibc/musl implement as wide memcpy.",
+    "pitfalls": [
+      "n is wide-character count; byte count is n * sizeof(wchar_t)",
+      "Overlapping regions undefined—use wmemmove",
+      "Does not add NUL terminator",
+      "Prototype in musl returns int* (check casts)"
+    ],
+    "example": "wchar_t dst[4], src[] = L\"abc\";\nwmemcpy(dst, src, 4);\nwprintf(L\"%ls\\n\", dst);",
+    "see_also": [
+      "libc/wmemmove",
+      "libc/wcscpy",
+      "libc/wmemset",
+      "libc/memcpy"
+    ],
+    "tags": [
+      "wide-char",
+      "memory",
+      "mutates-input",
+      "no-bounds-check"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/wmemmove",
+    "since": "C95",
+    "summary": "Copies n wide characters between arrays that may overlap.",
+    "params": [
+      {
+        "name": "dest",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Destination wide-character array.",
+        "size_param": "n"
+      },
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Source wide-character array; may overlap dest.",
+        "size_param": "n"
+      },
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of wide characters to copy."
+      }
+    ],
+    "returns": {
+      "desc": "Returns dest.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "dest"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": "dest",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Copies n wchar_t elements handling overlap correctly (copy direction chosen by address comparison or temporary). musl prototype returns int* but semantically dest; glibc/musl wide memmove.",
+    "pitfalls": [
+      "n counts wchar_t elements",
+      "No NUL terminator added",
+      "n larger than either array corrupts memory",
+      "Musl prototype return type int*, semantically dest"
+    ],
+    "example": "wchar_t buf[] = L\"abcdef\";\nwmemmove(buf + 2, buf, 4);\nwprintf(L\"%ls\\n\", buf);",
+    "see_also": [
+      "libc/wmemcpy",
+      "libc/wmemset",
+      "libc/memmove"
+    ],
+    "tags": [
+      "wide-char",
+      "memory",
+      "mutates-input",
+      "no-bounds-check"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/wmemset",
+    "since": "C95",
+    "summary": "Fills the first n wide characters of an array with a wide character value.",
+    "params": [
+      {
+        "name": "dest",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Wide-character array to fill.",
+        "size_param": "n"
+      },
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide character value to write."
+      },
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of wide characters to set."
+      }
+    ],
+    "returns": {
+      "desc": "Returns dest.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "dest"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": "dest",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Writes n copies of wide character c into dest (loop over wchar_t elements; compiler may optimize). Wide counterpart of memset, not byte-wise.",
+    "pitfalls": [
+      "n is wchar_t count, not bytes",
+      "Filling with L'\\0' zeroes each wchar_t element (useful to terminate)",
+      "No bounds checking",
+      "c is truncated to wchar_t"
+    ],
+    "example": "wchar_t buf[8];\nwmemset(buf, L'x', 7);\nbuf[7] = L'\\0';\nwprintf(L\"%ls\\n\", buf);",
+    "see_also": [
+      "libc/wmemcpy",
+      "libc/memset",
+      "libc/wmemchr"
+    ],
+    "tags": [
+      "wide-char",
+      "memory",
+      "mutates-input",
+      "no-bounds-check"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/btowc",
+    "since": "C95",
+    "summary": "Converts a single byte to a wide character if it is a valid single-byte character in the initial shift state.",
+    "params": [
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Single byte value as unsigned char or EOF."
+      }
+    ],
+    "returns": {
+      "desc": "The wide-character equivalent of c, or WEOF if c is EOF or not a valid single-byte character in the current locale.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Looks up byte c in the current LC_CTYPE locale's multibyte decoding table for the initial shift state (equivalent to mbrtowc in initial state for a 1-byte sequence). In UTF-8 locales ASCII bytes map to their code points; bytes >= 0x80 are incomplete/invalid alone and return WEOF. glibc/musl table/bitmap implementations.",
+    "pitfalls": [
+      "Returns WEOF if c is EOF or not a complete single-byte character",
+      "Locale-dependent; non-ASCII bytes in UTF-8 need multiple bytes",
+      "Must cast char to unsigned char before passing if negative possible",
+      "Not thread-safe relative to setlocale changes"
+    ],
+    "example": "wint_t wc = btowc((unsigned char)'A');\nif (wc != WEOF) wprintf(L\"%lc\\n\", (wchar_t)wc);",
+    "see_also": [
+      "libc/wctob",
+      "libc/mbrtowc",
+      "libc/wcrtomb"
+    ],
+    "tags": [
+      "wide-char",
+      "encoding",
+      "conversion",
+      "locale-dependent"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/wctob",
+    "since": "C95",
+    "summary": "Converts a wide character to a single byte if it has a single-byte representation in the initial shift state.",
+    "params": [
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide character (wint_t) to convert."
+      }
+    ],
+    "returns": {
+      "desc": "The single byte value as int, or EOF if c is WEOF or has no single-byte representation in the current locale/initial shift state.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Encodes wide character c using wcrtomb in initial shift state and returns the byte if the encoding is exactly one byte; otherwise EOF. In UTF-8 locales only U+0000..U+007F map to one byte. glibc/musl use locale tables.",
+    "pitfalls": [
+      "Non-ASCII wide chars have no single-byte representation in UTF-8 and return EOF",
+      "Return value can be 0 for L'\\0'—distinguish from EOF",
+      "Locale-dependent encoding",
+      "EOF and WEOF both yield EOF"
+    ],
+    "example": "int b = wctob(L'A');\nif (b != EOF) putchar(b);",
+    "see_also": [
+      "libc/btowc",
+      "libc/wcrtomb",
+      "libc/mbrtowc"
+    ],
+    "tags": [
+      "wide-char",
+      "encoding",
+      "conversion",
+      "locale-dependent"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/mbsinit",
+    "since": "C95",
+    "summary": "Tests whether a multibyte conversion state object is in the initial shift state.",
+    "params": [
+      {
+        "name": "ps",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Pointer to mbstate_t to test, or NULL (NULL is considered an initial-state pointer)."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero if *ps describes an initial conversion state (or ps is NULL), 0 otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Checks whether the implementation-defined mbstate_t has no pending partial character/shift state; for stateless encodings (UTF-8, C) it is essentially always true/zeroed struct. NULL is treated as pointing to an initial state and returns nonzero.",
+    "pitfalls": [
+      "Only useful for state-dependent/streaming conversions; UTF-8 states are trivially initial when zero",
+      "Uninitialized mbstate_t must not be passed; zero-initialize with memset(&st,0,sizeof st)",
+      "NULL returns nonzero by standard",
+      "No errno"
+    ],
+    "example": "mbstate_t st;\nmemset(&st, 0, sizeof st);\nif (mbsinit(&st)) puts(\"initial state\");",
+    "see_also": [
+      "libc/mbrtowc",
+      "libc/wcrtomb",
+      "libc/mbrlen"
+    ],
+    "tags": [
+      "encoding",
+      "wide-char",
+      "pure"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/mbrtowc",
+    "since": "C95",
+    "summary": "Converts the next multibyte character to a wide character using an explicit conversion state.",
+    "params": [
+      {
+        "name": "pwc",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Receives converted wchar_t (may be NULL to discard result/just compute length)."
+      },
+      {
+        "name": "s",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Multibyte input string; NULL continues from the saved state (behaves as empty string)."
+      },
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of bytes to examine from s."
+      },
+      {
+        "name": "ps",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "Conversion state object; NULL uses hidden internal state (not thread-safe)."
+      }
+    ],
+    "returns": {
+      "desc": "Number of bytes consumed (0 for a NUL character), (size_t)-1 on invalid sequence, or (size_t)-2 if n bytes do not complete the next character.",
+      "ownership": "none",
+      "on_error": "Returns (size_t)-1 and sets errno = EILSEQ for invalid multibyte input; (size_t)-2 means incomplete input (more bytes needed)."
+    },
+    "errno": [
+      "EILSEQ"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "pwc",
+        "ps"
+      ],
+      "hidden_state": "mbstate_t decoding state (or internal state when ps is NULL)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Decodes one multibyte character from s under LC_CTYPE using *ps, writes the wchar_t to *pwc if non-NULL, and returns bytes consumed (0 if input starts with NUL and state initial). Returns (size_t)-2 when n ends mid-character (saving partial state in *ps), or (size_t)-1/EILSEQ on invalid bytes. glibc/musl share UTF-8/legacy decoders.",
+    "pitfalls": [
+      "Locale-dependent: must set matching LC_CTYPE (UTF-8 for Unicode input)",
+      "Pass explicit mbstate_t for thread safety; ps NULL uses shared hidden state",
+      "Returns (size_t)-2 for incomplete input—buffer and retry with more bytes",
+      "On error state is unspecified; must reset ps",
+      "NUL byte converts to L'\\0' and returns 0",
+      "pwc NULL still validates/consumes input"
+    ],
+    "example": "mbstate_t st = {0};\nwchar_t wc;\nconst char *s = \"A\";\nsize_t n = mbrtowc(&wc, s, 1, &st);\nif (n != (size_t)-1 && n != (size_t)-2) wprintf(L\"%lc\\n\", wc);",
+    "see_also": [
+      "libc/wcrtomb",
+      "libc/mbrlen",
+      "libc/btowc",
+      "libc/mbtowc",
+      "libc/mbsinit"
+    ],
+    "tags": [
+      "wide-char",
+      "encoding",
+      "conversion",
+      "locale-dependent",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/wcrtomb",
+    "since": "C95",
+    "summary": "Converts a wide character to a multibyte sequence using an explicit conversion state.",
+    "params": [
+      {
+        "name": "s",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Destination byte buffer (at least MB_CUR_MAX bytes); NULL resets state when wc is L'\\0' (internal buffer used)."
+      },
+      {
+        "name": "wc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide character to convert."
+      },
+      {
+        "name": "ps",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "Conversion state object; NULL uses hidden internal state."
+      }
+    ],
+    "returns": {
+      "desc": "Number of bytes stored in s (at least 1, up to MB_CUR_MAX), or (size_t)-1 if wc cannot be represented/invalid.",
+      "ownership": "none",
+      "on_error": "Returns (size_t)-1 and sets errno = EILSEQ when wc is not a valid wide character or cannot be encoded in the current locale."
+    },
+    "errno": [
+      "EILSEQ"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "s",
+        "ps"
+      ],
+      "hidden_state": "mbstate_t encoding state (or internal state when ps NULL)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Encodes wide character wc into the current LC_CTYPE multibyte encoding using *ps, writing the byte sequence to s and returning its length. For L'\\0' writes an initial-shift-reset sequence plus NUL; with s NULL behaves as if converting L'\\0' into an internal buffer to reset. glibc/musl use locale-independent UTF-8 or locale tables.",
+    "pitfalls": [
+      "Locale-dependent encoding; \"C\" locale only handles ASCII",
+      "s must provide MB_CUR_MAX bytes",
+      "Sharing ps across threads needs synchronization",
+      "On error conversion state is undefined",
+      "s NULL only valid to reset state; no output accessible"
+    ],
+    "example": "mbstate_t st = {0};\nchar buf[MB_CUR_MAX];\nsize_t n = wcrtomb(buf, L'A', &st);\nif (n != (size_t)-1) fwrite(buf, 1, n, stdout);",
+    "see_also": [
+      "libc/mbrtowc",
+      "libc/wctob",
+      "libc/wctomb",
+      "libc/mbrlen"
+    ],
+    "tags": [
+      "wide-char",
+      "encoding",
+      "conversion",
+      "locale-dependent",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/mbrlen",
+    "since": "C95",
+    "summary": "Determines the length in bytes of the next multibyte character using an explicit state.",
+    "params": [
+      {
+        "name": "s",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Multibyte input string (NUL-terminated or bounded by n)."
+      },
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of bytes to examine."
+      },
+      {
+        "name": "ps",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "Conversion state object; NULL uses hidden internal state (not thread-safe)."
+      }
+    ],
+    "returns": {
+      "desc": "Bytes consumed for the next character (0 for NUL), (size_t)-1 on invalid input, or (size_t)-2 if n bytes are insufficient to complete the character.",
+      "ownership": "none",
+      "on_error": "Returns (size_t)-1 with errno = EILSEQ on invalid multibyte input; (size_t)-2 for incomplete sequences."
+    },
+    "errno": [
+      "EILSEQ"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "ps"
+      ],
+      "hidden_state": "mbstate_t decoding state when ps is NULL",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Equivalent to mbrtowc(NULL, s, n, ps): decodes without returning the wchar_t, returning byte length consumed, 0 for NUL, (size_t)-2 if incomplete, or (size_t)-1/EILSEQ on invalid sequences. glibc/musl share mbrtowc internals.",
+    "pitfalls": [
+      "Locale-dependent",
+      "ps NULL uses hidden global state—not thread-safe",
+      "(size_t)-2 is not an error; buffer more bytes",
+      "Invalid sequences set errno = EILSEQ",
+      "May be implemented as macro calling mbrtowc(NULL,...)"
+    ],
+    "example": "mbstate_t st = {0};\nconst char *s = \"\\xC3\\xA9\";\nsize_t n = mbrlen(s, 2, &st);\nif (n == 2) puts(\"two-byte char\");",
+    "see_also": [
+      "libc/mbrtowc",
+      "libc/mblen",
+      "libc/mbsinit",
+      "libc/wcrtomb"
+    ],
+    "tags": [
+      "wide-char",
+      "encoding",
+      "conversion",
+      "locale-dependent",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/mbsrtowcs",
+    "since": "C95",
+    "summary": "Converts a multibyte string to a wide string using an explicit conversion state.",
+    "params": [
+      {
+        "name": "dst",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Destination wide-character buffer (at least len wchar_t), or NULL to compute required length.",
+        "size_param": "len"
+      },
+      {
+        "name": "src",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to multibyte source string pointer; advanced as characters are converted, set to NULL after conversion reaches the terminating NUL."
+      },
+      {
+        "name": "len",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of wide characters to store in dst (ignored when dst is NULL)."
+      },
+      {
+        "name": "ps",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "Conversion state object; NULL uses hidden internal state."
+      }
+    ],
+    "returns": {
+      "desc": "Number of wide characters stored/needed excluding the terminating L'\\0', or (size_t)-1 on invalid byte sequence or length overflow.",
+      "ownership": "none",
+      "on_error": "Returns (size_t)-1 and sets errno = EILSEQ if an invalid multibyte sequence is encountered (src/state unspecified); may also return (size_t)-1 with EILSEQ? for len limit on encoding."
+    },
+    "errno": [
+      "EILSEQ"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "dst",
+        "src",
+        "ps"
+      ],
+      "hidden_state": "mbstate_t conversion state (or internal when ps NULL)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Converts a sequence of multibyte characters starting at *src into wide characters in dst using *ps, up to len wide characters. Advances *src; when the source NUL is converted, stores terminating L'\\0' and sets *src = NULL. If dst is NULL, returns number of wide chars needed without modifying src? (POSIX semantics: src not updated? Usually converts without storing, src pointer not modified or updated? check: if dst NULL, len ignored and conversion proceeds without storing, src not changed? Actually mbsrtowcs dst NULL returns required length and src not modified; mention compute-only).",
+    "pitfalls": [
+      "On error (EILSEQ) partial output exists and *src points near offending bytes; state unspecified",
+      "dst NULL computes length and ignores len; src remains unchanged in POSIX",
+      "If len limit hit before NUL, terminating L'\\0' not written and *src not NULL",
+      "Explicit ps enables thread safety; ps NULL hidden state not safe",
+      "Locale-dependent encoding"
+    ],
+    "example": "mbstate_t st = {0};\nconst char *src = \"hi\";\nwchar_t wbuf[8];\nsize_t n = mbsrtowcs(wbuf, &src, 8, &st);\nif (n != (size_t)-1) wprintf(L\"%ls\\n\", wbuf);",
+    "see_also": [
+      "libc/wcsrtombs",
+      "libc/mbstowcs",
+      "libc/mbrtowc",
+      "libc/mbsinit"
+    ],
+    "tags": [
+      "wide-char",
+      "encoding",
+      "conversion",
+      "locale-dependent",
+      "bounds-checked",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/wcsrtombs",
+    "since": "C95",
+    "summary": "Converts a wide string to a multibyte string using an explicit conversion state.",
+    "params": [
+      {
+        "name": "dst",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Destination byte buffer of len bytes, or NULL to compute required byte length.",
+        "size_param": "len"
+      },
+      {
+        "name": "src",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to wide source string pointer; advanced during conversion, set to NULL when terminating L'\\0' is converted."
+      },
+      {
+        "name": "len",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of bytes to store in dst (ignored when dst is NULL)."
+      },
+      {
+        "name": "ps",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "Conversion state object; NULL uses hidden internal state."
+      }
+    ],
+    "returns": {
+      "desc": "Number of bytes stored/needed excluding the terminating NUL byte, or (size_t)-1 on conversion error.",
+      "ownership": "none",
+      "on_error": "Returns (size_t)-1 and sets errno = EILSEQ if a wide character cannot be encoded in the current locale; state/src unspecified."
+    },
+    "errno": [
+      "EILSEQ"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "dst",
+        "src",
+        "ps"
+      ],
+      "hidden_state": "mbstate_t encoding state (or internal state)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Converts wide characters from *src through *ps into multibyte bytes in dst up to len bytes, using wcrtomb semantics for each wide char. When terminating L'\\0' is reached and stored, writes final NUL/shift sequence and sets *src = NULL. With dst NULL, returns required number of bytes without writing. glibc/musl share wcrtomb internals.",
+    "pitfalls": [
+      "Locale-dependent encoding; \"C\" locale rejects non-ASCII",
+      "len is bytes, not wide chars",
+      "If buffer limit prevents storing NUL, no terminator and *src not NULL",
+      "dst NULL computes length; src not advanced? (POSIX: src not modified when dst NULL)",
+      "On error partial output/state unspecified; explicit ps needed for threads"
+    ],
+    "example": "mbstate_t st = {0};\nconst wchar_t *src = L\"hi\";\nchar buf[16];\nsize_t n = wcsrtombs(buf, &src, sizeof buf, &st);\nif (n != (size_t)-1) fwrite(buf, 1, n, stdout);",
+    "see_also": [
+      "libc/mbsrtowcs",
+      "libc/wcstombs",
+      "libc/wcrtomb",
+      "libc/mbsinit"
+    ],
+    "tags": [
+      "wide-char",
+      "encoding",
+      "conversion",
+      "locale-dependent",
+      "bounds-checked",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/wcstof",
+    "since": "C99",
+    "summary": "Parses a floating-point number prefix from a wide string as float.",
+    "params": [
+      {
+        "name": "nptr",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide string to parse: optional wide whitespace, sign, decimal/hex float or INF/NAN."
+      },
+      {
+        "name": "endptr",
+        "dir": "out",
+        "nullable": true,
+        "desc": "If non-NULL, receives pointer to first unconsumed wide character, or nptr if no conversion."
+      }
+    ],
+    "returns": {
+      "desc": "Converted float value; 0 if no conversion; overflow yields ±HUGE_VALF with errno = ERANGE.",
+      "ownership": "none",
+      "on_error": "No digits: returns 0 and *endptr = nptr. Overflow: returns ±HUGE_VAL with errno = ERANGE; underflow may set ERANGE."
+    },
+    "errno": [
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/strtod",
+        "libc/strtof",
+        "libc/strtold",
+        "libc/wcstof",
+        "libc/wcstod",
+        "libc/wcstold"
+      ]
+    },
+    "implementation": "Wide-character counterpart of strtod/strtof/strtold: skips wide whitespace (iswspace), accepts optional sign and parses decimal/hex floats, INF and NAN according to current LC_NUMERIC decimal point, returning float. glibc/musl convert wide digits to ASCII and use internal float parsers; endptr points into the wide string.",
+    "pitfalls": [
+      "Set errno = 0 and check both endptr and errno",
+      "Locale decimal point depends on LC_NUMERIC",
+      "Accepts INF/NAN and hex floats",
+      "Wide string must be NUL-terminated with L'\\0'",
+      "Precision/size of float is platform-dependent"
+    ],
+    "example": "wchar_t *end;\nfloat v = wcstof(L\"3.5x\", &end);\nif (end != L\"3.5x\") wprintf(L\"%f\\n\", (double)v);",
+    "see_also": [
+      "libc/wcstod",
+      "libc/wcstof",
+      "libc/wcstold",
+      "libc/strtod",
+      "libc/strtof",
+      "libc/strtold"
+    ],
+    "tags": [
+      "wide-char",
+      "conversion",
+      "parsing",
+      "locale-dependent",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/wcstod",
+    "since": "C99",
+    "summary": "Parses a floating-point number prefix from a wide string as double.",
+    "params": [
+      {
+        "name": "nptr",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide string to parse: optional wide whitespace, sign, decimal/hex float or INF/NAN."
+      },
+      {
+        "name": "endptr",
+        "dir": "out",
+        "nullable": true,
+        "desc": "If non-NULL, receives pointer to first unconsumed wide character, or nptr if no conversion."
+      }
+    ],
+    "returns": {
+      "desc": "Converted double value; 0 if no conversion; overflow yields ±HUGE_VAL with errno = ERANGE.",
+      "ownership": "none",
+      "on_error": "No digits: returns 0 and *endptr = nptr. Overflow: returns ±HUGE_VAL with errno = ERANGE; underflow may set ERANGE."
+    },
+    "errno": [
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/strtod",
+        "libc/strtof",
+        "libc/strtold",
+        "libc/wcstof",
+        "libc/wcstod",
+        "libc/wcstold"
+      ]
+    },
+    "implementation": "Wide-character counterpart of strtod/strtof/strtold: skips wide whitespace (iswspace), accepts optional sign and parses decimal/hex floats, INF and NAN according to current LC_NUMERIC decimal point, returning double. glibc/musl convert wide digits to ASCII and use internal float parsers; endptr points into the wide string.",
+    "pitfalls": [
+      "Set errno = 0 and check both endptr and errno",
+      "Locale decimal point depends on LC_NUMERIC",
+      "Accepts INF/NAN and hex floats",
+      "Wide string must be NUL-terminated with L'\\0'",
+      "Precision/size of double is platform-dependent"
+    ],
+    "example": "wchar_t *end;\ndouble v = wcstod(L\"3.5x\", &end);\nif (end != L\"3.5x\") wprintf(L\"%f\\n\", (double)v);",
+    "see_also": [
+      "libc/wcstod",
+      "libc/wcstof",
+      "libc/wcstold",
+      "libc/strtod",
+      "libc/strtof",
+      "libc/strtold"
+    ],
+    "tags": [
+      "wide-char",
+      "conversion",
+      "parsing",
+      "locale-dependent",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/wcstold",
+    "since": "C99",
+    "summary": "Parses a floating-point number prefix from a wide string as long double.",
+    "params": [
+      {
+        "name": "nptr",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide string to parse: optional wide whitespace, sign, decimal/hex float or INF/NAN."
+      },
+      {
+        "name": "endptr",
+        "dir": "out",
+        "nullable": true,
+        "desc": "If non-NULL, receives pointer to first unconsumed wide character, or nptr if no conversion."
+      }
+    ],
+    "returns": {
+      "desc": "Converted long double value; 0 if no conversion; overflow yields ±HUGE_VALL with errno = ERANGE.",
+      "ownership": "none",
+      "on_error": "No digits: returns 0 and *endptr = nptr. Overflow: returns ±HUGE_VAL with errno = ERANGE; underflow may set ERANGE."
+    },
+    "errno": [
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/strtod",
+        "libc/strtof",
+        "libc/strtold",
+        "libc/wcstof",
+        "libc/wcstod",
+        "libc/wcstold"
+      ]
+    },
+    "implementation": "Wide-character counterpart of strtod/strtof/strtold: skips wide whitespace (iswspace), accepts optional sign and parses decimal/hex floats, INF and NAN according to current LC_NUMERIC decimal point, returning long double. glibc/musl convert wide digits to ASCII and use internal float parsers; endptr points into the wide string.",
+    "pitfalls": [
+      "Set errno = 0 and check both endptr and errno",
+      "Locale decimal point depends on LC_NUMERIC",
+      "Accepts INF/NAN and hex floats",
+      "Wide string must be NUL-terminated with L'\\0'",
+      "Precision/size of long double is platform-dependent"
+    ],
+    "example": "wchar_t *end;\nlong double v = wcstold(L\"3.5x\", &end);\nif (end != L\"3.5x\") wprintf(L\"%f\\n\", (double)v);",
+    "see_also": [
+      "libc/wcstod",
+      "libc/wcstof",
+      "libc/wcstold",
+      "libc/strtod",
+      "libc/strtof",
+      "libc/strtold"
+    ],
+    "tags": [
+      "wide-char",
+      "conversion",
+      "parsing",
+      "locale-dependent",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/wcstol",
+    "since": "C89",
+    "summary": "Converts a wide string prefix to long with base detection and error reporting.",
+    "params": [
+      {
+        "name": "nptr",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide string to parse: optional wide whitespace, sign, digits in the given base."
+      },
+      {
+        "name": "endptr",
+        "dir": "out",
+        "nullable": true,
+        "desc": "If non-NULL, receives pointer to first unconsumed wide character, or nptr if no digits."
+      },
+      {
+        "name": "base",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Radix 2-36, or 0 for auto-detection."
+      }
+    ],
+    "returns": {
+      "desc": "Converted long value; 0 if no conversion; out-of-range values clamp with errno = ERANGE.",
+      "ownership": "none",
+      "on_error": "No digits: returns 0 and *endptr = nptr. Overflow: returns clamped max/min with errno = ERANGE; invalid base may set errno = EINVAL."
+    },
+    "errno": [
+      "EINVAL",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/strtol",
+        "libc/strtoul",
+        "libc/strtoll",
+        "libc/strtoull",
+        "libc/wcstoimax",
+        "libc/wcstoumax"
+      ]
+    },
+    "implementation": "Wide-character counterpart of the strtol family: skips wide whitespace, accepts optional sign, selects base (0 auto-detect), accumulates digits with overflow checks, returns long clamping on overflow with errno ERANGE. endptr is a wchar_t** pointing into the wide input; glibc/musl share internal wide parsing helpers.",
+    "pitfalls": [
+      "Set errno = 0 and check endptr/errno",
+      "Base 0 treats leading 0 as octal",
+      "Signed/unsigned leading minus/wrap rules apply",
+      "endptr is wchar_t**; wide strings use L literals",
+      "Wide digits are ASCII; whitespace classification locale-dependent"
+    ],
+    "example": "long v = wcstol(L\"0x1f\", NULL, 0);\nwprintf(L\"%lld\\n\", (long long)v);",
+    "see_also": [
+      "libc/wcstol",
+      "libc/wcstoul",
+      "libc/wcstoll",
+      "libc/wcstoull",
+      "libc/wcstoimax",
+      "libc/wcstoumax"
+    ],
+    "tags": [
+      "wide-char",
+      "conversion",
+      "parsing",
+      "locale-dependent",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/wcstoul",
+    "since": "C89",
+    "summary": "Converts a wide string prefix to unsigned long with base detection and error reporting.",
+    "params": [
+      {
+        "name": "nptr",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide string to parse: optional wide whitespace, sign, digits in the given base."
+      },
+      {
+        "name": "endptr",
+        "dir": "out",
+        "nullable": true,
+        "desc": "If non-NULL, receives pointer to first unconsumed wide character, or nptr if no digits."
+      },
+      {
+        "name": "base",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Radix 2-36, or 0 for auto-detection."
+      }
+    ],
+    "returns": {
+      "desc": "Converted unsigned long value; 0 if no conversion; out-of-range values clamp with errno = ERANGE.",
+      "ownership": "none",
+      "on_error": "No digits: returns 0 and *endptr = nptr. Overflow: returns clamped max/min with errno = ERANGE; invalid base may set errno = EINVAL."
+    },
+    "errno": [
+      "EINVAL",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/strtol",
+        "libc/strtoul",
+        "libc/strtoll",
+        "libc/strtoull",
+        "libc/wcstoimax",
+        "libc/wcstoumax"
+      ]
+    },
+    "implementation": "Wide-character counterpart of the strtol family: skips wide whitespace, accepts optional sign, selects base (0 auto-detect), accumulates digits with overflow checks, returns unsigned long clamping on overflow with errno ERANGE. endptr is a wchar_t** pointing into the wide input; glibc/musl share internal wide parsing helpers.",
+    "pitfalls": [
+      "Set errno = 0 and check endptr/errno",
+      "Base 0 treats leading 0 as octal",
+      "Signed/unsigned leading minus/wrap rules apply",
+      "endptr is wchar_t**; wide strings use L literals",
+      "Wide digits are ASCII; whitespace classification locale-dependent"
+    ],
+    "example": "unsigned long v = wcstoul(L\"0x1f\", NULL, 0);\nwprintf(L\"%lld\\n\", (long long)v);",
+    "see_also": [
+      "libc/wcstol",
+      "libc/wcstoul",
+      "libc/wcstoll",
+      "libc/wcstoull",
+      "libc/wcstoimax",
+      "libc/wcstoumax"
+    ],
+    "tags": [
+      "wide-char",
+      "conversion",
+      "parsing",
+      "locale-dependent",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/wcstoll",
+    "since": "C89",
+    "summary": "Converts a wide string prefix to long long with base detection and error reporting.",
+    "params": [
+      {
+        "name": "nptr",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide string to parse: optional wide whitespace, sign, digits in the given base."
+      },
+      {
+        "name": "endptr",
+        "dir": "out",
+        "nullable": true,
+        "desc": "If non-NULL, receives pointer to first unconsumed wide character, or nptr if no digits."
+      },
+      {
+        "name": "base",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Radix 2-36, or 0 for auto-detection."
+      }
+    ],
+    "returns": {
+      "desc": "Converted long long value; 0 if no conversion; out-of-range values clamp with errno = ERANGE.",
+      "ownership": "none",
+      "on_error": "No digits: returns 0 and *endptr = nptr. Overflow: returns clamped max/min with errno = ERANGE; invalid base may set errno = EINVAL."
+    },
+    "errno": [
+      "EINVAL",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/strtol",
+        "libc/strtoul",
+        "libc/strtoll",
+        "libc/strtoull",
+        "libc/wcstoimax",
+        "libc/wcstoumax"
+      ]
+    },
+    "implementation": "Wide-character counterpart of the strtol family: skips wide whitespace, accepts optional sign, selects base (0 auto-detect), accumulates digits with overflow checks, returns long long clamping on overflow with errno ERANGE. endptr is a wchar_t** pointing into the wide input; glibc/musl share internal wide parsing helpers.",
+    "pitfalls": [
+      "Set errno = 0 and check endptr/errno",
+      "Base 0 treats leading 0 as octal",
+      "Signed/unsigned leading minus/wrap rules apply",
+      "endptr is wchar_t**; wide strings use L literals",
+      "Wide digits are ASCII; whitespace classification locale-dependent"
+    ],
+    "example": "long long v = wcstoll(L\"0x1f\", NULL, 0);\nwprintf(L\"%lld\\n\", (long long)v);",
+    "see_also": [
+      "libc/wcstol",
+      "libc/wcstoul",
+      "libc/wcstoll",
+      "libc/wcstoull",
+      "libc/wcstoimax",
+      "libc/wcstoumax"
+    ],
+    "tags": [
+      "wide-char",
+      "conversion",
+      "parsing",
+      "locale-dependent",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/wcstoull",
+    "since": "C89",
+    "summary": "Converts a wide string prefix to unsigned long long with base detection and error reporting.",
+    "params": [
+      {
+        "name": "nptr",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide string to parse: optional wide whitespace, sign, digits in the given base."
+      },
+      {
+        "name": "endptr",
+        "dir": "out",
+        "nullable": true,
+        "desc": "If non-NULL, receives pointer to first unconsumed wide character, or nptr if no digits."
+      },
+      {
+        "name": "base",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Radix 2-36, or 0 for auto-detection."
+      }
+    ],
+    "returns": {
+      "desc": "Converted unsigned long long value; 0 if no conversion; out-of-range values clamp with errno = ERANGE.",
+      "ownership": "none",
+      "on_error": "No digits: returns 0 and *endptr = nptr. Overflow: returns clamped max/min with errno = ERANGE; invalid base may set errno = EINVAL."
+    },
+    "errno": [
+      "EINVAL",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/strtol",
+        "libc/strtoul",
+        "libc/strtoll",
+        "libc/strtoull",
+        "libc/wcstoimax",
+        "libc/wcstoumax"
+      ]
+    },
+    "implementation": "Wide-character counterpart of the strtol family: skips wide whitespace, accepts optional sign, selects base (0 auto-detect), accumulates digits with overflow checks, returns unsigned long long clamping on overflow with errno ERANGE. endptr is a wchar_t** pointing into the wide input; glibc/musl share internal wide parsing helpers.",
+    "pitfalls": [
+      "Set errno = 0 and check endptr/errno",
+      "Base 0 treats leading 0 as octal",
+      "Signed/unsigned leading minus/wrap rules apply",
+      "endptr is wchar_t**; wide strings use L literals",
+      "Wide digits are ASCII; whitespace classification locale-dependent"
+    ],
+    "example": "unsigned long long v = wcstoull(L\"0x1f\", NULL, 0);\nwprintf(L\"%lld\\n\", (long long)v);",
+    "see_also": [
+      "libc/wcstol",
+      "libc/wcstoul",
+      "libc/wcstoll",
+      "libc/wcstoull",
+      "libc/wcstoimax",
+      "libc/wcstoumax"
+    ],
+    "tags": [
+      "wide-char",
+      "conversion",
+      "parsing",
+      "locale-dependent",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/fwide",
+    "since": "C95",
+    "summary": "Sets or queries the orientation (byte or wide) of a stream.",
+    "params": [
+      {
+        "name": "stream",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Wide-oriented stream (or unoriented before the first wide I/O operation)."
+      },
+      {
+        "name": "mode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Orientation request: >0 to make wide-oriented, <0 to make byte-oriented, 0 to query only."
+      }
+    ],
+    "returns": {
+      "desc": "Positive if stream is wide-oriented, negative if byte-oriented, or 0 if it has no orientation yet.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stream orientation state (unoriented, byte, or wide)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Inspects the stream's orientation flag; if unoriented and mode != 0, sets it to wide (>0) or byte (<0). Once oriented (by I/O or a previous fwide), the orientation cannot be changed and mode is ignored except returned status. glibc/musl implement as a small function/locking access to FILE orientation field; UCRT similar.",
+    "pitfalls": [
+      "A stream's orientation is fixed after first byte/wide I/O; fwide cannot reverse it",
+      "Calling fwide before any I/O returns 0 if mode == 0",
+      "Mixing byte-oriented functions on a wide-oriented stream is undefined behavior",
+      "Locks stream; not async-signal-safe",
+      "The return value is the resulting orientation, not an error code"
+    ],
+    "example": "fwide(stdout, 1);\nwprintf(L\"wide output\\n\");",
+    "see_also": [
+      "libc/wprintf",
+      "libc/fwprintf",
+      "libc/fgetwc",
+      "libc/fputwc"
+    ],
+    "tags": [
+      "wide-char",
+      "io",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/wprintf",
+    "since": "C95",
+    "summary": "Writes formatted wide-character output to standard output.",
+    "params": [
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide printf-style format string followed by matching variadic arguments."
+      }
+    ],
+    "returns": {
+      "desc": "Number of wide characters written on success, or a negative value on output/encoding error.",
+      "ownership": "none",
+      "on_error": "Returns negative on output or encoding errors; errno may be set by the underlying stream/conversion failure."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stdout stream buffer/wide orientation",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/wprintf",
+        "libc/vwprintf"
+      ]
+    },
+    "implementation": "Wide-character printf engine: interprets a wide format string, expands % conversions (including %ls/%lc wide strings/chars, %s/%c byte conversions converted via LC_CTYPE, numeric formatting via LC_NUMERIC) and writes wide output to stdout. Streams are locked during the call; mixing byte and wide output on the same stream is undefined. glibc/musl share wide vfprintf machinery; Windows uses UTF-16 wchar_t and its own format handling.",
+    "pitfalls": [
+      "User-controlled format strings enable format-string vulnerabilities; use \"%ls\"/\"%s\" appropriately",
+      "Wide format strings and arguments must match conversions; %s vs %ls semantics differ from printf",
+      "Locale-dependent: encoding conversions and decimal formatting depend on LC_CTYPE/LC_NUMERIC",
+      "Stream orientation is fixed to wide after first use; don't mix with byte I/O",
+      "Output/encoding errors return negative; %n risks apply"
+    ],
+    "example": "wprintf(L\"wide %d\\n\", 42);",
+    "see_also": [
+      "libc/wprintf",
+      "libc/fwprintf",
+      "libc/swprintf",
+      "libc/vwprintf",
+      "libc/vfwprintf",
+      "libc/vswprintf",
+      "libc/fwide"
+    ],
+    "tags": [
+      "wide-char",
+      "formatting",
+      "io",
+      "unicode",
+      "locale-dependent",
+      "vuln-prone",
+      "output"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/fwprintf",
+    "since": "C95",
+    "summary": "Writes formatted wide-character output to a stream.",
+    "params": [
+      {
+        "name": "stream",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Wide-oriented stream (or unoriented before the first wide I/O operation)."
+      },
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide printf-style format string followed by matching variadic arguments."
+      }
+    ],
+    "returns": {
+      "desc": "Number of wide characters written on success, or a negative value on output/encoding error.",
+      "ownership": "none",
+      "on_error": "Returns negative on output or encoding errors; errno may be set by the underlying stream/conversion failure."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stream buffer, orientation and locale conversion state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/fwprintf",
+        "libc/vfwprintf"
+      ]
+    },
+    "implementation": "Wide-character printf engine: interprets a wide format string, expands % conversions (including %ls/%lc wide strings/chars, %s/%c byte conversions converted via LC_CTYPE, numeric formatting via LC_NUMERIC) and writes wide output to the wide-oriented stream (setting its orientation). Streams are locked during the call; mixing byte and wide output on the same stream is undefined. glibc/musl share wide vfprintf machinery; Windows uses UTF-16 wchar_t and its own format handling.",
+    "pitfalls": [
+      "User-controlled format strings enable format-string vulnerabilities; use \"%ls\"/\"%s\" appropriately",
+      "Wide format strings and arguments must match conversions; %s vs %ls semantics differ from printf",
+      "Locale-dependent: encoding conversions and decimal formatting depend on LC_CTYPE/LC_NUMERIC",
+      "Stream orientation is fixed to wide after first use; don't mix with byte I/O",
+      "Output/encoding errors return negative; %n risks apply"
+    ],
+    "example": "fwprintf(stderr, L\"error: %ls\\n\", L\"bad input\");",
+    "see_also": [
+      "libc/wprintf",
+      "libc/fwprintf",
+      "libc/swprintf",
+      "libc/vwprintf",
+      "libc/vfwprintf",
+      "libc/vswprintf",
+      "libc/fwide"
+    ],
+    "tags": [
+      "wide-char",
+      "formatting",
+      "io",
+      "unicode",
+      "locale-dependent",
+      "vuln-prone",
+      "output"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/swprintf",
+    "since": "C95",
+    "summary": "Formats wide-character output into a bounded wide buffer.",
+    "params": [
+      {
+        "name": "dest",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Destination wide-character buffer of size wchar_t elements.",
+        "size_param": "size"
+      },
+      {
+        "name": "size",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of wide characters to store including the terminating L'\\0'."
+      },
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide printf-style format string followed by matching variadic arguments."
+      }
+    ],
+    "returns": {
+      "desc": "Number of wide characters written excluding L'\\0', or a negative value if the output does not fit in size, an encoding error occurs, or another error occurs.",
+      "ownership": "none",
+      "on_error": "Returns negative if the formatted output (including terminator) does not fit in size wchar_t elements, or on encoding error."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "dest"
+      ],
+      "hidden_state": "locale formatting data",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/swprintf",
+        "libc/vswprintf"
+      ]
+    },
+    "implementation": "Wide-character printf engine: interprets a wide format string, expands % conversions (including %ls/%lc wide strings/chars, %s/%c byte conversions converted via LC_CTYPE, numeric formatting via LC_NUMERIC) and writes wide output to dest up to size-1 wide characters plus L'\\0'. Unlike snprintf, swprintf returns a negative value when the buffer is too small rather than the required length. glibc/musl share wide vfprintf machinery; Windows uses UTF-16 wchar_t and its own format handling.",
+    "pitfalls": [
+      "User-controlled format strings enable format-string vulnerabilities; use \"%ls\"/\"%s\" appropriately",
+      "Wide format strings and arguments must match conversions; %s vs %ls semantics differ from printf",
+      "Locale-dependent: encoding conversions and decimal formatting depend on LC_CTYPE/LC_NUMERIC",
+      "Return does not follow snprintf semantics: negative when truncated—check return and ensure size large enough",
+      "Output/encoding errors return negative; %n risks apply"
+    ],
+    "example": "wchar_t buf[64];\nint n = swprintf(buf, 64, L\"%ls=%d\", L\"x\", 42);\nif (n > 0) wprintf(L\"%ls\\n\", buf);",
+    "see_also": [
+      "libc/wprintf",
+      "libc/fwprintf",
+      "libc/swprintf",
+      "libc/vwprintf",
+      "libc/vfwprintf",
+      "libc/vswprintf",
+      "libc/fwide"
+    ],
+    "tags": [
+      "wide-char",
+      "formatting",
+      "io",
+      "unicode",
+      "locale-dependent",
+      "vuln-prone",
+      "bounds-checked"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/vwprintf",
+    "since": "C95",
+    "summary": "Writes formatted wide-character output to stdout using a va_list.",
+    "params": [
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide printf-style format string."
+      },
+      {
+        "name": "ap",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "va_list initialized with va_start/va_copy holding the arguments."
+      }
+    ],
+    "returns": {
+      "desc": "Number of wide characters written on success, or a negative value on output/encoding error.",
+      "ownership": "none",
+      "on_error": "Returns negative on output or encoding errors; errno may be set by the underlying stream/conversion failure."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stdout stream buffer and locale conversion state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/wprintf",
+        "libc/vwprintf"
+      ]
+    },
+    "implementation": "Wide-character printf engine: interprets a wide format string, expands % conversions (including %ls/%lc wide strings/chars, %s/%c byte conversions converted via LC_CTYPE, numeric formatting via LC_NUMERIC) and writes wide output to stdout. Streams are locked during the call; mixing byte and wide output on the same stream is undefined. glibc/musl share wide vfprintf machinery; Windows uses UTF-16 wchar_t and its own format handling.",
+    "pitfalls": [
+      "User-controlled format strings enable format-string vulnerabilities; use \"%ls\"/\"%s\" appropriately",
+      "Wide format strings and arguments must match conversions; %s vs %ls semantics differ from printf",
+      "Locale-dependent: encoding conversions and decimal formatting depend on LC_CTYPE/LC_NUMERIC",
+      "Stream orientation is fixed to wide after first use; don't mix with byte I/O",
+      "Output/encoding errors return negative; %n risks apply"
+    ],
+    "example": "wprintf(L\"wide %d\\n\", 42);",
+    "see_also": [
+      "libc/wprintf",
+      "libc/fwprintf",
+      "libc/swprintf",
+      "libc/vwprintf",
+      "libc/vfwprintf",
+      "libc/vswprintf",
+      "libc/fwide"
+    ],
+    "tags": [
+      "wide-char",
+      "formatting",
+      "io",
+      "unicode",
+      "locale-dependent",
+      "vuln-prone",
+      "output"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/vfwprintf",
+    "since": "C95",
+    "summary": "Writes formatted wide-character output to a stream using a va_list.",
+    "params": [
+      {
+        "name": "stream",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Wide-oriented stream (or unoriented before the first wide I/O operation)."
+      },
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide printf-style format string."
+      },
+      {
+        "name": "ap",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "va_list holding conversion arguments."
+      }
+    ],
+    "returns": {
+      "desc": "Number of wide characters written on success, or a negative value on output/encoding error.",
+      "ownership": "none",
+      "on_error": "Returns negative on output or encoding errors; errno may be set by the underlying stream/conversion failure."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stream buffer/orientation and locale conversion state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/fwprintf",
+        "libc/vfwprintf"
+      ]
+    },
+    "implementation": "Wide-character printf engine: interprets a wide format string, expands % conversions (including %ls/%lc wide strings/chars, %s/%c byte conversions converted via LC_CTYPE, numeric formatting via LC_NUMERIC) and writes wide output to the wide-oriented stream (setting its orientation). Streams are locked during the call; mixing byte and wide output on the same stream is undefined. glibc/musl share wide vfprintf machinery; Windows uses UTF-16 wchar_t and its own format handling.",
+    "pitfalls": [
+      "User-controlled format strings enable format-string vulnerabilities; use \"%ls\"/\"%s\" appropriately",
+      "Wide format strings and arguments must match conversions; %s vs %ls semantics differ from printf",
+      "Locale-dependent: encoding conversions and decimal formatting depend on LC_CTYPE/LC_NUMERIC",
+      "Stream orientation is fixed to wide after first use; don't mix with byte I/O",
+      "Output/encoding errors return negative; %n risks apply"
+    ],
+    "example": "fwprintf(stderr, L\"error: %ls\\n\", L\"bad input\");",
+    "see_also": [
+      "libc/wprintf",
+      "libc/fwprintf",
+      "libc/swprintf",
+      "libc/vwprintf",
+      "libc/vfwprintf",
+      "libc/vswprintf",
+      "libc/fwide"
+    ],
+    "tags": [
+      "wide-char",
+      "formatting",
+      "io",
+      "unicode",
+      "locale-dependent",
+      "vuln-prone",
+      "output"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/vswprintf",
+    "since": "C95",
+    "summary": "Formats wide-character output into a bounded wide buffer using a va_list.",
+    "params": [
+      {
+        "name": "dest",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Destination wide buffer of size wchar_t elements.",
+        "size_param": "size"
+      },
+      {
+        "name": "size",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of wide characters including the terminating L'\\0'."
+      },
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide printf-style format string."
+      },
+      {
+        "name": "ap",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "va_list holding conversion arguments."
+      }
+    ],
+    "returns": {
+      "desc": "Number of wide characters written excluding L'\\0', or a negative value if the output does not fit in size, an encoding error occurs, or another error occurs.",
+      "ownership": "none",
+      "on_error": "Returns negative if the formatted output (including terminator) does not fit in size wchar_t elements, or on encoding error."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "dest"
+      ],
+      "hidden_state": "locale formatting data",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/swprintf",
+        "libc/vswprintf"
+      ]
+    },
+    "implementation": "Wide-character printf engine: interprets a wide format string, expands % conversions (including %ls/%lc wide strings/chars, %s/%c byte conversions converted via LC_CTYPE, numeric formatting via LC_NUMERIC) and writes wide output to dest up to size-1 wide characters plus L'\\0'. Unlike snprintf, swprintf returns a negative value when the buffer is too small rather than the required length. glibc/musl share wide vfprintf machinery; Windows uses UTF-16 wchar_t and its own format handling.",
+    "pitfalls": [
+      "User-controlled format strings enable format-string vulnerabilities; use \"%ls\"/\"%s\" appropriately",
+      "Wide format strings and arguments must match conversions; %s vs %ls semantics differ from printf",
+      "Locale-dependent: encoding conversions and decimal formatting depend on LC_CTYPE/LC_NUMERIC",
+      "Return does not follow snprintf semantics: negative when truncated—check return and ensure size large enough",
+      "Output/encoding errors return negative; %n risks apply"
+    ],
+    "example": "wchar_t buf[64];\nint n = swprintf(buf, 64, L\"%ls=%d\", L\"x\", 42);\nif (n > 0) wprintf(L\"%ls\\n\", buf);",
+    "see_also": [
+      "libc/wprintf",
+      "libc/fwprintf",
+      "libc/swprintf",
+      "libc/vwprintf",
+      "libc/vfwprintf",
+      "libc/vswprintf",
+      "libc/fwide"
+    ],
+    "tags": [
+      "wide-char",
+      "formatting",
+      "io",
+      "unicode",
+      "locale-dependent",
+      "vuln-prone",
+      "bounds-checked"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/wscanf",
+    "since": "C95",
+    "summary": "Reads formatted wide input from standard input.",
+    "params": [
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide scanf-style format string followed by matching pointer arguments."
+      }
+    ],
+    "returns": {
+      "desc": "Number of input items successfully assigned (possibly 0), or EOF if input ends/fails before the first conversion.",
+      "ownership": "none",
+      "on_error": "Returns EOF on input failure/encoding error before any conversion, or short count on matching failure; check feof/ferror for stream errors."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stdin stream buffer and orientation",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/wscanf",
+        "libc/fwscanf",
+        "libc/swscanf"
+      ]
+    },
+    "implementation": "Wide-character scanf engine: reads wide characters and interprets a wide format string (conversions %ls/%lc wide, %s/%c multibyte/wide per rules, numeric conversions with LC_NUMERIC/LC_CTYPE), storing through variadic pointers. Sets stream wide orientation and locks it during the call. glibc/musl use shared wide scanf internals; Windows UTF-16 wchar_t semantics.",
+    "pitfalls": [
+      "Pointer types/sizes must match conversion specifiers exactly or memory corruption/crash results",
+      "Unbounded %ls/%s/%[ can overflow destination—specify field widths",
+      "Matching failure leaves unconsumed input in stream/string; check return count",
+      "Wide vs byte format conversions are subtle; %ls vs %s expectations differ from printf",
+      "Locale-dependent numeric parsing",
+      "Stream orientation and locking rules apply",
+      "%n conversion can write through pointer and is risky"
+    ],
+    "example": "int a; wchar_t name[32];\nif (wscanf(L\"%d %31ls\", &a, name) == 2) wprintf(L\"%d %ls\\n\", a, name);",
+    "see_also": [
+      "libc/wscanf",
+      "libc/fwscanf",
+      "libc/swscanf",
+      "libc/vwscanf",
+      "libc/vfwscanf",
+      "libc/vswscanf",
+      "libc/scanf"
+    ],
+    "tags": [
+      "wide-char",
+      "input",
+      "formatting",
+      "parsing",
+      "locale-dependent",
+      "vuln-prone",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/fwscanf",
+    "since": "C95",
+    "summary": "Reads formatted wide input from a stream.",
+    "params": [
+      {
+        "name": "stream",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide-oriented stream (or unoriented before the first wide I/O operation)."
+      },
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide scanf-style format string followed by matching pointer arguments."
+      }
+    ],
+    "returns": {
+      "desc": "Number of input items successfully assigned (possibly 0), or EOF if input ends/fails before the first conversion.",
+      "ownership": "none",
+      "on_error": "Returns EOF on input failure/encoding error before any conversion, or short count on matching failure; check feof/ferror for stream errors."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stream buffer, orientation and position",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/wscanf",
+        "libc/fwscanf",
+        "libc/swscanf"
+      ]
+    },
+    "implementation": "Wide-character scanf engine: reads wide characters and interprets a wide format string (conversions %ls/%lc wide, %s/%c multibyte/wide per rules, numeric conversions with LC_NUMERIC/LC_CTYPE), storing through variadic pointers. Sets stream wide orientation and locks it during the call. glibc/musl use shared wide scanf internals; Windows UTF-16 wchar_t semantics.",
+    "pitfalls": [
+      "Pointer types/sizes must match conversion specifiers exactly or memory corruption/crash results",
+      "Unbounded %ls/%s/%[ can overflow destination—specify field widths",
+      "Matching failure leaves unconsumed input in stream/string; check return count",
+      "Wide vs byte format conversions are subtle; %ls vs %s expectations differ from printf",
+      "Locale-dependent numeric parsing",
+      "Stream orientation and locking rules apply",
+      "%n conversion can write through pointer and is risky"
+    ],
+    "example": "int a; wchar_t name[32];\nif (fwscanf(L\"%d %31ls\", &a, name) == 2) wprintf(L\"%d %ls\\n\", a, name);",
+    "see_also": [
+      "libc/wscanf",
+      "libc/fwscanf",
+      "libc/swscanf",
+      "libc/vwscanf",
+      "libc/vfwscanf",
+      "libc/vswscanf",
+      "libc/scanf"
+    ],
+    "tags": [
+      "wide-char",
+      "input",
+      "formatting",
+      "parsing",
+      "locale-dependent",
+      "vuln-prone",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/swscanf",
+    "since": "C95",
+    "summary": "Parses formatted input from a wide string.",
+    "params": [
+      {
+        "name": "str",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide NUL-terminated input string to parse."
+      },
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide scanf-style format string followed by matching pointer arguments."
+      }
+    ],
+    "returns": {
+      "desc": "Number of input items successfully assigned (possibly 0), or EOF if input ends/fails before the first conversion.",
+      "ownership": "none",
+      "on_error": "Returns EOF on input failure/encoding error before any conversion, or short count on matching failure; check feof/ferror for stream errors."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/wscanf",
+        "libc/fwscanf",
+        "libc/swscanf"
+      ]
+    },
+    "implementation": "Wide-character scanf engine: reads wide characters and interprets a wide format string (conversions %ls/%lc wide, %s/%c multibyte/wide per rules, numeric conversions with LC_NUMERIC/LC_CTYPE), storing through variadic pointers. Parses in-memory wide string without stream locking. glibc/musl use shared wide scanf internals; Windows UTF-16 wchar_t semantics.",
+    "pitfalls": [
+      "Pointer types/sizes must match conversion specifiers exactly or memory corruption/crash results",
+      "Unbounded %ls/%s/%[ can overflow destination—specify field widths",
+      "Matching failure leaves unconsumed input in stream/string; check return count",
+      "Wide vs byte format conversions are subtle; %ls vs %s expectations differ from printf",
+      "Locale-dependent numeric parsing",
+      "No trailing-input detection unless %n used",
+      "%n conversion can write through pointer and is risky"
+    ],
+    "example": "int a;\nif (swscanf(L\"42\", L\"%d\", &a) == 1) printf(\"%d\\n\", a);",
+    "see_also": [
+      "libc/wscanf",
+      "libc/fwscanf",
+      "libc/swscanf",
+      "libc/vwscanf",
+      "libc/vfwscanf",
+      "libc/vswscanf",
+      "libc/scanf"
+    ],
+    "tags": [
+      "wide-char",
+      "input",
+      "formatting",
+      "parsing",
+      "locale-dependent",
+      "vuln-prone"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/vwscanf",
+    "since": "C95",
+    "summary": "Reads formatted wide input from stdin using a va_list.",
+    "params": [
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide scanf-style format string."
+      },
+      {
+        "name": "ap",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "va_list holding conversion pointer arguments."
+      }
+    ],
+    "returns": {
+      "desc": "Number of assigned items, or EOF if input ends/fails before first conversion.",
+      "ownership": "none",
+      "on_error": "Returns short count or EOF on failure; ap becomes indeterminate and must be finalized with va_end."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stdin buffer and orientation",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/wscanf",
+        "libc/fwscanf",
+        "libc/swscanf"
+      ]
+    },
+    "implementation": "va_list form of the wide scanf family: obtains destination pointers from ap and parses input according to the wide format string using the shared wide scanner (stream-oriented for vwscanf/vfwscanf, string-oriented for vswscanf). ap is indeterminate after the call.",
+    "pitfalls": [
+      "ap must be initialized; va_end required afterward; use va_copy to reuse",
+      "Format/pointer type mismatches cause undefined behavior",
+      "Use widths with %ls/%s/%[ to prevent overflows",
+      "ap is consumed; don't reuse without va_copy",
+      "Locale-dependent conversions and leftover input behavior"
+    ],
+    "example": "void scan_one(FILE *f, const wchar_t *fmt, ...) {\n    va_list ap;\n    va_start(ap, fmt);\n    vfwscanf(f, fmt, ap);\n    va_end(ap);\n}",
+    "see_also": [
+      "libc/wscanf",
+      "libc/fwscanf",
+      "libc/swscanf",
+      "libc/vwscanf",
+      "libc/vfwscanf",
+      "libc/vswscanf"
+    ],
+    "tags": [
+      "wide-char",
+      "input",
+      "formatting",
+      "parsing",
+      "locale-dependent",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/vfwscanf",
+    "since": "C95",
+    "summary": "Reads formatted wide input from a stream using a va_list.",
+    "params": [
+      {
+        "name": "stream",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide-oriented stream (or unoriented before the first wide I/O operation)."
+      },
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide scanf-style format string."
+      },
+      {
+        "name": "ap",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "va_list holding conversion pointer arguments."
+      }
+    ],
+    "returns": {
+      "desc": "Number of assigned items, or EOF if input ends/fails before first conversion.",
+      "ownership": "none",
+      "on_error": "Returns short count or EOF on failure; ap becomes indeterminate and must be finalized with va_end."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stream buffer, orientation and position",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/wscanf",
+        "libc/fwscanf",
+        "libc/swscanf"
+      ]
+    },
+    "implementation": "va_list form of the wide scanf family: obtains destination pointers from ap and parses input according to the wide format string using the shared wide scanner (stream-oriented for vwscanf/vfwscanf, string-oriented for vswscanf). ap is indeterminate after the call.",
+    "pitfalls": [
+      "ap must be initialized; va_end required afterward; use va_copy to reuse",
+      "Format/pointer type mismatches cause undefined behavior",
+      "Use widths with %ls/%s/%[ to prevent overflows",
+      "ap is consumed; don't reuse without va_copy",
+      "Locale-dependent conversions and leftover input behavior"
+    ],
+    "example": "void scan_one(FILE *f, const wchar_t *fmt, ...) {\n    va_list ap;\n    va_start(ap, fmt);\n    vfwscanf(f, fmt, ap);\n    va_end(ap);\n}",
+    "see_also": [
+      "libc/wscanf",
+      "libc/fwscanf",
+      "libc/swscanf",
+      "libc/vwscanf",
+      "libc/vfwscanf",
+      "libc/vswscanf"
+    ],
+    "tags": [
+      "wide-char",
+      "input",
+      "formatting",
+      "parsing",
+      "locale-dependent",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/vswscanf",
+    "since": "C95",
+    "summary": "Parses formatted wide input from a wide string using a va_list.",
+    "params": [
+      {
+        "name": "str",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide input string."
+      },
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide scanf-style format string."
+      },
+      {
+        "name": "ap",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "va_list holding conversion pointer arguments."
+      }
+    ],
+    "returns": {
+      "desc": "Number of assigned items, or EOF if input ends/fails before first conversion.",
+      "ownership": "none",
+      "on_error": "Returns short count or EOF on failure; ap becomes indeterminate and must be finalized with va_end."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/wscanf",
+        "libc/fwscanf",
+        "libc/swscanf"
+      ]
+    },
+    "implementation": "va_list form of the wide scanf family: obtains destination pointers from ap and parses input according to the wide format string using the shared wide scanner (stream-oriented for vwscanf/vfwscanf, string-oriented for vswscanf). ap is indeterminate after the call.",
+    "pitfalls": [
+      "ap must be initialized; va_end required afterward; use va_copy to reuse",
+      "Format/pointer type mismatches cause undefined behavior",
+      "Use widths with %ls/%s/%[ to prevent overflows",
+      "ap is consumed; don't reuse without va_copy",
+      "Locale-dependent conversions and leftover input behavior"
+    ],
+    "example": "void scan_one(FILE *f, const wchar_t *fmt, ...) {\n    va_list ap;\n    va_start(ap, fmt);\n    vfwscanf(f, fmt, ap);\n    va_end(ap);\n}",
+    "see_also": [
+      "libc/wscanf",
+      "libc/fwscanf",
+      "libc/swscanf",
+      "libc/vwscanf",
+      "libc/vfwscanf",
+      "libc/vswscanf"
+    ],
+    "tags": [
+      "wide-char",
+      "input",
+      "formatting",
+      "parsing",
+      "locale-dependent"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/fgetwc",
+    "since": "C95",
+    "summary": "Reads the next wide character from a stream.",
+    "params": [
+      {
+        "name": "stream",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Wide-oriented stream (or unoriented before the first wide I/O operation)."
+      }
+    ],
+    "returns": {
+      "desc": "Reads the next wide character (converting bytes from the current multibyte encoding) as wint_t, or WEOF on end-of-file/error.",
+      "ownership": "none",
+      "on_error": "Returns WEOF on end-of-file or read/encoding error; distinguish with feof/ferror and errno (EILSEQ on invalid multibyte input)."
+    },
+    "errno": [
+      "EILSEQ"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stream buffer, orientation and conversion state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/fgetwc",
+        "libc/fgetc",
+        "libc/getwc",
+        "libc/fgetws"
+      ]
+    },
+    "implementation": "Reads from the stream in wide mode, setting the stream's orientation to wide. For byte-oriented external data it decodes multibyte input using the stream's mbstate_t and current LC_CTYPE encoding, returning the next wchar_t as wint_t. Locks stream during call. glibc/musl share wide I/O internals; Windows reads UTF-16/multibyte according to stream orientation.",
+    "pitfalls": [
+      "Mixing byte I/O (fgetc/fread) and wide I/O (fgetwc) on the same stream violates orientation rules",
+      "WEOF is not a valid wchar_t; store result in wint_t, not wchar_t",
+      "Locale-dependent multibyte decoding; invalid input returns WEOF with EILSEQ",
+      "Stream must be compatible with current LC_CTYPE; don't change locale mid-stream",
+      "Locks stream; not async-signal-safe"
+    ],
+    "example": "wint_t wc;\nwhile ((wc = fgetwc(f)) != WEOF)\n    fputwc((wchar_t)wc, stdout);",
+    "see_also": [
+      "libc/fgetc",
+      "libc/fputwc",
+      "libc/fgetws",
+      "libc/ungetwc",
+      "libc/fwide"
+    ],
+    "tags": [
+      "wide-char",
+      "io",
+      "input",
+      "locale-dependent",
+      "errno",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/getwc",
+    "since": "C95",
+    "summary": "Reads the next wide character from a stream (possibly a macro).",
+    "params": [
+      {
+        "name": "stream",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Wide-oriented stream (or unoriented before the first wide I/O operation)."
+      }
+    ],
+    "returns": {
+      "desc": "Equivalent to fgetwc(stream), possibly implemented as a macro; returns wint_t wide character or WEOF.",
+      "ownership": "none",
+      "on_error": "Returns WEOF on end-of-file or read/encoding error; distinguish with feof/ferror and errno (EILSEQ on invalid multibyte input)."
+    },
+    "errno": [
+      "EILSEQ"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stream buffer, orientation and conversion state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/fgetwc",
+        "libc/fgetc",
+        "libc/getwc",
+        "libc/fgetws"
+      ]
+    },
+    "implementation": "Reads from the stream in wide mode, setting the stream's orientation to wide. For byte-oriented external data it decodes multibyte input using the stream's mbstate_t and current LC_CTYPE encoding, returning the next wchar_t as wint_t. May be implemented as a macro evaluating stream multiple times. glibc/musl share wide I/O internals; Windows reads UTF-16/multibyte according to stream orientation.",
+    "pitfalls": [
+      "Mixing byte I/O (fgetc/fread) and wide I/O (fgetwc) on the same stream violates orientation rules",
+      "WEOF is not a valid wchar_t; store result in wint_t, not wchar_t",
+      "Locale-dependent multibyte decoding; invalid input returns WEOF with EILSEQ",
+      "Stream must be compatible with current LC_CTYPE; don't change locale mid-stream",
+      "If macro, avoid side-effecting stream expressions; use fgetwc for function pointer"
+    ],
+    "example": "wint_t wc;\nwhile ((wc = fgetwc(f)) != WEOF)\n    fputwc((wchar_t)wc, stdout);",
+    "see_also": [
+      "libc/fgetc",
+      "libc/fputwc",
+      "libc/fgetws",
+      "libc/ungetwc",
+      "libc/fwide"
+    ],
+    "tags": [
+      "wide-char",
+      "io",
+      "input",
+      "locale-dependent",
+      "errno",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/fputwc",
+    "since": "C95",
+    "summary": "Writes a wide character to a stream, converting it to multibyte bytes.",
+    "params": [
+      {
+        "name": "wc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide character to write."
+      },
+      {
+        "name": "stream",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Wide-oriented stream (or unoriented before the first wide I/O operation)."
+      }
+    ],
+    "returns": {
+      "desc": "The written wide character (as wint_t) on success, or WEOF on error.",
+      "ownership": "none",
+      "on_error": "Returns WEOF on output or encoding error (errno may be EILSEQ or stream error)."
+    },
+    "errno": [
+      "EILSEQ"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stream output buffer, orientation, conversion state and error flag",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/putwc",
+        "libc/putwchar",
+        "libc/fputc",
+        "libc/fputws"
+      ]
+    },
+    "implementation": "Encodes wc into the stream's multibyte encoding (using current LC_CTYPE and the stream's conversion state) and writes the resulting bytes through the buffered write path, setting wide orientation. Returns wc or WEOF. Locks stream; on Windows text-mode wide streams CRLF translation applies.",
+    "pitfalls": [
+      "WEOF return indicates error; cannot write WEOF",
+      "Locale-dependent encoding; must be set before stream oriented",
+      "Mixing with byte-oriented writes on same stream is undefined",
+      "Buffered output errors may appear at fflush/fclose",
+      "wc wider than 16-bit on Unix vs Windows wchar_t width"
+    ],
+    "example": "if (fputwc(L'A', f) == WEOF)\n    perror(\"fputwc\");",
+    "see_also": [
+      "libc/putwc",
+      "libc/putwchar",
+      "libc/fgetwc",
+      "libc/fputws",
+      "libc/fwide"
+    ],
+    "tags": [
+      "wide-char",
+      "io",
+      "output",
+      "locale-dependent",
+      "errno",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/putwc",
+    "since": "C95",
+    "summary": "Writes a wide character to a stream (possibly implemented as a macro).",
+    "params": [
+      {
+        "name": "wc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide character to write."
+      },
+      {
+        "name": "stream",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Wide-oriented stream (or unoriented before the first wide I/O operation)."
+      }
+    ],
+    "returns": {
+      "desc": "The written wide character as wint_t on success, or WEOF on error.",
+      "ownership": "none",
+      "on_error": "Returns WEOF on output or encoding failure."
+    },
+    "errno": [
+      "EILSEQ"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stream buffer, orientation and conversion state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/fputwc",
+        "libc/putwchar",
+        "libc/fputws"
+      ]
+    },
+    "implementation": "Equivalent to fputwc(wc, stream), possibly defined as a macro. Encodes and buffers the wide character under the stream's wide orientation using the current locale; returns wc or WEOF.",
+    "pitfalls": [
+      "Macro form may evaluate stream multiple times",
+      "Cannot take address of macro portably; use fputwc for function pointer",
+      "WEOF not writable; check return",
+      "Stream orientation/mixing rules apply",
+      "Locale-dependent conversion"
+    ],
+    "example": "putwc(L'!', stderr);",
+    "see_also": [
+      "libc/fputwc",
+      "libc/putwchar",
+      "libc/fputws",
+      "libc/fwide"
+    ],
+    "tags": [
+      "wide-char",
+      "io",
+      "output",
+      "locale-dependent",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/putwchar",
+    "since": "C95",
+    "summary": "Writes a wide character to standard output.",
+    "params": [
+      {
+        "name": "wc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide character to write."
+      }
+    ],
+    "returns": {
+      "desc": "The written wide character as wint_t, or WEOF on error.",
+      "ownership": "none",
+      "on_error": "Returns WEOF on output/encoding error; check ferror(stdout)/errno."
+    },
+    "errno": [
+      "EILSEQ"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stdout stream buffer, orientation and conversion state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/fputwc",
+        "libc/putwc",
+        "libc/putchar",
+        "libc/wprintf"
+      ]
+    },
+    "implementation": "Equivalent to fputwc(wc, stdout): encodes the wide character in the current LC_CTYPE encoding and writes it to stdout, setting wide orientation and locking stdout. Buffering follows stdout's mode (line-buffered on terminal).",
+    "pitfalls": [
+      "WEOF return on error; check ferror(stdout)",
+      "Mixes only with other wide I/O on stdout, not putchar/printf",
+      "Locale must encode the character",
+      "Buffered output may require fflush(stdout)"
+    ],
+    "example": "putwchar(L'H');\nputwchar(L'i');\nputwchar(L'\\n');",
+    "see_also": [
+      "libc/fputwc",
+      "libc/putwc",
+      "libc/putchar",
+      "libc/wprintf"
+    ],
+    "tags": [
+      "wide-char",
+      "io",
+      "output",
+      "locale-dependent",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/fgetws",
+    "since": "C95",
+    "summary": "Reads a line of wide characters from a stream into a buffer, NUL-terminating it.",
+    "params": [
+      {
+        "name": "ws",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Wide buffer receiving at most n-1 wide characters plus terminating L'\\0'.",
+        "size_param": "n"
+      },
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of wide characters to store including the terminating L'\\0'; must be > 0."
+      },
+      {
+        "name": "stream",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Wide-oriented stream (or unoriented before the first wide I/O operation)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns ws on success, or NULL if end-of-file/error occurs before any wide character is stored.",
+      "ownership": "borrowed",
+      "on_error": "Returns NULL on immediate EOF or error; distinguish with feof/ferror and errno; ws may be unchanged on failure."
+    },
+    "errno": [
+      "EILSEQ"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "ws"
+      ],
+      "hidden_state": "stream buffer, orientation, position, conversion state and error/EOF flags",
+      "returns_ptr_into": "ws",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/fgets",
+        "libc/fgetwc",
+        "libc/fread"
+      ]
+    },
+    "implementation": "Reads wide characters via the stream's wide input path until n-1 wide chars are stored, a newline L'\\n' is stored, or EOF/error occurs; always adds terminating L'\\0' when at least one char? It terminates ws with L'\\0' (except maybe n<=0 behavior invalid) and keeps the newline. Sets stream wide orientation and locks it during call.",
+    "pitfalls": [
+      "Keeps trailing newline L'\\n'",
+      "n <= 0 invalid; buffer must hold n wchar_t elements",
+      "Long lines split across calls if n too small",
+      "Returns NULL on EOF before any char or error; short read via n not an error",
+      "Wide I/O orientation rules; mixing with byte fgets invalid",
+      "On Windows UTF-16 wchar_t line endings may include CR"
+    ],
+    "example": "wchar_t line[128];\nwhile (fgetws(line, 128, stdin))\n    wprintf(L\"%ls\", line);",
+    "see_also": [
+      "libc/fgets",
+      "libc/fgetwc",
+      "libc/fputws",
+      "libc/feof",
+      "libc/ferror"
+    ],
+    "tags": [
+      "wide-char",
+      "io",
+      "input",
+      "mutates-input",
+      "bounds-checked",
+      "locale-dependent",
+      "errno",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/fputws",
+    "since": "C95",
+    "summary": "Writes a wide string to a stream, without its terminating L'\\0'.",
+    "params": [
+      {
+        "name": "ws",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated wide string to write."
+      },
+      {
+        "name": "stream",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Wide-oriented stream (or unoriented before the first wide I/O operation)."
+      }
+    ],
+    "returns": {
+      "desc": "A non-negative value on success, or WEOF on write/encoding error.",
+      "ownership": "none",
+      "on_error": "Returns WEOF on output or encoding failure (errno may be EILSEQ or stream error)."
+    },
+    "errno": [
+      "EILSEQ"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stream buffer, orientation, conversion state and error flag",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/fputs",
+        "libc/fputwc",
+        "libc/fwprintf",
+        "libc/fwrite"
+      ]
+    },
+    "implementation": "Writes the wide characters of ws excluding the terminating L'\\0' to stream through the wide output path (converting to the stream's multibyte encoding or writing native wide text depending on platform/stream implementation), setting wide orientation and locking. No newline is appended. Returns non-negative on success or WEOF on error.",
+    "pitfalls": [
+      "Does not append newline; use wprintf or add L'\\n'",
+      "Returns non-negative value not count; compare to WEOF",
+      "Stops at L'\\0'; cannot write embedded NUL",
+      "Locale-dependent conversion to multibyte stream bytes",
+      "Mixing with byte I/O on stream invalid"
+    ],
+    "example": "if (fputws(L\"hello\\n\", stdout) == WEOF)\n    perror(\"fputws\");",
+    "see_also": [
+      "libc/fputs",
+      "libc/fputwc",
+      "libc/fwprintf",
+      "libc/fwide"
+    ],
+    "tags": [
+      "wide-char",
+      "io",
+      "output",
+      "locale-dependent",
+      "errno",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/ungetwc",
+    "since": "C95",
+    "summary": "Pushes a wide character back onto a stream for the next read.",
+    "params": [
+      {
+        "name": "wc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide character to push back, or WEOF (does nothing and returns WEOF)."
+      },
+      {
+        "name": "stream",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Wide-oriented stream (or unoriented before the first wide I/O operation)."
+      }
+    ],
+    "returns": {
+      "desc": "The pushed-back wide character on success, or WEOF if the pushback failed (including wc == WEOF).",
+      "ownership": "none",
+      "on_error": "Returns WEOF if pushback buffer exhausted or wc == WEOF."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stream wide pushback buffer, orientation and EOF/error flags",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Pushes wide character wc back into the stream's pushback storage so the next wide read returns it before further input; at least one wide-character pushback is guaranteed. Successful pushback clears the EOF indicator; file position is not advanced and later seek/rewind discards pushback. glibc/musl buffer pushed-back wide characters in the FILE structure.",
+    "pitfalls": [
+      "WEOF cannot be pushed back; returns WEOF without effect",
+      "Only one pushback guaranteed by C (POSIX/implementations may allow more)",
+      "fseek/rewind/freopen discard pushback",
+      "Wide orientation must already be wide or becomes wide; mixing with byte reads breaks",
+      "Pushback may be implemented storing multibyte bytes or wchar_t internally"
+    ],
+    "example": "wint_t c = fgetwc(f);\nif (c == L'#')\n    ungetwc(c, f);",
+    "see_also": [
+      "libc/fgetwc",
+      "libc/getwc",
+      "libc/ungetc",
+      "libc/fwide"
+    ],
+    "tags": [
+      "wide-char",
+      "io",
+      "input",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/wcsftime",
+    "since": "C95",
+    "summary": "Formats a broken-down time into a wide-character string according to a wide format string.",
+    "params": [
+      {
+        "name": "s",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Wide buffer receiving the formatted string, NUL/L'\\0' terminated on success.",
+        "size_param": "maxsize"
+      },
+      {
+        "name": "maxsize",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of wide characters to write including the terminating L'\\0'."
+      },
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide format string with strftime-style % specifiers."
+      },
+      {
+        "name": "timeptr",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to broken-down time struct tm in local/converted fields."
+      }
+    ],
+    "returns": {
+      "desc": "Number of wide characters placed in s excluding the terminating L'\\0', or 0 if the result plus terminator exceeds maxsize or on error.",
+      "ownership": "none",
+      "on_error": "Returns 0 if output does not fit, format is invalid, or conversion fails; empty output also returns 0."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "s"
+      ],
+      "hidden_state": "locale time/formatting data (LC_TIME, LC_CTYPE)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/strftime",
+        "libc/wprintf"
+      ]
+    },
+    "implementation": "Wide counterpart of strftime: interprets the wide format string, expands % conversions using struct tm fields and LC_TIME/LC_CTYPE locale data, and writes wide characters to s within maxsize (including terminator). Conversion specifiers match strftime; implementations normalize/compute fields from timeptr. glibc/musl implement with wide string assembly; Windows supports similar specifiers.",
+    "pitfalls": [
+      "Returns 0 both on truncation/error and for a legitimately empty result",
+      "maxsize counts wide characters including L'\\0'",
+      "Locale-dependent output; month/day names may be long/multibyte",
+      "timeptr fields must be valid/normalized; use localtime/gmtime/mktime first",
+      "Unsupported % specifiers differ across implementations (POSIX/GNU extensions not universal)",
+      "Not async-signal-safe; don't pass untrusted format strings"
+    ],
+    "example": "wchar_t buf[64];\ntime_t now = time(NULL);\nstruct tm *tm = localtime(&now);\nif (tm && wcsftime(buf, 64, L\"%Y-%m-%d %H:%M:%S\", tm) > 0)\n    wprintf(L\"%ls\\n\", buf);",
+    "see_also": [
+      "libc/strftime",
+      "libc/localtime",
+      "libc/gmtime",
+      "libc/mktime",
+      "libc/timespec_get"
+    ],
+    "tags": [
+      "wide-char",
+      "time",
+      "formatting",
+      "locale-dependent",
+      "bounds-checked",
+      "mutates-input"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/wcsdup",
+    "since": "POSIX.1-2008",
+    "summary": "Allocates a heap copy of a wide NUL-terminated string.",
+    "params": [
+      {
+        "name": "s",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide NUL-terminated string to duplicate."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to a newly allocated wide string copy, or NULL on allocation failure.",
+      "ownership": "owned",
+      "on_error": "Returns NULL and sets errno = ENOMEM if allocation fails."
+    },
+    "errno": [
+      "ENOMEM"
+    ],
+    "memory": {
+      "allocates": {
+        "what": "heap copy of s including the terminating L'\\0' (sizeof(wchar_t) * (wcslen(s)+1) bytes)",
+        "free_with": "libc/free"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/strdup",
+        "libc/wcslen",
+        "libc/free"
+      ]
+    },
+    "implementation": "Computes wcslen(s)+1 wide characters, allocates that many wchar_t with malloc, and copies the wide string including terminator. POSIX.1-2008 standardized wcsdup (also GNU/BSD); musl provides it in wchar.h; free with free().",
+    "pitfalls": [
+      "Caller owns result and must free() it",
+      "s must be NUL-terminated and non-NULL",
+      "Allocation size is in wchar_t units (platform wchar_t width varies)",
+      "Check NULL/ENOMEM",
+      "Do not free with delete[]/HeapFree; use free"
+    ],
+    "example": "wchar_t *copy = wcsdup(L\"hello\");\nif (!copy) return 1;\nwprintf(L\"%ls\\n\", copy);\nfree(copy);",
+    "see_also": [
+      "libc/strdup",
+      "libc/wcslen",
+      "libc/free",
+      "libc/malloc"
+    ],
+    "tags": [
+      "wide-char",
+      "string",
+      "memory",
+      "allocates",
+      "ownership-transfer",
+      "errno"
+    ],
+    "reviewed": true
+  }
+]

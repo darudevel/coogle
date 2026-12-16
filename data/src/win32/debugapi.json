@@ -1,0 +1,259 @@
+[
+  {
+    "id": "win32/DebugBreak",
+    "since": "Win32",
+    "summary": "Breaks into the debugger by raising a breakpoint exception in the calling process.",
+    "params": [],
+    "returns": {
+      "desc": "Does not return if a debugger attaches; otherwise raises a breakpoint exception that can terminate the process.",
+      "ownership": "none",
+      "on_error": "With no debugger and no exception handler, the process crashes with an unhandled breakpoint exception."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": []
+    },
+    "implementation": "Executes an int 3 instruction (or equivalent breakpoint) in the calling thread, causing EXCEPTION_BREAKPOINT; a user-mode debugger receives the debug event, and otherwise structured exception handling/unhandled filter runs.",
+    "pitfalls": [
+      "In a non-debugged process this crashes; guard with IsDebuggerPresent or only call in debug builds",
+      "Debuggers may swallow or continue past the breakpoint",
+      "Not the same as a C assert; no message/diagnostics"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/IsDebuggerPresent"
+    ],
+    "tags": [
+      "windows",
+      "error-handling",
+      "dangerous"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/IsDebuggerPresent",
+    "since": "Win32",
+    "summary": "Checks whether the calling process is being debugged by a user-mode debugger.",
+    "params": [],
+    "returns": {
+      "desc": "Returns TRUE if a debugger is attached to the calling process; FALSE otherwise.",
+      "ownership": "none",
+      "on_error": "Does not set a meaningful last error; always returns a boolean from the PEB flag."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Reads the BeingDebugged byte in the process PEB (fs:[0x30].BeingDebugged on x86 or GS-relative on x64) and returns it; no system call.",
+    "pitfalls": [
+      "Trivially bypassed/patched by anti-debug tools; not a security boundary",
+      "Does not detect kernel-mode debuggers in all cases",
+      "Cheap and safe to call in debug checks"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/CheckRemoteDebuggerPresent",
+      "win32/DebugBreak"
+    ],
+    "tags": [
+      "windows",
+      "error-handling"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/OutputDebugStringA",
+    "since": "Win32",
+    "summary": "Sends a debug string to the debugger or debug monitor using ANSI text.",
+    "params": [
+      {
+        "name": "lpOutputString",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated debug message (ANSI string)."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return a value.",
+      "ownership": "none",
+      "on_error": "No error return; last-error may indicate whether the message was delivered (no debugger/monitor can still receive via DBWIN)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Publishes the message through the DBWIN shared-memory buffer and event or the debugger output-debug-string path; the Unicode version sends UTF-16 text, the ANSI version converts to code page bytes.",
+    "pitfalls": [
+      "Behavior depends on debugger/monitor presence; messages can be dropped",
+      "Not a logging API: strings can be truncated or block on the DBWIN mutex",
+      "Use OutputDebugStringW for Unicode"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/OutputDebugStringW",
+      "win32/IsDebuggerPresent"
+    ],
+    "tags": [
+      "windows",
+      "error-handling"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/OutputDebugStringW",
+    "since": "Win32",
+    "summary": "Sends a debug string to the debugger or debug monitor using UTF-16 text.",
+    "params": [
+      {
+        "name": "lpOutputString",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated debug message (wide string)."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return a value.",
+      "ownership": "none",
+      "on_error": "No error return; last-error may indicate whether the message was delivered (no debugger/monitor can still receive via DBWIN)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Publishes the message through the DBWIN shared-memory buffer and event or the debugger output-debug-string path; the Unicode version sends UTF-16 text, the ANSI version converts to code page bytes.",
+    "pitfalls": [
+      "Behavior depends on debugger/monitor presence; messages can be dropped",
+      "Not a logging API: strings can be truncated or block on the DBWIN mutex",
+      "Use OutputDebugStringW for Unicode"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/OutputDebugStringA",
+      "win32/IsDebuggerPresent"
+    ],
+    "tags": [
+      "windows",
+      "error-handling",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/CheckRemoteDebuggerPresent",
+    "since": "Win32",
+    "summary": "Checks whether a specified process is being debugged.",
+    "params": [
+      {
+        "name": "hProcess",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the process to query (PROCESS_QUERY_INFORMATION or PROCESS_QUERY_LIMITED_INFORMATION)."
+      },
+      {
+        "name": "pbDebuggerPresent",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives TRUE if the process is being debugged, FALSE otherwise."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE if the query succeeded (pbDebuggerPresent holds the result); FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "pbDebuggerPresent"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtQueryInformationProcess(ProcessDebugPort) on hProcess; a nonzero debug port indicates a user-mode debugger. For GetCurrentProcess() it reports the current process debug state via a system call.",
+    "pitfalls": [
+      "Requires appropriate process query access; may fail for protected processes",
+      "Can be defeated by debugger hiding patches/kernel debuggers (DebugPort returns 0)",
+      "Check both return value and output boolean"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/IsDebuggerPresent",
+      "win32/OpenProcess"
+    ],
+    "tags": [
+      "windows",
+      "error-handling",
+      "process",
+      "out-param"
+    ],
+    "reviewed": true
+  }
+]

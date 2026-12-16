@@ -1,0 +1,171 @@
+[
+  {
+    "id": "curl/curl_easy_option_by_name",
+    "since": "curl 8.x",
+    "summary": "Looks up a CURLOPT_* option descriptor by its symbolic name.",
+    "params": [
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Option name string accepted by libcurl's option lookup (for example \"URL\" / the CURLOPT_* symbolic name)."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to a static const curl_easyoption descriptor with name, id, type and flags, or NULL if the option is unknown.",
+      "ownership": "static",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Searches libcurl's built-in static option table (curl_easy_option entries generated per build) for an entry whose name matches the supplied string and returns a pointer to it. The table includes the option id, argument type flags (CURLOT_STRING, CURLOT_LONG, CURLOT_OFF_T, CURLOT_FUNCTION, etc.) and option flags. It is pure read-only metadata allowing programs to validate or enumerate options at runtime.",
+    "pitfalls": [
+      "The returned descriptor is static and must not be freed or modified",
+      "Option coverage depends on the libcurl build and version; aliases may map to the same option id",
+      "Do not pass arbitrary untrusted names repeatedly in hot loops; it is a linear table lookup"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_easy_option_by_id",
+      "curl/curl_easy_option_next",
+      "curl/curl_easy_setopt"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "string",
+      "pure",
+      "thread-safe",
+      "static-buffer"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_easy_option_by_id",
+    "since": "curl 8.x",
+    "summary": "Looks up a CURLOPT_* option descriptor by its CURLoption id.",
+    "params": [
+      {
+        "name": "id",
+        "dir": "in",
+        "nullable": false,
+        "desc": "CURLoption enumeration value to look up."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the static const curl_easyoption descriptor for the option, or NULL if the id is unknown or unsupported in this build.",
+      "ownership": "static",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Searches libcurl's static option table by option id and returns the descriptor containing its canonical name, value type flags and flags, or NULL if the id is not present. Used for runtime introspection of options and for generic option-setting wrappers that need the expected vararg type.",
+    "pitfalls": [
+      "The descriptor is static read-only memory; do not free or alter it",
+      "Aliases or build-dependent options may not have entries",
+      "Casting the returned type flags wrong when passing varargs still causes undefined behavior"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_easy_option_by_name",
+      "curl/curl_easy_option_next",
+      "curl/curl_easy_setopt"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "pure",
+      "thread-safe",
+      "static-buffer"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_easy_option_next",
+    "since": "curl 8.x",
+    "summary": "Iterates through libcurl's table of CURLOPT_* option descriptors.",
+    "params": [
+      {
+        "name": "prev",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Previously returned descriptor, or NULL to start from the first option."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the next static const curl_easyoption descriptor, or NULL when the end of the table is reached.",
+      "ownership": "static",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Advances to the next entry in libcurl's static easy-option table after prev (or returns the first entry when prev is NULL). Combined with curl_easy_option_by_name/id this allows enumerating every supported CURLOPT_* option, filtering by type flags, or generating help text. The table and returned descriptors are fixed for the process lifetime.",
+    "pitfalls": [
+      "Only pass prev pointers returned by this function or NULL; pointers from other libcurl versions/libraries are invalid",
+      "Do not free or modify returned descriptors",
+      "The order is libcurl's internal table order and may change between versions"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_easy_option_by_name",
+      "curl/curl_easy_option_by_id",
+      "curl/curl_easy_setopt"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "pure",
+      "thread-safe",
+      "static-buffer"
+    ],
+    "reviewed": true
+  }
+]

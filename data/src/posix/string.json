@@ -32,7 +32,10 @@
     "memory": {
       "allocates": false,
       "frees": false,
-      "mutates": ["str", "saveptr"],
+      "mutates": [
+        "str",
+        "saveptr"
+      ],
       "hidden_state": null,
       "returns_ptr_into": "str",
       "pair": null
@@ -44,7 +47,9 @@
       "bounds_checked": false,
       "deprecated": false,
       "dangerous": false,
-      "alternatives": ["libc/strtok"]
+      "alternatives": [
+        "libc/strtok"
+      ]
     },
     "implementation": "On a non-NULL str it stores str in *saveptr; then skips leading delimiters by scanning *saveptr, and if it reached the terminating NUL it returns NULL. Otherwise it records the token start, scans until a delimiter or NUL, overwrites the delimiter with '\\0' and stores the position after it in *saveptr (pointing at the NUL if this is the last token). No static or thread-local storage is used; all state lives in the caller's saveptr variable. glibc and musl implement the same scanning logic; Windows provides a different C11 Annex K strtok_s with a context parameter.",
     "pitfalls": [
@@ -56,8 +61,573 @@
       "Like strtok, it is not async-signal-safe"
     ],
     "example": "char buf[] = \"a,b,,c\";\nchar *save = NULL;\nfor (char *t = strtok_r(buf, \",\", &save); t; t = strtok_r(NULL, \",\", &save))\n    puts(t);",
-    "see_also": ["libc/strtok", "libc/strspn", "libc/strcspn", "libc/strchr"],
-    "tags": ["string", "posix", "mutates-input", "reentrant", "thread-safe", "returns-pointer-into"],
-    "reviewed": false
+    "see_also": [
+      "libc/strtok",
+      "libc/strspn",
+      "libc/strcspn",
+      "libc/strchr"
+    ],
+    "tags": [
+      "string",
+      "posix",
+      "mutates-input",
+      "reentrant",
+      "thread-safe",
+      "returns-pointer-into"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/strerror_r",
+    "since": "POSIX.1-2001",
+    "summary": "Reentrantly maps an error number to a locale-dependent message string in a caller-provided buffer.",
+    "params": [
+      {
+        "name": "errnum",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Error number (typically from errno) to describe."
+      },
+      {
+        "name": "buf",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Caller-provided buffer receiving the NUL-terminated error message."
+      },
+      {
+        "name": "buflen",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of buf in bytes; if too small returns ERANGE and may store a truncated message."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or an error number (EINVAL for unknown errnum, ERANGE if buffer too small) on failure.",
+      "ownership": "none",
+      "on_error": "Returns an error number directly (XSI form); the GNU-specific strerror_r declared when _GNU_SOURCE is defined returns char* instead."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "buf"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Looks up errnum in the thread's current locale message catalog (glibc uses the locale's message table; musl has a built-in English table and supports locale message files) and copies the message into buf, truncating and returning ERANGE if buflen is too small. Unknown errnums produce \"Unknown error N\". The XSI/POSIX version returns int and never sets errno; on glibc builds with _GNU_SOURCE the header declares the incompatible GNU char* variant, chosen by feature macros at compile time.",
+    "pitfalls": [
+      "POSIX/XSI form returns int (0=success, error number otherwise); with glibc _GNU_SOURCE the prototype becomes char*—compile with strict POSIX feature macros or handle both",
+      "Check the returned int; ERANGE means truncation",
+      "Not guaranteed async-signal-safe and depends on current locale (use strerror_l for explicit locale)",
+      "buflen must be > 0; passing 0 returns ERANGE"
+    ],
+    "example": "char buf[128];\nint rc = strerror_r(errno, buf, sizeof buf);\nif (rc != 0) snprintf(buf, sizeof buf, \"error %d\", rc);\nperror(buf);",
+    "see_also": [
+      "libc/strerror",
+      "posix/strerror_l"
+    ],
+    "tags": [
+      "posix",
+      "string",
+      "error-handling",
+      "out-param",
+      "bounds-checked",
+      "thread-safe",
+      "reentrant",
+      "locale-dependent"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/stpcpy",
+    "since": "POSIX.1-2008",
+    "summary": "Copies a string and returns a pointer to its terminating NUL byte.",
+    "params": [
+      {
+        "name": "dest",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Destination buffer large enough for the entire source string plus NUL."
+      },
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated source string to copy."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the terminating '\\0' byte written in dest (so concatenation can continue there), or dest if the source was empty.",
+      "ownership": "borrowed",
+      "on_error": "None; overflow of dest is undefined behavior."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "dest"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": "dest",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": []
+    },
+    "implementation": "Copies bytes from src to dest including the terminating NUL and returns a pointer to that NUL in dest (unlike strcpy which returns dest). Added in POSIX.1-2008 and available in glibc/musl/BSD; Windows UCRT lacks stpcpy (may use strcpy_s/StrCpyW or custom loop).",
+    "pitfalls": [
+      "No destination size is accepted; a short dest overflows the buffer",
+      "Overlapping src/dest is undefined (use memmove)",
+      "Returned pointer points inside dest, not the start",
+      "Not async-signal-safe; avoid with untrusted lengths—use strlcpy/snprintf"
+    ],
+    "example": "char buf[64];\nchar *end = stpcpy(buf, \"hello\");\nstpcpy(end, \" world\");\nputs(buf); /* hello world */",
+    "see_also": [
+      "libc/strcpy",
+      "posix/stpncpy",
+      "libc/strncpy"
+    ],
+    "tags": [
+      "posix",
+      "string",
+      "mutates-input",
+      "returns-pointer-into",
+      "no-bounds-check",
+      "dangerous",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/stpncpy",
+    "since": "POSIX.1-2008",
+    "summary": "Copies at most n bytes of a string, padding the remainder with NULs, and returns a pointer to the first NUL or the end of the buffer.",
+    "params": [
+      {
+        "name": "dest",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Destination buffer receiving up to n bytes; no NUL is appended when src is longer than n.",
+        "size_param": "n"
+      },
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated source string."
+      },
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of bytes to write to dest."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the first NUL written in dest if src fits within n, or dest+n if src had n or more non-NUL bytes (the copy is not terminated then).",
+      "ownership": "borrowed",
+      "on_error": "None; overflow/non-overlap rules are undefined only within dest's declared capacity."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "dest"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": "dest",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Copies up to n bytes from src; if the end of src is reached before n bytes, the rest of the n-byte destination region is filled with '\\0' bytes. It returns a pointer to the terminating NUL in dest when the source fit, or dest+n when truncation occurred (matching strncpy's padding but returning the useful pointer). Added in POSIX.1-2008; glibc/musl provide it, Windows CRT does not.",
+    "pitfalls": [
+      "Result is not NUL-terminated when src length >= n; use result pointer to know",
+      "dest must have room for n bytes even if src is shorter (padding writes all n bytes)",
+      "No overlap allowed between src and dest",
+      "Use strlcpy/snprintf if you need a guaranteed NUL with bounded copying"
+    ],
+    "example": "char buf[8];\nchar *end = stpncpy(buf, \"abc\", sizeof buf);\n/* buf = \"abc\\0\\0\\0\\0\\0\", end = buf+3 */",
+    "see_also": [
+      "libc/strncpy",
+      "posix/stpcpy",
+      "libc/strlen"
+    ],
+    "tags": [
+      "posix",
+      "string",
+      "mutates-input",
+      "returns-pointer-into",
+      "bounds-checked",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/strnlen",
+    "since": "POSIX.1-2008",
+    "summary": "Determines the length of a string, examining at most maxlen bytes.",
+    "params": [
+      {
+        "name": "s",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to a NUL-terminated string or a buffer that may lack a terminator within maxlen bytes."
+      },
+      {
+        "name": "maxlen",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of bytes to inspect; the scan never reads past s[maxlen-1]."
+      }
+    ],
+    "returns": {
+      "desc": "Length of the string up to maxlen: index of the first NUL, or maxlen if no NUL was found in the first maxlen bytes.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Scans at most maxlen bytes from s for a NUL byte and returns its index, or maxlen if none is found. Unlike strlen it is safe for unterminated fixed-size buffers when maxlen is the buffer size. glibc/musl implement it with optimized word-at-a-time loops; Windows UCRT offers strnlen_s instead. Added in POSIX.1-2008.",
+    "pitfalls": [
+      "maxlen is a read limit, not a guarantee the result is NUL-terminated",
+      "s must be readable for maxlen bytes unless a NUL occurs earlier; passing NULL with maxlen>0 crashes",
+      "Returns maxlen (which may equal size_t) when no terminator is present—check before using as string length"
+    ],
+    "example": "char buf[16] = \"hello\";\nsize_t n = strnlen(buf, sizeof buf); /* 5 */",
+    "see_also": [
+      "libc/strlen",
+      "posix/stpncpy"
+    ],
+    "tags": [
+      "posix",
+      "string",
+      "pure",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/strsignal",
+    "since": "POSIX.1-2008",
+    "summary": "Returns a human-readable description of a signal number.",
+    "params": [
+      {
+        "name": "sig",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Signal number (for example SIGINT, SIGSEGV) to describe."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to a NUL-terminated string describing the signal (e.g. \"Segmentation fault\"), or an implementation-defined \"unknown signal\" message; the storage may be overwritten by later calls.",
+      "ownership": "static",
+      "on_error": "None; unknown signal numbers yield a generic unknown-signal string rather than an error."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "error/signal description buffer used by strsignal",
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Maps sig (as defined in <signal.h>) to a locale-independent/English message string, typically from a lookup table (glibc formats into a static or per-thread buffer, musl uses constant table strings plus static buffer for unknown signals, BSD similar). Returns a pointer owned by the library; POSIX does not specify thread-safety for the returned storage. Added in POSIX.1-2008 (also available in glibc and musl for older standards).",
+    "pitfalls": [
+      "Do not free or modify the returned string",
+      "The string may be overwritten by subsequent strsignal/strerror calls (thread-safety is implementation-specific)",
+      "Message text is usually English and not localized",
+      "Invalid signal numbers produce an unknown-signal string on most implementations"
+    ],
+    "example": "puts(strsignal(SIGSEGV));",
+    "see_also": [
+      "libc/strerror"
+    ],
+    "tags": [
+      "posix",
+      "signal",
+      "string",
+      "static-buffer",
+      "hidden-state",
+      "error-handling"
+    ],
+    "reviewed": true,
+    "notes_uncertain": [
+      "POSIX does not promise thread-safe storage for strsignal; glibc uses per-thread buffers while other implementations use static tables."
+    ]
+  },
+  {
+    "id": "posix/strerror_l",
+    "since": "POSIX.1-2008",
+    "summary": "Returns the locale-specific error message for an error number from a specified locale.",
+    "params": [
+      {
+        "name": "errnum",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Error number to translate into a message."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object (from newlocale/duplocale) whose message catalog is used; must not be LC_GLOBAL_LOCALE on most systems."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the NUL-terminated error message string for errnum in the given locale; owned by the locale/library and may be overwritten by later calls.",
+      "ownership": "static",
+      "on_error": "None; unknown errnum returns an implementation-defined unknown-error string rather than NULL."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "per-locale error message buffer/catalog storage; no global locale lookup",
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Looks up the error message for errnum using the message catalog of the given locale object instead of the global locale. glibc stores translated messages in the locale object/message catalog and returns a pointer to a result buffer that may be shared within the locale; musl has a small static translation table. Added in POSIX.1-2008. POSIX says returned string may be overwritten by subsequent calls (including strerror/strerror_l).",
+    "pitfalls": [
+      "Do not free the returned pointer and copy it if you need stable storage",
+      "The string storage may be overwritten by later calls; behavior across threads is implementation-defined",
+      "Invalid or closed locale_t is undefined",
+      "Requires a valid locale object; use strerror_r for caller-owned buffers"
+    ],
+    "example": "locale_t loc = newlocale(LC_MESSAGES_MASK, \"fr_FR.UTF-8\", (locale_t)0);\nif (loc) { puts(strerror_l(EINVAL, loc)); freelocale(loc); }",
+    "see_also": [
+      "libc/strerror",
+      "posix/strerror_r",
+      "posix/newlocale",
+      "posix/freelocale"
+    ],
+    "tags": [
+      "posix",
+      "string",
+      "error-handling",
+      "locale-dependent",
+      "static-buffer",
+      "hidden-state",
+      "not-thread-safe"
+    ],
+    "reviewed": true,
+    "notes_uncertain": [
+      "The storage/thread-safety of the returned error string is implementation-defined; copy it if concurrent calls are possible."
+    ]
+  },
+  {
+    "id": "posix/strcoll_l",
+    "since": "POSIX.1-2008",
+    "summary": "Compares two strings according to the collation rules of an explicit locale.",
+    "params": [
+      {
+        "name": "s1",
+        "dir": "in",
+        "nullable": false,
+        "desc": "First NUL-terminated string."
+      },
+      {
+        "name": "s2",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Second NUL-terminated string."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object supplying LC_COLLATE rules."
+      }
+    ],
+    "returns": {
+      "desc": "Integer less than, equal to, or greater than zero if s1 is lexically less than, equal to, or greater than s2 in the given locale's collation order.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Compares s1 and s2 using the collation tables and rules of the supplied locale object (glibc locale collate data; musl implementation of strcoll_l). Because the locale is explicit, the call is not affected by concurrent uselocale/setlocale changes and can run in parallel with different locale_t values. Added in POSIX.1-2008.",
+    "pitfalls": [
+      "Collation order differs from strcmp (case folding and accented letters may compare equal/ordered by locale)",
+      "Both strings must be valid NUL-terminated strings in the locale's encoding",
+      "locale must be valid; do not use a freed locale_t"
+    ],
+    "example": "locale_t loc = newlocale(LC_COLLATE_MASK, \"en_US.UTF-8\", (locale_t)0);\nint order = strcoll_l(\"apple\", \"banana\", loc);",
+    "see_also": [
+      "libc/strcoll",
+      "libc/strcmp",
+      "posix/strxfrm_l",
+      "posix/newlocale"
+    ],
+    "tags": [
+      "posix",
+      "string",
+      "locale-dependent",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/strxfrm_l",
+    "since": "POSIX.1-2008",
+    "summary": "Transforms a string for locale-specific collation using an explicit locale.",
+    "params": [
+      {
+        "name": "dest",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Destination buffer receiving the transformed string, or NULL when n is 0 to query required length.",
+        "size_param": "n"
+      },
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Source NUL-terminated string to transform."
+      },
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of dest in bytes; at most n bytes including the NUL are written."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object whose collation transformation rules apply."
+      }
+    ],
+    "returns": {
+      "desc": "Length of the transformed string excluding the terminating NUL; if the return value is >= n the output in dest is truncated/unspecified and a larger buffer is needed.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "dest"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Applies the LC_COLLATE transformation for locale to src, writing a byte string to dest such that strcmp() on two transformed strings yields the same ordering as strcoll_l() on the originals. Returns the full transformed length so callers can size dest; when n is 0 dest may be NULL. Added in POSIX.1-2008; glibc/musl support it.",
+    "pitfalls": [
+      "Transformed strings can be much longer than the input (some locales expand heavily); always check return >= n",
+      "dest is not NUL-terminated if n is too small / result truncated",
+      "n==0 with dest==NULL is the standard sizing query",
+      "Transformation is only valid for the same locale used for comparison"
+    ],
+    "example": "size_t need = strxfrm_l(NULL, s, 0, loc);\nchar *buf = malloc(need + 1);\nstrxfrm_l(buf, s, need + 1, loc);\nfree(buf);",
+    "see_also": [
+      "libc/strxfrm",
+      "posix/strcoll_l",
+      "libc/strcmp",
+      "posix/newlocale"
+    ],
+    "tags": [
+      "posix",
+      "string",
+      "locale-dependent",
+      "out-param",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
   }
 ]

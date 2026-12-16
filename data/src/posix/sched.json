@@ -1,0 +1,540 @@
+[
+  {
+    "id": "posix/sched_yield",
+    "since": "POSIX.1-2001",
+    "summary": "Yields the processor to another thread of the same or higher priority.",
+    "params": [],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno on failure (for example ENOSYS if yielding is unsupported or another implementation-specific error code)."
+    },
+    "errno": [
+      "ENOSYS"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "kernel thread scheduling state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/thrd_yield"
+      ]
+    },
+    "implementation": "Invokes the kernel scheduling system call (sched_yield(2) on Linux, yield on some systems; on Windows implementations call SwitchToThread/Sleep(0)). The calling thread is placed at the end of its priority run queue if another runnable thread exists; otherwise it continues immediately. It never blocks and provides no synchronization or memory ordering guarantees.",
+    "pitfalls": [
+      "Only a scheduling hint; no guarantee another thread runs",
+      "Not a synchronization primitive—use mutexes/condvars/atomics",
+      "Can still burn CPU in spin loops and hurt latency",
+      "Not required to clear or set errno on success"
+    ],
+    "example": "while (!done)\n    sched_yield();",
+    "see_also": [
+      "libc/thrd_yield",
+      "posix/pthread_self"
+    ],
+    "tags": [
+      "posix",
+      "thread",
+      "synchronization",
+      "async-signal-safe",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/sched_get_priority_max",
+    "since": "POSIX.1-2001",
+    "summary": "Returns the maximum scheduling priority for a scheduling policy.",
+    "params": [
+      {
+        "name": "policy",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Scheduling policy: SCHED_FIFO, SCHED_RR, SCHED_OTHER (SCHED_BATCH/SCHED_IDLE Linux)."
+      }
+    ],
+    "returns": {
+      "desc": "Maximum priority value for the policy on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno = EINVAL for invalid policy (or ENOSYS?)."
+    },
+    "errno": [
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/sched_get_priority_min",
+        "posix/sched_setscheduler"
+      ]
+    },
+    "implementation": "Returns static kernel priority range per policy (sched_get_priority_max(2)): real-time policies typically 1..99, SCHED_OTHER 0..0. glibc/musl call syscall or return table.",
+    "pitfalls": [
+      "Priority range differs per policy; 0 for SCHED_OTHER",
+      "Invalid policy yields -1/EINVAL",
+      "Actual privileges needed to use RT priorities",
+      "Values are policy-specific, not global"
+    ],
+    "example": "int max = sched_get_priority_max(SCHED_FIFO);\nprintf(\"%d\\n\", max);",
+    "see_also": [
+      "posix/sched_get_priority_min",
+      "posix/sched_setscheduler",
+      "posix/sched_getparam"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "thread",
+      "synchronization",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/sched_get_priority_min",
+    "since": "POSIX.1-2001",
+    "summary": "Returns the minimum scheduling priority for a scheduling policy.",
+    "params": [
+      {
+        "name": "policy",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Scheduling policy constant."
+      }
+    ],
+    "returns": {
+      "desc": "Minimum priority value for policy, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno = EINVAL for invalid policy."
+    },
+    "errno": [
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/sched_get_priority_max",
+        "posix/sched_setscheduler"
+      ]
+    },
+    "implementation": "Returns minimum allowed priority for policy via sched_get_priority_min(2); RT policies typically 1, SCHED_OTHER 0.",
+    "pitfalls": [
+      "Range policy-specific; invalid policy EINVAL",
+      "Does not indicate default priority",
+      "No privilege check"
+    ],
+    "example": "printf(\"%d\\n\", sched_get_priority_min(SCHED_RR));",
+    "see_also": [
+      "posix/sched_get_priority_max",
+      "posix/sched_setscheduler",
+      "posix/sched_getparam"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "thread",
+      "synchronization",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/sched_getparam",
+    "since": "POSIX.1-2001",
+    "summary": "Retrieves the scheduling parameters of a process.",
+    "params": [
+      {
+        "name": "pid",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Process ID (0 for calling process/thread)."
+      },
+      {
+        "name": "param",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Pointer to struct sched_param receiving sched_priority and related fields."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EPERM (permission), ESRCH (no process), EINVAL, EFAULT."
+    },
+    "errno": [
+      "EFAULT",
+      "EINVAL",
+      "EPERM",
+      "ESRCH"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "param"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/sched_setparam",
+        "posix/sched_getscheduler",
+        "posix/sched_setscheduler"
+      ]
+    },
+    "implementation": "Calls sched_getparam(2) to read scheduling parameters for pid (Linux treats pid as thread ID / 0 current). Stores sched_priority in *param; may require permission to inspect other processes.",
+    "pitfalls": [
+      "Param buffer must have room for struct sched_param",
+      "Linux pid 0 means calling thread; POSIX process",
+      "Permission/ESRCH errors for other processes",
+      "Check return; *param unchanged on failure"
+    ],
+    "example": "struct sched_param sp;\nif (sched_getparam(0, &sp) == 0) printf(\"prio %d\\n\", sp.sched_priority);",
+    "see_also": [
+      "posix/sched_setparam",
+      "posix/sched_getscheduler",
+      "posix/sched_setscheduler"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "thread",
+      "out-param",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/sched_getscheduler",
+    "since": "POSIX.1-2001",
+    "summary": "Returns the current scheduling policy of a process.",
+    "params": [
+      {
+        "name": "pid",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Process ID (0 for calling process/thread)."
+      }
+    ],
+    "returns": {
+      "desc": "Scheduling policy constant on success (SCHED_OTHER, SCHED_FIFO, SCHED_RR...), or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EPERM, ESRCH, EINVAL?"
+    },
+    "errno": [
+      "EPERM",
+      "ESRCH"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/sched_setscheduler",
+        "posix/sched_getparam",
+        "posix/sched_getparam"
+      ]
+    },
+    "implementation": "Calls sched_getscheduler(2) to query policy for pid; Linux per-thread semantics with tid. Returns SCHED_OTHER/FIFO/RR or Linux extensions BATCH/IDLE/D EADLINE.",
+    "pitfalls": [
+      "Policy constants implementation-extended; don't assume SCHED_FIFO available/capable",
+      "Linux treats pid as thread id; POSIX process semantics differ",
+      "-1 return collides with policy? policies are nonnegative",
+      "Permission checks ESRCH/EPERM possible"
+    ],
+    "example": "int pol = sched_getscheduler(0);\nif (pol >= 0) printf(\"%d\\n\", pol);",
+    "see_also": [
+      "posix/sched_setscheduler",
+      "posix/sched_getparam",
+      "posix/sched_rr_get_interval"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "thread",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/sched_rr_get_interval",
+    "since": "POSIX.1-2001",
+    "summary": "Returns the round-robin time quantum of a SCHED_RR process.",
+    "params": [
+      {
+        "name": "pid",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Process ID (0 for caller)."
+      },
+      {
+        "name": "interval",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Pointer to struct timespec receiving RR quantum."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: ESRCH (no process), EPERM, EINVAL, EFAULT."
+    },
+    "errno": [
+      "EFAULT",
+      "EINVAL",
+      "EPERM",
+      "ESRCH"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "interval"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/sched_getscheduler",
+        "posix/sched_getparam"
+      ]
+    },
+    "implementation": "Calls sched_rr_get_interval(2) to retrieve timeslice quantum for policy of pid (Linux per-thread/tid). Even for non-RR process returns numeric interval (default timeslice) on many systems.",
+    "pitfalls": [
+      "Quantum only meaningful if process uses SCHED_RR",
+      "Linux pid/tid distinction",
+      "Requires permission for other users",
+      "Timespec normalized output; error leaves unspecified"
+    ],
+    "example": "struct timespec ts;\nif (sched_rr_get_interval(0, &ts) == 0) printf(\"%ld s\\n\", (long)ts.tv_sec);",
+    "see_also": [
+      "posix/sched_getscheduler",
+      "posix/sched_setscheduler",
+      "posix/clock_getres"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "time",
+      "out-param",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/sched_setparam",
+    "since": "POSIX.1-2001",
+    "summary": "Sets the scheduling parameters of a process.",
+    "params": [
+      {
+        "name": "pid",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Target process/thread ID (0 for caller)."
+      },
+      {
+        "name": "param",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New scheduling parameters (sched_priority) for its current policy."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EINVAL (priority out of range), EPERM (no permission), ESRCH, EFAULT."
+    },
+    "errno": [
+      "EFAULT",
+      "EINVAL",
+      "EPERM",
+      "ESRCH"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/sched_getparam",
+        "posix/sched_setscheduler"
+      ]
+    },
+    "implementation": "Calls sched_setparam(2) to change sched_priority of process pid under its current policy. Raising priority above limits or setting RT priority requires CAP_SYS_NICE/privilege; unprivileged can lower priority. Linux uses per-thread pid semantics.",
+    "pitfalls": [
+      "Privilege needed for real-time/raising priority (EPERM)",
+      "Priority must be within policy min/max (sched_get_priority_*)",
+      "Affects scheduling latency/CPU contention system-wide—use carefully",
+      "Does not change policy; use sched_setscheduler",
+      "Linux pid is tid"
+    ],
+    "example": "struct sched_param sp = {0};\nsp.sched_priority = 10;\nif (sched_setparam(0, &sp) != 0) perror(\"sched_setparam\");",
+    "see_also": [
+      "posix/sched_getparam",
+      "posix/sched_setscheduler",
+      "posix/sched_get_priority_max"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "thread",
+      "synchronization",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/sched_setscheduler",
+    "since": "POSIX.1-2001",
+    "summary": "Sets the scheduling policy and parameters of a process.",
+    "params": [
+      {
+        "name": "pid",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Target process/thread ID (0 caller)."
+      },
+      {
+        "name": "policy",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Scheduling policy: SCHED_OTHER, SCHED_FIFO, SCHED_RR (plus nonportable SCHED_BATCH/SCHED_IDLE/SCHED_DEADLINE)."
+      },
+      {
+        "name": "param",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Scheduling parameters compatible with policy (sched_priority)."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EINVAL, EPERM (no privilege), ESRCH, EFAULT."
+    },
+    "errno": [
+      "EFAULT",
+      "EINVAL",
+      "EPERM",
+      "ESRCH"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/sched_getscheduler",
+        "posix/sched_setparam",
+        "posix/pthread_setschedparam"
+      ]
+    },
+    "implementation": "Calls sched_setscheduler(2) to switch policy and priority of pid; RT policies (FIFO/RR) can starve other threads and require CAP_SYS_NICE. Linux per-thread semantics; POSIX process. Validates param priority range for policy.",
+    "pitfalls": [
+      "Real-time scheduling requires privilege and can hang system if misused",
+      "param->sched_priority must fit policy range",
+      "Changing policy affects whole process/thread; unrelated threads on Linux unaffected due per-thread",
+      "SCHED_FIFO/RR priority 0 invalid",
+      "Don't set RT priority in test/CI environments"
+    ],
+    "example": "struct sched_param sp = { .sched_priority = 1 };\nif (sched_setscheduler(0, SCHED_FIFO, &sp) != 0) perror(\"sched_setscheduler\");",
+    "see_also": [
+      "posix/sched_getscheduler",
+      "posix/sched_setparam",
+      "posix/sched_get_priority_max",
+      "posix/pthread_setschedparam"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "thread",
+      "synchronization",
+      "errno"
+    ],
+    "reviewed": true
+  }
+]

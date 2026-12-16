@@ -1,0 +1,137 @@
+[
+  {
+    "id": "posix/wordexp",
+    "since": "POSIX.1-2001",
+    "summary": "Performs shell-style word expansion (tilde, variable, command substitution, arithmetic, field splitting, pathname expansion) into a wordexp_t.",
+    "params": [
+      {
+        "name": "words",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Input string to expand (with WRDE_APPEND, additional expansion appended to existing result)."
+      },
+      {
+        "name": "pwordexp",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives wordexp_t with we_wordc count and we_wordv array of allocated expanded strings; use wordfree to release."
+      },
+      {
+        "name": "flags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Flags: WRDE_NOCMD (reject command substitution), WRDE_APPEND, WRDE_DOOFFS, WRDE_REUSE, WRDE_SHOWERR, WRDE_UNDEF; omitting WRDE_NOCMD permits executing shell commands!"
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; otherwise returns a nonzero WRDE_* error code.",
+      "ownership": "none",
+      "on_error": "Returns error code: WRDE_BADCHAR, WRDE_BADVAL, WRDE_CMDSUB, WRDE_NOSPACE (call wordfree to free partial results), WRDE_SYNTAX. errno may be set by system calls but the return code is the primary error indicator."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "expanded word vector and strings referenced by wordexp_t",
+        "free_with": "posix/wordfree"
+      },
+      "frees": false,
+      "mutates": [
+        "pwordexp"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": []
+    },
+    "implementation": "Performs POSIX shell word expansion on words: tilde expansion, parameter/variable expansion, command substitution via /bin/sh -c unless WRDE_NOCMD (which causes WRDE_CMDSUB if command substitution is found), arithmetic expansion, field splitting ($IFS), pathname expansion (glob) and quote removal. Resulting words are allocated in we_wordv (with optional WRDE_DOOFFS prefix NULL slots) and we_strings; we_wordc counts words.",
+    "pitfalls": [
+      "Security: without WRDE_NOCMD, input containing $(...) or backticks executes arbitrary shell commands via /bin/sh; never pass untrusted input without WRDE_NOCMD and input validation",
+      "On WRDE_NOSPACE/partial failure, call wordfree to avoid leaks",
+      "WRDE_APPEND appends to an existing pwordexp; call wordfree before reusing a wordexp_t for a fresh expansion.",
+      "Environment/LOCALE/IFS affect expansion; results can be many words (resource limits)",
+      "Not guaranteed thread-safe; avoid concurrent calls"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/wordfree",
+      "posix/glob",
+      "posix/fnmatch"
+    ],
+    "tags": [
+      "posix",
+      "string",
+      "parsing",
+      "allocates",
+      "dangerous",
+      "platform"
+    ],
+    "reviewed": true,
+    "notes_uncertain": [
+      "Thread-safety is implementation-dependent: wordexp may use shell/external helper processes, globals or static parsing state; POSIX does not require it to be thread-safe."
+    ]
+  },
+  {
+    "id": "posix/wordfree",
+    "since": "POSIX.1-2001",
+    "summary": "Frees the memory allocated by wordexp.",
+    "params": [
+      {
+        "name": "pwordexp",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to the wordexp_t structure previously filled by wordexp; its vectors/strings are freed."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return a value.",
+      "ownership": "none",
+      "on_error": "No return value; passing an uninitialized or already-freed wordexp_t is undefined behavior."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [
+        "pwordexp"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Frees each expanded string in we_wordv (accounting for WRDE_DOOFFS offset slots), the we_wordv pointer array, the internal we_strings storage if separately allocated, and resets the fields. On glibc/musl it releases all heap blocks created by wordexp. Must be called even after partial successes such as WRDE_NOSPACE.",
+    "pitfalls": [
+      "Use only on a wordexp_t that was populated by wordexp; passing an uninitialized structure is undefined.",
+      "Call once; double free undefined",
+      "Does not free the wordexp_t structure itself if stack allocated; only its contents",
+      "After freeing, we_wordv pointers are invalid"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/wordexp"
+    ],
+    "tags": [
+      "posix",
+      "string",
+      "frees",
+      "platform"
+    ],
+    "reviewed": true
+  }
+]

@@ -38,7 +38,11 @@
       "bounds_checked": false,
       "deprecated": false,
       "dangerous": false,
-      "alternatives": ["posix/pthread_join", "win32/WaitForSingleObjectEx", "win32/WaitForMultipleObjects"]
+      "alternatives": [
+        "posix/pthread_join",
+        "win32/WaitForSingleObjectEx",
+        "win32/WaitForMultipleObjects"
+      ]
     },
     "implementation": "Calls NtWaitForSingleObject (non-alertable, so APCs are not delivered) with the handle and timeout. The kernel checks the dispatcher object's signaled state: for a process or thread object it is signaled when the process/thread terminates; for a mutex it is signaled when unowned and the wait acquires ownership (returning WAIT_ABANDONED if the previous owner died); for a semaphore it decrements the count; for an event it tests the manual/auto-reset state. If not signaled, the thread is placed on the object's wait list and blocks until signaled, timeout expires, or a kernel wait is satisfied. Timeout resolution is limited by the system timer tick (roughly 10-16 ms unless high-resolution timers are active).",
     "pitfalls": [
@@ -51,8 +55,2763 @@
       "Waiting on multiple objects or alertable waits requires WaitForMultipleObjects/WaitForSingleObjectEx"
     ],
     "example": "DWORD r = WaitForSingleObject(th, 5000);\nif (r == WAIT_OBJECT_0) {\n    CloseHandle(th);\n} else if (r == WAIT_TIMEOUT) {\n    /* thread still running */\n} else {\n    /* WAIT_FAILED: GetLastError() */\n}",
-    "see_also": ["win32/CreateThread", "win32/CloseHandle", "win32/Sleep", "win32/GetLastError", "posix/pthread_join"],
-    "tags": ["windows", "synchronization", "sync", "handle", "blocking"],
-    "reviewed": false
+    "see_also": [
+      "win32/CreateThread",
+      "win32/CloseHandle",
+      "win32/Sleep",
+      "win32/GetLastError",
+      "posix/pthread_join"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "sync",
+      "handle",
+      "blocking"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/EnterCriticalSection",
+    "since": "Win32",
+    "summary": "Acquires ownership of a critical section, blocking if another thread owns it.",
+    "params": [
+      {
+        "name": "lpCriticalSection",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to an initialized CRITICAL_SECTION object."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return a value; returns only when the calling thread owns the critical section.",
+      "ownership": "none",
+      "on_error": "Cannot fail in normal use; a corrupted/uninitialized critical section causes undefined behavior or deadlock."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpCriticalSection"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Decrements/inspects the ownership count under an interlocked operation; if another thread owns the section it spins for the configured spin count and then waits on the associated event/semaphore inside the kernel. Ownership is recursive for the same thread, incrementing a recursion counter.",
+    "pitfalls": [
+      "Critical sections are per-process and cannot be shared across processes",
+      "A thread blocked here cannot be interrupted; deadlock if the owner waits on this thread",
+      "Forgetting LeaveCriticalSection blocks all other threads forever"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/LeaveCriticalSection",
+      "win32/TryEnterCriticalSection",
+      "win32/InitializeCriticalSectionAndSpinCount"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "sync",
+      "blocking"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/LeaveCriticalSection",
+    "since": "Win32",
+    "summary": "Releases ownership of a critical section owned by the calling thread.",
+    "params": [
+      {
+        "name": "lpCriticalSection",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to a critical section currently owned by the calling thread."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return a value.",
+      "ownership": "none",
+      "on_error": "No error return; releasing a section not owned by the calling thread is undefined behavior."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpCriticalSection"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Decrements the recursion count; when it reaches zero clears ownership and, if waiters are queued, releases the internal semaphore/event so one waiting thread can acquire the section.",
+    "pitfalls": [
+      "Every EnterCriticalSection/TryEnterCriticalSection success must be paired with LeaveCriticalSection",
+      "Must be called by the owning thread",
+      "Do not delete or overwrite the critical section while other threads may use it"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/EnterCriticalSection",
+      "win32/TryEnterCriticalSection",
+      "win32/InitializeCriticalSection"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "sync"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/TryEnterCriticalSection",
+    "since": "Win32",
+    "summary": "Attempts to acquire a critical section without blocking.",
+    "params": [
+      {
+        "name": "lpCriticalSection",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to an initialized CRITICAL_SECTION."
+      }
+    ],
+    "returns": {
+      "desc": "Returns nonzero if the calling thread obtained ownership (including recursive reentry); returns 0 if another thread owns it.",
+      "ownership": "none",
+      "on_error": "Returns 0 when the section is already owned by another thread; not an error and no last-error is set."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpCriticalSection"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Performs an interlocked test-and-set on the owner field and returns immediately; on success increments the recursion count. Never waits.",
+    "pitfalls": [
+      "A 0 result is contention, not failure; handle it in the caller",
+      "If it succeeds, LeaveCriticalSection is still required",
+      "Not a fair lock; can starve in tight retry loops"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/EnterCriticalSection",
+      "win32/LeaveCriticalSection"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "sync",
+      "synchronization"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/DeleteCriticalSection",
+    "since": "Win32",
+    "summary": "Releases the system resources used by an initialized critical section.",
+    "params": [
+      {
+        "name": "lpCriticalSection",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to a CRITICAL_SECTION that is no longer needed."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return a value.",
+      "ownership": "none",
+      "on_error": "No error report; deleting a section that is still owned or in use by another thread is undefined behavior."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [
+        "lpCriticalSection"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Frees the kernel event/semaphore internally allocated by InitializeCriticalSection/Ex, if any, and invalidates the structure; the memory for the CRITICAL_SECTION object itself remains allocated by the caller.",
+    "pitfalls": [
+      "All threads must have stopped using/released the critical section first",
+      "The struct storage is not freed; do not call DeleteCriticalSection twice",
+      "After deletion the object must be reinitialized before reuse"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/InitializeCriticalSection",
+      "win32/EnterCriticalSection",
+      "win32/LeaveCriticalSection"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "sync",
+      "frees"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/SetEvent",
+    "since": "Win32",
+    "summary": "Sets an event object to the signaled state.",
+    "params": [
+      {
+        "name": "hEvent",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to an event object created with CreateEvent/CreateEventEx (EVENT_MODIFY_STATE access)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtSetEvent on the event object: a manual-reset event stays signaled until ResetEvent, while an auto-reset event becomes nonsignaled after releasing one waiting thread.",
+    "pitfalls": [
+      "A manual-reset event stays signaled until explicitly reset",
+      "Auto-reset event releases at most one waiter per SetEvent",
+      "The handle must have EVENT_MODIFY_STATE access; pseudo/duplicated handles need valid rights"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/ResetEvent",
+      "win32/CreateEventW",
+      "win32/WaitForSingleObject",
+      "win32/PulseEvent"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "sync",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/ResetEvent",
+    "since": "Win32",
+    "summary": "Sets an event object to the nonsignaled state.",
+    "params": [
+      {
+        "name": "hEvent",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the event object (EVENT_MODIFY_STATE access)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtResetEvent, clearing the event object's signal state; waiting threads do not become runnable until a subsequent SetEvent/PulseEvent. For manual-reset events it switches the object off.",
+    "pitfalls": [
+      "Resetting an auto-reset event can race with a concurrent SetEvent and lose a wakeup",
+      "Manual-reset events are typically reset explicitly after all waiters observe the signal",
+      "Pending waiters are not released by resetting"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/SetEvent",
+      "win32/CreateEventW",
+      "win32/WaitForSingleObject"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "sync",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/ReleaseSemaphore",
+    "since": "Win32",
+    "summary": "Increases the count of a semaphore object by a specified amount.",
+    "params": [
+      {
+        "name": "hSemaphore",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to a semaphore object (SEMAPHORE_MODIFY_STATE access)."
+      },
+      {
+        "name": "lReleaseCount",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Amount by which to increment the current count; must be positive."
+      },
+      {
+        "name": "lpPreviousCount",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional pointer that receives the semaphore count before the release; may be NULL."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError(). ERROR_TOO_MANY_POSTS if the release would exceed the maximum count."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpPreviousCount"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Atomically adds lReleaseCount to the semaphore object's count in the kernel and wakes waiting threads up to the available count; lpPreviousCount receives the prior count.",
+    "pitfalls": [
+      "Cannot increase the count above the maximum specified at creation",
+      "Releasing more than once without matching waits can corrupt protocol logic",
+      "lReleaseCount must be greater than zero"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/CreateSemaphoreW",
+      "win32/OpenSemaphoreW",
+      "win32/WaitForSingleObject"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "sync",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/ReleaseMutex",
+    "since": "Win32",
+    "summary": "Releases ownership of a mutex object owned by the calling thread.",
+    "params": [
+      {
+        "name": "hMutex",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to a mutex object owned by the calling thread."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError(). ERROR_NOT_OWNER if the calling thread does not own the mutex."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Decrements the mutex recursion count for the calling thread; when it reaches zero sets the mutex to signaled unless another waiter immediately acquires it, preserving FIFO-ish wakeup order.",
+    "pitfalls": [
+      "Mutexes are owned by threads, not handles: the acquiring thread must release it",
+      "Abandoned mutexes (owner exited without release) give waiters WAIT_ABANDONED",
+      "Not recursive across threads; ownership cannot be transferred"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/CreateMutexW",
+      "win32/OpenMutexW",
+      "win32/WaitForSingleObject"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "sync",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/WaitForSingleObjectEx",
+    "since": "Win32",
+    "summary": "Waits on a single kernel object with optional alertable delivery of I/O completion or APC callbacks.",
+    "params": [
+      {
+        "name": "hHandle",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to a waitable object (event, mutex, semaphore, process, thread, timer, console input)."
+      },
+      {
+        "name": "dwMilliseconds",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Timeout in milliseconds (0 = poll, INFINITE = wait forever)."
+      },
+      {
+        "name": "bAlertable",
+        "dir": "in",
+        "nullable": false,
+        "desc": "TRUE to allow the wait to be interrupted by I/O completion routines or user APCs; FALSE behaves like WaitForSingleObject."
+      }
+    ],
+    "returns": {
+      "desc": "Returns WAIT_OBJECT_0, WAIT_TIMEOUT, WAIT_ABANDONED, WAIT_IO_COMPLETION (if alertable and an APC ran) or WAIT_FAILED.",
+      "ownership": "none",
+      "on_error": "Returns WAIT_FAILED (0xFFFFFFFF); call GetLastError(). WAIT_TIMEOUT is not an error; WAIT_ABANDONED transfers mutex ownership."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtWaitForSingleObject with Alertable=bAlertable, placing the thread on the object wait list or running queued APCs if alertable; returns when signaled, timed out, abandoned or APC delivered.",
+    "pitfalls": [
+      "A timeout is rounded up to the system clock tick (~15.6 ms without high-resolution timers)",
+      "Alertable waits can return WAIT_IO_COMPLETION repeatedly; loop to finish waiting if needed",
+      "Waiting on the UI thread with INFINITE can freeze message processing",
+      "WAIT_ABANDONED requires repairing shared state and releasing the mutex"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/WaitForSingleObject",
+      "win32/WaitForMultipleObjectsEx",
+      "win32/SleepEx"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "sync",
+      "blocking",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/WaitForMultipleObjectsEx",
+    "since": "Win32",
+    "summary": "Waits for any or all of a set of kernel objects with an optional timeout and alertable delivery.",
+    "params": [
+      {
+        "name": "nCount",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of handles in lpHandles (1..MAXIMUM_WAIT_OBJECTS, 64)."
+      },
+      {
+        "name": "lpHandles",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Array of handles to waitable objects."
+      },
+      {
+        "name": "bWaitAll",
+        "dir": "in",
+        "nullable": false,
+        "desc": "TRUE waits until all objects are signaled; FALSE returns when any one is signaled."
+      },
+      {
+        "name": "dwMilliseconds",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Timeout in milliseconds (0 polls, INFINITE waits forever)."
+      },
+      {
+        "name": "bAlertable",
+        "dir": "in",
+        "nullable": false,
+        "desc": "TRUE to allow APC/I/O completion delivery while waiting."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the index of the object that satisfied the wait (WAIT_OBJECT_0 + index), WAIT_OBJECT_0..+nCount-1 for wait-all, WAIT_TIMEOUT, WAIT_ABANDONED_0 + index, WAIT_IO_COMPLETION or WAIT_FAILED.",
+      "ownership": "none",
+      "on_error": "Returns WAIT_FAILED; call GetLastError(). WAIT_TIMEOUT is normal."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Passes the handle array to NtWaitForMultipleObjects (or NtWaitForMultipleObjects32), registering the thread on all dispatcher objects; the kernel signals completion when the wait-any/wait-all condition, timeout or APC occurs.",
+    "pitfalls": [
+      "When bWaitAll is FALSE, only the first signaled index is reported; other signaled objects remain signaled",
+      "All handles need SYNCHRONIZE access",
+      "Duplicate handles to the same object have undefined results",
+      "Mixing mutexes with bWaitAll is discouraged (abandoned mutex return codes are ambiguous)"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/WaitForMultipleObjects",
+      "win32/WaitForSingleObjectEx",
+      "win32/MsgWaitForMultipleObjects"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "sync",
+      "blocking",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/OpenMutexW",
+    "since": "Win32",
+    "summary": "Opens an existing named mutex object by UTF-16 name.",
+    "params": [
+      {
+        "name": "dwDesiredAccess",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Requested access, e.g. MUTEX_MODIFY_STATE, SYNCHRONIZE or MUTEX_ALL_ACCESS."
+      },
+      {
+        "name": "bInheritHandle",
+        "dir": "in",
+        "nullable": false,
+        "desc": "TRUE if child processes may inherit the handle."
+      },
+      {
+        "name": "lpName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Name of the existing mutex (wide string, case-sensitive)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a handle to the mutex, or NULL if it does not exist or on error.",
+      "ownership": "owned",
+      "on_error": "Returns NULL and sets the last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "kernel mutex object handle",
+        "free_with": "win32/CloseHandle"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Looks up the named mutant object in the namespace (including Global\\ or Local\\ prefixes) and opens a handle with the requested rights; the mutex must already have been created.",
+    "pitfalls": [
+      "Use CreateMutexW if the mutex may not exist (atomic open-or-create)",
+      "The name can be squatted by another process; namespace/ACL considerations matter",
+      "Close the handle with CloseHandle"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/CreateMutexW",
+      "win32/ReleaseMutex",
+      "win32/WaitForSingleObject",
+      "win32/CloseHandle"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "sync",
+      "handle",
+      "allocates",
+      "ownership-transfer",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/OpenEventW",
+    "since": "Win32",
+    "summary": "Opens an existing named event object by UTF-16 name.",
+    "params": [
+      {
+        "name": "dwDesiredAccess",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Requested access (EVENT_MODIFY_STATE, SYNCHRONIZE, EVENT_ALL_ACCESS)."
+      },
+      {
+        "name": "bInheritHandle",
+        "dir": "in",
+        "nullable": false,
+        "desc": "TRUE if the handle should be inheritable."
+      },
+      {
+        "name": "lpName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Name of the existing event (wide string)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a handle to the event, or NULL if not found or on error.",
+      "ownership": "owned",
+      "on_error": "Returns NULL and sets the last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "kernel event object handle",
+        "free_with": "win32/CloseHandle"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Looks up the named event object in the object namespace and opens a handle with the requested rights; the event must already exist.",
+    "pitfalls": [
+      "Fails with ERROR_FILE_NOT_FOUND if the event does not exist",
+      "Use CreateEventW if open-or-create semantics are needed",
+      "Close the handle with CloseHandle"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/CreateEventW",
+      "win32/OpenEventA",
+      "win32/SetEvent",
+      "win32/CloseHandle"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "sync",
+      "handle",
+      "allocates",
+      "ownership-transfer",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/OpenEventA",
+    "since": "Win32",
+    "summary": "Opens an existing named event object by ANSI name.",
+    "params": [
+      {
+        "name": "dwDesiredAccess",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Requested access (EVENT_MODIFY_STATE, SYNCHRONIZE, EVENT_ALL_ACCESS)."
+      },
+      {
+        "name": "bInheritHandle",
+        "dir": "in",
+        "nullable": false,
+        "desc": "TRUE if the handle should be inheritable."
+      },
+      {
+        "name": "lpName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Name of the existing event (ANSI string)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a handle to the event, or NULL if not found or on error.",
+      "ownership": "owned",
+      "on_error": "Returns NULL and sets the last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "kernel event object handle",
+        "free_with": "win32/CloseHandle"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Converts the ANSI name to UTF-16 and opens the named event object with the requested rights.",
+    "pitfalls": [
+      "Use OpenEventW for Unicode names",
+      "Fails if the event does not exist",
+      "Close with CloseHandle"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/OpenEventW",
+      "win32/CreateEventA"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "sync",
+      "handle",
+      "allocates"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/OpenSemaphoreW",
+    "since": "Win32",
+    "summary": "Opens an existing named semaphore object by UTF-16 name.",
+    "params": [
+      {
+        "name": "dwDesiredAccess",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Requested access (SEMAPHORE_MODIFY_STATE, SYNCHRONIZE, SEMAPHORE_ALL_ACCESS)."
+      },
+      {
+        "name": "bInheritHandle",
+        "dir": "in",
+        "nullable": false,
+        "desc": "TRUE if the handle should be inheritable."
+      },
+      {
+        "name": "lpName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Name of the existing semaphore (wide string)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a handle to the semaphore, or NULL if not found or on error.",
+      "ownership": "owned",
+      "on_error": "Returns NULL and sets the last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "kernel semaphore object handle",
+        "free_with": "win32/CloseHandle"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Looks up the named semaphore object in the namespace and opens a handle with the requested access rights.",
+    "pitfalls": [
+      "Fails with ERROR_FILE_NOT_FOUND if the semaphore does not exist",
+      "Use CreateSemaphoreW for open-or-create",
+      "Close the handle with CloseHandle"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/CreateSemaphoreW",
+      "win32/ReleaseSemaphore",
+      "win32/WaitForSingleObject",
+      "win32/CloseHandle"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "sync",
+      "handle",
+      "allocates",
+      "ownership-transfer",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/InitializeSRWLock",
+    "since": "Win32",
+    "summary": "Initializes a slim reader/writer (SRW) lock to the unlocked state.",
+    "params": [
+      {
+        "name": "SRWLock",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Pointer to an SRWLOCK structure to initialize."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return a value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "SRWLock"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Sets the pointer-sized SRWLOCK value to zero (equivalent to the SRWLOCK_INIT static initializer). SRW locks are header-only/futex-like in user mode and require no kernel object allocation.",
+    "pitfalls": [
+      "SRW locks cannot be recursively acquired exclusively (deadlock); shared acquisition is not recursive either in general",
+      "Must not be moved or copied after use; static initialization with SRWLOCK_INIT is possible",
+      "No deletion call is needed"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/AcquireSRWLockExclusive",
+      "win32/AcquireSRWLockShared",
+      "win32/TryAcquireSRWLockExclusive"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "sync"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/AcquireSRWLockExclusive",
+    "since": "Win32",
+    "summary": "Acquires an SRW lock exclusively, blocking while other readers or writers hold it.",
+    "params": [
+      {
+        "name": "SRWLock",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to an initialized SRWLOCK."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return a value; returns when exclusive ownership is acquired.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "SRWLock"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Atomically attempts to set the exclusive owner bit; if the lock is held (shared or exclusive) it spins and then waits on a futex-like kernel wait list in ntdll. Uncontended acquisition is a fast user-mode interlocked operation.",
+    "pitfalls": [
+      "Not recursive; acquiring recursively deadlocks",
+      "Cannot upgrade a shared lock to exclusive directly; release and reacquire (or use TryAcquireSRWLockExclusive check)",
+      "Owner thread must call ReleaseSRWLockExclusive"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/ReleaseSRWLockExclusive",
+      "win32/AcquireSRWLockShared",
+      "win32/TryAcquireSRWLockExclusive",
+      "win32/InitializeSRWLock"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "sync",
+      "blocking"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/AcquireSRWLockShared",
+    "since": "Win32",
+    "summary": "Acquires an SRW lock in shared (reader) mode, blocking while a writer holds it.",
+    "params": [
+      {
+        "name": "SRWLock",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to an initialized SRWLOCK."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return a value; returns when shared ownership is acquired.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "SRWLock"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Atomically increments the reader count unless a writer is active or waiting (writer preference prevents writer starvation); if blocked, waits on the lock's kernel wait list. Multiple readers can hold the lock simultaneously.",
+    "pitfalls": [
+      "Recursive shared acquisition is not guaranteed to be supported and can deadlock with a waiting writer",
+      "Must be balanced with ReleaseSRWLockShared",
+      "Writers may be preferred, so a continuous stream of readers does not block them"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/ReleaseSRWLockShared",
+      "win32/AcquireSRWLockExclusive",
+      "win32/InitializeSRWLock"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "sync",
+      "blocking"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/ReleaseSRWLockExclusive",
+    "since": "Win32",
+    "summary": "Releases an SRW lock held in exclusive mode by the calling thread.",
+    "params": [
+      {
+        "name": "SRWLock",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to an SRWLOCK currently held exclusively by the caller."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return a value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "SRWLock"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Clears the exclusive owner state with an interlocked operation and wakes a waiting writer/readers through the lock's kernel wait block if any are queued.",
+    "pitfalls": [
+      "Must be called by the thread that acquired the lock",
+      "Releasing a lock not owned by the caller corrupts state",
+      "No return value to indicate misuse"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/AcquireSRWLockExclusive",
+      "win32/ReleaseSRWLockShared",
+      "win32/InitializeSRWLock"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "sync"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/ReleaseSRWLockShared",
+    "since": "Win32",
+    "summary": "Releases an SRW lock held in shared mode by the calling thread.",
+    "params": [
+      {
+        "name": "SRWLock",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to an SRWLOCK acquired in shared mode."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return a value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "SRWLock"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Decrements the reader count with an interlocked operation; if the last reader releases and a writer is waiting, hands the lock to the writer and wakes it.",
+    "pitfalls": [
+      "Must balance each successful shared acquire",
+      "Releasing a lock not held by the caller corrupts the reader count",
+      "A thread can hold shared lock only if it acquired it; do not release from another thread"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/AcquireSRWLockShared",
+      "win32/ReleaseSRWLockExclusive",
+      "win32/InitializeSRWLock"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "sync"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/TryAcquireSRWLockExclusive",
+    "since": "Win32",
+    "summary": "Attempts to acquire an SRW lock exclusively without blocking.",
+    "params": [
+      {
+        "name": "SRWLock",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to an initialized SRWLOCK."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE (nonzero) if the lock was acquired; FALSE if it is already held by any thread.",
+      "ownership": "none",
+      "on_error": "Returns FALSE on contention; no last error is set."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "SRWLock"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Performs a single interlocked compare-exchange on the lock word to set the exclusive owner state; succeeds immediately if the lock is free, otherwise returns without waiting.",
+    "pitfalls": [
+      "Spurious failures? Usually FALSE strictly means held; retry loop needed for spinning wait",
+      "Must call ReleaseSRWLockExclusive after TRUE",
+      "Not recursive: if the same thread already holds it, returns FALSE (or deadlocks if used in a loop)"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/AcquireSRWLockExclusive",
+      "win32/ReleaseSRWLockExclusive",
+      "win32/TryAcquireSRWLockShared"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "sync",
+      "synchronization"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/TryAcquireSRWLockShared",
+    "since": "Win32",
+    "summary": "Attempts to acquire an SRW lock in shared mode without blocking.",
+    "params": [
+      {
+        "name": "SRWLock",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to an initialized SRWLOCK."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE if the shared lock was acquired; FALSE if a writer holds or is waiting for the lock.",
+      "ownership": "none",
+      "on_error": "Returns FALSE on contention; no last error is set."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "SRWLock"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Atomically tests whether no writer is active/queued and increments the reader count; returns immediately either way.",
+    "pitfalls": [
+      "May fail if a writer is waiting even while readers hold the lock (writer preference)",
+      "Balance a TRUE result with ReleaseSRWLockShared",
+      "Suitable for optimistic read paths but caller must handle FALSE"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/AcquireSRWLockShared",
+      "win32/ReleaseSRWLockShared",
+      "win32/TryAcquireSRWLockExclusive"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "sync",
+      "synchronization"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/InitializeCriticalSectionEx",
+    "since": "Win32",
+    "summary": "Initializes a critical section with a spin count and optional flags.",
+    "params": [
+      {
+        "name": "lpCriticalSection",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Pointer to the CRITICAL_SECTION structure to initialize."
+      },
+      {
+        "name": "dwSpinCount",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of spin iterations to attempt before waiting on the kernel object (0..0x00FFFFFF)."
+      },
+      {
+        "name": "Flags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "CRITICAL_SECTION_NO_DEBUG_INFO (0x01000000) or 0."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError() (ERROR_OUTOFMEMORY/insufficient resources)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpCriticalSection"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Initializes the CRITICAL_SECTION fields (lock count, owner, recursion, debug info) and stores dwSpinCount; unlike InitializeCriticalSection it can report allocation failures instead of raising an exception. Available since Windows Vista.",
+    "pitfalls": [
+      "The memory for CRITICAL_SECTION must remain stable and valid",
+      "Spin count only helps under short contention on multiprocessor systems",
+      "Still must call DeleteCriticalSection when done"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/InitializeCriticalSection",
+      "win32/InitializeCriticalSectionAndSpinCount",
+      "win32/SetCriticalSectionSpinCount",
+      "win32/DeleteCriticalSection"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "sync"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/InitializeCriticalSection",
+    "since": "Win32",
+    "summary": "Initializes a critical section object for mutual exclusion.",
+    "params": [
+      {
+        "name": "lpCriticalSection",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Pointer to the CRITICAL_SECTION structure to initialize."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return a value (older systems may raise STATUS_NO_MEMORY if allocation fails).",
+      "ownership": "none",
+      "on_error": "May raise an exception on Windows XP/2000 if the event cannot be allocated; on Vista+ memory allocation is deferred so failure is rare."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpCriticalSection"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Sets the CRITICAL_SECTION fields to an unlocked state with zero spin count; on older Windows it allocates a kernel event immediately, on modern Windows the wait object is created lazily on first contention.",
+    "pitfalls": [
+      "May raise an exception on failure on older systems; prefer InitializeCriticalSectionEx or AndSpinCount",
+      "The structure must stay alive and must not be copied after initialization",
+      "Pair with DeleteCriticalSection"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/InitializeCriticalSectionEx",
+      "win32/InitializeCriticalSectionAndSpinCount",
+      "win32/DeleteCriticalSection"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "sync"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/InitializeCriticalSectionAndSpinCount",
+    "since": "Win32",
+    "summary": "Initializes a critical section with an initial spin count and returns success/failure.",
+    "params": [
+      {
+        "name": "lpCriticalSection",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Pointer to the CRITICAL_SECTION structure to initialize."
+      },
+      {
+        "name": "dwSpinCount",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of spin iterations to attempt before waiting on the kernel object."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError() (ERROR_OUTOFMEMORY)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpCriticalSection"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Initializes the critical section fields and stores dwSpinCount, allocating the underlying event eagerly (unlike modern InitializeCriticalSection) so allocation failure is reported rather than raised.",
+    "pitfalls": [
+      "Spin count has no effect on single-processor machines",
+      "On Windows Server 2003 SP1+ the count can be changed with SetCriticalSectionSpinCount",
+      "Memory for the critical section must outlive its use; call DeleteCriticalSection when done"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/InitializeCriticalSection",
+      "win32/InitializeCriticalSectionEx",
+      "win32/SetCriticalSectionSpinCount"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "sync"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/SetCriticalSectionSpinCount",
+    "since": "Win32",
+    "summary": "Sets the spin count for a critical section.",
+    "params": [
+      {
+        "name": "lpCriticalSection",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to an initialized CRITICAL_SECTION."
+      },
+      {
+        "name": "dwSpinCount",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New spin count (0..0x00FFFFFF); ignored on uniprocessor systems."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the previous spin count.",
+      "ownership": "none",
+      "on_error": "No error return; invalid pointers cause undefined behavior."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpCriticalSection"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Atomically stores the new spin count in the CRITICAL_SECTION structure and returns the old value; used under heavy contention to trade CPU spinning for avoiding a kernel wait.",
+    "pitfalls": [
+      "Not available before Windows 2000/XP SP1; link with appropriate version",
+      "Too high a spin count wastes CPU when load is oversubscribed",
+      "Only affects future contention; does not wake/sleep waiters"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/InitializeCriticalSectionAndSpinCount",
+      "win32/EnterCriticalSection"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "sync"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/InitializeConditionVariable",
+    "since": "Win32",
+    "summary": "Initializes a condition variable for use with SRW locks or critical sections.",
+    "params": [
+      {
+        "name": "ConditionVariable",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Pointer to a CONDITION_VARIABLE structure to initialize."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return a value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "ConditionVariable"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Sets the condition variable structure to the initial empty state (equivalent to CONDITION_VARIABLE_INIT). Condition variables are pure user-mode constructs combined with SleepConditionVariableCS/SRW and WakeAll/WakeConditionVariable.",
+    "pitfalls": [
+      "Must be associated by the caller with an initialized SRW lock or critical section; the API does not enforce the pairing",
+      "Waiters must hold the lock when calling SleepConditionVariableCS/SRW",
+      "Available Windows Vista and later; no delete function"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/SleepConditionVariableCS",
+      "win32/SleepConditionVariableSRW",
+      "win32/WakeConditionVariable",
+      "win32/WakeAllConditionVariable"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "sync"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/WakeConditionVariable",
+    "since": "Win32",
+    "summary": "Wakes one thread waiting on a condition variable.",
+    "params": [
+      {
+        "name": "ConditionVariable",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to the CONDITION_VARIABLE to signal."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return a value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "ConditionVariable"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Removes one waiter from the condition variable's wait list and signals its associated lock wait object so that thread can reacquire the lock and return from SleepConditionVariableCS/SRW.",
+    "pitfalls": [
+      "Always signal while holding the associated lock (or after updating the condition) to avoid lost wakeups",
+      "Wakened thread must reacquire the lock before returning, so it may block a little longer if another thread grabs the lock",
+      "A single wake can be consumed by a spurious/gone waiter? Usually FIFO, but callers should re-check predicate in a loop"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/WakeAllConditionVariable",
+      "win32/InitializeConditionVariable",
+      "win32/SleepConditionVariableCS"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "sync"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/WakeAllConditionVariable",
+    "since": "Win32",
+    "summary": "Wakes all threads waiting on a condition variable.",
+    "params": [
+      {
+        "name": "ConditionVariable",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to the CONDITION_VARIABLE to broadcast."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return a value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "ConditionVariable"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Removes every waiter from the condition variable's wait list and signals them to reacquire the associated lock and return from their sleep calls; each waiter reacquires the lock one at a time.",
+    "pitfalls": [
+      "Thundering herd: all waiters become runnable but only one gets the lock at a time",
+      "Call while holding the associated lock to avoid missing a predicate update",
+      "Waiters must re-test the condition predicate after waking"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/WakeConditionVariable",
+      "win32/InitializeConditionVariable",
+      "win32/SleepConditionVariableSRW"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "sync"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/SleepConditionVariableCS",
+    "since": "Win32",
+    "summary": "Waits on a condition variable, atomically releasing and reacquiring a critical section.",
+    "params": [
+      {
+        "name": "ConditionVariable",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to an initialized CONDITION_VARIABLE."
+      },
+      {
+        "name": "CriticalSection",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to a critical section currently owned by the calling thread."
+      },
+      {
+        "name": "dwMilliseconds",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Timeout in milliseconds (INFINITE waits until woken)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE if woken by WakeConditionVariable/WakeAllConditionVariable; FALSE on timeout or failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError() (ERROR_TIMEOUT on timeout). The critical section is reacquired before returning regardless of outcome."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "ConditionVariable",
+        "CriticalSection"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Atomically releases the critical section and adds the thread to the condition variable's wait list; when woken (or timed out) it reacquires the critical section before returning. Uses the condition variable wait list and the critical section's internal event for blocking.",
+    "pitfalls": [
+      "Caller must own the critical section and must re-check the predicate in a loop after waking",
+      "On timeout the critical section is still held when the function returns",
+      "Timeouts use system tick granularity",
+      "Available since Windows Vista"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/SleepConditionVariableSRW",
+      "win32/WakeConditionVariable",
+      "win32/InitializeConditionVariable",
+      "win32/EnterCriticalSection"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "sync",
+      "blocking"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/SleepConditionVariableSRW",
+    "since": "Win32",
+    "summary": "Waits on a condition variable, atomically releasing and reacquiring an SRW lock.",
+    "params": [
+      {
+        "name": "ConditionVariable",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to an initialized CONDITION_VARIABLE."
+      },
+      {
+        "name": "SRWLock",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to an SRW lock held by the calling thread."
+      },
+      {
+        "name": "dwMilliseconds",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Timeout in milliseconds (INFINITE waits until woken)."
+      },
+      {
+        "name": "Flags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "CONDITION_VARIABLE_LOCKMODE_SHARED if the lock is held shared, otherwise 0 for exclusive."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE if woken; FALSE on timeout or failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError() (ERROR_TIMEOUT on timeout). The SRW lock is reacquired before returning."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "ConditionVariable",
+        "SRWLock"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Releases the SRW lock (shared or exclusive according to Flags), adds the thread to the condition variable wait list and blocks; on wake/timeout reacquires the lock in the same mode before returning.",
+    "pitfalls": [
+      "Flags must match how the caller holds SRWLock",
+      "Re-check the predicate after waking; false wakeups/timeouts are possible",
+      "On Windows 7/2008 R2, shared-mode waits had bugs; Windows 8+ fixes this",
+      "Timeout uses clock tick granularity"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/SleepConditionVariableCS",
+      "win32/WakeAllConditionVariable",
+      "win32/AcquireSRWLockExclusive"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "sync",
+      "blocking"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/InitOnceExecuteOnce",
+    "since": "Win32",
+    "summary": "Executes a one-time initialization callback exactly once across threads.",
+    "params": [
+      {
+        "name": "InitOnce",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to an INIT_ONCE structure initialized with INIT_ONCE_STATIC_INIT or zero."
+      },
+      {
+        "name": "InitFn",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Callback of type PINIT_ONCE_FN invoked at most once."
+      },
+      {
+        "name": "Parameter",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional user parameter passed to InitFn."
+      },
+      {
+        "name": "Context",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional pointer receiving the context value set by InitFn via *Context."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE if initialization succeeded; FALSE if InitFn returned FALSE or on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError() (the callback's failure propagates; future calls retry or fail depending on state)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "InitOnce"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Uses an interlocked state in INIT_ONCE: the first thread transitions to IN_PROGRESS and calls InitFn; concurrent threads wait on a kernel event inside the INIT_ONCE; on success the state becomes COMPLETE and later callers return immediately without invoking InitFn.",
+    "pitfalls": [
+      "InitFn must not throw exceptions and should not call InitOnceExecuteOnce recursively on the same object",
+      "If InitFn returns FALSE the initialization is reset so another attempt can occur (depending on return code)",
+      "Available Windows Vista+; use InitOnceBeginInitialize/Complete for more control",
+      "Context pointer must remain valid if stored"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/InitializeSRWLock"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "sync",
+      "callback"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/CreateEventExA",
+    "since": "Win32",
+    "summary": "Creates or opens a named or unnamed event object with ANSI code-page name support.",
+    "params": [
+      {
+        "name": "lpEventAttributes",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional SECURITY_ATTRIBUTES for inheritance and security; NULL gives default security and non-inheritable handle."
+      },
+      {
+        "name": "lpName",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional event name (ANSI code-page); NULL creates an unnamed event."
+      },
+      {
+        "name": "dwFlags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "CREATE_EVENT_MANUAL_RESET, CREATE_EVENT_INITIAL_SET, or 0 for auto-reset initially nonsignaled."
+      },
+      {
+        "name": "dwDesiredAccess",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Requested access rights (EVENT_MODIFY_STATE, SYNCHRONIZE, EVENT_ALL_ACCESS); ignored when creating a new unnamed event? used for existing/new."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a handle to the event object, or NULL on failure. Check GetLastError() == ERROR_ALREADY_EXISTS to detect opening an existing named event.",
+      "ownership": "owned",
+      "on_error": "Returns NULL and sets the last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "kernel event object handle",
+        "free_with": "win32/CloseHandle"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtCreateEvent with EventType (NotificationEvent for manual reset, SynchronizationEvent for auto reset), initial state and optional name; if the name already exists opens it and returns ERROR_ALREADY_EXISTS.",
+    "pitfalls": [
+      "ERROR_ALREADY_EXISTS is returned via GetLastError but the handle is still valid",
+      "For named events, specify access rights appropriate to both create and open",
+      "Close with CloseHandle; kernel event is destroyed when last handle closes"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/CreateEventW",
+      "win32/CreateEventA",
+      "win32/SetEvent",
+      "win32/CloseHandle"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "sync",
+      "handle",
+      "allocates",
+      "ownership-transfer"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/CreateEventExW",
+    "since": "Win32",
+    "summary": "Creates or opens a named or unnamed event object with UTF-16 (wide) name support.",
+    "params": [
+      {
+        "name": "lpEventAttributes",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional SECURITY_ATTRIBUTES for inheritance and security; NULL gives default security and non-inheritable handle."
+      },
+      {
+        "name": "lpName",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional event name (UTF-16 (wide)); NULL creates an unnamed event."
+      },
+      {
+        "name": "dwFlags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "CREATE_EVENT_MANUAL_RESET, CREATE_EVENT_INITIAL_SET, or 0 for auto-reset initially nonsignaled."
+      },
+      {
+        "name": "dwDesiredAccess",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Requested access rights (EVENT_MODIFY_STATE, SYNCHRONIZE, EVENT_ALL_ACCESS); ignored when creating a new unnamed event? used for existing/new."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a handle to the event object, or NULL on failure. Check GetLastError() == ERROR_ALREADY_EXISTS to detect opening an existing named event.",
+      "ownership": "owned",
+      "on_error": "Returns NULL and sets the last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "kernel event object handle",
+        "free_with": "win32/CloseHandle"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtCreateEvent with EventType (NotificationEvent for manual reset, SynchronizationEvent for auto reset), initial state and optional name; if the name already exists opens it and returns ERROR_ALREADY_EXISTS.",
+    "pitfalls": [
+      "ERROR_ALREADY_EXISTS is returned via GetLastError but the handle is still valid",
+      "For named events, specify access rights appropriate to both create and open",
+      "Close with CloseHandle; kernel event is destroyed when last handle closes"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/CreateEventW",
+      "win32/CreateEventA",
+      "win32/SetEvent",
+      "win32/CloseHandle"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "sync",
+      "handle",
+      "allocates",
+      "ownership-transfer",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/CreateMutexA",
+    "since": "Win32",
+    "summary": "Creates or opens a named or unnamed mutex object with ANSI code-page name support.",
+    "params": [
+      {
+        "name": "lpMutexAttributes",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional SECURITY_ATTRIBUTES; NULL uses default security and non-inheritable handle."
+      },
+      {
+        "name": "bInitialOwner",
+        "dir": "in",
+        "nullable": false,
+        "desc": "TRUE if the calling thread requests initial ownership of the mutex."
+      },
+      {
+        "name": "lpName",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional mutex name (ANSI code-page); NULL creates an unnamed mutex."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a handle to the mutex, or NULL on failure. GetLastError() == ERROR_ALREADY_EXISTS indicates an existing named mutex was opened.",
+      "ownership": "owned",
+      "on_error": "Returns NULL and sets the last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "kernel mutex object handle",
+        "free_with": "win32/CloseHandle"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtCreateMutant with initial ownership and optional name; named mutexes are opened if they already exist (ERROR_ALREADY_EXISTS). When bInitialOwner is TRUE the creating thread owns the mutex with recursion count 1.",
+    "pitfalls": [
+      "If bInitialOwner is TRUE and another thread may need it, release with ReleaseMutex",
+      "Named mutexes are a common single-instance application pattern; check ERROR_ALREADY_EXISTS",
+      "Mutex ownership is thread-affine; only the owner thread can release",
+      "Close with CloseHandle; the object is destroyed when all handles close and no waiters remain"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/OpenMutexW",
+      "win32/ReleaseMutex",
+      "win32/WaitForSingleObject",
+      "win32/CloseHandle"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "sync",
+      "handle",
+      "allocates",
+      "ownership-transfer"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/CreateMutexW",
+    "since": "Win32",
+    "summary": "Creates or opens a named or unnamed mutex object with UTF-16 (wide) name support.",
+    "params": [
+      {
+        "name": "lpMutexAttributes",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional SECURITY_ATTRIBUTES; NULL uses default security and non-inheritable handle."
+      },
+      {
+        "name": "bInitialOwner",
+        "dir": "in",
+        "nullable": false,
+        "desc": "TRUE if the calling thread requests initial ownership of the mutex."
+      },
+      {
+        "name": "lpName",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional mutex name (UTF-16 (wide)); NULL creates an unnamed mutex."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a handle to the mutex, or NULL on failure. GetLastError() == ERROR_ALREADY_EXISTS indicates an existing named mutex was opened.",
+      "ownership": "owned",
+      "on_error": "Returns NULL and sets the last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "kernel mutex object handle",
+        "free_with": "win32/CloseHandle"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtCreateMutant with initial ownership and optional name; named mutexes are opened if they already exist (ERROR_ALREADY_EXISTS). When bInitialOwner is TRUE the creating thread owns the mutex with recursion count 1.",
+    "pitfalls": [
+      "If bInitialOwner is TRUE and another thread may need it, release with ReleaseMutex",
+      "Named mutexes are a common single-instance application pattern; check ERROR_ALREADY_EXISTS",
+      "Mutex ownership is thread-affine; only the owner thread can release",
+      "Close with CloseHandle; the object is destroyed when all handles close and no waiters remain"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/OpenMutexW",
+      "win32/ReleaseMutex",
+      "win32/WaitForSingleObject",
+      "win32/CloseHandle"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "sync",
+      "handle",
+      "allocates",
+      "ownership-transfer",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/CreateEventA",
+    "since": "Win32",
+    "summary": "Creates or opens a named or unnamed event object with ANSI code-page name support.",
+    "params": [
+      {
+        "name": "lpEventAttributes",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional SECURITY_ATTRIBUTES; NULL gives default security and non-inheritable handle."
+      },
+      {
+        "name": "bManualReset",
+        "dir": "in",
+        "nullable": false,
+        "desc": "TRUE for a manual-reset event (stays signaled until ResetEvent), FALSE for auto-reset (releases one waiter per SetEvent)."
+      },
+      {
+        "name": "bInitialState",
+        "dir": "in",
+        "nullable": false,
+        "desc": "TRUE to create the event initially signaled; FALSE for nonsignaled."
+      },
+      {
+        "name": "lpName",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional event name (ANSI code-page); NULL creates an unnamed event."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a handle to the event object, or NULL on failure. GetLastError() == ERROR_ALREADY_EXISTS indicates an existing named event was opened.",
+      "ownership": "owned",
+      "on_error": "Returns NULL and sets the last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "kernel event object handle",
+        "free_with": "win32/CloseHandle"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtCreateEvent with notification/synchronization event type according to bManualReset, sets the initial state and opens or creates the optional named object; checks creation status to set ERROR_ALREADY_EXISTS.",
+    "pitfalls": [
+      "bManualReset/bInitialState are ignored when opening an existing named event",
+      "Auto-reset events release only one waiting thread per SetEvent",
+      "Close with CloseHandle; all waiters must stop before closing if using the same name protocol"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/CreateEventExW",
+      "win32/OpenEventW",
+      "win32/SetEvent",
+      "win32/ResetEvent",
+      "win32/CloseHandle"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "sync",
+      "handle",
+      "allocates",
+      "ownership-transfer"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/CreateEventW",
+    "since": "Win32",
+    "summary": "Creates or opens a named or unnamed event object with UTF-16 (wide) name support.",
+    "params": [
+      {
+        "name": "lpEventAttributes",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional SECURITY_ATTRIBUTES; NULL gives default security and non-inheritable handle."
+      },
+      {
+        "name": "bManualReset",
+        "dir": "in",
+        "nullable": false,
+        "desc": "TRUE for a manual-reset event (stays signaled until ResetEvent), FALSE for auto-reset (releases one waiter per SetEvent)."
+      },
+      {
+        "name": "bInitialState",
+        "dir": "in",
+        "nullable": false,
+        "desc": "TRUE to create the event initially signaled; FALSE for nonsignaled."
+      },
+      {
+        "name": "lpName",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional event name (UTF-16 (wide)); NULL creates an unnamed event."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a handle to the event object, or NULL on failure. GetLastError() == ERROR_ALREADY_EXISTS indicates an existing named event was opened.",
+      "ownership": "owned",
+      "on_error": "Returns NULL and sets the last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "kernel event object handle",
+        "free_with": "win32/CloseHandle"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtCreateEvent with notification/synchronization event type according to bManualReset, sets the initial state and opens or creates the optional named object; checks creation status to set ERROR_ALREADY_EXISTS.",
+    "pitfalls": [
+      "bManualReset/bInitialState are ignored when opening an existing named event",
+      "Auto-reset events release only one waiting thread per SetEvent",
+      "Close with CloseHandle; all waiters must stop before closing if using the same name protocol"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/CreateEventExW",
+      "win32/OpenEventW",
+      "win32/SetEvent",
+      "win32/ResetEvent",
+      "win32/CloseHandle"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "sync",
+      "handle",
+      "allocates",
+      "ownership-transfer",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/SetWaitableTimer",
+    "since": "Win32",
+    "summary": "Activates a waitable timer with a due time, optional recurrence period and completion routine.",
+    "params": [
+      {
+        "name": "hTimer",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to a waitable timer object created by CreateWaitableTimer(Ex)."
+      },
+      {
+        "name": "lpDueTime",
+        "dir": "in",
+        "nullable": false,
+        "desc": "LARGE_INTEGER due time: negative values are relative intervals in 100 ns units, positive values are absolute FILETIME/UTC times."
+      },
+      {
+        "name": "lPeriod",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Recurrence period in milliseconds; 0 means one-shot."
+      },
+      {
+        "name": "pfnCompletionRoutine",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional APC completion routine called when the timer signals; may be NULL."
+      },
+      {
+        "name": "lpArgToCompletionRoutine",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional argument passed to the completion routine."
+      },
+      {
+        "name": "fResume",
+        "dir": "in",
+        "nullable": false,
+        "desc": "TRUE to wake the system from a suspended power state when the timer fires (if supported)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtSetTimer with the due time, period and optional APC; the kernel timer object expires at the due time, signals the timer (and queues the APC for the setting thread if alertable), then reschedules every lPeriod milliseconds.",
+    "pitfalls": [
+      "Timer resolution is limited by the system clock (often 15.6 ms unless timeBeginPeriod or high-resolution timers are used)",
+      "The completion routine must be thread-alertable and the timer must be set by the same thread that will execute the APC",
+      "pfnCompletionRoutine and lpArg must remain valid while queued",
+      "Negative due time is relative; positive is an absolute UTC FILETIME"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/CreateWaitableTimerW",
+      "win32/CancelWaitableTimer",
+      "win32/WaitForSingleObject"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "time",
+      "sync",
+      "callback"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/CancelWaitableTimer",
+    "since": "Win32",
+    "summary": "Cancels a waitable timer, preventing it from signaling.",
+    "params": [
+      {
+        "name": "hTimer",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the waitable timer to cancel."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtCancelTimer on the timer object, clearing its due time and removing pending signals/APCs; the timer remains valid and can be reused with SetWaitableTimer.",
+    "pitfalls": [
+      "If the timer already fired before cancellation, waiters may still see it signaled",
+      "Does not close the timer handle",
+      "Not thread-affine; can cancel from any thread with TIMER_MODIFY_STATE"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/SetWaitableTimer",
+      "win32/CreateWaitableTimerW"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "time",
+      "sync"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/Sleep",
+    "since": "Win32",
+    "summary": "Suspends the calling thread for a specified number of milliseconds.",
+    "params": [
+      {
+        "name": "dwMilliseconds",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Time to sleep in milliseconds; 0 yields the remainder of the time slice, INFINITE suspends indefinitely."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return a value.",
+      "ownership": "none",
+      "on_error": "No error return; Sleep can return slightly early or late due to timer resolution and pending APC/alertable behavior."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtDelayExecution(FALSE, ...) with a relative interval; the thread enters a non-alertable wait for the interval. The actual wake time is rounded to the system timer tick unless high-resolution timers are active, and queued APCs run after the wait returns.",
+    "pitfalls": [
+      "Resolution is typically 15.6 ms by default; Sleep(1) often sleeps longer",
+      "Sleep(0) only yields to another ready thread of equal priority; it may return immediately",
+      "Never use Sleep for synchronization; use events/waits",
+      "Sleep(INFINITE) means never wake up; avoid on GUI threads"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/SleepEx",
+      "win32/SwitchToThread",
+      "win32/WaitForSingleObject"
+    ],
+    "tags": [
+      "windows",
+      "thread",
+      "time",
+      "blocking"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/SleepEx",
+    "since": "Win32",
+    "summary": "Suspends the calling thread and optionally allows queued I/O completion or APC callbacks to run.",
+    "params": [
+      {
+        "name": "dwMilliseconds",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Time to sleep in milliseconds (0 yields, INFINITE waits until an APC/I/O callback ends it)."
+      },
+      {
+        "name": "bAlertable",
+        "dir": "in",
+        "nullable": false,
+        "desc": "TRUE to enter an alertable wait so queued APCs/I/O completion routines execute; FALSE acts like Sleep."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 when the timeout elapsed (or immediately for 0) or WAIT_IO_COMPLETION (192) if the thread was awakened to run one or more APC/I/O completion routines.",
+      "ownership": "none",
+      "on_error": "Returns WAIT_IO_COMPLETION when interrupted by an APC; otherwise 0. No error code for timeout."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtDelayExecution with Alertable=bAlertable; in an alertable wait queued user APCs and I/O completion callbacks are delivered, interrupting the sleep, and the function returns WAIT_IO_COMPLETION.",
+    "pitfalls": [
+      "A return of WAIT_IO_COMPLETION means the sleep ended early; callers often loop to finish the remaining time",
+      "APCs can run repeatedly, delaying the sleep indefinitely if work keeps queueing",
+      "Timer granularity is the system tick"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/Sleep",
+      "win32/WaitForSingleObjectEx",
+      "win32/SignalObjectAndWait"
+    ],
+    "tags": [
+      "windows",
+      "thread",
+      "time",
+      "blocking",
+      "callback"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/SignalObjectAndWait",
+    "since": "Win32",
+    "summary": "Atomically signals one kernel object and waits on another in a single system call.",
+    "params": [
+      {
+        "name": "hObjectToSignal",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the object to signal (semaphore, mutex or event) with modify/ownership rights."
+      },
+      {
+        "name": "hObjectToWaitOn",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the waitable object to wait on."
+      },
+      {
+        "name": "dwMilliseconds",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wait timeout in milliseconds (0, finite, or INFINITE)."
+      },
+      {
+        "name": "bAlertable",
+        "dir": "in",
+        "nullable": false,
+        "desc": "TRUE to allow alertable APC/I/O completion delivery while waiting."
+      }
+    ],
+    "returns": {
+      "desc": "Returns WAIT_OBJECT_0, WAIT_TIMEOUT, WAIT_ABANDONED, WAIT_IO_COMPLETION or WAIT_FAILED.",
+      "ownership": "none",
+      "on_error": "Returns WAIT_FAILED; call GetLastError(). WAIT_TIMEOUT is not a failure, and the signal on hObjectToSignal still happened."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Issues NtSignalAndWaitForSingleObject: the kernel signals the first object (releasing semaphore/mutex/event) and switches the thread atomically to waiting on the second, closing the race window between SetEvent/ReleaseMutex and WaitForSingleObject without returning to user mode.",
+    "pitfalls": [
+      "Checking the result of the wait is still required; the signal is not rolled back on timeout/WAIT_ABANDONED",
+      "Do not use the same handle for both objects (undefined)",
+      "Alertable waits may return WAIT_IO_COMPLETION before the object is signaled"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/SetEvent",
+      "win32/ReleaseMutex",
+      "win32/ReleaseSemaphore",
+      "win32/WaitForSingleObjectEx"
+    ],
+    "tags": [
+      "windows",
+      "synchronization",
+      "sync",
+      "blocking",
+      "handle"
+    ],
+    "reviewed": true
   }
 ]

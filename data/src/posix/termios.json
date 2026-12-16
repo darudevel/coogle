@@ -1,0 +1,781 @@
+[
+  {
+    "id": "posix/cfgetospeed",
+    "since": "POSIX.1-2001",
+    "summary": "Extracts the output baud rate from a termios structure.",
+    "params": [
+      {
+        "name": "termios_p",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to a struct termios (typically obtained from tcgetattr) to inspect."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the output speed constant (e.g. B9600, B115200) stored in the structure. This function cannot fail.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Reads the encoded speed bits from c_cflag (CBAUD/B* bits) for output speed. It only inspects the termios struct and performs no ioctl or device access; the speed applies to the terminal when the struct is applied via tcsetattr.",
+    "pitfalls": [
+      "Inspects the struct only; changes are not applied until tcsetattr",
+      "B0 means hang up/inactive, not a real baud rate",
+      "Speed constants are implementation-specific values but POSIX names (B9600 etc.)",
+      "On systems without separate input speeds, cfgetispeed equals cfgetospeed"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/cfsetospeed",
+      "posix/cfsetispeed",
+      "posix/tcgetattr",
+      "posix/tcsetattr"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "file",
+      "pure",
+      "platform"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/cfgetispeed",
+    "since": "POSIX.1-2001",
+    "summary": "Extracts the input baud rate from a termios structure.",
+    "params": [
+      {
+        "name": "termios_p",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to a struct termios (typically obtained from tcgetattr) to inspect."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the input speed constant (e.g. B9600, B115200) stored in the structure. This function cannot fail.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Reads the encoded speed bits from c_cflag (CBAUD/B* bits); on systems with separate input speed (c_ispeed/CIBAUD) reads that/falls back to c_cflag. It only inspects the termios struct and performs no ioctl or device access; the speed applies to the terminal when the struct is applied via tcsetattr.",
+    "pitfalls": [
+      "Inspects the struct only; changes are not applied until tcsetattr",
+      "B0 means hang up/inactive, not a real baud rate",
+      "Speed constants are implementation-specific values but POSIX names (B9600 etc.)",
+      "On systems without separate input speeds, cfgetispeed equals cfgetospeed"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/cfsetospeed",
+      "posix/cfsetispeed",
+      "posix/tcgetattr",
+      "posix/tcsetattr"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "file",
+      "pure",
+      "platform"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/cfsetospeed",
+    "since": "POSIX.1-2001",
+    "summary": "Sets the output baud rate in a termios structure.",
+    "params": [
+      {
+        "name": "termios_p",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to the struct termios to modify."
+      },
+      {
+        "name": "speed",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Speed constant such as B9600, B115200, B0 (hang up)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno to EINVAL if speed is not a valid supported baud rate constant."
+    },
+    "errno": [
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "termios_p"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Validates speed against the supported B* constants and encodes it in the output speed bits of termios_p (c_cflag CBAUD/CIBAUD and/or c_ispeed/c_ospeed depending libc/arch; musl/glibc translate symbolic B* constants to internal speed indices/values). No device ioctl is performed.",
+    "pitfalls": [
+      "Only modifies the structure; call tcsetattr to apply it to the terminal",
+      "Invalid/nonstandard speed values return EINVAL",
+      "Input/output speed separation differs across systems; cfsetspeed sets both",
+      "B0 sets hang-up behavior, not zero baud"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/cfgetospeed",
+      "posix/cfgetispeed",
+      "posix/cfsetspeed",
+      "posix/tcsetattr"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "file",
+      "platform"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/cfsetispeed",
+    "since": "POSIX.1-2001",
+    "summary": "Sets the input baud rate in a termios structure.",
+    "params": [
+      {
+        "name": "termios_p",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to the struct termios to modify."
+      },
+      {
+        "name": "speed",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Speed constant such as B9600, B115200, B0 (hang up)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno to EINVAL if speed is not a valid supported baud rate constant."
+    },
+    "errno": [
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "termios_p"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Validates speed against the supported B* constants and encodes it in the input speed bits of termios_p (c_cflag CBAUD/CIBAUD and/or c_ispeed/c_ospeed depending libc/arch; musl/glibc translate symbolic B* constants to internal speed indices/values). No device ioctl is performed.",
+    "pitfalls": [
+      "Only modifies the structure; call tcsetattr to apply it to the terminal",
+      "Invalid/nonstandard speed values return EINVAL",
+      "Input/output speed separation differs across systems; cfsetspeed sets both",
+      "B0 sets hang-up behavior, not zero baud"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/cfgetospeed",
+      "posix/cfgetispeed",
+      "posix/cfsetspeed",
+      "posix/tcsetattr"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "file",
+      "platform"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/cfsetspeed",
+    "since": "POSIX.1-2001",
+    "summary": "Sets both the input and output baud rates in a termios structure.",
+    "params": [
+      {
+        "name": "termios_p",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to the struct termios to modify."
+      },
+      {
+        "name": "speed",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Speed constant to set for both directions (e.g. B9600, B115200)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno EINVAL for an unsupported/invalid speed."
+    },
+    "errno": [
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "termios_p"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls cfsetispeed(termios_p, speed) and cfsetospeed(termios_p, speed) (or equivalent encoding in libc) so both directions use the same speed. Only updates the structure; tcsetattr applies it.",
+    "pitfalls": [
+      "Invalid speed returns EINVAL",
+      "Some terminals support different input/output speeds; cfsetspeed forces equal speeds",
+      "No device ioctl performed"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/cfsetispeed",
+      "posix/cfsetospeed",
+      "posix/tcsetattr"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "file",
+      "platform"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/tcgetattr",
+    "since": "POSIX.1-2001",
+    "summary": "Retrieves the terminal attributes of a terminal device into a termios structure.",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "File descriptor of the terminal (must refer to a tty)."
+      },
+      {
+        "name": "termios_p",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives struct termios with input/output flags, control modes, line discipline and control characters."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF (invalid fd), ENOTTY (not a terminal), or EIO."
+    },
+    "errno": [
+      "EBADF",
+      "ENOTTY",
+      "EINTR"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "termios_p"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Issues the TCGETS ioctl (musl/glibc wrapper) on fd; the tty driver/line discipline copies its current termios settings (c_iflag, c_oflag, c_cflag, c_lflag, c_line, c_cc control chars, speeds) into the user struct. No changes are made to the terminal.",
+    "pitfalls": [
+      "Fails with ENOTTY on pipes/files/sockets; use isatty/GetFileType first if optional",
+      "The returned struct is a snapshot; concurrent tcsetattr changes can race",
+      "Speed values accessible via cfgetospeed/cfgetispeed",
+      "c_cc indexing uses symbolic constants (VINTR, VMIN, ...) and differs across POSIX versions for some indices"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/tcsetattr",
+      "posix/cfgetospeed"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "file",
+      "out-param",
+      "platform"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/tcsetattr",
+    "since": "POSIX.1-2001",
+    "summary": "Sets terminal attributes for a terminal device, with optional draining/flushing behavior.",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "File descriptor of the terminal."
+      },
+      {
+        "name": "optional_actions",
+        "dir": "in",
+        "nullable": false,
+        "desc": "When changes take effect: TCSANOW (immediately), TCSADRAIN (after pending output transmitted), TCSAFLUSH (after output drained and unread input discarded); TCSASOFT is a BSD extension."
+      },
+      {
+        "name": "termios_p",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to struct termios containing the desired settings."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF, EINTR (signal while waiting for drain), EINVAL (bad action/char), ENOTTY, EIO."
+    },
+    "errno": [
+      "EBADF",
+      "EINTR",
+      "EINVAL",
+      "ENOTTY",
+      "EIO"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Issues TCSETS/TCSETSW/TCSETSF ioctl (depending on optional_actions) to the tty driver; the driver updates the termios state and control characters. TCSADRAIN waits until output is transmitted, TCSAFLUSH additionally discards input queues; some settings (baud rate via c_cflag) take effect at hardware level through the driver.",
+    "pitfalls": [
+      "tcsetattr can return -1/EINTR after partially applying changes; use tcgetattr to check actual state.",
+      "TCSAFLUSH discards unread input (can lose keystrokes)",
+      "Requires a tty descriptor; ENOTTY otherwise",
+      "On terminal signals, EINTR may leave terminal in an unknown/partial state",
+      "Settings apply to the terminal device shared by processes attached to that tty, not per-process."
+    ],
+    "example": "",
+    "see_also": [
+      "posix/tcgetattr",
+      "posix/cfsetospeed",
+      "posix/cfsetispeed"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "file",
+      "platform"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/tcsendbreak",
+    "since": "POSIX.1-2001",
+    "summary": "Sends a break condition on a terminal device for a duration.",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "File descriptor of the terminal."
+      },
+      {
+        "name": "duration",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Break duration; if 0, sends a break of 0.25-0.5 seconds; values >0 are implementation-defined (Linux passes to the driver)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF, ENOTTY, EINTR, EIO."
+    },
+    "errno": [
+      "EBADF",
+      "ENOTTY",
+      "EINTR"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Issues TCSBRK ioctl (Linux sends a 0.25-0.5 second break when duration is 0; nonzero duration is implementation-defined and passed to the driver). The driver transmits a break condition on the serial line.",
+    "pitfalls": [
+      "duration semantics vary; portable code uses duration 0",
+      "Only meaningful on serial/tty devices; USB/pty may ignore or return success",
+      "Returns -1 ENOTTY on non-terminals",
+      "Not all drivers implement break"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/tcdrain",
+      "posix/tcflush",
+      "posix/tcflow"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "file",
+      "platform"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/tcdrain",
+    "since": "POSIX.1-2001",
+    "summary": "Waits until all queued output to a terminal has been transmitted.",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "File descriptor of the terminal device."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF, EINTR (interrupted by signal before drain complete), ENOTTY, EIO."
+    },
+    "errno": [
+      "EBADF",
+      "EINTR",
+      "ENOTTY",
+      "EIO"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Issues TCDRAIN ioctl (tcflush tty drain helper); the tty driver waits/schedules until the output buffer has been completely transmitted to the device, sleeping interruptibly. May block if flow control stops output (e.g., XOFF/CTS deasserted).",
+    "pitfalls": [
+      "Can block indefinitely if output flow-controlled/hardware not accepting",
+      "Interruptible by signals (EINTR)",
+      "Only drains tty output; does not flush kernel page cache/disk files"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/tcflush",
+      "posix/tcflow",
+      "posix/tcsendbreak"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "file",
+      "blocking",
+      "platform"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/tcflush",
+    "since": "POSIX.1-2001",
+    "summary": "Discards queued input and/or output data on a terminal device.",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "File descriptor of the terminal."
+      },
+      {
+        "name": "queue_selector",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Queue(s) to flush: TCIFLUSH (received unread input), TCOFLUSH (written untransmitted output), TCIOFLUSH (both)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF, EINVAL (invalid queue_selector), ENOTTY."
+    },
+    "errno": [
+      "EBADF",
+      "EINVAL",
+      "ENOTTY"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Issues TCIFLUSH/TCOFLUSH/TCIOFLUSH ioctls to the tty driver, clearing the corresponding tty buffer queues and discarding pending bytes. Does not affect data already transmitted or stored in app buffers.",
+    "pitfalls": [
+      "Discarding unread input can lose user input; TCIFLUSH used before prompt/reconfigure",
+      "Invalid selector returns EINVAL",
+      "No effect on pipes/files → ENOTTY"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/tcdrain",
+      "posix/tcflow",
+      "posix/tcsetattr"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "file",
+      "platform"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/tcflow",
+    "since": "POSIX.1-2001",
+    "summary": "Suspends or resumes terminal output or input transmission using flow-control.",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "File descriptor of the terminal."
+      },
+      {
+        "name": "action",
+        "dir": "in",
+        "nullable": false,
+        "desc": "TCOOFF (suspend output), TCOON (resume output), TCIOFF (transmit STOP char to suspend input), TCION (transmit START char to resume input)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF, EINTR, EINVAL, ENOTTY, EIO."
+    },
+    "errno": [
+      "EBADF",
+      "EINTR",
+      "EINVAL",
+      "ENOTTY",
+      "EIO"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Issues TCXONC ioctl with the action; for TCOOFF/TCOON the driver stops/resumes output processing; for TCIOFF/TCION the driver sends the configured STOP (VSTOP) or START (VSTART) character to the peer to request it pause/resume sending, possibly blocking waiting for output space.",
+    "pitfalls": [
+      "TCOOFF/TCOON may be implemented without actually sending STOP/START",
+      "TCIOFF/TCION can block waiting for output queue space/flow control",
+      "Requires tty device; invalid action EINVAL"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/tcdrain",
+      "posix/tcflush"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "file",
+      "platform"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/tcgetsid",
+    "since": "POSIX.1-2001",
+    "summary": "Retrieves the session ID of the terminal associated with a file descriptor.",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "File descriptor of the controlling terminal."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the session ID (pid_t) of the session leader associated with the terminal, or -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF, ENOTTY."
+    },
+    "errno": [
+      "EBADF",
+      "ENOTTY"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": null,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Issues TIOCGSID ioctl on Linux (glibc/musl wrapper) to the tty; the kernel returns the session ID of the tty controlling session. If the tty has no controlling session, Linux returns 0; ENOTTY is returned for non-ttys.",
+    "pitfalls": [
+      "Linux returns 0 if the tty has no controlling session; non-ttys fail with ENOTTY.",
+      "Only works on tty file descriptors",
+      "The session leader may exit while session persists; pid reuse caveats",
+      "Not async-signal-safe"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/tcgetattr",
+      "posix/ttyname",
+      "posix/getsid"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "file",
+      "process",
+      "platform"
+    ],
+    "reviewed": true,
+    "notes_uncertain": [
+      "POSIX does not clearly list tcgetsid as async-signal-safe; implementations may use an ioctl and return the session id directly."
+    ]
+  }
+]

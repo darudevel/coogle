@@ -1,0 +1,329 @@
+[
+  {
+    "id": "posix/ffs",
+    "since": "POSIX.1-2001",
+    "summary": "Finds the position of the first set bit (least significant) in an int.",
+    "params": [
+      {
+        "name": "i",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Integer value to scan; treated as unsigned for bit position purposes."
+      }
+    ],
+    "returns": {
+      "desc": "One-based index of the least significant set bit (1 for bit 0, 2 for bit 1, ...), or 0 if i is zero.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Returns the 1-based bit index of the lowest set bit in i (equivalent to __builtin_ffs / count trailing zeros of (unsigned)i plus one). Defined in <strings.h>/<string.h>; glibc uses compiler builtins, musl a small bit-twiddling loop, Windows has _BitScanForward or _ffs variants. Has no side effects or errors.",
+    "pitfalls": [
+      "Returns 0 for i==0; do not use the result as a bit mask without checking",
+      "Result is 1-based, not a zero-based bit index",
+      "The argument is commonly treated as unsigned; sign-bit behavior is implementation-defined by int width"
+    ],
+    "example": "int b = ffs(0x18); /* 0x18 = 11000b -> lowest set bit is index 3 zero-based, returns 4 */",
+    "see_also": [
+      "libc/strlen"
+    ],
+    "tags": [
+      "posix",
+      "string",
+      "pure",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/strcasecmp",
+    "since": "POSIX.1-2001",
+    "summary": "Compares two strings case-insensitively.",
+    "params": [
+      {
+        "name": "s1",
+        "dir": "in",
+        "nullable": false,
+        "desc": "First NUL-terminated string."
+      },
+      {
+        "name": "s2",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Second NUL-terminated string."
+      }
+    ],
+    "returns": {
+      "desc": "Integer less than, equal to, or greater than zero according to the lowercase comparison of s1 and s2.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Compares bytes of s1 and s2 after converting ASCII/current-locale letters to lowercase; stops at the first difference or NUL. POSIX specifies behavior in the current locale (glibc uses tolower_l on the current locale; musl uses ASCII-ish table). It is defined in <strings.h> and is not part of ISO C.",
+    "pitfalls": [
+      "Only case folding per current locale; not UTF-8 aware for multibyte encodings (compares bytes)",
+      "Changing the global locale concurrently affects results",
+      "Do not use for sorting strings in locale collation order—use strcoll/strcoll_l"
+    ],
+    "example": "if (strcasecmp(argv[1], \"help\") == 0)\n    usage();",
+    "see_also": [
+      "libc/strcmp",
+      "posix/strncasecmp",
+      "posix/strcasecmp_l",
+      "posix/strcoll_l"
+    ],
+    "tags": [
+      "posix",
+      "string",
+      "locale-dependent",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/strncasecmp",
+    "since": "POSIX.1-2001",
+    "summary": "Compares at most n characters of two strings case-insensitively.",
+    "params": [
+      {
+        "name": "s1",
+        "dir": "in",
+        "nullable": false,
+        "desc": "First NUL-terminated string."
+      },
+      {
+        "name": "s2",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Second NUL-terminated string."
+      },
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of bytes to compare."
+      }
+    ],
+    "returns": {
+      "desc": "Integer less than, equal to, or greater than zero for the compared prefix, or 0 if the first n bytes are equal.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Compares up to n bytes of s1 and s2 after lowercase folding in the current locale, stopping at NUL or n. Matches strncmp semantics but with case folding; defined in <strings.h>.",
+    "pitfalls": [
+      "n is a maximum byte count, not a string length; NULs end comparisons",
+      "Multibyte UTF-8 sequences are compared bytewise, not by Unicode case folding",
+      "Concurrent setlocale changes affect folding"
+    ],
+    "example": "if (strncasecmp(s, \"http:\", 5) == 0) { /* scheme */ }",
+    "see_also": [
+      "posix/strcasecmp",
+      "libc/strncmp",
+      "posix/strncasecmp_l"
+    ],
+    "tags": [
+      "posix",
+      "string",
+      "locale-dependent",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/strcasecmp_l",
+    "since": "POSIX.1-2001",
+    "summary": "Compares two strings case-insensitively using an explicit locale.",
+    "params": [
+      {
+        "name": "s1",
+        "dir": "in",
+        "nullable": false,
+        "desc": "First NUL-terminated string."
+      },
+      {
+        "name": "s2",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Second NUL-terminated string."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object supplying character case rules."
+      }
+    ],
+    "returns": {
+      "desc": "Integer less than, equal to, or greater than zero according to case-insensitive comparison in locale.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Performs the same folded comparison as strcasecmp but uses the character mapping from the supplied locale_t rather than the global locale. Thread-safe with immutable locale objects; added in POSIX.1-2008.",
+    "pitfalls": [
+      "Uses locale's single-byte/locale case mapping; not Unicode full case folding",
+      "locale must be a valid locale_t",
+      "Compares until NUL; no length limit"
+    ],
+    "example": "int same = strcasecmp_l(a, b, loc) == 0;",
+    "see_also": [
+      "posix/strcasecmp",
+      "posix/strncasecmp_l",
+      "posix/newlocale"
+    ],
+    "tags": [
+      "posix",
+      "string",
+      "locale-dependent",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/strncasecmp_l",
+    "since": "POSIX.1-2001",
+    "summary": "Compares at most n characters of two strings case-insensitively in an explicit locale.",
+    "params": [
+      {
+        "name": "s1",
+        "dir": "in",
+        "nullable": false,
+        "desc": "First NUL-terminated string."
+      },
+      {
+        "name": "s2",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Second NUL-terminated string."
+      },
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of bytes to compare."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object supplying case mapping."
+      }
+    ],
+    "returns": {
+      "desc": "Integer less than, equal to, or greater than zero for the compared prefix (0 if equal within n bytes).",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Bounded case-insensitive comparison of s1 and s2 over at most n bytes using the given locale object's lowercase rules, independent of the global locale. Added in POSIX.1-2008.",
+    "pitfalls": [
+      "Byte length limit n, not character count",
+      "Not full Unicode case folding",
+      "locale must remain valid during the call"
+    ],
+    "example": "int eq = strncasecmp_l(a, b, 8, loc) == 0;",
+    "see_also": [
+      "posix/strncasecmp",
+      "posix/strcasecmp_l",
+      "posix/newlocale"
+    ],
+    "tags": [
+      "posix",
+      "string",
+      "locale-dependent",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  }
+]

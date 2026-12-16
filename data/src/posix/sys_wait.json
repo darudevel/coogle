@@ -1,0 +1,220 @@
+[
+  {
+    "id": "posix/wait",
+    "since": "POSIX.1-2001",
+    "summary": "Waits for any child process to change state and reaps its termination status.",
+    "params": [
+      {
+        "name": "status",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional pointer receiving the child status word, to be decoded with WIFEXITED/WEXITSTATUS/WIFSIGNALED/WTERMSIG/WIFSTOPPED/WIFCONTINUED macros; may be NULL."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the process ID of the terminated/stopped child on success, or -1 on error (including no unwaited children) with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: ECHILD (no unwaited-for children) or EINTR (interrupted by signal)."
+    },
+    "errno": [
+      "ECHILD",
+      "EINTR",
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "status"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Equivalent to waitpid(-1, status, 0). Calls the wait4/waitid kernel interface and blocks until a child terminates (or, depending on implementation, stops); reaps the zombie and returns its PID/status. Use waitpid with WUNTRACED/WCONTINUED for stopped/resumed events.",
+    "pitfalls": [
+      "Returns -1 with ECHILD when no children remain (or SIGCHLD ignored/SA_NOCLDWAIT)",
+      "Wait status must be decoded with macros, never used raw",
+      "Reaps the child; subsequent wait calls cannot retrieve its status again",
+      "Other threads calling wait* on the same child can steal the status (race)",
+      "A signal can interrupt with EINTR; retry if desired"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/waitpid",
+      "posix/waitid"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "out-param",
+      "blocking"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/waitpid",
+    "since": "POSIX.1-2001",
+    "summary": "Waits for a specific child process (or set of children) to change state.",
+    "params": [
+      {
+        "name": "pid",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Child selector: >0 wait for that PID; -1 wait for any child; 0 wait for any child in same process group; <-1 wait for any child in process group -pid."
+      },
+      {
+        "name": "status",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional pointer receiving raw wait status (decode with W* macros); may be NULL."
+      },
+      {
+        "name": "options",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Options: WNOHANG (return 0 immediately if no child changed), WUNTRACED (also report stopped children), WCONTINUED (also report resumed children)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the PID of the child whose state changed, 0 if WNOHANG was specified and no child has changed state, or -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: ECHILD (no unwaited children matching pid), EINTR (signal interrupted), EINVAL (invalid options)."
+    },
+    "errno": [
+      "ECHILD",
+      "EINTR",
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "status"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls wait4(pid, status, options, NULL) on Linux/musl or waitpid syscall; the kernel scans children matching the pid selector, returns their status if terminated/stopped/continued (according to options), reaps zombies when reporting termination, and blocks otherwise unless WNOHANG. The glibc wrapper handles optional cancellation points and restart behavior (SA_RESTART).",
+    "pitfalls": [
+      "A pid can be reused only after reaping; waiting with old PID after reaping could target another process",
+      "Status must be decoded with macros (WIFEXITED etc)",
+      "WUNTRACED/WCONTINUED statuses do not reap the child; must wait again for termination",
+      "SIGCHLD set to SIG_IGN or SA_NOCLDWAIT may make children auto-reaped → ECHILD",
+      "Do not mix waitpid with SIGCHLD handler that also waits (status can be collected by handler)"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/wait",
+      "posix/waitid",
+      "posix/kill"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "out-param",
+      "blocking"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/waitid",
+    "since": "POSIX.1-2001",
+    "summary": "Waits for a child process state change and returns detailed siginfo_t information.",
+    "params": [
+      {
+        "name": "idtype",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Selector type: P_PID (id is pid), P_PGID (process group), P_ALL (id ignored)."
+      },
+      {
+        "name": "id",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Identifier matching idtype (pid/pgid); ignored for P_ALL."
+      },
+      {
+        "name": "infop",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional siginfo_t receiving si_pid, si_uid, si_status, si_code (CLD_EXITED, CLD_KILLED, CLD_DUMPED, CLD_TRAPPED, CLD_STOPPED, CLD_CONTINUED); may be NULL on Linux implementations."
+      },
+      {
+        "name": "options",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Options: WEXITED, WSTOPPED, WCONTINUED (one or more required) plus WNOHANG, WNOWAIT (leave child waitable)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; -1 on error with errno set. If WNOHANG and no child changed state, returns 0 and infop is zeroed.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: ECHILD, EINTR, EINVAL (invalid idtype/options/no event flags)."
+    },
+    "errno": [
+      "ECHILD",
+      "EINTR",
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "infop"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls waitid syscall (SYS_waitid); the kernel finds matching children and reports state changes in siginfo_t (si_pid/si_uid/si_status/si_code), optionally reaping terminated children unless WNOWAIT is specified. Unlike waitpid, exit status is split into si_status and CLD_EXITED/KILLED code; WNOHANG with no ready child returns 0.",
+    "pitfalls": [
+      "Must include at least one of WEXITED, WSTOPPED, WCONTINUED in options",
+      "With WNOHANG, 0 return does not mean a child was reaped; check infop->si_pid",
+      "WNOWAIT leaves the child waitable, so a later wait can retrieve it",
+      "siginfo_t layout/fields are architecture-specific; use si_pid/si_code/si_status",
+      "Cancellation/signal interruption EINTR"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/waitpid",
+      "posix/wait"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "out-param",
+      "blocking",
+      "platform"
+    ],
+    "reviewed": true
+  }
+]

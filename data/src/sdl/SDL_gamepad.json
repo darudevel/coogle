@@ -1,0 +1,4019 @@
+[
+  {
+    "id": "sdl/SDL_AddGamepadMapping",
+    "since": "SDL3",
+    "summary": "Add support for gamepads that SDL is unaware of or change the binding of an existing gamepad.",
+    "params": [
+      {
+        "name": "mapping",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the mapping string."
+      }
+    ],
+    "returns": {
+      "desc": "1 if a new mapping is added, 0 if an existing mapping is updated, -1 on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Add support for gamepads that SDL is unaware of or change the binding of an existing gamepad. The mapping string has the format \"GUID,name,mapping\", where GUID is the string value from SDL_GUIDToString(), name is the human readable string for the device and mappings are gamepad mappings to joystick ones. Under Windows there is a reserved GUID of \"xinput\" that covers all XInput devices. The mapping format for joystick is: - bX: a joystick button, index X - hX.Y: hat X with value Y - aX: axis X of the joystick Buttons can be used as a gamepad axes and vice versa. If a device with this GUID is already plugged in, SDL will generate an SDL_EVENT_GAMEPAD_ADDED event. This string shows an example of a valid mapping for a gamepad: c \"341a3608000000000000504944564944,Afterglow PS3 Controller,a:b1,b:b2,y:b3,x:b0,start:b9,guide:b12,back:b8,dpup:h0.1,dpleft:h0.8,dpdown:h0.4,dpright:h0.2,leftshoulder:b4,rightshoulder:b5,leftstick:b10,rightstick:b11,leftx:a0,lefty:a1,rightx:a2,righty:a3,lefttrigger:b6,righttrigger:b7\"",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_AddGamepadMappingsFromFile",
+      "sdl/SDL_AddGamepadMappingsFromIO",
+      "sdl/SDL_GetGamepadMapping",
+      "sdl/SDL_GetGamepadMappingForGUID"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_AddGamepadMappingsFromFile",
+    "since": "SDL3",
+    "summary": "Load a set of gamepad mappings from a file.",
+    "params": [
+      {
+        "name": "file",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the mappings file to load."
+      }
+    ],
+    "returns": {
+      "desc": "the number of mappings added or -1 on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Load a set of gamepad mappings from a file. You can call this function several times, if needed, to load different database files. If a new mapping is loaded for an already known gamepad GUID, the later version will overwrite the one currently loaded. Any new mappings for already plugged in controllers will generate SDL_EVENT_GAMEPAD_ADDED events. Mappings not belonging to the current platform or with no platform field specified will be ignored (i.e. mappings for Linux will be ignored in Windows, etc).",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_AddGamepadMapping",
+      "sdl/SDL_AddGamepadMappingsFromIO",
+      "sdl/SDL_GetGamepadMapping",
+      "sdl/SDL_GetGamepadMappingForGUID"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_AddGamepadMappingsFromIO",
+    "since": "SDL3",
+    "summary": "Load a set of gamepad mappings from an SDL_IOStream.",
+    "params": [
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the data stream for the mappings to be added."
+      },
+      {
+        "name": "closeio",
+        "dir": "in",
+        "nullable": false,
+        "desc": "if true, calls SDL_CloseIO() on src before returning, even in the case of an error."
+      }
+    ],
+    "returns": {
+      "desc": "the number of mappings added or -1 on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Load a set of gamepad mappings from an SDL_IOStream. You can call this function several times, if needed, to load different database files. If a new mapping is loaded for an already known gamepad GUID, the later version will overwrite the one currently loaded. Any new mappings for already plugged in controllers will generate SDL_EVENT_GAMEPAD_ADDED events. Mappings not belonging to the current platform or with no platform field specified will be ignored (i.e. mappings for Linux will be ignored in Windows, etc). This function will load the text database entirely in memory before processing it, so take this into consideration if you are in a memory constrained environment.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_AddGamepadMapping",
+      "sdl/SDL_AddGamepadMappingsFromFile",
+      "sdl/SDL_GetGamepadMapping",
+      "sdl/SDL_GetGamepadMappingForGUID"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_CloseGamepad",
+    "since": "SDL3",
+    "summary": "Close a gamepad previously opened with SDL_OpenGamepad().",
+    "params": [
+      {
+        "name": "gamepad",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a gamepad identifier previously returned by SDL_OpenGamepad()."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Close a gamepad previously opened with SDL_OpenGamepad().",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_OpenGamepad"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad",
+      "frees"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GamepadConnected",
+    "since": "SDL3",
+    "summary": "Check if a gamepad has been opened and is currently connected.",
+    "params": [
+      {
+        "name": "gamepad",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a gamepad identifier previously returned by SDL_OpenGamepad()."
+      }
+    ],
+    "returns": {
+      "desc": "true if the gamepad has been opened and is currently connected, or false if not.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Check if a gamepad has been opened and is currently connected.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GamepadEventsEnabled",
+    "since": "SDL3",
+    "summary": "Query the state of gamepad event processing.",
+    "params": [],
+    "returns": {
+      "desc": "true if gamepad events are being processed, false otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Query the state of gamepad event processing. If gamepad events are disabled, you must call SDL_UpdateGamepads() yourself and check the state of the gamepad when you want gamepad information.",
+    "pitfalls": [
+      "If gamepad events are disabled, you must call SDL_UpdateGamepads() yourself and check the state of the gamepad when you want gamepad information."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_SetGamepadEventsEnabled"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GamepadHasAxis",
+    "since": "SDL3",
+    "summary": "Query whether a gamepad has a given axis.",
+    "params": [
+      {
+        "name": "gamepad",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a gamepad."
+      },
+      {
+        "name": "axis",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an axis enum value (an SDL_GamepadAxis value)."
+      }
+    ],
+    "returns": {
+      "desc": "true if the gamepad has this axis, false otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Query whether a gamepad has a given axis. This merely reports whether the gamepad's mapping defined this axis, as that is all the information SDL has about the physical device.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GamepadHasButton",
+      "sdl/SDL_GetGamepadAxis"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GamepadHasButton",
+    "since": "SDL3",
+    "summary": "Query whether a gamepad has a given button.",
+    "params": [
+      {
+        "name": "gamepad",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a gamepad."
+      },
+      {
+        "name": "button",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a button enum value (an SDL_GamepadButton value)."
+      }
+    ],
+    "returns": {
+      "desc": "true if the gamepad has this button, false otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Query whether a gamepad has a given button. This merely reports whether the gamepad's mapping defined this button, as that is all the information SDL has about the physical device.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GamepadHasAxis"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GamepadHasSensor",
+    "since": "SDL3",
+    "summary": "Return whether a gamepad has a particular sensor.",
+    "params": [
+      {
+        "name": "gamepad",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the gamepad to query."
+      },
+      {
+        "name": "type",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the type of sensor to query."
+      }
+    ],
+    "returns": {
+      "desc": "true if the sensor exists, false otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Return whether a gamepad has a particular sensor.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetGamepadSensorData",
+      "sdl/SDL_GetGamepadSensorDataRate",
+      "sdl/SDL_SetGamepadSensorEnabled"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GamepadSensorEnabled",
+    "since": "SDL3",
+    "summary": "Query whether sensor data reporting is enabled for a gamepad.",
+    "params": [
+      {
+        "name": "gamepad",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the gamepad to query."
+      },
+      {
+        "name": "type",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the type of sensor to query."
+      }
+    ],
+    "returns": {
+      "desc": "true if the sensor is enabled, false otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Query whether sensor data reporting is enabled for a gamepad.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_SetGamepadSensorEnabled"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepadAppleSFSymbolsNameForAxis",
+    "since": "SDL3",
+    "summary": "Return the sfSymbolsName for a given axis on a gamepad on Apple platforms.",
+    "params": [
+      {
+        "name": "gamepad",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the gamepad to query."
+      },
+      {
+        "name": "axis",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an axis on the gamepad."
+      }
+    ],
+    "returns": {
+      "desc": "the sfSymbolsName or NULL if the name can't be found.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Return the sfSymbolsName for a given axis on a gamepad on Apple platforms.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetGamepadAppleSFSymbolsNameForButton"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepadAppleSFSymbolsNameForButton",
+    "since": "SDL3",
+    "summary": "Return the sfSymbolsName for a given button on a gamepad on Apple platforms.",
+    "params": [
+      {
+        "name": "gamepad",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the gamepad to query."
+      },
+      {
+        "name": "button",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a button on the gamepad."
+      }
+    ],
+    "returns": {
+      "desc": "the sfSymbolsName or NULL if the name can't be found.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Return the sfSymbolsName for a given button on a gamepad on Apple platforms.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetGamepadAppleSFSymbolsNameForAxis"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepadAxis",
+    "since": "SDL3",
+    "summary": "Get the current state of an axis control on a gamepad.",
+    "params": [
+      {
+        "name": "gamepad",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a gamepad."
+      },
+      {
+        "name": "axis",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an axis index (one of the SDL_GamepadAxis values)."
+      }
+    ],
+    "returns": {
+      "desc": "axis state (including 0) on success or 0 (also) on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the current state of an axis control on a gamepad. The axis indices start at index 0. For thumbsticks, the state is a value ranging from -32768 (up/left) to 32767 (down/right). Triggers range from 0 when released to 32767 when fully pressed, and never return a negative value. Note that this differs from the value reported by the lower-level SDL_GetJoystickAxis(), which normally uses the full range.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GamepadHasAxis",
+      "sdl/SDL_GetGamepadButton"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepadAxisFromString",
+    "since": "SDL3",
+    "summary": "Convert a string into SDL_GamepadAxis enum.",
+    "params": [
+      {
+        "name": "str",
+        "dir": "in",
+        "nullable": null,
+        "desc": "string representing a SDL_Gamepad axis."
+      }
+    ],
+    "returns": {
+      "desc": "the SDL_GamepadAxis enum corresponding to the input string, or SDL_GAMEPAD_AXIS_INVALID if no match was found.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Convert a string into SDL_GamepadAxis enum. This function is called internally to translate SDL_Gamepad mapping strings for the underlying joystick device into the consistent SDL_Gamepad mapping. You do not normally need to call this function unless you are parsing SDL_Gamepad mappings in your own code. Note specially that \"righttrigger\" and \"lefttrigger\" map to SDL_GAMEPAD_AXIS_RIGHT_TRIGGER and SDL_GAMEPAD_AXIS_LEFT_TRIGGER, respectively.",
+    "pitfalls": [
+      "You do not normally need to call this function unless you are parsing SDL_Gamepad mappings in your own code."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetGamepadStringForAxis"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepadBindings",
+    "since": "SDL3",
+    "summary": "Get the SDL joystick layer bindings for a gamepad.",
+    "params": [
+      {
+        "name": "gamepad",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a gamepad."
+      },
+      {
+        "name": "count",
+        "dir": "out",
+        "nullable": null,
+        "desc": "a pointer filled in with the number of bindings returned."
+      }
+    ],
+    "returns": {
+      "desc": "a NULL terminated array of pointers to bindings or NULL on failure; call SDL_GetError() for more information. This is a single allocation that should be freed with SDL_free() when it is no longer needed.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "a NULL terminated array of pointers to bindings or NULL on failure; call SDL_GetError() for more information. This is a single allocation that should be freed with SDL_free() when it is no longer needed.",
+        "free_with": "sdl/SDL_free"
+      },
+      "frees": false,
+      "mutates": [
+        "count"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the SDL joystick layer bindings for a gamepad.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_free"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad",
+      "ownership-transfer",
+      "allocates",
+      "mutates-input",
+      "out-param",
+      "lifetime-pair"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepadButton",
+    "since": "SDL3",
+    "summary": "Get the current state of a button on a gamepad.",
+    "params": [
+      {
+        "name": "gamepad",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a gamepad."
+      },
+      {
+        "name": "button",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a button index (one of the SDL_GamepadButton values)."
+      }
+    ],
+    "returns": {
+      "desc": "true if the button is pressed, false otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the current state of a button on a gamepad.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GamepadHasButton",
+      "sdl/SDL_GetGamepadAxis"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepadButtonFromString",
+    "since": "SDL3",
+    "summary": "Convert a string into an SDL_GamepadButton enum.",
+    "params": [
+      {
+        "name": "str",
+        "dir": "in",
+        "nullable": null,
+        "desc": "string representing a SDL_Gamepad axis."
+      }
+    ],
+    "returns": {
+      "desc": "the SDL_GamepadButton enum corresponding to the input string, or SDL_GAMEPAD_BUTTON_INVALID if no match was found.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Convert a string into an SDL_GamepadButton enum. This function is called internally to translate SDL_Gamepad mapping strings for the underlying joystick device into the consistent SDL_Gamepad mapping. You do not normally need to call this function unless you are parsing SDL_Gamepad mappings in your own code.",
+    "pitfalls": [
+      "You do not normally need to call this function unless you are parsing SDL_Gamepad mappings in your own code."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetGamepadStringForButton"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepadButtonLabel",
+    "since": "SDL3",
+    "summary": "Get the label of a button on a gamepad.",
+    "params": [
+      {
+        "name": "gamepad",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a gamepad."
+      },
+      {
+        "name": "button",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a button index (one of the SDL_GamepadButton values)."
+      }
+    ],
+    "returns": {
+      "desc": "the SDL_GamepadButtonLabel enum corresponding to the button label.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the label of a button on a gamepad.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetGamepadButtonLabelForType"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepadButtonLabelForType",
+    "since": "SDL3",
+    "summary": "Get the label of a button on a gamepad.",
+    "params": [
+      {
+        "name": "type",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the type of gamepad to check."
+      },
+      {
+        "name": "button",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a button index (one of the SDL_GamepadButton values)."
+      }
+    ],
+    "returns": {
+      "desc": "the SDL_GamepadButtonLabel enum corresponding to the button label.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the label of a button on a gamepad.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetGamepadButtonLabel"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepadConnectionState",
+    "since": "SDL3",
+    "summary": "Get the connection state of a gamepad.",
+    "params": [
+      {
+        "name": "gamepad",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the gamepad object to query."
+      }
+    ],
+    "returns": {
+      "desc": "the connection state on success or SDL_JOYSTICK_CONNECTION_INVALID on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the connection state of a gamepad.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepadFirmwareVersion",
+    "since": "SDL3",
+    "summary": "Get the firmware version of an opened gamepad, if available.",
+    "params": [
+      {
+        "name": "gamepad",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the gamepad object to query."
+      }
+    ],
+    "returns": {
+      "desc": "the gamepad firmware version, or zero if unavailable.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the firmware version of an opened gamepad, if available. If the firmware version isn't available this function returns 0.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepadFromID",
+    "since": "SDL3",
+    "summary": "Get the SDL_Gamepad associated with a joystick instance ID, if it has been opened.",
+    "params": [
+      {
+        "name": "instance_id",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the joystick instance ID of the gamepad."
+      }
+    ],
+    "returns": {
+      "desc": "an SDL_Gamepad on success or NULL on failure or if it hasn't been opened yet; call SDL_GetError() for more information.",
+      "ownership": "borrowed",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the SDL_Gamepad associated with a joystick instance ID, if it has been opened.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepadFromPlayerIndex",
+    "since": "SDL3",
+    "summary": "Get the SDL_Gamepad associated with a player index.",
+    "params": [
+      {
+        "name": "player_index",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the player index, which different from the instance ID."
+      }
+    ],
+    "returns": {
+      "desc": "the SDL_Gamepad associated with a player index.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the SDL_Gamepad associated with a player index.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetGamepadPlayerIndex",
+      "sdl/SDL_SetGamepadPlayerIndex"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepadGUIDForID",
+    "since": "SDL3",
+    "summary": "Get the implementation-dependent GUID of a gamepad.",
+    "params": [
+      {
+        "name": "instance_id",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the joystick instance ID."
+      }
+    ],
+    "returns": {
+      "desc": "the GUID of the selected gamepad. If called on an invalid index, this function returns a zero GUID.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the implementation-dependent GUID of a gamepad. This can be called before any gamepads are opened.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GUIDToString",
+      "sdl/SDL_GetGamepads"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepadID",
+    "since": "SDL3",
+    "summary": "Get the instance ID of an opened gamepad.",
+    "params": [
+      {
+        "name": "gamepad",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a gamepad identifier previously returned by SDL_OpenGamepad()."
+      }
+    ],
+    "returns": {
+      "desc": "the instance ID of the specified gamepad on success or 0 on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the instance ID of an opened gamepad.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepadJoystick",
+    "since": "SDL3",
+    "summary": "Get the underlying joystick from a gamepad.",
+    "params": [
+      {
+        "name": "gamepad",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the gamepad object that you want to get a joystick from."
+      }
+    ],
+    "returns": {
+      "desc": "an SDL_Joystick object, or NULL on failure; call SDL_GetError() for more information.",
+      "ownership": "borrowed",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the underlying joystick from a gamepad. This function will give you a SDL_Joystick object, which allows you to use the SDL_Joystick functions with a SDL_Gamepad object. This would be useful for getting a joystick's position at any given time, even if it hasn't moved (moving it would produce an event, which would have the axis' value). The pointer returned is owned by the SDL_Gamepad. You should not call SDL_CloseJoystick() on it, for example, since doing so will likely cause SDL to crash.",
+    "pitfalls": [
+      "You should not call SDL_CloseJoystick() on it, for example, since doing so will likely cause SDL to crash."
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepadMapping",
+    "since": "SDL3",
+    "summary": "Get the current mapping of a gamepad.",
+    "params": [
+      {
+        "name": "gamepad",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the gamepad you want to get the current mapping for."
+      }
+    ],
+    "returns": {
+      "desc": "a string that has the gamepad's mapping or NULL if no mapping is available; call SDL_GetError() for more information. This should be freed with SDL_free() when it is no longer needed.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "a string that has the gamepad's mapping or NULL if no mapping is available; call SDL_GetError() for more information. This should be freed with SDL_free() when it is no longer needed.",
+        "free_with": "sdl/SDL_free"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the current mapping of a gamepad. Details about mappings are discussed with SDL_AddGamepadMapping().",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_AddGamepadMapping",
+      "sdl/SDL_GetGamepadMappingForID",
+      "sdl/SDL_GetGamepadMappingForGUID",
+      "sdl/SDL_SetGamepadMapping",
+      "sdl/SDL_free"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad",
+      "ownership-transfer",
+      "allocates",
+      "lifetime-pair"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepadMappingForGUID",
+    "since": "SDL3",
+    "summary": "Get the gamepad mapping string for a given GUID.",
+    "params": [
+      {
+        "name": "guid",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a structure containing the GUID for which a mapping is desired."
+      }
+    ],
+    "returns": {
+      "desc": "a mapping string or NULL on failure; call SDL_GetError() for more information. This should be freed with SDL_free() when it is no longer needed.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "a mapping string or NULL on failure; call SDL_GetError() for more information. This should be freed with SDL_free() when it is no longer needed.",
+        "free_with": "sdl/SDL_free"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the gamepad mapping string for a given GUID.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetJoystickGUIDForID",
+      "sdl/SDL_GetJoystickGUID",
+      "sdl/SDL_free"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad",
+      "ownership-transfer",
+      "allocates",
+      "lifetime-pair"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepadMappingForID",
+    "since": "SDL3",
+    "summary": "Get the mapping of a gamepad.",
+    "params": [
+      {
+        "name": "instance_id",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the joystick instance ID."
+      }
+    ],
+    "returns": {
+      "desc": "the mapping string. Returns NULL if no mapping is available. This should be freed with SDL_free() when it is no longer needed.",
+      "ownership": "owned",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "the mapping string. Returns NULL if no mapping is available. This should be freed with SDL_free() when it is no longer needed.",
+        "free_with": "sdl/SDL_free"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the mapping of a gamepad. This can be called before any gamepads are opened.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetGamepads",
+      "sdl/SDL_GetGamepadMapping",
+      "sdl/SDL_free"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad",
+      "ownership-transfer",
+      "allocates",
+      "lifetime-pair"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepadMappings",
+    "since": "SDL3",
+    "summary": "Get the current gamepad mappings.",
+    "params": [
+      {
+        "name": "count",
+        "dir": "out",
+        "nullable": true,
+        "desc": "a pointer filled in with the number of mappings returned, can be NULL."
+      }
+    ],
+    "returns": {
+      "desc": "an array of the mapping strings, NULL-terminated, or NULL on failure; call SDL_GetError() for more information. This is a single allocation that should be freed with SDL_free() when it is no longer needed.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "an array of the mapping strings, NULL-terminated, or NULL on failure; call SDL_GetError() for more information. This is a single allocation that should be freed with SDL_free() when it is no longer needed.",
+        "free_with": "sdl/SDL_free"
+      },
+      "frees": false,
+      "mutates": [
+        "count"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the current gamepad mappings.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_free"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad",
+      "ownership-transfer",
+      "allocates",
+      "mutates-input",
+      "out-param",
+      "lifetime-pair"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepadName",
+    "since": "SDL3",
+    "summary": "Get the implementation-dependent name for an opened gamepad.",
+    "params": [
+      {
+        "name": "gamepad",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a gamepad identifier previously returned by SDL_OpenGamepad()."
+      }
+    ],
+    "returns": {
+      "desc": "the implementation dependent name for the gamepad, or NULL if there is no name or the identifier passed is invalid.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the implementation-dependent name for an opened gamepad.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetGamepadNameForID"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepadNameForID",
+    "since": "SDL3",
+    "summary": "Get the implementation dependent name of a gamepad.",
+    "params": [
+      {
+        "name": "instance_id",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the joystick instance ID."
+      }
+    ],
+    "returns": {
+      "desc": "the name of the selected gamepad. If no name can be found, this function returns NULL; call SDL_GetError() for more information.",
+      "ownership": "borrowed",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the implementation dependent name of a gamepad. This can be called before any gamepads are opened.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetGamepadName",
+      "sdl/SDL_GetGamepads"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepadPath",
+    "since": "SDL3",
+    "summary": "Get the implementation-dependent path for an opened gamepad.",
+    "params": [
+      {
+        "name": "gamepad",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a gamepad identifier previously returned by SDL_OpenGamepad()."
+      }
+    ],
+    "returns": {
+      "desc": "the implementation dependent path for the gamepad, or NULL if there is no path or the identifier passed is invalid.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the implementation-dependent path for an opened gamepad.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetGamepadPathForID"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepadPathForID",
+    "since": "SDL3",
+    "summary": "Get the implementation dependent path of a gamepad.",
+    "params": [
+      {
+        "name": "instance_id",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the joystick instance ID."
+      }
+    ],
+    "returns": {
+      "desc": "the path of the selected gamepad. If no path can be found, this function returns NULL; call SDL_GetError() for more information.",
+      "ownership": "borrowed",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the implementation dependent path of a gamepad. This can be called before any gamepads are opened.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetGamepadPath",
+      "sdl/SDL_GetGamepads"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepadPlayerIndex",
+    "since": "SDL3",
+    "summary": "Get the player index of an opened gamepad.",
+    "params": [
+      {
+        "name": "gamepad",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the gamepad object to query."
+      }
+    ],
+    "returns": {
+      "desc": "the player index for gamepad, or -1 if it's not available.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the player index of an opened gamepad. For XInput gamepads this returns the XInput user index.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_SetGamepadPlayerIndex"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepadPlayerIndexForID",
+    "since": "SDL3",
+    "summary": "Get the player index of a gamepad.",
+    "params": [
+      {
+        "name": "instance_id",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the joystick instance ID."
+      }
+    ],
+    "returns": {
+      "desc": "the player index of a gamepad, or -1 if it's not available.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the player index of a gamepad. This can be called before any gamepads are opened.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetGamepadPlayerIndex",
+      "sdl/SDL_GetGamepads"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepadPowerInfo",
+    "since": "SDL3",
+    "summary": "Get the battery state of a gamepad.",
+    "params": [
+      {
+        "name": "gamepad",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the gamepad object to query."
+      },
+      {
+        "name": "percent",
+        "dir": "out",
+        "nullable": true,
+        "desc": "a pointer filled in with the percentage of battery life left, between 0 and 100, or NULL to ignore. This will be filled in with -1 we can't determine a value or there is no battery."
+      }
+    ],
+    "returns": {
+      "desc": "the current battery state.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "percent"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the battery state of a gamepad. You should never take a battery status as absolute truth. Batteries (especially failing batteries) are delicate hardware, and the values reported here are best estimates based on what that hardware reports. It's not uncommon for older batteries to lose stored power much faster than it reports, or completely drain when reporting it has 20 percent left, etc.",
+    "pitfalls": [
+      "You should never take a battery status as absolute truth."
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad",
+      "mutates-input",
+      "out-param"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepadProduct",
+    "since": "SDL3",
+    "summary": "Get the USB product ID of an opened gamepad, if available.",
+    "params": [
+      {
+        "name": "gamepad",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the gamepad object to query."
+      }
+    ],
+    "returns": {
+      "desc": "the USB product ID, or zero if unavailable.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the USB product ID of an opened gamepad, if available. If the product ID isn't available this function returns 0.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetGamepadProductForID"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepadProductForID",
+    "since": "SDL3",
+    "summary": "Get the USB product ID of a gamepad, if available.",
+    "params": [
+      {
+        "name": "instance_id",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the joystick instance ID."
+      }
+    ],
+    "returns": {
+      "desc": "the USB product ID of the selected gamepad. If called on an invalid index, this function returns zero.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the USB product ID of a gamepad, if available. This can be called before any gamepads are opened. If the product ID isn't available this function returns 0.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetGamepadProduct",
+      "sdl/SDL_GetGamepads"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepadProductVersion",
+    "since": "SDL3",
+    "summary": "Get the product version of an opened gamepad, if available.",
+    "params": [
+      {
+        "name": "gamepad",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the gamepad object to query."
+      }
+    ],
+    "returns": {
+      "desc": "the USB product version, or zero if unavailable.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the product version of an opened gamepad, if available. If the product version isn't available this function returns 0.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetGamepadProductVersionForID"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepadProductVersionForID",
+    "since": "SDL3",
+    "summary": "Get the product version of a gamepad, if available.",
+    "params": [
+      {
+        "name": "instance_id",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the joystick instance ID."
+      }
+    ],
+    "returns": {
+      "desc": "the product version of the selected gamepad. If called on an invalid index, this function returns zero.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the product version of a gamepad, if available. This can be called before any gamepads are opened. If the product version isn't available this function returns 0.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetGamepadProductVersion",
+      "sdl/SDL_GetGamepads"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepadProperties",
+    "since": "SDL3",
+    "summary": "Get the properties associated with an opened gamepad.",
+    "params": [
+      {
+        "name": "gamepad",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a gamepad identifier previously returned by SDL_OpenGamepad()."
+      }
+    ],
+    "returns": {
+      "desc": "a valid property ID on success or 0 on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the properties associated with an opened gamepad. These properties are shared with the underlying joystick object. The following read-only properties are provided by SDL: - SDL_PROP_GAMEPAD_CAP_MONO_LED_BOOLEAN: true if this gamepad has an LED that has adjustable brightness - SDL_PROP_GAMEPAD_CAP_RGB_LED_BOOLEAN: true if this gamepad has an LED that has adjustable color - SDL_PROP_GAMEPAD_CAP_PLAYER_LED_BOOLEAN: true if this gamepad has a player LED - SDL_PROP_GAMEPAD_CAP_RUMBLE_BOOLEAN: true if this gamepad has left/right rumble - SDL_PROP_GAMEPAD_CAP_TRIGGER_RUMBLE_BOOLEAN: true if this gamepad has simple trigger rumble",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepads",
+    "since": "SDL3",
+    "summary": "Get a list of currently connected gamepads.",
+    "params": [
+      {
+        "name": "count",
+        "dir": "out",
+        "nullable": true,
+        "desc": "a pointer filled in with the number of gamepads returned, may be NULL."
+      }
+    ],
+    "returns": {
+      "desc": "a 0 terminated array of joystick instance IDs or NULL on failure; call SDL_GetError() for more information. This should be freed with SDL_free() when it is no longer needed.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "a 0 terminated array of joystick instance IDs or NULL on failure; call SDL_GetError() for more information. This should be freed with SDL_free() when it is no longer needed.",
+        "free_with": "sdl/SDL_free"
+      },
+      "frees": false,
+      "mutates": [
+        "count"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get a list of currently connected gamepads.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_HasGamepad",
+      "sdl/SDL_OpenGamepad",
+      "sdl/SDL_free"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad",
+      "ownership-transfer",
+      "allocates",
+      "mutates-input",
+      "out-param",
+      "lifetime-pair"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepadSensorData",
+    "since": "SDL3",
+    "summary": "Get the current state of a gamepad sensor.",
+    "params": [
+      {
+        "name": "gamepad",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the gamepad to query."
+      },
+      {
+        "name": "type",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the type of sensor to query."
+      },
+      {
+        "name": "data",
+        "dir": "out",
+        "nullable": null,
+        "desc": "a pointer filled with the current sensor state."
+      },
+      {
+        "name": "num_values",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the number of values to write to data."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "data"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the current state of a gamepad sensor. The number of values and interpretation of the data is sensor dependent. See SDL_sensor.h for the details for each type of sensor.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad",
+      "mutates-input",
+      "out-param"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepadSensorDataRate",
+    "since": "SDL3",
+    "summary": "Get the data rate (number of events per second) of a gamepad sensor.",
+    "params": [
+      {
+        "name": "gamepad",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the gamepad to query."
+      },
+      {
+        "name": "type",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the type of sensor to query."
+      }
+    ],
+    "returns": {
+      "desc": "the data rate, or 0.0f if the data rate is not available.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the data rate (number of events per second) of a gamepad sensor.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepadSerial",
+    "since": "SDL3",
+    "summary": "Get the serial number of an opened gamepad, if available.",
+    "params": [
+      {
+        "name": "gamepad",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the gamepad object to query."
+      }
+    ],
+    "returns": {
+      "desc": "the serial number, or NULL if unavailable.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the serial number of an opened gamepad, if available. Returns the serial number of the gamepad, or NULL if it is not available.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepadSteamHandle",
+    "since": "SDL3",
+    "summary": "Get the Steam Input handle of an opened gamepad, if available.",
+    "params": [
+      {
+        "name": "gamepad",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the gamepad object to query."
+      }
+    ],
+    "returns": {
+      "desc": "the gamepad handle, or 0 if unavailable.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the Steam Input handle of an opened gamepad, if available. Returns an InputHandle_t for the gamepad that can be used with Steam Input API: https://partner.steamgames.com/doc/api/ISteamInput",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepadStringForAxis",
+    "since": "SDL3",
+    "summary": "Convert from an SDL_GamepadAxis enum to a string.",
+    "params": [
+      {
+        "name": "axis",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an enum value for a given SDL_GamepadAxis."
+      }
+    ],
+    "returns": {
+      "desc": "a string for the given axis, or NULL if an invalid axis is specified. The string returned is of the format used by SDL_Gamepad mapping strings.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Convert from an SDL_GamepadAxis enum to a string.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetGamepadAxisFromString"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepadStringForButton",
+    "since": "SDL3",
+    "summary": "Convert from an SDL_GamepadButton enum to a string.",
+    "params": [
+      {
+        "name": "button",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an enum value for a given SDL_GamepadButton."
+      }
+    ],
+    "returns": {
+      "desc": "a string for the given button, or NULL if an invalid button is specified. The string returned is of the format used by SDL_Gamepad mapping strings.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Convert from an SDL_GamepadButton enum to a string.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetGamepadButtonFromString"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepadStringForType",
+    "since": "SDL3",
+    "summary": "Convert from an SDL_GamepadType enum to a string.",
+    "params": [
+      {
+        "name": "type",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an enum value for a given SDL_GamepadType."
+      }
+    ],
+    "returns": {
+      "desc": "a string for the given type, or NULL if an invalid type is specified. The string returned is of the format used by SDL_Gamepad mapping strings.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Convert from an SDL_GamepadType enum to a string.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetGamepadTypeFromString"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepadTouchpadFinger",
+    "since": "SDL3",
+    "summary": "Get the current state of a finger on a touchpad on a gamepad.",
+    "params": [
+      {
+        "name": "gamepad",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a gamepad."
+      },
+      {
+        "name": "touchpad",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a touchpad."
+      },
+      {
+        "name": "finger",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a finger."
+      },
+      {
+        "name": "down",
+        "dir": "out",
+        "nullable": true,
+        "desc": "a pointer filled with true if the finger is down, false otherwise, may be NULL."
+      },
+      {
+        "name": "x",
+        "dir": "out",
+        "nullable": true,
+        "desc": "a pointer filled with the x position, normalized 0 to 1, with the origin in the upper left, may be NULL."
+      },
+      {
+        "name": "y",
+        "dir": "out",
+        "nullable": true,
+        "desc": "a pointer filled with the y position, normalized 0 to 1, with the origin in the upper left, may be NULL."
+      },
+      {
+        "name": "pressure",
+        "dir": "out",
+        "nullable": true,
+        "desc": "a pointer filled with pressure value, may be NULL."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "down",
+        "x",
+        "y",
+        "pressure"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the current state of a finger on a touchpad on a gamepad.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetNumGamepadTouchpadFingers"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad",
+      "mutates-input",
+      "out-param"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepadType",
+    "since": "SDL3",
+    "summary": "Get the type of an opened gamepad.",
+    "params": [
+      {
+        "name": "gamepad",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the gamepad object to query."
+      }
+    ],
+    "returns": {
+      "desc": "the gamepad type, or SDL_GAMEPAD_TYPE_UNKNOWN if it's not available.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the type of an opened gamepad.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetGamepadTypeForID"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepadTypeForID",
+    "since": "SDL3",
+    "summary": "Get the type of a gamepad.",
+    "params": [
+      {
+        "name": "instance_id",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the joystick instance ID."
+      }
+    ],
+    "returns": {
+      "desc": "the gamepad type.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the type of a gamepad. This can be called before any gamepads are opened.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetGamepadType",
+      "sdl/SDL_GetGamepads",
+      "sdl/SDL_GetRealGamepadTypeForID"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepadTypeFromString",
+    "since": "SDL3",
+    "summary": "Convert a string into SDL_GamepadType enum.",
+    "params": [
+      {
+        "name": "str",
+        "dir": "in",
+        "nullable": null,
+        "desc": "string representing a SDL_GamepadType type."
+      }
+    ],
+    "returns": {
+      "desc": "the SDL_GamepadType enum corresponding to the input string, or SDL_GAMEPAD_TYPE_UNKNOWN if no match was found.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Convert a string into SDL_GamepadType enum. This function is called internally to translate SDL_Gamepad mapping strings for the underlying joystick device into the consistent SDL_Gamepad mapping. You do not normally need to call this function unless you are parsing SDL_Gamepad mappings in your own code.",
+    "pitfalls": [
+      "You do not normally need to call this function unless you are parsing SDL_Gamepad mappings in your own code."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetGamepadStringForType"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepadVendor",
+    "since": "SDL3",
+    "summary": "Get the USB vendor ID of an opened gamepad, if available.",
+    "params": [
+      {
+        "name": "gamepad",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the gamepad object to query."
+      }
+    ],
+    "returns": {
+      "desc": "the USB vendor ID, or zero if unavailable.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the USB vendor ID of an opened gamepad, if available. If the vendor ID isn't available this function returns 0.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetGamepadVendorForID"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetGamepadVendorForID",
+    "since": "SDL3",
+    "summary": "Get the USB vendor ID of a gamepad, if available.",
+    "params": [
+      {
+        "name": "instance_id",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the joystick instance ID."
+      }
+    ],
+    "returns": {
+      "desc": "the USB vendor ID of the selected gamepad. If called on an invalid index, this function returns zero.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the USB vendor ID of a gamepad, if available. This can be called before any gamepads are opened. If the vendor ID isn't available this function returns 0.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetGamepadVendor",
+      "sdl/SDL_GetGamepads"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetNumGamepadTouchpadFingers",
+    "since": "SDL3",
+    "summary": "Get the number of supported simultaneous fingers on a touchpad on a game gamepad.",
+    "params": [
+      {
+        "name": "gamepad",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a gamepad."
+      },
+      {
+        "name": "touchpad",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a touchpad."
+      }
+    ],
+    "returns": {
+      "desc": "number of supported simultaneous fingers.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the number of supported simultaneous fingers on a touchpad on a game gamepad.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetGamepadTouchpadFinger",
+      "sdl/SDL_GetNumGamepadTouchpads"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetNumGamepadTouchpads",
+    "since": "SDL3",
+    "summary": "Get the number of touchpads on a gamepad.",
+    "params": [
+      {
+        "name": "gamepad",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a gamepad."
+      }
+    ],
+    "returns": {
+      "desc": "number of touchpads.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the number of touchpads on a gamepad.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetNumGamepadTouchpadFingers"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetRealGamepadType",
+    "since": "SDL3",
+    "summary": "Get the type of an opened gamepad, ignoring any mapping override.",
+    "params": [
+      {
+        "name": "gamepad",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the gamepad object to query."
+      }
+    ],
+    "returns": {
+      "desc": "the gamepad type, or SDL_GAMEPAD_TYPE_UNKNOWN if it's not available.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the type of an opened gamepad, ignoring any mapping override.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetRealGamepadTypeForID"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetRealGamepadTypeForID",
+    "since": "SDL3",
+    "summary": "Get the type of a gamepad, ignoring any mapping override.",
+    "params": [
+      {
+        "name": "instance_id",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the joystick instance ID."
+      }
+    ],
+    "returns": {
+      "desc": "the gamepad type.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the type of a gamepad, ignoring any mapping override. This can be called before any gamepads are opened.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetGamepadTypeForID",
+      "sdl/SDL_GetGamepads",
+      "sdl/SDL_GetRealGamepadType"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_HasGamepad",
+    "since": "SDL3",
+    "summary": "Return whether a gamepad is currently connected.",
+    "params": [],
+    "returns": {
+      "desc": "true if a gamepad is connected, false otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Return whether a gamepad is currently connected.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetGamepads"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_IsGamepad",
+    "since": "SDL3",
+    "summary": "Check if the given joystick is supported by the gamepad interface.",
+    "params": [
+      {
+        "name": "instance_id",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the joystick instance ID."
+      }
+    ],
+    "returns": {
+      "desc": "true if the given joystick is supported by the gamepad interface, false if it isn't or it's an invalid index.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Check if the given joystick is supported by the gamepad interface.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetJoysticks",
+      "sdl/SDL_OpenGamepad"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_OpenGamepad",
+    "since": "SDL3",
+    "summary": "Open a gamepad for use.",
+    "params": [
+      {
+        "name": "instance_id",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the joystick instance ID."
+      }
+    ],
+    "returns": {
+      "desc": "a gamepad identifier or NULL if an error occurred; call SDL_GetError() for more information.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "a gamepad identifier or NULL if an error occurred; call SDL_GetError() for more information.",
+        "free_with": "sdl/SDL_CloseGamepad"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Open a gamepad for use.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_CloseGamepad",
+      "sdl/SDL_IsGamepad"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad",
+      "ownership-transfer",
+      "allocates",
+      "lifetime-pair"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_ReloadGamepadMappings",
+    "since": "SDL3",
+    "summary": "Reinitialize the SDL mapping database to its initial state.",
+    "params": [],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Reinitialize the SDL mapping database to its initial state. This will generate gamepad events as needed if device mappings change.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_RumbleGamepad",
+    "since": "SDL3",
+    "summary": "Start a rumble effect on a gamepad.",
+    "params": [
+      {
+        "name": "gamepad",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the gamepad to vibrate."
+      },
+      {
+        "name": "low_frequency_rumble",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the intensity of the low frequency (left) rumble motor, from 0 to 0xFFFF."
+      },
+      {
+        "name": "high_frequency_rumble",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the intensity of the high frequency (right) rumble motor, from 0 to 0xFFFF."
+      },
+      {
+        "name": "duration_ms",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the duration of the rumble effect, in milliseconds."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Start a rumble effect on a gamepad. Each call to this function cancels any previous rumble effect, and calling it with 0 intensity stops any rumbling. This function requires you to process SDL events or call SDL_UpdateJoysticks() to update rumble state.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_RumbleGamepadTriggers",
+    "since": "SDL3",
+    "summary": "Start a rumble effect in the gamepad's triggers.",
+    "params": [
+      {
+        "name": "gamepad",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the gamepad to vibrate."
+      },
+      {
+        "name": "left_rumble",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the intensity of the left trigger rumble motor, from 0 to 0xFFFF."
+      },
+      {
+        "name": "right_rumble",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the intensity of the right trigger rumble motor, from 0 to 0xFFFF."
+      },
+      {
+        "name": "duration_ms",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the duration of the rumble effect, in milliseconds."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "sdl/SDL_RumbleGamepad"
+      ]
+    },
+    "implementation": "Start a rumble effect in the gamepad's triggers. Each call to this function cancels any previous trigger rumble effect, and calling it with 0 intensity stops any rumbling. Note that this is rumbling of the _triggers_ and not the gamepad as a whole. This is currently only supported on Xbox One gamepads. If you want the (more common) whole-gamepad rumble, use SDL_RumbleGamepad() instead. This function requires you to process SDL events or call SDL_UpdateJoysticks() to update rumble state.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_RumbleGamepad"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_SendGamepadEffect",
+    "since": "SDL3",
+    "summary": "Send a gamepad specific effect packet.",
+    "params": [
+      {
+        "name": "gamepad",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the gamepad to affect."
+      },
+      {
+        "name": "data",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the data to send to the gamepad."
+      },
+      {
+        "name": "size",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the size of the data to send to the gamepad."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Send a gamepad specific effect packet.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_SetGamepadEventsEnabled",
+    "since": "SDL3",
+    "summary": "Set the state of gamepad event processing.",
+    "params": [
+      {
+        "name": "enabled",
+        "dir": "in",
+        "nullable": false,
+        "desc": "whether to process gamepad events or not."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set the state of gamepad event processing. If gamepad events are disabled, you must call SDL_UpdateGamepads() yourself and check the state of the gamepad when you want gamepad information.",
+    "pitfalls": [
+      "If gamepad events are disabled, you must call SDL_UpdateGamepads() yourself and check the state of the gamepad when you want gamepad information."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GamepadEventsEnabled",
+      "sdl/SDL_UpdateGamepads"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_SetGamepadLED",
+    "since": "SDL3",
+    "summary": "Update a gamepad's LED color.",
+    "params": [
+      {
+        "name": "gamepad",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the gamepad to update."
+      },
+      {
+        "name": "red",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the intensity of the red LED."
+      },
+      {
+        "name": "green",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the intensity of the green LED."
+      },
+      {
+        "name": "blue",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the intensity of the blue LED."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Update a gamepad's LED color. An example of a joystick LED is the light on the back of a PlayStation 4's DualShock 4 controller. For gamepads with a single color LED, the maximum of the RGB values will be used as the LED brightness.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_SetGamepadMapping",
+    "since": "SDL3",
+    "summary": "Set the current mapping of a joystick or gamepad.",
+    "params": [
+      {
+        "name": "instance_id",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the joystick instance ID."
+      },
+      {
+        "name": "mapping",
+        "dir": "in",
+        "nullable": true,
+        "desc": "the mapping to use for this device, or NULL to clear the mapping."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set the current mapping of a joystick or gamepad. Details about mappings are discussed with SDL_AddGamepadMapping().",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_AddGamepadMapping",
+      "sdl/SDL_GetGamepadMapping"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_SetGamepadPlayerIndex",
+    "since": "SDL3",
+    "summary": "Set the player index of an opened gamepad.",
+    "params": [
+      {
+        "name": "gamepad",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the gamepad object to adjust."
+      },
+      {
+        "name": "player_index",
+        "dir": "in",
+        "nullable": false,
+        "desc": "player index to assign to this gamepad, or -1 to clear the player index and turn off player LEDs."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set the player index of an opened gamepad.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetGamepadPlayerIndex"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_SetGamepadSensorEnabled",
+    "since": "SDL3",
+    "summary": "Set whether data reporting for a gamepad sensor is enabled.",
+    "params": [
+      {
+        "name": "gamepad",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the gamepad to update."
+      },
+      {
+        "name": "type",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the type of sensor to enable/disable."
+      },
+      {
+        "name": "enabled",
+        "dir": "in",
+        "nullable": false,
+        "desc": "whether data reporting should be enabled."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set whether data reporting for a gamepad sensor is enabled.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GamepadHasSensor",
+      "sdl/SDL_GamepadSensorEnabled"
+    ],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_UpdateGamepads",
+    "since": "SDL3",
+    "summary": "Manually pump gamepad updates if not using the loop.",
+    "params": [],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Manually pump gamepad updates if not using the loop. This function is called automatically by the event loop if events are enabled. Under such circumstances, it will not be necessary to call this function.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "input",
+      "gamepad"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  }
+]

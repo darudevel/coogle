@@ -1,0 +1,1397 @@
+[
+  {
+    "id": "posix/posix_spawnattr_init",
+    "since": "POSIX.1-2001",
+    "summary": "Initializes a spawn attributes object with default values.",
+    "params": [
+      {
+        "name": "attr",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Caller-allocated posix_spawnattr_t object to initialize; its contents are undefined before this call."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or an error number on failure.",
+      "ownership": "none",
+      "on_error": "Returns an error number directly (errno is not set)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "attr"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Initializes the caller-owned posix_spawnattr_t object to the default spawn attributes: spawn-flags = 0, spawn-pgroup = 0, empty spawn-sigmask and spawn-sigdefault sets, and implementation-default scheduling policy/parameters. glibc and musl keep these fields inline in posix_spawnattr_t, so init performs no heap allocation; POSIX leaves the layout opaque.",
+    "pitfalls": [
+      "Must be called before any posix_spawnattr_get/set function or before passing attr to posix_spawn/posix_spawnp",
+      "Pair every successful init with posix_spawnattr_destroy when the object is no longer needed",
+      "Do not copy or compare posix_spawnattr_t objects as plain data (opaque type with private fields)",
+      "Default flags mean the child inherits the parent's signal mask, signal dispositions, process group, scheduling and user/group IDs"
+    ],
+    "example": "posix_spawnattr_t attr;\nposix_spawnattr_init(&attr);\nposix_spawnattr_setflags(&attr, POSIX_SPAWN_SETSIGMASK);\n/* ... posix_spawn(..., &attr, ...) ... */\nposix_spawnattr_destroy(&attr);",
+    "see_also": [
+      "posix/posix_spawnattr_destroy",
+      "posix/posix_spawnattr_setflags",
+      "posix/posix_spawn",
+      "posix/posix_spawn_file_actions_init"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "mutates-input",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/posix_spawnattr_destroy",
+    "since": "POSIX.1-2001",
+    "summary": "Destroys a spawn attributes object initialized by posix_spawnattr_init.",
+    "params": [
+      {
+        "name": "attr",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Initialized posix_spawnattr_t object to destroy."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or an error number on failure.",
+      "ownership": "none",
+      "on_error": "Returns an error number directly (errno is not set), for example EINVAL if attr is not a valid initialized object."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "attr"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Invalidates the posix_spawnattr_t object and releases any implementation resources associated with it. glibc and musl store all attributes inline in the structure, so destroy is essentially a no-op; after destroy the object must be reinitialized with posix_spawnattr_init before reuse.",
+    "pitfalls": [
+      "Using attr after destroy is undefined behavior",
+      "Must not destroy an uninitialized or already destroyed object",
+      "Does not affect child processes already spawned with the attributes",
+      "Does not free heap memory owned by signal sets or other caller data (sigset_t is copied by value)"
+    ],
+    "example": "posix_spawnattr_t attr;\nposix_spawnattr_init(&attr);\n/* set attributes and spawn ... */\nposix_spawnattr_destroy(&attr);",
+    "see_also": [
+      "posix/posix_spawnattr_init",
+      "posix/posix_spawnattr_setflags",
+      "posix/posix_spawn"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "mutates-input"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/posix_spawnattr_setflags",
+    "since": "POSIX.1-2001",
+    "summary": "Sets the flags attribute of a spawn attributes object.",
+    "params": [
+      {
+        "name": "attr",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Initialized posix_spawnattr_t object to modify."
+      },
+      {
+        "name": "flags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Bitwise OR of POSIX_SPAWN_RESETIDS, POSIX_SPAWN_SETPGROUP, POSIX_SPAWN_SETSIGDEF, POSIX_SPAWN_SETSIGMASK, POSIX_SPAWN_SETSCHEDPARAM and POSIX_SPAWN_SETSCHEDULER (0 clears all flags)."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or an error number on failure.",
+      "ownership": "none",
+      "on_error": "Returns an error number directly (errno is not set), for example EINVAL if attr is invalid or the value is not supported."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "attr"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Stores the spawn-flags bitmask in attr. During posix_spawn/posix_spawnp each bit enables a behavior: RESETIDS resets the child's effective uid/gid to the parent's real ids; SETPGROUP applies spawn-pgroup; SETSIGDEF resets signals in spawn-sigdefault to their default dispositions; SETSIGMASK applies spawn-sigmask; SETSCHEDPARAM applies spawn-schedparam; SETSCHEDULER applies spawn-schedpolicy and spawn-schedparam. The default is 0 (inherit everything).",
+    "pitfalls": [
+      "Takes effect only when passed to posix_spawn/posix_spawnp through attrp (NULL attrp uses defaults)",
+      "Invalid or unsupported bits may be rejected with EINVAL",
+      "POSIX_SPAWN_SETSCHEDULER also uses the spawn-schedparam attribute"
+    ],
+    "example": "posix_spawnattr_t attr;\nposix_spawnattr_init(&attr);\nposix_spawnattr_setflags(&attr, 0);",
+    "see_also": [
+      "posix/posix_spawnattr_getflags",
+      "posix/posix_spawnattr_setflags",
+      "posix/posix_spawn"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "mutates-input"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/posix_spawnattr_getflags",
+    "since": "POSIX.1-2001",
+    "summary": "Reads the flags attribute of a spawn attributes object.",
+    "params": [
+      {
+        "name": "attr",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Initialized posix_spawnattr_t object to read."
+      },
+      {
+        "name": "flags",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the current flags attribute (short)."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or an error number on failure.",
+      "ownership": "none",
+      "on_error": "Returns an error number directly (errno is not set), for example EINVAL if attr is invalid."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "flags"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Copies the spawn-flags bitmask stored in attr into *flags (default 0).",
+    "pitfalls": [
+      "Output storage must be writable; contents are unspecified on error"
+    ],
+    "example": "short flags;\nposix_spawnattr_getflags(&attr, &flags);",
+    "see_also": [
+      "posix/posix_spawnattr_setflags",
+      "posix/posix_spawn"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/posix_spawnattr_setpgroup",
+    "since": "POSIX.1-2001",
+    "summary": "Sets the pgroup attribute of a spawn attributes object.",
+    "params": [
+      {
+        "name": "attr",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Initialized posix_spawnattr_t object to modify."
+      },
+      {
+        "name": "pgroup",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Process group ID to place the child in when POSIX_SPAWN_SETPGROUP is set; 0 requests a new process group whose ID equals the child's process ID."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or an error number on failure.",
+      "ownership": "none",
+      "on_error": "Returns an error number directly (errno is not set), for example EINVAL if attr is invalid or the value is not supported."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "attr"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Stores the spawn-pgroup attribute in attr. It is used only when POSIX_SPAWN_SETPGROUP is set in spawn-flags. If pgroup is non-zero the child is placed in that process group (as if setpgid); if pgroup is 0 the child becomes the leader of a new process group. If the flag is not set the child inherits the parent's process group.",
+    "pitfalls": [
+      "Takes effect only when passed to posix_spawn/posix_spawnp through attrp (NULL attrp uses defaults)",
+      "Ignored unless POSIX_SPAWN_SETPGROUP is also set in spawn-flags",
+      "Changing the child's process group can fail in posix_spawn for the same reasons as setpgid (for example EPERM or EACCES)"
+    ],
+    "example": "posix_spawnattr_t attr;\nposix_spawnattr_init(&attr);\nposix_spawnattr_setpgroup(&attr, 0);",
+    "see_also": [
+      "posix/posix_spawnattr_getpgroup",
+      "posix/posix_spawnattr_setflags",
+      "posix/posix_spawn"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "mutates-input"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/posix_spawnattr_getpgroup",
+    "since": "POSIX.1-2001",
+    "summary": "Reads the pgroup attribute of a spawn attributes object.",
+    "params": [
+      {
+        "name": "attr",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Initialized posix_spawnattr_t object to read."
+      },
+      {
+        "name": "pgroup",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the current pgroup attribute (pid_t)."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or an error number on failure.",
+      "ownership": "none",
+      "on_error": "Returns an error number directly (errno is not set), for example EINVAL if attr is invalid."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "pgroup"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Copies the spawn-pgroup attribute stored in attr into *pgroup.",
+    "pitfalls": [
+      "Output storage must be writable; contents are unspecified on error"
+    ],
+    "example": "pid_t pgroup;\nposix_spawnattr_getpgroup(&attr, &pgroup);",
+    "see_also": [
+      "posix/posix_spawnattr_setpgroup",
+      "posix/posix_spawn"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/posix_spawnattr_setsigmask",
+    "since": "POSIX.1-2001",
+    "summary": "Sets the sigmask attribute of a spawn attributes object.",
+    "params": [
+      {
+        "name": "attr",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Initialized posix_spawnattr_t object to modify."
+      },
+      {
+        "name": "sigmask",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Signal set to install as the child's initial signal mask when POSIX_SPAWN_SETSIGMASK is set."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or an error number on failure.",
+      "ownership": "none",
+      "on_error": "Returns an error number directly (errno is not set), for example EINVAL if attr is invalid or the value is not supported."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "attr"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Copies the signal set *sigmask into the spawn-sigmask attribute of attr. When POSIX_SPAWN_SETSIGMASK is set in spawn-flags, posix_spawn/posix_spawnp sets the child's signal mask to this set before executing the new program; otherwise the child inherits the parent's signal mask.",
+    "pitfalls": [
+      "Takes effect only when passed to posix_spawn/posix_spawnp through attrp (NULL attrp uses defaults)",
+      "Ignored unless POSIX_SPAWN_SETSIGMASK is set in spawn-flags",
+      "The set is stored by value in attr; the caller's sigset_t can be reused afterwards"
+    ],
+    "example": "posix_spawnattr_t attr;\nposix_spawnattr_init(&attr);\nposix_spawnattr_setsigmask(&attr, &set);",
+    "see_also": [
+      "posix/posix_spawnattr_getsigmask",
+      "posix/posix_spawnattr_setflags",
+      "posix/posix_spawn"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "mutates-input"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/posix_spawnattr_getsigmask",
+    "since": "POSIX.1-2001",
+    "summary": "Reads the sigmask attribute of a spawn attributes object.",
+    "params": [
+      {
+        "name": "attr",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Initialized posix_spawnattr_t object to read."
+      },
+      {
+        "name": "sigmask",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the current sigmask attribute (sigset_t *)."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or an error number on failure.",
+      "ownership": "none",
+      "on_error": "Returns an error number directly (errno is not set), for example EINVAL if attr is invalid."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "sigmask"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Copies the spawn-sigmask attribute stored in attr into *sigmask.",
+    "pitfalls": [
+      "Output storage must be writable; contents are unspecified on error"
+    ],
+    "example": "sigset_t set;\nposix_spawnattr_getsigmask(&attr, &sigmask);",
+    "see_also": [
+      "posix/posix_spawnattr_setsigmask",
+      "posix/posix_spawn"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/posix_spawnattr_setsigdefault",
+    "since": "POSIX.1-2001",
+    "summary": "Sets the sigdefault attribute of a spawn attributes object.",
+    "params": [
+      {
+        "name": "attr",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Initialized posix_spawnattr_t object to modify."
+      },
+      {
+        "name": "sigdefault",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Signal set whose signals are reset to default disposition in the child when POSIX_SPAWN_SETSIGDEF is set."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or an error number on failure.",
+      "ownership": "none",
+      "on_error": "Returns an error number directly (errno is not set), for example EINVAL if attr is invalid or the value is not supported."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "attr"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Copies the signal set *sigdefault into the spawn-sigdefault attribute of attr. When POSIX_SPAWN_SETSIGDEF is set in spawn-flags, posix_spawn/posix_spawnp resets every signal in this set to SIG_DFL in the child before exec; signals ignored in the parent otherwise stay ignored in the child (except SIGCHLD rules).",
+    "pitfalls": [
+      "Takes effect only when passed to posix_spawn/posix_spawnp through attrp (NULL attrp uses defaults)",
+      "Ignored unless POSIX_SPAWN_SETSIGDEF is set in spawn-flags",
+      "Does not affect the parent process's signal dispositions"
+    ],
+    "example": "posix_spawnattr_t attr;\nposix_spawnattr_init(&attr);\nposix_spawnattr_setsigdefault(&attr, &set);",
+    "see_also": [
+      "posix/posix_spawnattr_getsigdefault",
+      "posix/posix_spawnattr_setflags",
+      "posix/posix_spawn"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "mutates-input"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/posix_spawnattr_getsigdefault",
+    "since": "POSIX.1-2001",
+    "summary": "Reads the sigdefault attribute of a spawn attributes object.",
+    "params": [
+      {
+        "name": "attr",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Initialized posix_spawnattr_t object to read."
+      },
+      {
+        "name": "sigdefault",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the current sigdefault attribute (sigset_t *)."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or an error number on failure.",
+      "ownership": "none",
+      "on_error": "Returns an error number directly (errno is not set), for example EINVAL if attr is invalid."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "sigdefault"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Copies the spawn-sigdefault attribute stored in attr into *sigdefault.",
+    "pitfalls": [
+      "Output storage must be writable; contents are unspecified on error"
+    ],
+    "example": "sigset_t set;\nposix_spawnattr_getsigdefault(&attr, &sigdefault);",
+    "see_also": [
+      "posix/posix_spawnattr_setsigdefault",
+      "posix/posix_spawn"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/posix_spawnattr_setschedparam",
+    "since": "POSIX.1-2001",
+    "summary": "Sets the schedparam attribute of a spawn attributes object.",
+    "params": [
+      {
+        "name": "attr",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Initialized posix_spawnattr_t object to modify."
+      },
+      {
+        "name": "schedparam",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Scheduling parameters (notably sched_priority) to give the child, used with POSIX_SPAWN_SETSCHEDPARAM or POSIX_SPAWN_SETSCHEDULER."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or an error number on failure.",
+      "ownership": "none",
+      "on_error": "Returns an error number directly (errno is not set), for example EINVAL if attr is invalid or the value is not supported."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "attr"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Copies *schedparam into the spawn-schedparam attribute of attr. If POSIX_SPAWN_SETSCHEDPARAM is set, the child starts with the parent's scheduling policy and these parameters; if POSIX_SPAWN_SETSCHEDULER is set, the child uses spawn-schedpolicy together with these parameters.",
+    "pitfalls": [
+      "Takes effect only when passed to posix_spawn/posix_spawnp through attrp (NULL attrp uses defaults)",
+      "Ignored unless POSIX_SPAWN_SETSCHEDPARAM or POSIX_SPAWN_SETSCHEDULER is set",
+      "Scheduling changes can fail in posix_spawn with EPERM or EINVAL, like sched_setparam/sched_setscheduler",
+      "Valid priorities depend on the selected scheduling policy"
+    ],
+    "example": "posix_spawnattr_t attr;\nposix_spawnattr_init(&attr);\nposix_spawnattr_setschedparam(&attr, &sp);",
+    "see_also": [
+      "posix/posix_spawnattr_getschedparam",
+      "posix/posix_spawnattr_setflags",
+      "posix/posix_spawn"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "mutates-input"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/posix_spawnattr_getschedparam",
+    "since": "POSIX.1-2001",
+    "summary": "Reads the schedparam attribute of a spawn attributes object.",
+    "params": [
+      {
+        "name": "attr",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Initialized posix_spawnattr_t object to read."
+      },
+      {
+        "name": "schedparam",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the current schedparam attribute (struct sched_param *)."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or an error number on failure.",
+      "ownership": "none",
+      "on_error": "Returns an error number directly (errno is not set), for example EINVAL if attr is invalid."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "schedparam"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Copies the spawn-schedparam attribute stored in attr into *schedparam.",
+    "pitfalls": [
+      "Output storage must be writable; contents are unspecified on error"
+    ],
+    "example": "struct sched_param sp;\nposix_spawnattr_getschedparam(&attr, &schedparam);",
+    "see_also": [
+      "posix/posix_spawnattr_setschedparam",
+      "posix/posix_spawn"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/posix_spawnattr_setschedpolicy",
+    "since": "POSIX.1-2001",
+    "summary": "Sets the schedpolicy attribute of a spawn attributes object.",
+    "params": [
+      {
+        "name": "attr",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Initialized posix_spawnattr_t object to modify."
+      },
+      {
+        "name": "schedpolicy",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Scheduling policy for the child, for example SCHED_FIFO, SCHED_RR or SCHED_OTHER; used when POSIX_SPAWN_SETSCHEDULER is set."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or an error number on failure.",
+      "ownership": "none",
+      "on_error": "Returns an error number directly (errno is not set), for example EINVAL if attr is invalid or the value is not supported."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "attr"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Stores the spawn-schedpolicy attribute in attr. When POSIX_SPAWN_SETSCHEDULER is set in spawn-flags, the child starts with this scheduling policy and the spawn-schedparam parameters (regardless of POSIX_SPAWN_SETSCHEDPARAM); otherwise the child inherits the parent's scheduling policy.",
+    "pitfalls": [
+      "Takes effect only when passed to posix_spawn/posix_spawnp through attrp (NULL attrp uses defaults)",
+      "Ignored unless POSIX_SPAWN_SETSCHEDULER is set in spawn-flags",
+      "Invalid or unsupported policies may be rejected with EINVAL",
+      "Requires appropriate privileges for real-time policies; failures are reported by posix_spawn"
+    ],
+    "example": "posix_spawnattr_t attr;\nposix_spawnattr_init(&attr);\nposix_spawnattr_setschedpolicy(&attr, SCHED_OTHER);",
+    "see_also": [
+      "posix/posix_spawnattr_getschedpolicy",
+      "posix/posix_spawnattr_setflags",
+      "posix/posix_spawn"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "mutates-input"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/posix_spawnattr_getschedpolicy",
+    "since": "POSIX.1-2001",
+    "summary": "Reads the schedpolicy attribute of a spawn attributes object.",
+    "params": [
+      {
+        "name": "attr",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Initialized posix_spawnattr_t object to read."
+      },
+      {
+        "name": "schedpolicy",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the current schedpolicy attribute (int)."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or an error number on failure.",
+      "ownership": "none",
+      "on_error": "Returns an error number directly (errno is not set), for example EINVAL if attr is invalid."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "schedpolicy"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Copies the spawn-schedpolicy attribute stored in attr into *schedpolicy.",
+    "pitfalls": [
+      "Output storage must be writable; contents are unspecified on error"
+    ],
+    "example": "int policy;\nposix_spawnattr_getschedpolicy(&attr, &schedpolicy);",
+    "see_also": [
+      "posix/posix_spawnattr_setschedpolicy",
+      "posix/posix_spawn"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/posix_spawn_file_actions_init",
+    "since": "POSIX.1-2001",
+    "summary": "Initializes an empty spawn file actions object.",
+    "params": [
+      {
+        "name": "file_actions",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Caller-allocated posix_spawn_file_actions_t object to initialize; its contents are undefined before this call."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or an error number on failure.",
+      "ownership": "none",
+      "on_error": "Returns an error number directly (errno is not set), for example ENOMEM if internal storage cannot be allocated."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "file_actions"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Initializes the caller-owned file actions object to an empty ordered list of actions. glibc and musl zero the bookkeeping fields in posix_spawn_file_actions_t and defer heap allocation until the first add function grows the internal action array; POSIX leaves the representation opaque.",
+    "pitfalls": [
+      "Must be paired with posix_spawn_file_actions_destroy on every path",
+      "Object must be initialized before posix_spawn_file_actions_addopen/addclose/adddup2 or before being passed to posix_spawn/posix_spawnp",
+      "An empty actions object leaves the child's descriptors as inherited from the parent (minus FD_CLOEXEC descriptors)",
+      "Do not copy or compare posix_spawn_file_actions_t objects as plain data"
+    ],
+    "example": "posix_spawn_file_actions_t fa;\nposix_spawn_file_actions_init(&fa);\n/* add actions ... */\nposix_spawn_file_actions_destroy(&fa);",
+    "see_also": [
+      "posix/posix_spawn_file_actions_destroy",
+      "posix/posix_spawn_file_actions_addopen",
+      "posix/posix_spawn_file_actions_addclose",
+      "posix/posix_spawn_file_actions_adddup2",
+      "posix/posix_spawn"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "out-param",
+      "mutates-input"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/posix_spawn_file_actions_destroy",
+    "since": "POSIX.1-2001",
+    "summary": "Destroys a spawn file actions object and frees its internal action storage.",
+    "params": [
+      {
+        "name": "file_actions",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Initialized posix_spawn_file_actions_t object to destroy."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or an error number on failure.",
+      "ownership": "none",
+      "on_error": "Returns an error number directly (errno is not set), for example EINVAL if file_actions is not a valid initialized object."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [
+        "file_actions"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Frees the heap storage used for the ordered action list (including copies of path strings created by posix_spawn_file_actions_addopen) and invalidates the object. glibc and musl release their dynamically grown action array with free(). Destroy does not open or close any file descriptors in the calling process because actions only run in the child between fork/clone and exec.",
+    "pitfalls": [
+      "Using file_actions after destroy is undefined behavior",
+      "Call destroy on every initialized object even if no actions were added",
+      "Does not affect file descriptors in the parent process",
+      "Reinitialize with posix_spawn_file_actions_init before reusing the object"
+    ],
+    "example": "posix_spawn_file_actions_t fa;\nposix_spawn_file_actions_init(&fa);\nposix_spawn_file_actions_addclose(&fa, 3);\n/* posix_spawn(..., &fa, ...) */\nposix_spawn_file_actions_destroy(&fa);",
+    "see_also": [
+      "posix/posix_spawn_file_actions_init",
+      "posix/posix_spawn_file_actions_addopen",
+      "posix/posix_spawn_file_actions_addclose",
+      "posix/posix_spawn_file_actions_adddup2",
+      "posix/posix_spawn"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "frees",
+      "lifetime-pair",
+      "mutates-input"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/posix_spawn_file_actions_addopen",
+    "since": "POSIX.1-2001",
+    "summary": "Appends an open-file action to a spawn file actions object.",
+    "params": [
+      {
+        "name": "file_actions",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Initialized posix_spawn_file_actions_t object to append the action to."
+      },
+      {
+        "name": "fildes",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Descriptor number to use in the child: as if open(path, oflag, mode) were performed and the result moved to fildes (closing fildes first if it was open)."
+      },
+      {
+        "name": "path",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path to open in the child; the string is copied into the action list, so the caller's buffer need not outlive this call."
+      },
+      {
+        "name": "oflag",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Open flags passed to open(), for example O_RDONLY, O_WRONLY, O_RDWR, O_CREAT, O_TRUNC or O_APPEND."
+      },
+      {
+        "name": "mode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Permission bits used by open() when O_CREAT is present in oflag; ignored otherwise."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or an error number on failure.",
+      "ownership": "none",
+      "on_error": "Returns an error number directly (errno is not set): EBADF if fildes is negative or >= {OPEN_MAX}, EINVAL if file_actions is invalid, ENOMEM if storage for the action cannot be allocated. Opening the file itself happens later in the child, so errors such as ENOENT or EACCES are reported by posix_spawn/posix_spawnp (or as child exit status 127)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "internal open-action entry and copied path string in the file_actions object's action list",
+        "free_with": "posix/posix_spawn_file_actions_destroy"
+      },
+      "frees": false,
+      "mutates": [
+        "file_actions"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Appends an open action to the ordered action list in file_actions. In the child before exec, the action closes fildes if it is open, opens path with oflag and mode, and places the resulting descriptor on fildes without FD_CLOEXEC. The path string is copied (POSIX requires this). glibc and musl grow an internal heap array with realloc as actions are appended, and destroy frees the entries and path copies.",
+    "pitfalls": [
+      "Actions execute in the order they were added; later actions can dup2 or close the descriptor opened here",
+      "Errors opening path are deferred until posix_spawn/posix_spawnp runs and may appear as a spawn error or child exit status 127",
+      "fildes must be a valid non-negative descriptor number below OPEN_MAX",
+      "The new descriptor has FD_CLOEXEC clear, so it stays open across exec in the child"
+    ],
+    "example": "posix_spawn_file_actions_t fa;\nposix_spawn_file_actions_init(&fa);\nposix_spawn_file_actions_addopen(&fa, 3, \"/tmp/out.txt\", O_WRONLY | O_CREAT | O_TRUNC, 0644);\nposix_spawn_file_actions_adddup2(&fa, 3, STDOUT_FILENO);\n/* posix_spawn(..., &fa, ...) */\nposix_spawn_file_actions_destroy(&fa);",
+    "see_also": [
+      "posix/posix_spawn_file_actions_init",
+      "posix/posix_spawn_file_actions_destroy",
+      "posix/posix_spawn_file_actions_addclose",
+      "posix/posix_spawn_file_actions_adddup2",
+      "posix/posix_spawn",
+      "posix/open",
+      "posix/dup2"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "allocates",
+      "lifetime-pair",
+      "mutates-input"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/posix_spawn_file_actions_addclose",
+    "since": "POSIX.1-2001",
+    "summary": "Appends a close-file action to a spawn file actions object.",
+    "params": [
+      {
+        "name": "file_actions",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Initialized posix_spawn_file_actions_t object to append the action to."
+      },
+      {
+        "name": "fildes",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Descriptor number for the child to close (as if close(fildes) were called) before executing the new program."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or an error number on failure.",
+      "ownership": "none",
+      "on_error": "Returns an error number directly (errno is not set): EBADF if fildes is negative, EINVAL if file_actions is invalid, ENOMEM if storage for the action cannot be allocated. Errors from closing fildes itself are detected when the action runs in the child during posix_spawn/posix_spawnp."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "internal close-action entry in the file_actions object's action list",
+        "free_with": "posix/posix_spawn_file_actions_destroy"
+      },
+      "frees": false,
+      "mutates": [
+        "file_actions"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Appends a close action to the ordered list in file_actions. During posix_spawn/posix_spawnp the child closes fildes before exec. glibc and musl store the action in a dynamically grown array inside the caller-owned file_actions object; destroy frees that array.",
+    "pitfalls": [
+      "Only negative fildes is rejected at add time; a descriptor that is not open when the child runs may cause an error at spawn time",
+      "Closing arbitrary descriptor numbers can close descriptors that implementations need to inherit for the child to work (NSS, message catalogs, tracing); portably close only descriptors you own or 0/1/2",
+      "Actions run in order added, so a close before an adddup2 of the same number behaves differently than after",
+      "Does not close anything in the parent process"
+    ],
+    "example": "posix_spawn_file_actions_t fa;\nposix_spawn_file_actions_init(&fa);\nposix_spawn_file_actions_addclose(&fa, 3);\n/* posix_spawn(..., &fa, ...) */\nposix_spawn_file_actions_destroy(&fa);",
+    "see_also": [
+      "posix/posix_spawn_file_actions_init",
+      "posix/posix_spawn_file_actions_destroy",
+      "posix/posix_spawn_file_actions_addopen",
+      "posix/posix_spawn_file_actions_adddup2",
+      "posix/close",
+      "posix/posix_spawn"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "allocates",
+      "lifetime-pair",
+      "mutates-input"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/posix_spawn_file_actions_adddup2",
+    "since": "POSIX.1-2001",
+    "summary": "Appends a dup2 action that duplicates one descriptor onto another in the spawned child.",
+    "params": [
+      {
+        "name": "file_actions",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Initialized posix_spawn_file_actions_t object to append the action to."
+      },
+      {
+        "name": "fildes",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Existing descriptor number to duplicate in the child."
+      },
+      {
+        "name": "newfildes",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Target descriptor number in the child (as if dup2(fildes, newfildes) were called; newfildes is closed first if it was open, and FD_CLOEXEC is cleared)."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or an error number on failure.",
+      "ownership": "none",
+      "on_error": "Returns an error number directly (errno is not set): EBADF if fildes or newfildes is negative, EINVAL if file_actions is invalid, ENOMEM if storage for the action cannot be allocated. Errors from dup2 (for example EBADF for an unopened source) are detected when the action runs during posix_spawn/posix_spawnp."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "internal dup2-action entry in the file_actions object's action list",
+        "free_with": "posix/posix_spawn_file_actions_destroy"
+      },
+      "frees": false,
+      "mutates": [
+        "file_actions"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Appends a dup2 action to the ordered action list in file_actions. In the child before exec, dup2(fildes, newfildes) is performed (closing newfildes if open) and newfildes ends up without FD_CLOEXEC. glibc and musl store the action in the file_actions object's dynamically grown heap array, freed by posix_spawn_file_actions_destroy.",
+    "pitfalls": [
+      "Action order matters: redirect stdout before closing the temporary descriptor",
+      "Negative descriptors fail at add time with EBADF; closed source descriptors fail later at spawn time",
+      "If fildes equals newfildes the action clears FD_CLOEXEC on that descriptor",
+      "Actions only affect the child process, not the parent's descriptors"
+    ],
+    "example": "posix_spawn_file_actions_t fa;\nposix_spawn_file_actions_init(&fa);\nposix_spawn_file_actions_addopen(&fa, 3, \"out.txt\", O_WRONLY | O_CREAT | O_TRUNC, 0644);\nposix_spawn_file_actions_adddup2(&fa, 3, STDOUT_FILENO);\nposix_spawn_file_actions_addclose(&fa, 3);\n/* posix_spawn(..., &fa, ...) */\nposix_spawn_file_actions_destroy(&fa);",
+    "see_also": [
+      "posix/posix_spawn_file_actions_init",
+      "posix/posix_spawn_file_actions_destroy",
+      "posix/posix_spawn_file_actions_addopen",
+      "posix/posix_spawn_file_actions_addclose",
+      "posix/dup2",
+      "posix/posix_spawn"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "allocates",
+      "lifetime-pair",
+      "mutates-input"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/posix_spawn",
+    "since": "POSIX.1-2001",
+    "summary": "Creates a child process from the named executable and executes it with optional file actions and attributes.",
+    "params": [
+      {
+        "name": "pid",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Receives the child process ID on success; may be NULL if the caller does not need the PID. The value stored is unspecified if the call fails."
+      },
+      {
+        "name": "path",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pathname of the executable file to execute (not searched in PATH; use posix_spawnp for a PATH search)."
+      },
+      {
+        "name": "file_actions",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional file actions object applied in the child before exec (NULL means no extra actions: descriptors are inherited except those with FD_CLOEXEC)."
+      },
+      {
+        "name": "attrp",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional spawn attributes object controlling ids, process group, signal mask/defaults and scheduling of the child (NULL uses the defaults)."
+      },
+      {
+        "name": "argv",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NULL-terminated array of argument strings for the new process; argv[0] should name the program being executed."
+      },
+      {
+        "name": "envp",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NULL-terminated array of environment strings in \"NAME=value\" form for the new process."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, with the child PID stored in *pid when pid is non-NULL; otherwise a positive error number is returned directly (not -1) and no child is created.",
+      "ownership": "none",
+      "on_error": "Returns an error number directly (errno is not set): EINVAL for an invalid file_actions or attrp, or any error that fork/exec (or the configured file actions, setpgid, sched_setparam, sched_setscheduler, open, close, dup2) could return, such as ENOENT, EACCES, ENOEXEC, E2BIG, EAGAIN or ENOMEM. Library implementations may report errors detected in the child after return as child exit status 127."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "pid"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/fork",
+        "posix/execve"
+      ]
+    },
+    "implementation": "Creates a child process and executes path in it, like fork followed by execve but without running arbitrary user code between them. The child inherits open descriptors (FD_CLOEXEC descriptors close at exec), then file_actions run in the order added, then the attributes in attrp are applied (effective ids, process group, signal mask/defaults, scheduling) and execve(path, argv, envp) runs. glibc implements spawn with clone(CLONE_VM|CLONE_VFORK) and a child helper to avoid vfork hazards in multithreaded programs; musl uses vfork plus a small child stub. The parent must reap the child with waitpid/wait.",
+    "pitfalls": [
+      "Returns an error number directly and does not use -1/errno: test `if (rc != 0)` and print strerror(rc)",
+      "The child must be reaped with waitpid/wait; if pid is NULL the PID is lost (the child can still be reaped with wait)",
+      "Not async-signal-safe",
+      "Another thread modifying the argv/envp strings or (for posix_spawnp) PATH while spawning creates a data race",
+      "Unlike execvp, path is not searched in PATH; relative paths resolve against the current directory",
+      "Errors detected in the child after a library implementation returns are reported only as exit status 127"
+    ],
+    "example": "pid_t pid;\nchar *argv[] = { \"/bin/echo\", \"hello\", NULL };\nextern char **environ;\nint rc = posix_spawn(&pid, \"/bin/echo\", NULL, NULL, argv, environ);\nif (rc != 0) { fprintf(stderr, \"spawn: %s\\n\", strerror(rc)); return 1; }\nwaitpid(pid, NULL, 0);",
+    "see_also": [
+      "posix/posix_spawnp",
+      "posix/posix_spawn_file_actions_init",
+      "posix/posix_spawnattr_init",
+      "posix/fork",
+      "posix/execve",
+      "posix/waitpid",
+      "posix/_exit"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/posix_spawnp",
+    "since": "POSIX.1-2001",
+    "summary": "Creates a child process from a file found on PATH and executes it with optional file actions and attributes.",
+    "params": [
+      {
+        "name": "pid",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Receives the child process ID on success; may be NULL if the caller does not need the PID. The value stored is unspecified if the call fails."
+      },
+      {
+        "name": "file",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Executable file name or path. If it contains a slash it is used as the pathname; otherwise directories named by the PATH environment variable are searched."
+      },
+      {
+        "name": "file_actions",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional file actions object applied in the child before exec (NULL means no extra actions: descriptors are inherited except those with FD_CLOEXEC)."
+      },
+      {
+        "name": "attrp",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional spawn attributes object controlling ids, process group, signal mask/defaults and scheduling of the child (NULL uses the defaults)."
+      },
+      {
+        "name": "argv",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NULL-terminated array of argument strings for the new process; argv[0] should name the program being executed."
+      },
+      {
+        "name": "envp",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NULL-terminated array of environment strings in \"NAME=value\" form for the new process."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, with the child PID stored in *pid when pid is non-NULL; otherwise a positive error number is returned directly (not -1) and no child is created.",
+      "ownership": "none",
+      "on_error": "Returns an error number directly (errno is not set): EINVAL for an invalid file_actions or attrp, or any error that fork/exec (or the configured file actions, setpgid, sched_setparam, sched_setscheduler, open, close, dup2) could return, such as ENOENT, EACCES, ENOEXEC, E2BIG, EAGAIN or ENOMEM. Library implementations may report errors detected in the child after return as child exit status 127."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "pid"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/posix_spawn",
+        "posix/execvp"
+      ]
+    },
+    "implementation": "Creates a child process and executes file in it, like fork followed by execvp but without running arbitrary user code between them. The child inherits open descriptors (FD_CLOEXEC descriptors close at exec), then file_actions run in the order added, then the attributes in attrp are applied (effective ids, process group, signal mask/defaults, scheduling) and execve runs with argv and envp. glibc implements spawn with clone(CLONE_VM|CLONE_VFORK) and a child helper to avoid vfork hazards in multithreaded programs; musl uses vfork plus a small child stub. If file has no slash, PATH is searched. The parent must reap the child with waitpid/wait.",
+    "pitfalls": [
+      "Returns an error number directly and does not use -1/errno: test `if (rc != 0)` and print strerror(rc)",
+      "The child must be reaped with waitpid/wait; if pid is NULL the PID is lost (the child can still be reaped with wait)",
+      "Not async-signal-safe",
+      "Another thread modifying the argv/envp strings or (for posix_spawnp) PATH while spawning creates a data race",
+      "PATH search can execute an unintended program when PATH contains attacker-controlled or current directories",
+      "Errors detected in the child after a library implementation returns are reported only as exit status 127"
+    ],
+    "example": "pid_t pid;\nchar *argv[] = { \"echo\", \"hello\", NULL };\nextern char **environ;\nint rc = posix_spawnp(&pid, \"echo\", NULL, NULL, argv, environ);\nif (rc != 0) { fprintf(stderr, \"spawn: %s\\n\", strerror(rc)); return 1; }\nwaitpid(pid, NULL, 0);",
+    "see_also": [
+      "posix/posix_spawn",
+      "posix/execvp",
+      "posix/posix_spawn_file_actions_init",
+      "posix/posix_spawnattr_init",
+      "posix/fork",
+      "posix/waitpid"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "out-param",
+      "vuln-prone"
+    ],
+    "reviewed": true
+  }
+]

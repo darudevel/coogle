@@ -1,0 +1,165 @@
+[
+  {
+    "id": "curl/curl_easy_header",
+    "since": "curl 8.x",
+    "summary": "Looks up a response header by name and index after or during a transfer.",
+    "params": [
+      {
+        "name": "curl",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Easy handle whose stored response headers are searched."
+      },
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Header name to look up (case-insensitive), or NULL to match any header by index."
+      },
+      {
+        "name": "nameindex",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Zero-based index among headers with the same name."
+      },
+      {
+        "name": "origin",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Origin mask: CURLH_HEADER, CURLH_TRAILER, CURLH_STATUS_LINE, CURLH_HEADER etc."
+      },
+      {
+        "name": "request",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Request number: 0 for the first request, 1 for the first redirect/follow-up, -1 for the last."
+      },
+      {
+        "name": "hout",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives a pointer to the internal curl_header entry."
+      }
+    ],
+    "returns": {
+      "desc": "CURLHE_OK on success, CURLHE_MISSING when no matching header exists, CURLHE_BAD_ARGUMENT or CURLHE_OUT_OF_MEMORY.",
+      "ownership": "none",
+      "on_error": "Returns a CURLHcode error other than CURLHE_OK; inspect it to distinguish missing from bad arguments."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "curl",
+        "hout"
+      ],
+      "hidden_state": "response header list stored in the easy handle for previous requests",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Searches the header list libcurl collected from the server response(s). The returned curl_header pointer and its name/value strings live inside the handle and remain valid until the next transfer starts or the handle is cleaned up/reset. nameindex selects the n-th occurrence of a repeated header (for example multiple Set-Cookie lines). origin selects request headers, response headers, trailers or status lines; request selects which request in a redirect chain.",
+    "pitfalls": [
+      "The returned pointer is invalidated by the next transfer or cleanup",
+      "name is matched case-insensitively; pass NULL only when using numeric selection",
+      "Headers are only retained when the built-in header parsing stored them; use CURLOPT_HEADERFUNCTION for raw control"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_easy_nextheader",
+      "curl/curl_easy_perform",
+      "curl/curl_easy_setopt"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "handle",
+      "out-param",
+      "parsing",
+      "error-handling"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_easy_nextheader",
+    "since": "curl 8.x",
+    "summary": "Iterates through all stored response headers of an easy handle.",
+    "params": [
+      {
+        "name": "curl",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Easy handle whose stored headers are traversed."
+      },
+      {
+        "name": "origin",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Origin mask selecting header, trailer or status-line entries."
+      },
+      {
+        "name": "request",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Request index (0-based), or -1 for the last request."
+      },
+      {
+        "name": "prev",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Previous returned header, or NULL to start from the first."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the next internal curl_header entry, or NULL when iteration is complete or arguments are invalid.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "response header list stored in the easy handle",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Starts from the requested origin/request bucket and returns the next header after prev. Passing NULL as prev yields the first entry. The returned pointer is owned by the easy handle and valid until the next transfer or cleanup. It pairs with curl_easy_header to walk headers without copying.",
+    "pitfalls": [
+      "Only pass prev values previously returned by curl_easy_nextheader for the same handle",
+      "The pointer becomes invalid on the next transfer/cleanup",
+      "Iteration returns NULL at the end and also for invalid origin/request arguments"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_easy_header",
+      "curl/curl_easy_perform"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "handle",
+      "parsing",
+      "borrows"
+    ],
+    "reviewed": true
+  }
+]

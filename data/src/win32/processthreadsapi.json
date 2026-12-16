@@ -53,7 +53,9 @@
         "free_with": "win32/CloseHandle"
       },
       "frees": false,
-      "mutates": ["lpThreadId"],
+      "mutates": [
+        "lpThreadId"
+      ],
       "hidden_state": "process thread list and kernel thread object state",
       "returns_ptr_into": null,
       "pair": null
@@ -65,7 +67,10 @@
       "bounds_checked": false,
       "deprecated": false,
       "dangerous": false,
-      "alternatives": ["posix/pthread_create", "win32/CreateProcessW"]
+      "alternatives": [
+        "posix/pthread_create",
+        "win32/CreateProcessW"
+      ]
     },
     "implementation": "Calls NtCreateThreadEx via kernelbase: allocates a user-mode stack (default 1 MiB reserve, commit on demand on modern Windows), creates the kernel ETHREAD and TEB, initializes the context to start at RtlUserThreadStart -> BaseThreadInitThunk -> lpStartAddress(lpParameter), and returns a thread handle. The thread runs immediately unless CREATE_SUSPENDED is specified. When the start routine returns, the runtime implicitly calls ExitThread with the return value as the thread's exit code. In code that uses the C runtime, Microsoft recommends _beginthreadex (which wraps CreateThread and initializes CRT per-thread data) before falling back to raw CreateThread.",
     "pitfalls": [
@@ -78,8 +83,1433 @@
       "Exiting the process from the primary thread terminates all other threads abruptly; synchronize them first if needed"
     ],
     "example": "DWORD WINAPI worker(LPVOID param) {\n    int v = *(int *)param;\n    printf(\"worker %d\\n\", v);\n    return 0;\n}\nint value = 42;\nDWORD tid = 0;\nHANDLE th = CreateThread(NULL, 0, worker, &value, 0, &tid);\nif (!th) {\n    /* GetLastError() */\n} else {\n    WaitForSingleObject(th, INFINITE);\n    CloseHandle(th);\n}",
-    "see_also": ["win32/WaitForSingleObject", "win32/CloseHandle", "win32/CreateProcessW", "win32/GetLastError", "posix/pthread_create"],
-    "tags": ["windows", "thread", "process", "handle", "allocates", "ownership-transfer", "lifetime-pair", "callback"],
-    "reviewed": false
+    "see_also": [
+      "win32/WaitForSingleObject",
+      "win32/CloseHandle",
+      "win32/CreateProcessW",
+      "win32/GetLastError",
+      "posix/pthread_create"
+    ],
+    "tags": [
+      "windows",
+      "thread",
+      "process",
+      "handle",
+      "allocates",
+      "ownership-transfer",
+      "lifetime-pair",
+      "callback"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/OpenProcess",
+    "since": "Win32",
+    "summary": "Opens an existing local process by process ID and returns a handle with requested access.",
+    "params": [
+      {
+        "name": "dwDesiredAccess",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Access mask such as PROCESS_TERMINATE, PROCESS_QUERY_INFORMATION, PROCESS_VM_READ, SYNCHRONIZE."
+      },
+      {
+        "name": "bInheritHandle",
+        "dir": "in",
+        "nullable": false,
+        "desc": "TRUE if the handle should be inheritable by child processes."
+      },
+      {
+        "name": "dwProcessId",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Process identifier of the target process."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a handle to the process, or NULL on failure.",
+      "ownership": "owned",
+      "on_error": "Returns NULL and sets the last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "process object handle",
+        "free_with": "win32/CloseHandle"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Looks up the process ID in the system process list and opens a handle to its process object, checking the requested access against the target process DACL.",
+    "pitfalls": [
+      "For the current process use GetCurrentProcess instead of opening a pseudo-handle",
+      "Access can fail with ERROR_ACCESS_DENIED for protected/system processes",
+      "The PID can be reused after the process exits; open promptly and keep the handle",
+      "Close the handle with CloseHandle"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetCurrentProcess",
+      "win32/OpenThread",
+      "win32/TerminateProcess",
+      "win32/GetExitCodeProcess",
+      "win32/CloseHandle"
+    ],
+    "tags": [
+      "windows",
+      "process",
+      "handle",
+      "allocates",
+      "ownership-transfer"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/ExitProcess",
+    "since": "Win32",
+    "summary": "Terminates the calling process and all of its threads.",
+    "params": [
+      {
+        "name": "uExitCode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Exit code returned to the system and retrievable via GetExitCodeProcess."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": []
+    },
+    "implementation": "Calls RtlExitUserProcess/NtTerminateProcess on the current process after invoking DLL_PROCESS_DETACH notifications (loader shutdown); other threads are terminated abruptly.",
+    "pitfalls": [
+      "Does not return; use exit()/return from main for C runtime cleanup (stdio flush, atexit handlers)",
+      "Other threads are killed without cleanup; their locks and resources remain",
+      "A process exit code of 0 usually means success but is application-defined"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/TerminateProcess",
+      "win32/ExitThread"
+    ],
+    "tags": [
+      "windows",
+      "process",
+      "dangerous"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetExitCodeProcess",
+    "since": "Win32",
+    "summary": "Retrieves the exit code of a terminated process, or STILL_ACTIVE while it is running.",
+    "params": [
+      {
+        "name": "hProcess",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the process with PROCESS_QUERY_INFORMATION access."
+      },
+      {
+        "name": "lpExitCode",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the process exit code, or STILL_ACTIVE (259) if the process has not terminated."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success and fills lpExitCode; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpExitCode"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Queries the process object's exit status through NtQueryInformationProcess and returns the stored exit code; if the process is still running it returns STILL_ACTIVE (259).",
+    "pitfalls": [
+      "STILL_ACTIVE is a valid exit code value too; call only after WaitForSingleObject or verify the process is signaled",
+      "The handle must remain open until the query completes",
+      "Access requires PROCESS_QUERY_INFORMATION (or PROCESS_QUERY_LIMITED_INFORMATION)"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/CreateProcessW",
+      "win32/WaitForSingleObject",
+      "win32/OpenProcess"
+    ],
+    "tags": [
+      "windows",
+      "process",
+      "handle",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/SwitchToThread",
+    "since": "Win32",
+    "summary": "Yields the remainder of the calling thread's time slice to another ready thread on the same processor.",
+    "params": [],
+    "returns": {
+      "desc": "Returns TRUE if a thread was scheduled, or FALSE if no other thread was ready to run.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtYieldExecution; if another runnable thread is waiting for the current processor, the scheduler switches to it and returns TRUE; otherwise returns FALSE immediately without waiting.",
+    "pitfalls": [
+      "Not a blocking wait and not a substitute for synchronization",
+      "Returns FALSE if no other thread can use the CPU; do not spin on it expecting progress"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/Sleep",
+      "win32/SleepEx"
+    ],
+    "tags": [
+      "windows",
+      "thread",
+      "synchronization",
+      "sync"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/OpenThread",
+    "since": "Win32",
+    "summary": "Opens an existing thread by thread ID and returns a handle with requested access.",
+    "params": [
+      {
+        "name": "dwDesiredAccess",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Access mask such as THREAD_SET_INFORMATION, THREAD_QUERY_INFORMATION, THREAD_SUSPEND_RESUME, SYNCHRONIZE."
+      },
+      {
+        "name": "bInheritHandle",
+        "dir": "in",
+        "nullable": false,
+        "desc": "TRUE if the returned handle should be inheritable."
+      },
+      {
+        "name": "dwThreadId",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Thread identifier of the thread to open."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a handle to the thread, or NULL on failure.",
+      "ownership": "owned",
+      "on_error": "Returns NULL and sets the last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "thread object handle",
+        "free_with": "win32/CloseHandle"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Looks up the thread ID in the system thread list and opens a handle with the requested access rights, subject to the target process/thread security descriptor.",
+    "pitfalls": [
+      "Thread IDs can be reused after the thread exits",
+      "Access rights like THREAD_SET_CONTEXT or THREAD_SUSPEND_RESUME may be denied for protected processes",
+      "Close the handle with CloseHandle"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetCurrentThreadId",
+      "win32/SuspendThread",
+      "win32/ResumeThread",
+      "win32/CloseHandle"
+    ],
+    "tags": [
+      "windows",
+      "thread",
+      "handle",
+      "allocates",
+      "ownership-transfer"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/SetPriorityClass",
+    "since": "Win32",
+    "summary": "Sets the priority class of a process.",
+    "params": [
+      {
+        "name": "hProcess",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the process with PROCESS_SET_INFORMATION access."
+      },
+      {
+        "name": "dwPriorityClass",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Priority class constant: IDLE_PRIORITY_CLASS, BELOW_NORMAL_PRIORITY_CLASS, NORMAL_PRIORITY_CLASS, ABOVE_NORMAL_PRIORITY_CLASS, HIGH_PRIORITY_CLASS, REALTIME_PRIORITY_CLASS."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError() (ERROR_ACCESS_DENIED if the process lacks permission)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Writes the process priority class to the kernel process object (NtSetInformationProcess(ProcessPriorityClass)); the scheduler combines the class base priority with each thread's priority offset to compute scheduling priorities.",
+    "pitfalls": [
+      "Changing another process may require SeIncreaseBasePriorityPrivilege or PROCESS_SET_INFORMATION",
+      "REALTIME_PRIORITY_CLASS can starve the UI/system if I/O bursts are not throttled",
+      "Current process uses GetCurrentProcess()"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetPriorityClass",
+      "win32/SetThreadPriority",
+      "win32/GetCurrentProcess"
+    ],
+    "tags": [
+      "windows",
+      "process",
+      "thread"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetPriorityClass",
+    "since": "Win32",
+    "summary": "Retrieves the priority class of a process.",
+    "params": [
+      {
+        "name": "hProcess",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the process with PROCESS_QUERY_INFORMATION (or PROCESS_QUERY_LIMITED_INFORMATION) access."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the priority class constant, or 0 on failure.",
+      "ownership": "none",
+      "on_error": "Returns 0; call GetLastError() (0 is not a valid priority class)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Queries the kernel process object's PriorityClass (NtQueryInformationProcess) and returns one of the *_PRIORITY_CLASS constants.",
+    "pitfalls": [
+      "0 is not a valid class, so use it only as the failure sentinel",
+      "The current process can pass GetCurrentProcess()"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/SetPriorityClass",
+      "win32/GetCurrentProcess"
+    ],
+    "tags": [
+      "windows",
+      "process"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetThreadId",
+    "since": "Win32",
+    "summary": "Returns the thread identifier of the specified thread handle.",
+    "params": [
+      {
+        "name": "Thread",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the thread (THREAD_QUERY_INFORMATION access is required on older Windows)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the thread ID, or 0 on failure.",
+      "ownership": "none",
+      "on_error": "Returns 0; call GetLastError()."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Looks up the thread object referenced by the handle and returns its global thread identifier (the same value returned by GetCurrentThreadId for the calling thread).",
+    "pitfalls": [
+      "Thread IDs are reused after a thread exits",
+      "Do not confuse with GetWindowThreadProcessId (which returns the GUI thread owning a window)"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetCurrentThreadId",
+      "win32/OpenThread"
+    ],
+    "tags": [
+      "windows",
+      "thread",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/TerminateProcess",
+    "since": "Win32",
+    "summary": "Terminates a process and all its threads with the specified exit code.",
+    "params": [
+      {
+        "name": "hProcess",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the process with PROCESS_TERMINATE access."
+      },
+      {
+        "name": "uExitCode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Exit code for the terminated process."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError() (ERROR_ACCESS_DENIED, ERROR_INVALID_HANDLE)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": []
+    },
+    "implementation": "Calls NtTerminateProcess to end all threads in the target process and mark its process object signaled with uExitCode; DLL_PROCESS_DETACH notifications are not delivered reliably and other threads get no cleanup.",
+    "pitfalls": [
+      "Abrupt: no atexit handlers, no stdio flush, no C++ destructors, no DLL detach cleanup",
+      "Cannot terminate protected/system processes",
+      "Asynchronous; the call returns before all threads have fully stopped (wait on the handle)",
+      "Use only as a last resort; prefer graceful shutdown"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/ExitProcess",
+      "win32/OpenProcess",
+      "win32/WaitForSingleObject"
+    ],
+    "tags": [
+      "windows",
+      "process",
+      "dangerous",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/TerminateThread",
+    "since": "Win32",
+    "summary": "Forcibly terminates a thread and optionally sets its exit code.",
+    "params": [
+      {
+        "name": "hThread",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the thread with THREAD_TERMINATE access."
+      },
+      {
+        "name": "dwExitCode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Exit code assigned to the terminated thread."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError()."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": []
+    },
+    "implementation": "Calls NtTerminateThread to remove the target thread from execution immediately without unwinding its stack or running SEH/C++ destructors; the thread object becomes signaled with dwExitCode.",
+    "pitfalls": [
+      "Extremely dangerous: the target thread may hold CRT heap locks, loader lock or critical sections, permanently deadlocking the process",
+      "No C++ destructors, SEH finally blocks or thread-local destructors run",
+      "The thread handle remains open and must be closed; resources allocated by the thread leak",
+      "Never use during normal shutdown; signal a cooperative exit flag and WaitForSingleObject"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/ExitThread",
+      "win32/TerminateProcess",
+      "win32/WaitForSingleObject"
+    ],
+    "tags": [
+      "windows",
+      "thread",
+      "dangerous",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetStartupInfoW",
+    "since": "Win32",
+    "summary": "Retrieves the STARTUPINFO structure specified when the calling process was created.",
+    "params": [
+      {
+        "name": "lpStartupInfo",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives a STARTUPINFOW structure describing window station/desktop, standard handles, show flags and other startup settings."
+      }
+    ],
+    "returns": {
+      "desc": "No return value; lpStartupInfo is filled (cb field is set to sizeof(STARTUPINFOW)).",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpStartupInfo"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Copies the STARTUPINFOW stored in the process PEB/startup parameters (zero-filling and setting cb = sizeof(STARTUPINFOW)); on Windows it is a lightweight read of process startup data.",
+    "pitfalls": [
+      "The caller must set lpStartupInfo->cb = sizeof(STARTUPINFOW) before calling",
+      "Fields like lpReserved/lpDesktop depend on how the parent created the process",
+      "This is a Unicode-only API in modern Windows"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/CreateProcessW"
+    ],
+    "tags": [
+      "windows",
+      "process",
+      "out-param",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/CreateProcessA",
+    "since": "Win32",
+    "summary": "Creates a new process and its primary thread using ANSI code-page strings.",
+    "params": [
+      {
+        "name": "lpApplicationName",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional module/executable name (ANSI code-page); if NULL the executable is parsed from lpCommandLine."
+      },
+      {
+        "name": "lpCommandLine",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "Command line string (ANSI code-page), may be NULL; the function may modify the buffer, so it must not be a read-only string literal."
+      },
+      {
+        "name": "lpProcessAttributes",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional SECURITY_ATTRIBUTES for the new process handle; NULL gives default security and non-inheritable handle."
+      },
+      {
+        "name": "lpThreadAttributes",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional SECURITY_ATTRIBUTES for the primary thread handle; NULL gives default security and non-inheritable handle."
+      },
+      {
+        "name": "bInheritHandles",
+        "dir": "in",
+        "nullable": false,
+        "desc": "TRUE to inherit inheritable handles from the parent process."
+      },
+      {
+        "name": "dwCreationFlags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Creation flags such as CREATE_NEW_CONSOLE, CREATE_NO_WINDOW, CREATE_SUSPENDED, UNICODE_ENVIRONMENT, DETACHED_PROCESS, priority classes."
+      },
+      {
+        "name": "lpEnvironment",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional environment block (UTF-16 for W, ANSI for A); NULL inherits the parent environment."
+      },
+      {
+        "name": "lpCurrentDirectory",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional full path of the working directory for the child process (ANSI code-page); NULL inherits the parent current directory."
+      },
+      {
+        "name": "lpStartupInfo",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to a STARTUPINFO structure specifying window/desktop, standard handles and show settings; cb must be set."
+      },
+      {
+        "name": "lpProcessInformation",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives PROCESS_INFORMATION with hProcess, hThread, dwProcessId and dwThreadId."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE if the process was created; lpProcessInformation receives process and primary thread handles. Returns FALSE on failure.",
+      "ownership": "owned",
+      "on_error": "Returns FALSE; call GetLastError() (ERROR_FILE_NOT_FOUND, ERROR_ACCESS_DENIED, ERROR_INVALID_PARAMETER, ERROR_ELEVATION_REQUIRED, ...)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "new process object, primary thread object and their handles",
+        "free_with": "win32/CloseHandle"
+      },
+      "frees": false,
+      "mutates": [
+        "lpCommandLine",
+        "lpProcessInformation"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Opens the executable image (NtCreateUserProcess), creates the process address space with the image mapped, initializes the PEB/process parameters and environment, creates the primary thread, and returns handles and IDs for both objects. The child starts suspended if CREATE_SUSPENDED is set.",
+    "pitfalls": [
+      "Close both hProcess and hThread in PROCESS_INFORMATION on success (CloseHandle)",
+      "lpCommandLine must be writable and is parsed in place; Unicode/normal behavior differs between A and W",
+      "If lpApplicationName is NULL, the first whitespace-delimited token of lpCommandLine is the executable and can be hijacked from the current directory",
+      "Use CREATE_UNICODE_ENVIRONMENT when passing a Unicode environment block",
+      "Handles are inheritable only when bInheritHandles and the handle/SECURITY_ATTRIBUTES allow inheritance"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/CreateProcessW",
+      "win32/CloseHandle",
+      "win32/WaitForSingleObject",
+      "win32/GetExitCodeProcess",
+      "win32/GetStartupInfoW",
+      "win32/ResumeThread"
+    ],
+    "tags": [
+      "windows",
+      "process",
+      "thread",
+      "handle",
+      "allocates",
+      "ownership-transfer"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/CreateProcessW",
+    "since": "Win32",
+    "summary": "Creates a new process and its primary thread using UTF-16 (wide) strings.",
+    "params": [
+      {
+        "name": "lpApplicationName",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional module/executable name (UTF-16 (wide)); if NULL the executable is parsed from lpCommandLine."
+      },
+      {
+        "name": "lpCommandLine",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "Command line string (UTF-16 (wide)), may be NULL; the function may modify the buffer, so it must not be a read-only string literal."
+      },
+      {
+        "name": "lpProcessAttributes",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional SECURITY_ATTRIBUTES for the new process handle; NULL gives default security and non-inheritable handle."
+      },
+      {
+        "name": "lpThreadAttributes",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional SECURITY_ATTRIBUTES for the primary thread handle; NULL gives default security and non-inheritable handle."
+      },
+      {
+        "name": "bInheritHandles",
+        "dir": "in",
+        "nullable": false,
+        "desc": "TRUE to inherit inheritable handles from the parent process."
+      },
+      {
+        "name": "dwCreationFlags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Creation flags such as CREATE_NEW_CONSOLE, CREATE_NO_WINDOW, CREATE_SUSPENDED, UNICODE_ENVIRONMENT, DETACHED_PROCESS, priority classes."
+      },
+      {
+        "name": "lpEnvironment",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional environment block (UTF-16 for W, ANSI for A); NULL inherits the parent environment."
+      },
+      {
+        "name": "lpCurrentDirectory",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional full path of the working directory for the child process (UTF-16 (wide)); NULL inherits the parent current directory."
+      },
+      {
+        "name": "lpStartupInfo",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to a STARTUPINFO structure specifying window/desktop, standard handles and show settings; cb must be set."
+      },
+      {
+        "name": "lpProcessInformation",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives PROCESS_INFORMATION with hProcess, hThread, dwProcessId and dwThreadId."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE if the process was created; lpProcessInformation receives process and primary thread handles. Returns FALSE on failure.",
+      "ownership": "owned",
+      "on_error": "Returns FALSE; call GetLastError() (ERROR_FILE_NOT_FOUND, ERROR_ACCESS_DENIED, ERROR_INVALID_PARAMETER, ERROR_ELEVATION_REQUIRED, ...)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "new process object, primary thread object and their handles",
+        "free_with": "win32/CloseHandle"
+      },
+      "frees": false,
+      "mutates": [
+        "lpCommandLine",
+        "lpProcessInformation"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Opens the executable image (NtCreateUserProcess), creates the process address space with the image mapped, initializes the PEB/process parameters and environment, creates the primary thread, and returns handles and IDs for both objects. The child starts suspended if CREATE_SUSPENDED is set.",
+    "pitfalls": [
+      "Close both hProcess and hThread in PROCESS_INFORMATION on success (CloseHandle)",
+      "lpCommandLine must be writable and is parsed in place; Unicode/normal behavior differs between A and W",
+      "If lpApplicationName is NULL, the first whitespace-delimited token of lpCommandLine is the executable and can be hijacked from the current directory",
+      "Use CREATE_UNICODE_ENVIRONMENT when passing a Unicode environment block",
+      "Handles are inheritable only when bInheritHandles and the handle/SECURITY_ATTRIBUTES allow inheritance"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/CreateProcessA",
+      "win32/CloseHandle",
+      "win32/WaitForSingleObject",
+      "win32/GetExitCodeProcess",
+      "win32/GetStartupInfoW",
+      "win32/ResumeThread"
+    ],
+    "tags": [
+      "windows",
+      "process",
+      "thread",
+      "handle",
+      "allocates",
+      "ownership-transfer",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetCurrentProcess",
+    "since": "Win32",
+    "summary": "Returns a pseudo-handle for the calling process.",
+    "params": [],
+    "returns": {
+      "desc": "Returns the pseudo-handle (HANDLE)-1 for the current process.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Returns the constant pseudo-handle value (HANDLE)-1, which the kernel interprets as the calling process for any process-related API. No handle table entry is created.",
+    "pitfalls": [
+      "Do not pass the pseudo-handle to CloseHandle",
+      "Functions that require a real handle for inheritance/duplication need DuplicateHandle to make one",
+      "The pseudo-handle always refers to the current process"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetCurrentProcessId",
+      "win32/GetCurrentThread",
+      "win32/OpenProcess"
+    ],
+    "tags": [
+      "windows",
+      "process",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetCurrentProcessId",
+    "since": "Win32",
+    "summary": "Returns the process identifier of the calling process.",
+    "params": [],
+    "returns": {
+      "desc": "Returns the current process ID (a nonzero DWORD).",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Reads the unique process ID from the current process's TEB/process object (ClientId.UniqueProcess), without a system call in user mode.",
+    "pitfalls": [
+      "Process IDs can be reused after the process exits",
+      "Do not confuse with process handle; it cannot be used for operations that require a handle"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetCurrentProcess",
+      "win32/OpenProcess"
+    ],
+    "tags": [
+      "windows",
+      "process",
+      "pure"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetCurrentThread",
+    "since": "Win32",
+    "summary": "Returns a pseudo-handle for the calling thread.",
+    "params": [],
+    "returns": {
+      "desc": "Returns the pseudo-handle (HANDLE)-2 for the current thread.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Returns the constant pseudo-handle value (HANDLE)-2, which kernel APIs interpret as the calling thread. No handle-table entry exists and the pseudo-handle is valid only for the current thread.",
+    "pitfalls": [
+      "Do not pass the pseudo-handle to CloseHandle",
+      "Use DuplicateHandle if a real inheritable/shareable handle is needed",
+      "Only operations valid on the current thread work; e.g., GetThreadPriority accepts it"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetCurrentThreadId",
+      "win32/OpenThread",
+      "win32/DuplicateHandle"
+    ],
+    "tags": [
+      "windows",
+      "thread",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetCurrentThreadId",
+    "since": "Win32",
+    "summary": "Returns the thread identifier of the calling thread.",
+    "params": [],
+    "returns": {
+      "desc": "Returns the current thread ID (a nonzero DWORD).",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Reads the unique thread ID from the current thread's TEB (ClientId.UniqueThread) directly from user-mode process data.",
+    "pitfalls": [
+      "Thread IDs are reused after a thread exits",
+      "The ID identifies a thread only while it is alive and cannot substitute for a handle in APIs requiring access rights"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetCurrentThread",
+      "win32/GetThreadId"
+    ],
+    "tags": [
+      "windows",
+      "thread",
+      "pure"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/SetThreadPriority",
+    "since": "Win32",
+    "summary": "Sets the priority offset of a thread within its process priority class.",
+    "params": [
+      {
+        "name": "hThread",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the thread (THREAD_SET_INFORMATION access) or GetCurrentThread()."
+      },
+      {
+        "name": "nPriority",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Priority value: THREAD_PRIORITY_IDLE, LOWEST, BELOW_NORMAL, NORMAL, ABOVE_NORMAL, HIGHEST, TIME_CRITICAL."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError() (ERROR_ACCESS_DENIED, ERROR_INVALID_PARAMETER)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Sets the thread object's base priority offset relative to its process priority class (NtSetInformationThread); the scheduler recomputes the effective priority.",
+    "pitfalls": [
+      "THREAD_PRIORITY_TIME_CRITICAL can starve the system on shared systems",
+      "Realtime priority classes require SeIncreaseBasePriorityPrivilege",
+      "Priority is advisory relative to system load and can cause priority inversion if misused"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetThreadPriority",
+      "win32/SetPriorityClass"
+    ],
+    "tags": [
+      "windows",
+      "thread"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetThreadPriority",
+    "since": "Win32",
+    "summary": "Retrieves the priority value of a thread.",
+    "params": [
+      {
+        "name": "hThread",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the thread with THREAD_QUERY_INFORMATION access or GetCurrentThread()."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the thread priority value (THREAD_PRIORITY_*), or THREAD_PRIORITY_ERROR_RETURN (0x7FFFFFFF) on failure.",
+      "ownership": "none",
+      "on_error": "Returns THREAD_PRIORITY_ERROR_RETURN (0x7FFFFFFF); call GetLastError()."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Queries the thread object's base priority offset relative to its process priority class (NtQueryInformationThread); the value is an offset, not the dynamic scheduler priority.",
+    "pitfalls": [
+      "THREAD_PRIORITY_ERROR_RETURN is outside the valid -15..15 range used by the API; check it explicitly",
+      "Dynamic priority boosts can temporarily raise the effective priority above this value"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/SetThreadPriority",
+      "win32/GetPriorityClass"
+    ],
+    "tags": [
+      "windows",
+      "thread"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/ExitThread",
+    "since": "Win32",
+    "summary": "Terminates the calling thread and returns an exit code.",
+    "params": [
+      {
+        "name": "dwExitCode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Exit code for the terminating thread."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": []
+    },
+    "implementation": "Calls NtTerminateThread on the current thread after DLL_THREAD_DETACH notifications and cleanup of some per-thread state; the thread object becomes signaled with dwExitCode.",
+    "pitfalls": [
+      "Does not run C++ destructors or SEH unwinding for frames above it; use _endthreadex or return from the thread function for CRT cleanup",
+      "Never call from the main thread on Windows XP; on modern Windows it exits the main thread and may hang process exit",
+      "Locks held by the thread are not released"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/CreateThread",
+      "win32/GetExitCodeThread",
+      "win32/FreeLibraryAndExitThread"
+    ],
+    "tags": [
+      "windows",
+      "thread",
+      "dangerous"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetExitCodeThread",
+    "since": "Win32",
+    "summary": "Retrieves the exit code of a thread, or STILL_ACTIVE while it is running.",
+    "params": [
+      {
+        "name": "hThread",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the thread with THREAD_QUERY_INFORMATION access."
+      },
+      {
+        "name": "lpExitCode",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the thread exit code or STILL_ACTIVE (259)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpExitCode"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Queries the thread object's exit status (NtQueryInformationThread) and returns the exit code stored when the thread terminated, or STILL_ACTIVE (259) if it has not terminated.",
+    "pitfalls": [
+      "STILL_ACTIVE (259) is also a valid exit code; only interpret after confirming the thread has terminated (WaitForSingleObject)",
+      "The thread handle is not closed by this call"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/CreateThread",
+      "win32/WaitForSingleObject",
+      "win32/ExitThread"
+    ],
+    "tags": [
+      "windows",
+      "thread",
+      "handle",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/SuspendThread",
+    "since": "Win32",
+    "summary": "Increments the suspend count of a thread and suspends its execution.",
+    "params": [
+      {
+        "name": "hThread",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the thread with THREAD_SUSPEND_RESUME access."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the previous suspend count, or (DWORD)-1 on failure.",
+      "ownership": "none",
+      "on_error": "Returns (DWORD)-1; call GetLastError()."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": []
+    },
+    "implementation": "Calls NtSuspendThread on the target thread, incrementing its suspend count; if the count was 0 the thread is removed from scheduling until resumed. Each call must be matched by ResumeThread.",
+    "pitfalls": [
+      "Suspending a thread that owns a lock can deadlock the process",
+      "Suspend counts nest; each call needs a matching ResumeThread",
+      "Suspending a thread in the middle of a system call has subtle semantics",
+      "Do not leave threads suspended for long"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/ResumeThread",
+      "win32/OpenThread"
+    ],
+    "tags": [
+      "windows",
+      "thread",
+      "dangerous"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/ResumeThread",
+    "since": "Win32",
+    "summary": "Decrements a thread's suspend count and resumes its execution when the count reaches zero.",
+    "params": [
+      {
+        "name": "hThread",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the thread with THREAD_SUSPEND_RESUME access."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the previous suspend count, or (DWORD)-1 on failure.",
+      "ownership": "none",
+      "on_error": "Returns (DWORD)-1; call GetLastError()."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtResumeThread to decrement the thread suspend count; if the resulting count is zero the thread becomes runnable. Resuming a thread created with CREATE_SUSPENDED (count 1) starts it.",
+    "pitfalls": [
+      "Does not guarantee the thread runs immediately (only becomes eligible)",
+      "If the thread was created suspended, one ResumeThread call is required to start it",
+      "A return value of 0 means the thread was already running"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/SuspendThread",
+      "win32/CreateThread"
+    ],
+    "tags": [
+      "windows",
+      "thread"
+    ],
+    "reviewed": true
   }
 ]

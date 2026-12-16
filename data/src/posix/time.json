@@ -1,0 +1,1362 @@
+[
+  {
+    "id": "posix/tzset",
+    "since": "POSIX.1-2001",
+    "summary": "Initializes timezone conversion information from the TZ environment variable and the system timezone database.",
+    "params": [],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process-global timezone state and tzname/timezone/daylight variables; caches TZ value",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/localtime_r"
+      ]
+    },
+    "implementation": "Reads the TZ environment variable (POSIX TZ string or \":/path/to/tzfile\" or path; if unset, implementation-defined default such as /etc/localtime), parses timezone rules and loads the timezone data used by localtime, ctime, mktime and strftime. It sets the global extern variables tzname, timezone and daylight. glibc/musl cache the timezone and update it when environment or timezone files change; localtime and mktime call tzset implicitly if needed. Not thread-safe with concurrent timezone/locale environment changes.",
+    "pitfalls": [
+      "Modifies process-global timezone state; concurrent localtime calls while TZ changes are unsafe",
+      "The tzname pointers and timezone globals are implementation-owned",
+      "Calling tzset after changing TZ is necessary in some implementations to force reload",
+      "Timezone behavior depends on system tzdata files; POSIX TZ rules vs IANA files differ",
+      "Thread-safe locale/timezone APIs (localtime_r + explicit timezone) are preferred in threaded code"
+    ],
+    "example": "setenv(\"TZ\", \"UTC0\", 1);\ntzset();\ntime_t now = time(NULL);\nstruct tm *tm = localtime(&now);",
+    "see_also": [
+      "libc/localtime",
+      "libc/gmtime",
+      "libc/mktime",
+      "libc/strftime",
+      "posix/localtime_r"
+    ],
+    "tags": [
+      "posix",
+      "time",
+      "hidden-state",
+      "environment",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/strftime_l",
+    "since": "POSIX.1-2008",
+    "summary": "Formats a broken-down time into a string using an explicit locale object.",
+    "params": [
+      {
+        "name": "s",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Output buffer receiving formatted NUL-terminated string.",
+        "size_param": "maxsize"
+      },
+      {
+        "name": "maxsize",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Buffer size in bytes including terminating NUL."
+      },
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "strftime-style format string."
+      },
+      {
+        "name": "timeptr",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Broken-down time to format."
+      },
+      {
+        "name": "loc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object (locale_t) created by newlocale, used for LC_TIME/LC_CTYPE conversions instead of global locale."
+      }
+    ],
+    "returns": {
+      "desc": "Number of bytes written excluding NUL, or 0 if result plus NUL does not fit in maxsize or on error.",
+      "ownership": "none",
+      "on_error": "Returns 0 on overflow/error/empty result; inspect buffer/format to distinguish."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "s"
+      ],
+      "hidden_state": "locale data from loc",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/strftime",
+        "libc/strftime"
+      ]
+    },
+    "implementation": "Locale-explicit variant of strftime(3): interprets format using locale data from loc rather than global locale, allowing thread-safe formatting across locales. Uses same conversion specifiers and buffer/0-return semantics as strftime. glibc/musl implement via internal strftime_l; locale_t must be valid from newlocale/duplocale.",
+    "pitfalls": [
+      "Requires locale_t from newlocale/duplocale (LC_ALL_MASK etc); invalid/EOL? EFAULT? undefined",
+      "Returns 0 on truncation/error/empty—ambiguous",
+      "maxsize must include NUL byte",
+      "loc must outlive call; locale objects freed with freelocale not while in use",
+      "Some % specifiers platform-specific; timeptr fields must be normalized",
+      "Format string user-controlled risks conversion abuse"
+    ],
+    "example": "locale_t loc = newlocale(LC_TIME_MASK, \"C\", (locale_t)0);\nchar buf[64];\ntime_t t = time(NULL);\nstruct tm tm;\nlocaltime_r(&t, &tm);\nif (loc) { strftime_l(buf, sizeof buf, \"%Y-%m-%d\", &tm, loc); freelocale(loc); }",
+    "see_also": [
+      "libc/strftime",
+      "posix/newlocale",
+      "posix/uselocale",
+      "posix/freelocale",
+      "posix/localtime_r"
+    ],
+    "tags": [
+      "posix",
+      "time",
+      "formatting",
+      "locale-dependent",
+      "bounds-checked",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/gmtime_r",
+    "since": "POSIX.1-2001",
+    "summary": "Thread-safe reentrant conversion of time_t to UTC broken-down time.",
+    "params": [
+      {
+        "name": "timer",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to time_t value to convert."
+      },
+      {
+        "name": "result",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Caller-provided struct tm receiving UTC calendar fields."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to result on success, or NULL if the time cannot be represented.",
+      "ownership": "borrowed",
+      "on_error": "Returns NULL and sets errno = EOVERFLOW if the result cannot be represented in struct tm (or other errors)."
+    },
+    "errno": [
+      "EOVERFLOW"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "result"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": "result",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/gmtime",
+        "posix/localtime_r"
+      ]
+    },
+    "implementation": "Reentrant UTC time conversion: fills caller's struct tm from *timer using Gregorian calendar arithmetic, no static storage. Returns result or NULL on failure/overflow with errno EOVERFLOW. Equivalent to gmtime but thread-safe/reentrant; glibc/musl implement __gmtime64_r style.",
+    "pitfalls": [
+      "result must be non-NULL writable struct tm",
+      "Does not apply timezone/DST; UTC only",
+      "Returns NULL on overflow/invalid time; check errno",
+      "tm_year is years since 1900, tm_mon 0-11",
+      "Leap seconds not represented; POSIX time model"
+    ],
+    "example": "time_t t = time(NULL);\nstruct tm tm;\nif (gmtime_r(&t, &tm))\n    printf(\"%04d-%02d-%02d\\n\", tm.tm_year + 1900, tm.tm_mon + 1, tm.tm_mday);",
+    "see_also": [
+      "libc/gmtime",
+      "posix/localtime_r",
+      "libc/mktime",
+      "libc/strftime",
+      "libc/time"
+    ],
+    "tags": [
+      "posix",
+      "time",
+      "thread-safe",
+      "reentrant",
+      "out-param",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/localtime_r",
+    "since": "POSIX.1-2001",
+    "summary": "Thread-safe reentrant conversion of time_t to local broken-down time.",
+    "params": [
+      {
+        "name": "timer",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to time_t value to convert."
+      },
+      {
+        "name": "result",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Caller-provided struct tm receiving local time fields."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to result on success, or NULL if the time cannot be represented.",
+      "ownership": "borrowed",
+      "on_error": "Returns NULL and sets errno = EOVERFLOW if conversion result cannot be represented."
+    },
+    "errno": [
+      "EOVERFLOW"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "result"
+      ],
+      "hidden_state": "process timezone/DST rules read (implicit tzset if needed)",
+      "returns_ptr_into": "result",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/localtime",
+        "posix/gmtime_r",
+        "posix/tzset"
+      ]
+    },
+    "implementation": "Reentrant local-time conversion filling caller's struct tm, applying current timezone/DST rules (typically calls tzset internally under lock in glibc; uses process-global TZ data). Returns result or NULL on overflow. Thread-safe with respect to result buffer; environment TZ mutations concurrently remain an OS/library-level race.",
+    "pitfalls": [
+      "result must be writable; not allocated",
+      "Depends on TZ environment/timezone database; concurrent setenv(TZ)/tzset races",
+      "Returns NULL on overflow; errno EOVERFLOW",
+      "tm_isdst set; DST transitions can be ambiguous/skipped",
+      "Unlike localtime, no static buffer overwrite issue"
+    ],
+    "example": "time_t t = time(NULL);\nstruct tm tm;\nif (localtime_r(&t, &tm))\n    printf(\"%02d:%02d\\n\", tm.tm_hour, tm.tm_min);",
+    "see_also": [
+      "libc/localtime",
+      "posix/gmtime_r",
+      "libc/strftime",
+      "posix/strftime_l",
+      "posix/tzset"
+    ],
+    "tags": [
+      "posix",
+      "time",
+      "thread-safe",
+      "reentrant",
+      "out-param",
+      "errno",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/asctime_r",
+    "since": "POSIX.1-2001",
+    "summary": "Reentrantly formats broken-down time into a caller-provided 26-byte buffer.",
+    "params": [
+      {
+        "name": "timeptr",
+        "dir": "in",
+        "nullable": false,
+        "desc": "struct tm with fields in normal ranges."
+      },
+      {
+        "name": "buf",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Caller buffer of at least 26 bytes receiving the formatted string."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to buf on success, or NULL if a struct tm field is out of range/unrepresentable.",
+      "ownership": "borrowed",
+      "on_error": "Returns NULL if the year/fields cannot be represented (POSIX may set errno? EOVERFLOW?); output undefined/truncated on failure."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "buf"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": "buf",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": true,
+      "dangerous": false,
+      "alternatives": [
+        "libc/asctime",
+        "posix/ctime_r",
+        "libc/strftime"
+      ]
+    },
+    "implementation": "Thread-safe asctime writing \"Www Mmm dd hh:mm:ss yyyy\\n\" into caller's 26-byte buffer instead of static storage; validates field ranges (tm_year etc) and returns NULL on overflow per POSIX/C23? Implementation uses fixed English day/month tables. glibc/musl implement separate asctime_r.",
+    "pitfalls": [
+      "buf must be at least 26 bytes (no length parameter to validate)",
+      "Output always ends with newline; fixed English abbreviations not locale-aware",
+      "No bounds checking on buf",
+      "Deprecated/obsolescent API in C23; prefer strftime",
+      "Validation/error return behavior varied historically (POSIX requires NULL on invalid fields)",
+      "tm_wday/tm_mon fields must be in range 0-6/0-11"
+    ],
+    "example": "char buf[26];\ntime_t t = time(NULL);\nstruct tm tm;\nif (localtime_r(&t, &tm) && asctime_r(&tm, buf)) fputs(buf, stdout);",
+    "see_also": [
+      "libc/asctime",
+      "posix/ctime_r",
+      "posix/localtime_r",
+      "libc/strftime"
+    ],
+    "tags": [
+      "posix",
+      "time",
+      "formatting",
+      "thread-safe",
+      "reentrant",
+      "mutates-input",
+      "deprecated"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/ctime_r",
+    "since": "POSIX.1-2001",
+    "summary": "Reentrantly formats a time_t value as a local-time string into a caller buffer.",
+    "params": [
+      {
+        "name": "timer",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to time_t value to format."
+      },
+      {
+        "name": "buf",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Caller buffer of at least 26 bytes receiving the string."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to buf on success, or NULL if the time cannot be converted/represented.",
+      "ownership": "borrowed",
+      "on_error": "Returns NULL on conversion failure/overflow (errno may be EOVERFLOW)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "buf"
+      ],
+      "hidden_state": "process timezone read",
+      "returns_ptr_into": "buf",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": true,
+      "dangerous": false,
+      "alternatives": [
+        "libc/ctime",
+        "posix/asctime_r",
+        "posix/localtime_r",
+        "libc/strftime"
+      ]
+    },
+    "implementation": "Thread-safe ctime: converts *timer to local time (as localtime_r) then formats into caller's 26-byte buffer as asctime_r; returns buf or NULL on failure. No static buffer, but timezone/TZ environment changes still process-global.",
+    "pitfalls": [
+      "buf must be at least 26 bytes; fixed format includes trailing newline",
+      "English abbreviations only; not locale-aware/customizable—use strftime",
+      "Deprecated/obsolescent API; prefer strftime/localtime_r",
+      "Returns NULL on failure; don't assume 4-digit years always fit",
+      "Timezone globals read may change concurrently"
+    ],
+    "example": "char buf[26];\ntime_t t = time(NULL);\nif (ctime_r(&t, buf)) fputs(buf, stdout);",
+    "see_also": [
+      "libc/ctime",
+      "posix/asctime_r",
+      "posix/localtime_r",
+      "libc/strftime",
+      "posix/tzset"
+    ],
+    "tags": [
+      "posix",
+      "time",
+      "formatting",
+      "thread-safe",
+      "reentrant",
+      "mutates-input",
+      "deprecated"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/nanosleep",
+    "since": "POSIX.1-2001",
+    "summary": "Suspends the calling thread for a specified relative timespec interval.",
+    "params": [
+      {
+        "name": "req",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Requested relative sleep duration (tv_sec >= 0, 0 <= tv_nsec < 1e9)."
+      },
+      {
+        "name": "rem",
+        "dir": "out",
+        "nullable": true,
+        "desc": "If non-NULL and interrupted by a signal, receives remaining time; otherwise unspecified."
+      }
+    ],
+    "returns": {
+      "desc": "0 if slept for full requested duration, or -1 on error/interruption.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EINTR (interrupted; rem if provided has remaining time), EINVAL (invalid timespec), EFAULT."
+    },
+    "errno": [
+      "EFAULT",
+      "EINTR",
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "rem"
+      ],
+      "hidden_state": "calling thread sleep state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/clock_nanosleep",
+        "posix/usleep",
+        "posix/sleep",
+        "libc/thrd_sleep"
+      ]
+    },
+    "implementation": "High-resolution relative sleep implemented by nanosleep(2) on Linux (hrtimer). Returns 0 when full duration elapsed; if interrupted by a signal handler, returns -1/EINTR and stores unslept time in *rem (if nonnull), which caller can retry (or call clock_nanosleep absolute to avoid drift). Actual sleep can be longer due to scheduling/resolution.",
+    "pitfalls": [
+      "Can return early EINTR; restart with rem (or absolute clock_nanosleep) if full delay needed",
+      "tv_nsec must be in [0, 999999999] else EINVAL",
+      "May overshoot requested duration due to scheduler/timer resolution",
+      "Not async-signal-safe",
+      "Not monotonic if wall clock changed? nanosleep uses relative monotonic internally on modern Linux; clock_nanosleep explicit better",
+      "Windows POSIX emulation may use Sleep with coarser resolution"
+    ],
+    "example": "struct timespec req = {0, 500000000};\nif (nanosleep(&req, NULL) != 0 && errno == EINTR)\n    puts(\"interrupted\");",
+    "see_also": [
+      "posix/clock_nanosleep",
+      "posix/clock_gettime",
+      "posix/usleep",
+      "posix/sleep",
+      "libc/thrd_sleep"
+    ],
+    "tags": [
+      "posix",
+      "time",
+      "blocking",
+      "thread-safe",
+      "reentrant",
+      "out-param",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/clock_getres",
+    "since": "POSIX.1-2001",
+    "summary": "Returns the resolution of a specified clock.",
+    "params": [
+      {
+        "name": "clockid",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Clock identifier: CLOCK_REALTIME, CLOCK_MONOTONIC, CLOCK_PROCESS_CPUTIME_ID, CLOCK_THREAD_CPUTIME_ID, etc."
+      },
+      {
+        "name": "res",
+        "dir": "out",
+        "nullable": true,
+        "desc": "If non-NULL, receives clock resolution as struct timespec; NULL to ignore."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EINVAL (invalid clock id), EFAULT."
+    },
+    "errno": [
+      "EFAULT",
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "res"
+      ],
+      "hidden_state": "system clock configuration/resolution",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/clock_gettime",
+        "libc/timespec_get"
+      ]
+    },
+    "implementation": "Queries kernel clock resolution via clock_getres(2), storing smallest representable interval in *res (e.g., 1 ns for CLOCK_MONOTONIC on Linux). glibc/musl syscall wrappers; on macOS/BSD older lacks clock_gettime? modern supported; Windows POSIX layers emulate with high-res counter.",
+    "pitfalls": [
+      "Returned resolution is smallest tick, not accuracy/drift",
+      "CPU-time clocks resolution/availability differ",
+      "Some platforms (older macOS) lack clock_getres; feature checks needed",
+      "res may be NULL",
+      "Invalid clockid EINVAL"
+    ],
+    "example": "struct timespec res;\nif (clock_getres(CLOCK_MONOTONIC, &res) == 0)\n    printf(\"resolution %ld.%09ld\\n\", (long)res.tv_sec, res.tv_nsec);",
+    "see_also": [
+      "posix/clock_gettime",
+      "posix/clock_settime",
+      "posix/clock_nanosleep",
+      "libc/timespec_get"
+    ],
+    "tags": [
+      "posix",
+      "time",
+      "out-param",
+      "async-signal-safe",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/clock_gettime",
+    "since": "POSIX.1-2001",
+    "summary": "Reads the current value of a specified clock.",
+    "params": [
+      {
+        "name": "clockid",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Clock ID: CLOCK_REALTIME, CLOCK_MONOTONIC, CLOCK_MONOTONIC_RAW, CLOCK_PROCESS_CPUTIME_ID, CLOCK_THREAD_CPUTIME_ID, CLOCK_BOOTTIME (Linux)."
+      },
+      {
+        "name": "tp",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Pointer to struct timespec receiving seconds and nanoseconds."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EINVAL (unknown clock id), EFAULT."
+    },
+    "errno": [
+      "EFAULT",
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "tp"
+      ],
+      "hidden_state": "kernel clock/timer state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/timespec_get",
+        "posix/clock_getres",
+        "posix/gettimeofday"
+      ]
+    },
+    "implementation": "Reads clock via clock_gettime(2)/vDSO on Linux (fast userspace read), filling *tp with seconds/nanoseconds. CLOCK_REALTIME is wall calendar time (can jump), CLOCK_MONOTONIC is monotonic since unspecified epoch, CPU clocks measure process/thread CPU time. glibc/musl wrappers; high-resolution nanosecond timespec.",
+    "pitfalls": [
+      "Choose clock correctly: REALTIME can jump (NTP/settimeofday); MONOTONIC for intervals/timeouts",
+      "CPU clocks have different resolution and semantics",
+      "Not all clock IDs portable; macOS older needs clock_gettime_nsec_np/mach APIs",
+      "Check return; error leaves *tp unspecified",
+      "tv_nsec can exceed 1e9? no, normalized 0..999999999",
+      "Representability limit Y2038 for 32-bit time_t"
+    ],
+    "example": "struct timespec ts;\nif (clock_gettime(CLOCK_MONOTONIC, &ts) == 0)\n    printf(\"%lld.%09ld\\n\", (long long)ts.tv_sec, ts.tv_nsec);",
+    "see_also": [
+      "posix/clock_getres",
+      "posix/clock_settime",
+      "posix/clock_nanosleep",
+      "libc/timespec_get",
+      "posix/gettimeofday"
+    ],
+    "tags": [
+      "posix",
+      "time",
+      "out-param",
+      "async-signal-safe",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/clock_settime",
+    "since": "POSIX.1-2001",
+    "summary": "Sets the value of a specified clock.",
+    "params": [
+      {
+        "name": "clockid",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Clock identifier; typically CLOCK_REALTIME (CLOCK_MONOTONIC cannot be set)."
+      },
+      {
+        "name": "tp",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New time value as struct timespec (must be normalized)."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EINVAL, EPERM (no privilege), EFAULT."
+    },
+    "errno": [
+      "EFAULT",
+      "EINVAL",
+      "EPERM"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "system clock time",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/clock_gettime",
+        "posix/gettimeofday",
+        "posix/nanosleep"
+      ]
+    },
+    "implementation": "Sets the clock identified by clockid via clock_settime(2); only settable clocks (CLOCK_REALTIME) allowed, requires CAP_SYS_TIME/root. Used by NTP/ntpd or admin time setting; discontinuous changes can affect timers/timeouts and filesystem timestamps.",
+    "pitfalls": [
+      "Requires privilege (EPERM)",
+      "Cannot set CLOCK_MONOTONIC/CPU clocks (EINVAL)",
+      "tp must be valid normalized timespec; negative/out-of-range EINVAL",
+      "Changing REALTIME affects absolute timers, filesystem times, logs",
+      "Not async-signal-safe; Windows SetSystemTime has different API"
+    ],
+    "example": "if (geteuid() == 0) {\n    struct timespec ts = {1700000000, 0};\n    if (clock_settime(CLOCK_REALTIME, &ts) != 0) perror(\"clock_settime\");\n}",
+    "see_also": [
+      "posix/clock_gettime",
+      "posix/clock_getres",
+      "posix/settimeofday",
+      "posix/timer_settime"
+    ],
+    "tags": [
+      "posix",
+      "time",
+      "errno",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/clock_nanosleep",
+    "since": "POSIX.1-2001",
+    "summary": "High-resolution sleep against a specified clock, relative or absolute.",
+    "params": [
+      {
+        "name": "clockid",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Clock used for sleep duration/absolute target (CLOCK_REALTIME, CLOCK_MONOTONIC, CPU clocks?)."
+      },
+      {
+        "name": "flags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "0 for relative sleep or TIMER_ABSTIME for absolute target time."
+      },
+      {
+        "name": "req",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Requested duration (relative) or absolute wake time (TIMER_ABSTIME)."
+      },
+      {
+        "name": "rem",
+        "dir": "out",
+        "nullable": true,
+        "desc": "For relative sleep only, receives remaining time on EINTR if non-NULL; must be NULL/ignored with TIMER_ABSTIME."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or an error number directly on failure/interruption.",
+      "ownership": "none",
+      "on_error": "Returns error number directly (not -1): EINTR (interrupted with relative sleep; absolute returns EINTR too?), EINVAL, EPERM?; errno not used."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "rem"
+      ],
+      "hidden_state": "thread sleep timer state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/nanosleep",
+        "posix/clock_gettime",
+        "posix/sleep",
+        "posix/usleep"
+      ]
+    },
+    "implementation": "Suspends calling thread until clockid reaches requested time/duration via clock_nanosleep(2); returns 0 or error number directly (not setting errno). TIMER_ABSTIME avoids accumulated drift and race on retry after EINTR (reuse same absolute target). CLOCK_MONOTONIC ideal for timeouts; unsupported clocks return EINVAL/ENOTSUP.",
+    "pitfalls": [
+      "Returns error code directly, not -1/errno",
+      "With TIMER_ABSTIME, rem must be NULL/ignored and EINTR retry uses same absolute req",
+      "CLOCK_REALTIME absolute sleeps affected by clock_settime jumps",
+      "Invalid clock/flags/negative timespec returns error code",
+      "Not async-signal-safe",
+      "Windows POSIX layers may lack full clock_nanosleep"
+    ],
+    "example": "struct timespec ts;\nclock_gettime(CLOCK_MONOTONIC, &ts);\nts.tv_sec += 1;\nif (clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &ts, NULL) != 0)\n    puts(\"interrupted\");",
+    "see_also": [
+      "posix/nanosleep",
+      "posix/clock_gettime",
+      "posix/clock_getres",
+      "posix/sleep",
+      "libc/thrd_sleep"
+    ],
+    "tags": [
+      "posix",
+      "time",
+      "blocking",
+      "out-param",
+      "thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/clock_getcpuclockid",
+    "since": "POSIX.1-2001",
+    "summary": "Obtains the CPU-time clock identifier for a process.",
+    "params": [
+      {
+        "name": "pid",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Process ID whose CPU clock is requested (0 for calling process)."
+      },
+      {
+        "name": "clockid",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Pointer receiving clock ID usable with clock_gettime/clock_getres/clock_nanosleep? (for process CPU clock)."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or an error number directly on failure.",
+      "ownership": "none",
+      "on_error": "Returns error number directly (ESRCH for nonexistent pid, EPERM for permission, EINVAL?), not -1/errno."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "clockid"
+      ],
+      "hidden_state": "process CPU-time clock registration",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/clock_gettime",
+        "posix/clock_getres"
+      ]
+    },
+    "implementation": "Constructs/obtains clockid_t for another process's CPU clock via clock_getcpuclockid(3), usable to read CPU time of that process if permitted. glibc/musl implement; Linux synthesizes clockid from pid and checks existence; invalid/permission-limited process returns ESRCH/EPERM.",
+    "pitfalls": [
+      "Returns error number directly, not -1/errno",
+      "Target process must exist and be accessible (ESRCH/EPERM)",
+      "Clock handles process that may exit/reuse PID",
+      "Only CPU clocks meaningful for clock_gettime/clock_getres, not sleeping/timers",
+      "Not all POSIX platforms implement (macOS older)"
+    ],
+    "example": "clockid_t cid;\nif (clock_getcpuclockid(pid, &cid) == 0) {\n    struct timespec ts;\n    clock_gettime(cid, &ts);\n}",
+    "see_also": [
+      "posix/clock_gettime",
+      "posix/clock_getres",
+      "posix/getpid"
+    ],
+    "tags": [
+      "posix",
+      "time",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/timer_create",
+    "since": "POSIX.1-2001",
+    "summary": "Creates a POSIX per-process timer based on a clock.",
+    "params": [
+      {
+        "name": "clockid",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Clock to base the timer on (CLOCK_REALTIME, CLOCK_MONOTONIC, CLOCK_PROCESS_CPUTIME_ID, etc.)."
+      },
+      {
+        "name": "sevp",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional sigevent structure specifying notification (SIGEV_SIGNAL, SIGEV_THREAD, SIGEV_NONE) and callback/signal; NULL for default notification."
+      },
+      {
+        "name": "timerid",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives created timer_t identifier."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EAGAIN (resource limit), EINVAL, ENOMEM, ENOSYS."
+    },
+    "errno": [
+      "EAGAIN",
+      "EINVAL",
+      "ENOMEM",
+      "ENOSYS"
+    ],
+    "memory": {
+      "allocates": {
+        "what": "kernel POSIX timer and its notification binding (SIGEV_SIGNAL/SIGEV_THREAD)",
+        "free_with": "posix/timer_delete"
+      },
+      "frees": false,
+      "mutates": [
+        "timerid"
+      ],
+      "hidden_state": "timer state and notification registration",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/timer_settime",
+        "posix/timer_delete",
+        "posix/setitimer",
+        "posix/alarm"
+      ]
+    },
+    "implementation": "Creates a per-process POSIX timer via timer_create(2) tied to clockid; sigevent selects notification: SIGEV_SIGNAL (deliver signal with siginfo sigvalue on expiration; default when sevp NULL? Often SIGALRM? check), SIGEV_THREAD (spawn/invoke callback thread), or SIGEV_NONE (no notification, query only). Timer initially disarmed; arm with timer_settime. glibc may implement SIGEV_THREAD with helper threads/attributes; musl uses timer_create syscall or timerfd fallback.",
+    "pitfalls": [
+      "Timer initially disarmed; must call timer_settime",
+      "sevp/clockid validity; unsupported clock returns EINVAL",
+      "SIGEV_THREAD spawns threads/uses callback; concurrency concerns and per-process limits",
+      "Timer IDs must be deleted with timer_delete; kernel timer limits EAGAIN",
+      "SIGEV_SIGNAL handler should use SA_SIGINFO for si_value",
+      "Windows POSIX layers may not support POSIX timers fully",
+      "If sevp NULL, default sigevent/signal varies (commonly SIGALRM? check implementation)"
+    ],
+    "example": "timer_t tid;\nif (timer_create(CLOCK_MONOTONIC, NULL, &tid) != 0)\n    perror(\"timer_create\");",
+    "see_also": [
+      "posix/timer_settime",
+      "posix/timer_delete",
+      "posix/timer_gettime",
+      "posix/sigaction",
+      "posix/clock_gettime"
+    ],
+    "tags": [
+      "posix",
+      "time",
+      "signal",
+      "allocates",
+      "ownership-transfer",
+      "lifetime-pair",
+      "out-param",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/timer_delete",
+    "since": "POSIX.1-2001",
+    "summary": "Deletes a POSIX timer created by timer_create.",
+    "params": [
+      {
+        "name": "timerid",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Timer identifier to delete."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EINVAL (invalid timerid)."
+    },
+    "errno": [
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": "timer kernel resource and pending notification state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/timer_create",
+        "posix/timer_settime"
+      ]
+    },
+    "implementation": "Deletes the timer (timer_delete(2)), disarms it and releases associated kernel/thread resources. Any pending signal from timer may still be delivered? POSIX: timer removed, pending signal unspecified? Caller should not use timerid after deletion.",
+    "pitfalls": [
+      "Using timerid after delete undefined/EINVAL",
+      "Signals already queued/generated may have been delivered or pending",
+      "Does not cancel SIGEV_THREAD already-started callbacks safely without app coordination",
+      "Invalid/closed timer EINVAL"
+    ],
+    "example": "if (timer_delete(tid) != 0)\n    perror(\"timer_delete\");",
+    "see_also": [
+      "posix/timer_create",
+      "posix/timer_settime",
+      "posix/timer_gettime"
+    ],
+    "tags": [
+      "posix",
+      "time",
+      "signal",
+      "frees"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/timer_settime",
+    "since": "POSIX.1-2001",
+    "summary": "Arms, disarms or changes the time of a POSIX timer.",
+    "params": [
+      {
+        "name": "timerid",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Timer identifier from timer_create."
+      },
+      {
+        "name": "flags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "0 for relative initial expiration, or TIMER_ABSTIME for absolute initial expiration against timer's clock."
+      },
+      {
+        "name": "new_value",
+        "dir": "in",
+        "nullable": false,
+        "desc": "struct itimerspec with it_value (initial expiration; zero disarms) and it_interval (periodic reload; zero one-shot)."
+      },
+      {
+        "name": "old_value",
+        "dir": "out",
+        "nullable": true,
+        "desc": "If non-NULL, receives previous timer remaining time and interval."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EINVAL (invalid timerid/flags/timespec), EFAULT."
+    },
+    "errno": [
+      "EFAULT",
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "old_value"
+      ],
+      "hidden_state": "timer expiration schedule and notification state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/timer_gettime",
+        "posix/timer_create",
+        "posix/timer_delete",
+        "posix/nanosleep"
+      ]
+    },
+    "implementation": "Configures timer expiration via timer_settime(2): it_value == 0 disarms timer (cancels pending?); nonzero arms one-shot/per periodic (it_interval nonzero), flags TIMER_ABSTIME interprets it_value as absolute clock time. Overruns occur when expirations outpace delivery; timer_getoverrun retrieves count.",
+    "pitfalls": [
+      "Zero it_value disarms; zero it_interval one-shot only",
+      "TIMER_ABSTIME requires it_value absolute on timer's clock",
+      "Timespec negative/nsec out-of-range EINVAL",
+      "Periodic timer signals can queue/coalesce; read overrun",
+      "Updating/rearming timer requires care with concurrent handler",
+      "Not for CLOCK_REALTIME absolute if clock jumps"
+    ],
+    "example": "struct itimerspec its = {0};\nits.it_value.tv_sec = 1;\nits.it_interval.tv_sec = 0;\nif (timer_settime(tid, 0, &its, NULL) != 0)\n    perror(\"timer_settime\");",
+    "see_also": [
+      "posix/timer_create",
+      "posix/timer_gettime",
+      "posix/timer_getoverrun",
+      "posix/timer_delete",
+      "posix/sigaction"
+    ],
+    "tags": [
+      "posix",
+      "time",
+      "signal",
+      "out-param",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/timer_gettime",
+    "since": "POSIX.1-2001",
+    "summary": "Returns remaining time until expiration and interval of a POSIX timer.",
+    "params": [
+      {
+        "name": "timerid",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Timer identifier."
+      },
+      {
+        "name": "curr_value",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives itimerspec with remaining time in it_value and interval in it_interval."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EINVAL, EFAULT."
+    },
+    "errno": [
+      "EFAULT",
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "curr_value"
+      ],
+      "hidden_state": "timer schedule state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/timer_settime",
+        "posix/timer_getoverrun",
+        "posix/clock_gettime"
+      ]
+    },
+    "implementation": "Queries timer state via timer_gettime(2): writes remaining time until next expiration to it_value (zero if disarmed) and period to it_interval. SIGEV_NONE timers can be polled this way.",
+    "pitfalls": [
+      "Remaining time may be zero if disarmed",
+      "Race with expiration; value is snapshot",
+      "Invalid timer EINVAL",
+      "ITIMER_ABSTIME irrelevant here",
+      "Not for non-timer clock ids"
+    ],
+    "example": "struct itimerspec cur;\nif (timer_gettime(tid, &cur) == 0)\n    printf(\"%ld s left\\n\", (long)cur.it_value.tv_sec);",
+    "see_also": [
+      "posix/timer_settime",
+      "posix/timer_create",
+      "posix/timer_getoverrun",
+      "posix/timer_delete"
+    ],
+    "tags": [
+      "posix",
+      "time",
+      "out-param",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/timer_getoverrun",
+    "since": "POSIX.1-2001",
+    "summary": "Returns the overrun count for a POSIX timer's last expiration notification.",
+    "params": [
+      {
+        "name": "timerid",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Timer identifier."
+      }
+    ],
+    "returns": {
+      "desc": "Number of extra expirations that occurred since the last delivered signal/notification, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno = EINVAL for invalid timerid."
+    },
+    "errno": [
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "timer overrun counter",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/timer_gettime",
+        "posix/timer_settime"
+      ]
+    },
+    "implementation": "Returns overrun count associated with most recent expiration signal for timerid (timer_getoverrun(2)): number of periodic expirations that occurred while previous signal was still pending/undelivered. Usually called from timer signal handler with SA_SIGINFO or after notification; returns 0 if no overruns.",
+    "pitfalls": [
+      "Meaningful mainly in signal handler/after delivery; count resets/associated with latest expiration",
+      "Invalid timer EINVAL",
+      "Does not return total expirations, only overruns",
+      "For SIGEV_NONE timers no signals; check lead? returns?",
+      "Race with next expiration"
+    ],
+    "example": "int over = timer_getoverrun(tid);\nif (over > 0) printf(\"%d overruns\\n\", over);",
+    "see_also": [
+      "posix/timer_settime",
+      "posix/timer_gettime",
+      "posix/timer_create",
+      "posix/sigaction"
+    ],
+    "tags": [
+      "posix",
+      "time",
+      "signal",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/strptime",
+    "since": "POSIX.1-2001",
+    "summary": "Parses a time string according to a format into a broken-down struct tm.",
+    "params": [
+      {
+        "name": "s",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated input string to parse."
+      },
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "strptime format string with % specifiers (similar to strftime, plus whitespace/globbing)."
+      },
+      {
+        "name": "tm",
+        "dir": "out",
+        "nullable": false,
+        "desc": "struct tm receiving parsed fields; fields not present in format are left unchanged."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the first character in s not consumed by the format on success, or NULL if parsing failed or input ended unexpectedly.",
+      "ownership": "none",
+      "on_error": "Returns NULL if the input does not match the format; errno not specified (may be set? EINVAL?); partial tm fields may have been modified."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "tm"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/strftime",
+        "libc/mktime",
+        "posix/strftime_l"
+      ]
+    },
+    "implementation": "GNU/POSIX strptime implementation: matches literal characters/whitespace and parses %Y/%y/%m/%b/%B/%d/%e/%H/%I/%M/%S/%a/%A/%p/%j/%U/%W/%w/%z/%Z/%c/%x/%X/%% etc into struct tm fields with locale-dependent month/day/AM-PM names and digit matching; does not validate ranges/calendar consistency (call mktime) and does not clear tm first. Returns pointer to first unparsed char (trailing input allowed) or NULL on mismatch.",
+    "pitfalls": [
+      "Initialize struct tm to zero before parsing; unspecified fields keep old garbage",
+      "Does not validate dates/leap years or normalize fields; call mktime afterward",
+      "Returns pointer to remaining string, not end pointer; whole input consumed == *ret == 0",
+      "Locale-dependent month/day names (%b/%B/%a/%A) use current LC_TIME",
+      "Some specifiers (%s, %Z, %z offsets) implementation/POSIX extensions; glibc/musl differences",
+      "%y two-digit year mapping uses 1969-2068 rule (69-99=>1969-1999, 00-68=>2000-2068)",
+      "Not async-signal-safe; locale changes race"
+    ],
+    "example": "struct tm tm = {0};\nchar *rest = strptime(\"2024-01-15 10:30\", \"%Y-%m-%d %H:%M\", &tm);\nif (rest) {\n    tm.tm_isdst = -1;\n    time_t t = mktime(&tm);\n    (void)t;\n}",
+    "see_also": [
+      "libc/strftime",
+      "libc/mktime",
+      "posix/localtime_r",
+      "posix/strftime_l",
+      "libc/time"
+    ],
+    "tags": [
+      "posix",
+      "time",
+      "parsing",
+      "locale-dependent",
+      "out-param",
+      "mutates-input"
+    ],
+    "reviewed": true
+  }
+]

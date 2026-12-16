@@ -1,0 +1,187 @@
+[
+  {
+    "id": "posix/if_nametoindex",
+    "since": "POSIX.1-2001",
+    "summary": "Maps a network interface name to its positive interface index.",
+    "params": [
+      {
+        "name": "ifname",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated interface name (e.g. \"eth0\", \"lo\")."
+      }
+    ],
+    "returns": {
+      "desc": "Positive interface index on success, or 0 if no interface with that name exists/error.",
+      "ownership": "none",
+      "on_error": "Returns 0 if no such interface; errno may be set (ENXIO/ENODEV) on some systems."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/if_indextoname",
+        "posix/if_nameindex"
+      ]
+    },
+    "implementation": "Resolves interface name to kernel interface index (if_nametoindex(3), via ioctl SIOCGIFINDEX on Linux or if_nametoindex syscall/netlink). Used for IPv6 scope IDs, SO_BINDTODEVICE, link-local addressing. Returns 0 if name not found.",
+    "pitfalls": [
+      "Returns 0 on failure (not -1); check result",
+      "Interface names limited to IFNAMSIZ-1 chars",
+      "Interface indices can change after interface removal/recreation; not persistent across reboot",
+      "Not async-signal-safe; may perform ioctl/socket syscalls"
+    ],
+    "example": "unsigned idx = if_nametoindex(\"lo\");\nif (idx == 0) perror(\"if_nametoindex\");",
+    "see_also": [
+      "posix/if_indextoname",
+      "posix/if_nameindex",
+      "posix/if_freenameindex"
+    ],
+    "tags": [
+      "posix",
+      "network",
+      "conversion"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/if_indextoname",
+    "since": "POSIX.1-2001",
+    "summary": "Maps a network interface index to its interface name.",
+    "params": [
+      {
+        "name": "ifindex",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Positive interface index."
+      },
+      {
+        "name": "ifname",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Buffer of at least IF_NAMESIZE bytes receiving interface name."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to ifname on success, or NULL on error.",
+      "ownership": "borrowed",
+      "on_error": "Returns NULL and sets errno = ENXIO if no interface with that index exists (or other error)."
+    },
+    "errno": [
+      "ENXIO"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "ifname"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": "ifname",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/if_nametoindex",
+        "posix/if_nameindex"
+      ]
+    },
+    "implementation": "Resolves kernel interface index to name written into caller buffer ifname (at least IF_NAMESIZE bytes) via if_indextoname(3) (ioctl SIOCGIFNAME/netlink on Linux); returns ifname or NULL with errno if index nonexistent.",
+    "pitfalls": [
+      "Buffer must be IF_NAMESIZE (16) bytes—no size argument",
+      "Returns NULL with errno ENXIO when index absent",
+      "Index can be stale (interface removed)",
+      "Name truncated? no, IFNAMSIZ limits actual names"
+    ],
+    "example": "char name[IF_NAMESIZE];\nif (if_indextoname(1, name)) puts(name);",
+    "see_also": [
+      "posix/if_nametoindex",
+      "posix/if_nameindex",
+      "posix/if_freenameindex"
+    ],
+    "tags": [
+      "posix",
+      "network",
+      "conversion",
+      "out-param",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/if_freenameindex",
+    "since": "POSIX.1-2001",
+    "summary": "Frees an interface name/index array allocated by if_nameindex.",
+    "params": [
+      {
+        "name": "ptr",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Array returned by if_nameindex (NULL may be no-op? use valid pointer)."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/if_nameindex"
+      ]
+    },
+    "implementation": "Frees the single allocation block containing the struct if_nameindex array and name strings returned by if_nameindex (if_freenameindex(3)). Must not be called on individual pointer elements or twice.",
+    "pitfalls": [
+      "Only free arrays from if_nameindex; freeing static/individual entries corrupts heap",
+      "Do not use entries after freeing",
+      "Passing NULL behavior not guaranteed (avoid)",
+      "No error return; double-free crashes"
+    ],
+    "example": "struct if_nameindex *ifs = if_nameindex();\nif (ifs) { /* use */ if_freenameindex(ifs); }",
+    "see_also": [
+      "posix/if_nameindex",
+      "posix/if_nametoindex",
+      "posix/if_indextoname"
+    ],
+    "tags": [
+      "posix",
+      "network",
+      "frees"
+    ],
+    "reviewed": true
+  }
+]

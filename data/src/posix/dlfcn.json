@@ -1,0 +1,254 @@
+[
+  {
+    "id": "posix/dlerror",
+    "since": "POSIX.1-2001",
+    "summary": "Returns a human-readable message for the most recent dynamic-loading error and clears the error state.",
+    "params": [],
+    "returns": {
+      "desc": "Pointer to a NUL-terminated error string describing the last failed dlopen/dlsym/dlclose call, or NULL if no error has occurred since startup or the last dlerror call.",
+      "ownership": "static",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "dynamic loader last-error buffer/state (per-thread in glibc/musl, possibly process-wide in older loaders)",
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "The dynamic loader records the reason for the most recent dlopen/dlsym/dlclose failure in a loader-managed string. dlerror returns that pointer and resets the error to \"no error\", so a subsequent call returns NULL until another failure occurs. glibc and musl maintain per-thread error strings (musl uses a modifiable static/TLS buffer); POSIX only guarantees the returned pointer remains valid until the next dlerror call on the same thread.",
+    "pitfalls": [
+      "Calling dlerror twice in a row returns the message once then NULL; copy the string if you need it later",
+      "Do not free or modify the returned pointer",
+      "Only dynamic-loader functions set this error, not errno; check dlsym/dlopen return values first",
+      "Error text may differ between glibc, musl and other loaders—do not parse it",
+      "Thread-safety of the returned string is implementation-dependent"
+    ],
+    "example": "void *h = dlopen(\"libm.so.6\", RTLD_NOW);\nif (!h) {\n    const char *err = dlerror();\n    fprintf(stderr, \"dlopen: %s\\n\", err ? err : \"unknown\");\n}",
+    "see_also": [
+      "posix/dlopen",
+      "posix/dlsym",
+      "posix/dlclose"
+    ],
+    "tags": [
+      "posix",
+      "dll",
+      "error-handling",
+      "static-buffer"
+    ],
+    "notes_uncertain": [
+      "POSIX does not mandate per-thread error storage across all implementations; glibc and musl use thread-local buffers, so thread_safe is left null."
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/dlopen",
+    "since": "POSIX.1-2001",
+    "summary": "Loads a dynamic shared object (or the main program) and returns a handle for symbol lookup.",
+    "params": [
+      {
+        "name": "filename",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Path/name of the shared object to load, or NULL to obtain a handle to the main program (and its dependencies)."
+      },
+      {
+        "name": "flags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Flags: RTLD_LAZY or RTLD_NOW (required resolution mode), optionally OR-ed with RTLD_GLOBAL or RTLD_LOCAL (POSIX); GNU/BSD extensions RTLD_NODELETE, RTLD_NOLOAD, RTLD_DEEPBIND may exist but are not portable."
+      }
+    ],
+    "returns": {
+      "desc": "Returns an opaque handle to the loaded object on success, or NULL on failure.",
+      "ownership": "owned",
+      "on_error": "Returns NULL; call dlerror() for error text. errno is not reliably set by dlopen itself; use dlerror."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "dynamic loader handle and reference to the loaded shared object",
+        "free_with": "posix/dlclose"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "The dynamic loader (ld.so in glibc/ld-musl in musl) resolves the path via library search rules or absolute/relative path containing \"/\", opens the ELF shared object, maps PT_LOAD segments, processes dependencies breadth-first (RTLD_GLOBAL adds to global scope, RTLD_LOCAL keeps private), relocates symbols and runs ELF constructors/DT_INIT/SO init functions. Repeated dlopen of the same object increments its reference count and returns the same handle; failure sets an error message retrievable by dlerror.",
+    "pitfalls": [
+      "Always check NULL and then call dlerror(); errno is not the error interface for dlopen",
+      "Call dlclose for every successful dlopen to release the reference; repeated loads share the same mapping",
+      "dlopen(NULL, flags) gives a handle for the main program symbols, not a new library",
+      "Constructors run during dlopen and may fail or call dlfunction; destructors run at final dlclose",
+      "RTLD_GLOBAL symbol scope pollution can cause interposition conflicts",
+      "Loading untrusted paths executes code; use safe paths and validate",
+      "Not async-signal-safe"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/dlsym",
+      "posix/dlclose",
+      "posix/dlerror"
+    ],
+    "tags": [
+      "posix",
+      "dll",
+      "handle",
+      "allocates",
+      "ownership-transfer"
+    ],
+    "reviewed": true,
+    "notes_uncertain": [
+      "Thread-safety and reentrancy of dlopen are implementation-dependent; glibc/musl use a loader lock and allow dlopen from initializers, but calling dlopen recursively from arbitrary loaders can deadlock."
+    ]
+  },
+  {
+    "id": "posix/dlsym",
+    "since": "POSIX.1-2001",
+    "summary": "Looks up the address of a symbol in a shared object or executable.",
+    "params": [
+      {
+        "name": "handle",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle returned by dlopen (or special pseudo-handles RTLD_DEFAULT/RTLD_NEXT on GNU systems) to search."
+      },
+      {
+        "name": "symbol",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated symbol name to look up."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the address of the symbol on success, or NULL if not found (dlerror distinguishes). Data symbol address is a pointer to the variable; function symbol address can be converted to a function pointer.",
+      "ownership": "borrowed",
+      "on_error": "Returns NULL; call dlerror() to clear/check for an error. NULL may also be the legitimate value of a symbol, so clear dlerror first."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls the loader's lookup routine (glibc _dl_sym / musl dlsym): resolves the symbol name according to the handle's scope (object + dependencies; or global scope for RTLD_DEFAULT) and returns its relocated runtime address. For functions, lazy PLT resolution may run a resolver on first call; dlsym on an object symbol returns the variable address. RTLD_NEXT (GNU) searches subsequent objects in load order.",
+    "pitfalls": [
+      "dlerror() must be called before dlsym and checked after NULL to distinguish error from a symbol whose value is NULL",
+      "The function pointer returned for functions cannot portably be converted to void* or vice versa in ISO C, though POSIX allows conversion for dlsym results",
+      "The handle must remain valid (not dlclosed) while the symbol pointer is used",
+      "RTLD_DEFAULT/RTLD_NEXT are GNU/POSIX-adjacent extensions not available on all POSIX systems",
+      "If the library is unloaded via dlclose, function/data pointers into it become invalid",
+      "Not async-signal-safe"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/dlopen",
+      "posix/dlclose",
+      "posix/dlerror"
+    ],
+    "tags": [
+      "posix",
+      "dll",
+      "handle",
+      "borrows"
+    ],
+    "reviewed": true,
+    "notes_uncertain": [
+      "Thread-safety/reentrancy of dlsym follow the dynamic loader implementation (glibc/musl use loader locks; lazy binding may run resolver code)."
+    ]
+  },
+  {
+    "id": "posix/dlclose",
+    "since": "POSIX.1-2001",
+    "summary": "Decrements the reference count of a shared object handle and unloads it when no references remain.",
+    "params": [
+      {
+        "name": "handle",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle returned by dlopen to release."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; returns a nonzero value (typically -1) on failure, with error details from dlerror().",
+      "ownership": "none",
+      "on_error": "Returns nonzero (not necessarily -1 on all systems; POSIX allows any nonzero) on failure; call dlerror() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "The dynamic loader decrements the handle's reference count; if it reaches zero and the object was loaded with RTLD_LOCAL/no other refs, it runs ELF destructors/fini functions and unmaps the object, cleaning symbol scopes. A handle from dlopen(NULL) decrements the main-program pseudo reference; objects with RTLD_NODELETE or dependencies keep mappings alive as appropriate.",
+    "pitfalls": [
+      "Must match every successful dlopen with one dlclose; double dlclose is undefined/crash",
+      "When the object unloads, all function/data pointers obtained from it become dangling",
+      "Destructors may call code in other libraries; errors reported through dlerror",
+      "Actual unloading may be deferred (cached mappings or RTLD_NODELETE), but loader references and finalizers are managed by dlclose.",
+      "Not async-signal-safe"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/dlopen",
+      "posix/dlsym",
+      "posix/dlerror"
+    ],
+    "tags": [
+      "posix",
+      "dll",
+      "handle",
+      "frees"
+    ],
+    "reviewed": true,
+    "notes_uncertain": [
+      "Thread-safety/reentrancy are loader-implementation-dependent (glibc/musl serialize with the loader lock)."
+    ]
+  }
+]

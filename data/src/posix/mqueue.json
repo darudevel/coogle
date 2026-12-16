@@ -1,0 +1,811 @@
+[
+  {
+    "id": "posix/mq_open",
+    "since": "POSIX.1-2001",
+    "summary": "Opens or creates a POSIX message queue.",
+    "params": [
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Message queue name starting with '/' (e.g. \"/tasks\"); POSIX namespace name rules."
+      },
+      {
+        "name": "oflag",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Access mode (O_RDONLY/O_WRONLY/O_RDWR) plus O_CREAT/O_EXCL/O_NONBLOCK. When O_CREAT is set, variadic mode_t mode and struct mq_attr *attr (or NULL for defaults) follow."
+      }
+    ],
+    "returns": {
+      "desc": "Message queue descriptor (mqd_t) on success, or (mqd_t)-1 on error.",
+      "ownership": "owned",
+      "on_error": "Returns (mqd_t)-1 and sets errno: EACCES, EEXIST, EINTR, EINVAL, EMFILE, ENFILE, ENOENT, ENOSPC (queue limit), ENAMETOOLONG."
+    },
+    "errno": [
+      "EACCES",
+      "EEXIST",
+      "EINTR",
+      "EINVAL",
+      "EMFILE",
+      "ENAMETOOLONG",
+      "ENFILE",
+      "ENOENT",
+      "ENOSPC"
+    ],
+    "memory": {
+      "allocates": {
+        "what": "message queue descriptor and kernel queue state",
+        "free_with": "posix/mq_close"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "kernel POSIX message queue and attributes",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/mq_close",
+        "posix/mq_unlink",
+        "posix/mq_send",
+        "posix/mq_receive"
+      ]
+    },
+    "implementation": "Opens/creates POSIX message queue via mq_open(2) backed by mqueue filesystem (Linux /dev/mqueue); O_CREAT takes variadic mode (permissions) and optional mq_attr (mq_maxmsg, mq_msgsize); defaults limited by /proc/sys/fs/mqueue. Returns mqd_t descriptor (int or pointer on some systems; compare to (mqd_t)-1). Queue persists until mq_unlink and all descriptors closed.",
+    "pitfalls": [
+      "Distinguish error by comparing to (mqd_t)-1, not NULL or <0 (mqd_t may be pointer/int)",
+      "Variadic mode/attr required when O_CREAT set",
+      "Name must start with '/' and length limited; no other slashes",
+      "Queue limits require mount/sysctl config; ENOSPC if mq_maxmsg/mq_msgsize exceeds system limits",
+      "mqd_t may not be a small int; don't mix with fd functions",
+      "Need mq_close each open and mq_unlink to remove name"
+    ],
+    "example": "struct mq_attr attr = {0};\nattr.mq_maxmsg = 10;\nattr.mq_msgsize = 256;\nmqd_t q = mq_open(\"/demo\", O_CREAT | O_RDWR, 0600, &attr);\nif (q == (mqd_t)-1) perror(\"mq_open\");\nelse mq_close(q);",
+    "see_also": [
+      "posix/mq_close",
+      "posix/mq_unlink",
+      "posix/mq_send",
+      "posix/mq_receive",
+      "posix/mq_getattr",
+      "posix/mq_setattr"
+    ],
+    "tags": [
+      "posix",
+      "ipc",
+      "allocates",
+      "ownership-transfer",
+      "lifetime-pair",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/mq_close",
+    "since": "POSIX.1-2001",
+    "summary": "Closes a message queue descriptor.",
+    "params": [
+      {
+        "name": "mqdes",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Message queue descriptor from mq_open."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF, EINTR, EINVAL."
+    },
+    "errno": [
+      "EBADF",
+      "EINTR",
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": "message queue descriptor/handle",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/mq_open",
+        "posix/mq_unlink",
+        "posix/mq_notify"
+      ]
+    },
+    "implementation": "Closes descriptor mqdes (mq_close(3)); message queue object/name remains until mq_unlink and all descriptors/notification registrations close. Releases descriptor resource; subsequent use invalid.",
+    "pitfalls": [
+      "Does not remove queue; call mq_unlink to delete name",
+      "If mq_notify registered, closing descriptor? notification? cancel/re-register semantics",
+      "Using mqdes after close EBADF/undefined",
+      "Must close every opened descriptor"
+    ],
+    "example": "if (mq_close(q) != 0) perror(\"mq_close\");",
+    "see_also": [
+      "posix/mq_open",
+      "posix/mq_unlink",
+      "posix/mq_notify",
+      "posix/mq_send"
+    ],
+    "tags": [
+      "posix",
+      "ipc",
+      "frees",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/mq_getattr",
+    "since": "POSIX.1-2001",
+    "summary": "Retrieves attributes of a message queue.",
+    "params": [
+      {
+        "name": "mqdes",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Message queue descriptor."
+      },
+      {
+        "name": "mqstat",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Pointer to struct mq_attr receiving mq_flags, mq_maxmsg, mq_msgsize, mq_curmsgs."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF, EINVAL."
+    },
+    "errno": [
+      "EBADF",
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "mqstat"
+      ],
+      "hidden_state": "queue attributes and current message count",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/mq_setattr",
+        "posix/mq_open"
+      ]
+    },
+    "implementation": "Calls mq_getattr(2) to query flags (O_NONBLOCK), max messages, max message size and current queued message count into *mqstat; mq_curmsgs is a snapshot.",
+    "pitfalls": [
+      "mq_curmsgs is racy snapshot",
+      "mq_maxmsg/mq_msgsize fixed at creation (setattr can't change them)",
+      "memset struct first not required but fields overwritten",
+      "Invalid descriptor EBADF"
+    ],
+    "example": "struct mq_attr a;\nif (mq_getattr(q, &a) == 0) printf(\"%ld/%ld\\n\", a.mq_curmsgs, a.mq_maxmsg);",
+    "see_also": [
+      "posix/mq_setattr",
+      "posix/mq_open",
+      "posix/mq_send",
+      "posix/mq_receive"
+    ],
+    "tags": [
+      "posix",
+      "ipc",
+      "out-param",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/mq_setattr",
+    "since": "POSIX.1-2001",
+    "summary": "Sets attributes (nonblocking flag) of a message queue.",
+    "params": [
+      {
+        "name": "mqdes",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Message queue descriptor."
+      },
+      {
+        "name": "mqstat",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New attributes; only mq_flags (O_NONBLOCK) is modifiable (mq_maxmsg/mq_msgsize ignored)."
+      },
+      {
+        "name": "omqstat",
+        "dir": "out",
+        "nullable": true,
+        "desc": "If non-NULL, receives previous attributes."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF, EINVAL."
+    },
+    "errno": [
+      "EBADF",
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "omqstat"
+      ],
+      "hidden_state": "queue blocking flag and attributes",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/mq_getattr",
+        "posix/mq_open"
+      ]
+    },
+    "implementation": "Calls mq_setattr(2) to update O_NONBLOCK flag on queue descriptor; mq_maxmsg and mq_msgsize cannot be changed and are ignored; old attributes copied to *omqstat if non-NULL. Effects apply to all descriptors? mq_flags is per-queue? POSIX queue flags; Linux per-descriptor? mention per queue/descriptor as impl.",
+    "pitfalls": [
+      "Only mq_flags (O_NONBLOCK) can be changed; maxmsg/msgsize ignored",
+      "Changing blocking state affects subsequent send/receive on queue",
+      "Invalid queue EBADF",
+      "omqstat provides old values if needed"
+    ],
+    "example": "struct mq_attr a = {0};\na.mq_flags = O_NONBLOCK;\nif (mq_setattr(q, &a, NULL) != 0) perror(\"mq_setattr\");",
+    "see_also": [
+      "posix/mq_getattr",
+      "posix/mq_open",
+      "posix/mq_send",
+      "posix/mq_receive"
+    ],
+    "tags": [
+      "posix",
+      "ipc",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/mq_send",
+    "since": "POSIX.1-2001",
+    "summary": "Sends a message to a message queue.",
+    "params": [
+      {
+        "name": "mqdes",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Message queue descriptor opened for writing."
+      },
+      {
+        "name": "msg_ptr",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to message data of msg_len bytes (must be <= mq_msgsize).",
+        "size_param": "msg_len"
+      },
+      {
+        "name": "msg_len",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Length of message in bytes (> 0, <= mq_msgsize)."
+      },
+      {
+        "name": "msg_prio",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Message priority (higher numeric value = higher priority; range 0..MQ_PRIO_MAX)."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EAGAIN (queue full and O_NONBLOCK), EBADF, EINTR, EINVAL (bad priority/len), EMSGSIZE (len > mq_msgsize)."
+    },
+    "errno": [
+      "EAGAIN",
+      "EBADF",
+      "EINTR",
+      "EINVAL",
+      "EMSGSIZE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "kernel message queue contents and FIFO/priority ordering",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/mq_timedsend",
+        "posix/mq_receive",
+        "posix/mq_open"
+      ]
+    },
+    "implementation": "Enqueues message of msg_len bytes with priority msg_prio via mq_send(2); blocks if queue full (unless O_NONBLOCK, then EAGAIN). Queue delivers highest priority first, FIFO among equal priorities. POSIX realtime priority max configurable; message copied into kernel queue.",
+    "pitfalls": [
+      "Blocking send can deadlock if queue full and no receiver; use O_NONBLOCK or mq_timedsend",
+      "msg_len must not exceed mq_msgsize (EMSGSIZE)",
+      "Priority out of range EINVAL",
+      "EINTR interruption possible",
+      "Copies message bytes; msg_ptr need not persist after call returns"
+    ],
+    "example": "const char *msg = \"hello\";\nif (mq_send(q, msg, 5, 1) != 0) perror(\"mq_send\");",
+    "see_also": [
+      "posix/mq_timedsend",
+      "posix/mq_receive",
+      "posix/mq_open",
+      "posix/mq_getattr"
+    ],
+    "tags": [
+      "posix",
+      "ipc",
+      "blocking",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/mq_timedsend",
+    "since": "POSIX.1-2001",
+    "summary": "Sends a message to a message queue with an absolute timeout.",
+    "params": [
+      {
+        "name": "mqdes",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Message queue descriptor."
+      },
+      {
+        "name": "msg_ptr",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Message data buffer.",
+        "size_param": "msg_len"
+      },
+      {
+        "name": "msg_len",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Message length in bytes."
+      },
+      {
+        "name": "msg_prio",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Priority value (0..MQ_PRIO_MAX)."
+      },
+      {
+        "name": "abs_timeout",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Absolute CLOCK_REALTIME deadline timespec for waiting when queue full."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: ETIMEDOUT (timeout), EAGAIN, EBADF, EINTR, EINVAL, EMSGSIZE."
+    },
+    "errno": [
+      "EAGAIN",
+      "EBADF",
+      "EINTR",
+      "EINVAL",
+      "EMSGSIZE",
+      "ETIMEDOUT"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "message queue contents and wait queue",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/mq_send",
+        "posix/mq_timedreceive",
+        "posix/clock_gettime"
+      ]
+    },
+    "implementation": "Timed send: waits up to absolute CLOCK_REALTIME deadline abs_timeout if queue full, returns ETIMEDOUT on expiry; otherwise like mq_send. Implemented mq_timedsend(2) in glibc/musl; POSIX.1-2001 realtime extension standardized.",
+    "pitfalls": [
+      "abs_timeout is absolute CLOCK_REALTIME, not relative",
+      "Check ETIMEDOUT/EAGAIN/EINTR",
+      "Timespec must be normalized",
+      "Message limit EMSGSIZE",
+      "Not for use on queues opened read-only"
+    ],
+    "example": "struct timespec ts;\nclock_gettime(CLOCK_REALTIME, &ts);\nts.tv_sec += 1;\nif (mq_timedsend(q, \"x\", 1, 0, &ts) != 0) perror(\"mq_timedsend\");",
+    "see_also": [
+      "posix/mq_send",
+      "posix/mq_timedreceive",
+      "posix/mq_open",
+      "posix/clock_gettime"
+    ],
+    "tags": [
+      "posix",
+      "ipc",
+      "blocking",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/mq_receive",
+    "since": "POSIX.1-2001",
+    "summary": "Receives the highest-priority oldest message from a message queue.",
+    "params": [
+      {
+        "name": "mqdes",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Message queue descriptor opened for reading."
+      },
+      {
+        "name": "msg_ptr",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Buffer receiving message bytes; must be at least mq_msgsize bytes.",
+        "size_param": "msg_len"
+      },
+      {
+        "name": "msg_len",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of message buffer in bytes (must be >= queue mq_msgsize else EMSGSIZE)."
+      },
+      {
+        "name": "msg_prio",
+        "dir": "out",
+        "nullable": true,
+        "desc": "If non-NULL, receives priority of received message; may be NULL."
+      }
+    ],
+    "returns": {
+      "desc": "Length of received message in bytes on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EAGAIN (empty and O_NONBLOCK), EBADF, EINTR, EMSGSIZE (msg_len too small), EINVAL."
+    },
+    "errno": [
+      "EAGAIN",
+      "EBADF",
+      "EINTR",
+      "EMSGSIZE",
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "msg_ptr",
+        "msg_prio"
+      ],
+      "hidden_state": "kernel message queue contents",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/mq_timedreceive",
+        "posix/mq_send",
+        "posix/mq_open"
+      ]
+    },
+    "implementation": "Dequeues the highest priority message (FIFO within priority) via mq_receive(2), copies up to msg_len bytes into msg_ptr, stores actual message length as return and priority in *msg_prio if non-NULL. Blocks if queue empty unless O_NONBLOCK (EAGAIN). Buffer must be >= mq_msgsize (query mq_getattr first).",
+    "pitfalls": [
+      "Buffer must be mq_msgsize even if actual message shorter; else EMSGSIZE",
+      "Blocking waits if queue empty",
+      "Returned length excludes padding/NUL",
+      "Priority output optional; may be NULL",
+      "EINTR retry handling",
+      "Message copied atomically, no partial read"
+    ],
+    "example": "char buf[256]; unsigned prio;\nssize_t n = mq_receive(q, buf, sizeof buf, &prio);\nif (n >= 0) printf(\"%zd bytes prio %u\\n\", n, prio);",
+    "see_also": [
+      "posix/mq_timedreceive",
+      "posix/mq_send",
+      "posix/mq_open",
+      "posix/mq_getattr"
+    ],
+    "tags": [
+      "posix",
+      "ipc",
+      "mutates-input",
+      "blocking",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/mq_timedreceive",
+    "since": "POSIX.1-2001",
+    "summary": "Receives a message from a message queue with an absolute timeout.",
+    "params": [
+      {
+        "name": "mqdes",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Message queue descriptor."
+      },
+      {
+        "name": "msg_ptr",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Buffer receiving message; at least mq_msgsize.",
+        "size_param": "msg_len"
+      },
+      {
+        "name": "msg_len",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of msg_ptr buffer."
+      },
+      {
+        "name": "msg_prio",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional pointer receiving message priority."
+      },
+      {
+        "name": "abs_timeout",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Absolute CLOCK_REALTIME timeout timespec while queue empty."
+      }
+    ],
+    "returns": {
+      "desc": "Length of received message on success, or -1 on error/timeout.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: ETIMEDOUT, EAGAIN, EBADF, EINTR, EMSGSIZE, EINVAL."
+    },
+    "errno": [
+      "EAGAIN",
+      "EBADF",
+      "EINTR",
+      "EMSGSIZE",
+      "EINVAL",
+      "ETIMEDOUT"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "msg_ptr",
+        "msg_prio"
+      ],
+      "hidden_state": "message queue contents and wait queue",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/mq_receive",
+        "posix/mq_timedsend",
+        "posix/clock_gettime"
+      ]
+    },
+    "implementation": "Timed message receive: like mq_receive but waits until absolute CLOCK_REALTIME deadline abs_timeout if empty, returning -1 ETIMEDOUT on expiry (mq_timedreceive(2)).",
+    "pitfalls": [
+      "Absolute CLOCK_REALTIME deadline, not relative",
+      "msg_len must cover mq_msgsize else EMSGSIZE",
+      "ETIMEDOUT separate from EAGAIN",
+      "EINTR interruption possible",
+      "Priority output optional"
+    ],
+    "example": "struct timespec ts; clock_gettime(CLOCK_REALTIME, &ts); ts.tv_sec += 1;\nchar buf[256];\nif (mq_timedreceive(q, buf, sizeof buf, NULL, &ts) < 0) perror(\"mq_timedreceive\");",
+    "see_also": [
+      "posix/mq_receive",
+      "posix/mq_timedsend",
+      "posix/mq_getattr",
+      "posix/clock_gettime"
+    ],
+    "tags": [
+      "posix",
+      "ipc",
+      "mutates-input",
+      "blocking",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/mq_notify",
+    "since": "POSIX.1-2001",
+    "summary": "Registers or unregisters notification for message arrival on a message queue.",
+    "params": [
+      {
+        "name": "mqdes",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Message queue descriptor."
+      },
+      {
+        "name": "notification",
+        "dir": "in",
+        "nullable": true,
+        "desc": "sigevent specifying notification (SIGEV_SIGNAL, SIGEV_THREAD, SIGEV_NONE) for message arrival when queue was empty, or NULL to unregister current registration."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF, EBUSY (another process registered), EINVAL, ENOMEM, ENOSYS?"
+    },
+    "errno": [
+      "EBADF",
+      "EBUSY",
+      "EINVAL",
+      "ENOMEM"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "per-queue notification registration (at most one process)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/mq_receive",
+        "posix/mq_open",
+        "posix/sigaction"
+      ]
+    },
+    "implementation": "Registers calling process for asynchronous notification when message arrives on empty queue via mq_notify(2); notification is one-shot: delivered when queue transitions empty->nonempty; process must re-register after each notification. Only one process may register per queue (EBUSY); passing NULL unregisters. sigevent selects signal/thread/none.",
+    "pitfalls": [
+      "Notification is one-shot; must re-register in handler/after each arrival",
+      "Only one process/thread can register per queue; EBUSY",
+      "SIGEV_THREAD callbacks spawn threads/library resources; concurrency/lifetime complexity",
+      "Registration tied to process; close/unregister matters",
+      "Signal handler async-signal-safety applies",
+      "Not supported on all systems? POSIX mqueue optional?"
+    ],
+    "example": "struct sigevent sev = {0};\nsev.sigev_notify = SIGEV_SIGNAL;\nsev.sigev_signo = SIGUSR1;\nif (mq_notify(q, &sev) != 0) perror(\"mq_notify\");",
+    "see_also": [
+      "posix/mq_receive",
+      "posix/mq_open",
+      "posix/mq_timedreceive",
+      "posix/sigaction"
+    ],
+    "tags": [
+      "posix",
+      "ipc",
+      "signal",
+      "callback",
+      "hidden-state",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/mq_unlink",
+    "since": "POSIX.1-2001",
+    "summary": "Removes a named message queue from the system namespace.",
+    "params": [
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Name of the message queue starting with '/'."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EACCES, EINVAL, ENOENT, ENAMETOOLONG."
+    },
+    "errno": [
+      "EACCES",
+      "EINVAL",
+      "ENAMETOOLONG",
+      "ENOENT"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "named message queue namespace/persistent kernel queue",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/mq_open",
+        "posix/mq_close"
+      ]
+    },
+    "implementation": "Removes queue name (mq_unlink(3)); queue object destroyed after all open descriptors close and notification registration removed. Existing mqd_t remain usable until closed.",
+    "pitfalls": [
+      "Queue persists until unlinked and descriptors closed",
+      "Unlink before other openers causes ENOENT later",
+      "Name must start with '/'; permissions checked",
+      "No way to enumerate queues portably (Linux /dev/mqueue)"
+    ],
+    "example": "if (mq_unlink(\"/demo\") != 0 && errno != ENOENT)\n    perror(\"mq_unlink\");",
+    "see_also": [
+      "posix/mq_open",
+      "posix/mq_close",
+      "posix/mq_getattr"
+    ],
+    "tags": [
+      "posix",
+      "ipc",
+      "errno"
+    ],
+    "reviewed": true
+  }
+]

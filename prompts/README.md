@@ -9,7 +9,8 @@ then reviewing it by hand.
   `data/src/<lib>/<header>.json`.
 - The model receives the header's stub file (prototypes only) plus the list of
   valid entry ids for `see_also`, `memory.pair`, `free_with` and `alternatives`.
-- After every batch run `make data`. Validation errors catch hallucinated
+- After every batch run `make check-data` (validation only, writes nothing)
+  or `make data` to regenerate outputs. Validation errors catch hallucinated
   parameters, unknown ids, tags outside `data/tags.json`, asymmetric `pair`
   links and malformed JSON.
 - Merge the produced entries into `data/src/<lib>/<header>.json` (or replace

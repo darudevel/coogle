@@ -1,0 +1,125 @@
+[
+  {
+    "id": "posix/getifaddrs",
+    "since": "POSIX.1-2001",
+    "summary": "Creates a linked list of network interface addresses and related attributes.",
+    "params": [
+      {
+        "name": "ifap",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives a pointer to the first ifaddrs entry of an allocated linked list; free with freeifaddrs."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success, or -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: ENOMEM, EIO, ENOBUFS (or other network-interface query errors)."
+    },
+    "errno": [
+      "ENOMEM",
+      "EIO",
+      "ENOBUFS"
+    ],
+    "memory": {
+      "allocates": {
+        "what": "linked list of struct ifaddrs entries, interface names and sockaddr data",
+        "free_with": "posix/freeifaddrs"
+      },
+      "frees": false,
+      "mutates": [
+        "ifap"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Queries interface addresses via netlink RTM_GETADDR/RTM_GETLINK (glibc uses netlink or SIOCGIFCONF/ioctl fallback; musl parses netlink) and builds a heap-allocated linked list of ifaddrs nodes with ifa_name strings, ifa_flags, sockaddr pointers (AF_INET/AF_INET6/AF_PACKET), netmask/broadcast/destination and AF_PACKET ifa_data. Entries with no address may still appear with ifa_addr NULL.",
+    "pitfalls": [
+      "Must call freeifaddrs on the returned list even if partially empty",
+      "Pointers (ifa_name, sockaddr) are owned by the list and invalid after freeifaddrs",
+      "The list is a snapshot; interfaces can change asynchronously",
+      "Not all entries have ifa_addr/ifa_netmask; check for NULL and sa_family before casting",
+      "On Linux AF_PACKET entries expose low-level link data in ifa_data",
+      "Results are per network namespace"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/freeifaddrs"
+    ],
+    "tags": [
+      "posix",
+      "network",
+      "socket",
+      "allocates",
+      "ownership-transfer",
+      "out-param",
+      "platform"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/freeifaddrs",
+    "since": "POSIX.1-2001",
+    "summary": "Frees a linked list allocated by getifaddrs.",
+    "params": [
+      {
+        "name": "ifap",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to the first ifaddrs node returned by getifaddrs."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return a value.",
+      "ownership": "none",
+      "on_error": "No return value; passing NULL may be a no-op or crash depending implementation; do not free arbitrary pointers or double-free."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Walks the ifaddrs linked list (musl/glibc) freeing each entry's ifa_name, ifa_addr/netmask/broadaddr/dstaddr/ifa_data allocations and the nodes themselves, releasing all heap memory allocated by getifaddrs.",
+    "pitfalls": [
+      "Only pass a pointer returned by getifaddrs (not an interior node)",
+      "All pointers within the list become invalid",
+      "After freeing, do not use ifa_name/sockaddr pointers",
+      "Must be called exactly once per getifaddrs success"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/getifaddrs"
+    ],
+    "tags": [
+      "posix",
+      "network",
+      "socket",
+      "frees",
+      "platform"
+    ],
+    "reviewed": true
+  }
+]

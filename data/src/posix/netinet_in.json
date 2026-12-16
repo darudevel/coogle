@@ -1,0 +1,256 @@
+[
+  {
+    "id": "posix/htons",
+    "since": "POSIX.1-2001",
+    "summary": "Converts a 16-bit integer between host byte order and network byte order (host to network).",
+    "params": [
+      {
+        "name": "hostshort",
+        "dir": "in",
+        "nullable": false,
+        "desc": "16-bit value to convert."
+      }
+    ],
+    "returns": {
+      "desc": "The byte-swapped/converted 16-bit value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/htons",
+        "posix/ntohs",
+        "posix/htonl",
+        "posix/ntohl"
+      ]
+    },
+    "implementation": "Converts 16-bit integers between host byte order and network byte order (big-endian). On big-endian machines this is an identity/no-op; on little-endian (x86/x64/ARM LE) compiles to byte-swap instruction or shift/ror. There is no failure mode.",
+    "pitfalls": [
+      "Network byte order is big-endian; port numbers in sockaddr_in must use htons/ntohs",
+      "htons and ntohs are equivalent in practice but use semantically correct direction",
+      "Only 16-bit; use htonl/ntohl for 32-bit addresses",
+      "Does not convert 64-bit values; no standard htonll"
+    ],
+    "example": "uint16_t port = htons(8080);\nuint16_t host = ntohs(port);\nprintf(\"%u\\n\", (unsigned)host);",
+    "see_also": [
+      "posix/htons",
+      "posix/ntohs",
+      "posix/htonl",
+      "posix/ntohl",
+      "posix/bind",
+      "posix/connect"
+    ],
+    "tags": [
+      "posix",
+      "network",
+      "conversion",
+      "pure"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/ntohs",
+    "since": "POSIX.1-2001",
+    "summary": "Converts a 16-bit integer between host byte order and network byte order (network to host).",
+    "params": [
+      {
+        "name": "netshort",
+        "dir": "in",
+        "nullable": false,
+        "desc": "16-bit value to convert."
+      }
+    ],
+    "returns": {
+      "desc": "The byte-swapped/converted 16-bit value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/htons",
+        "posix/ntohs",
+        "posix/htonl",
+        "posix/ntohl"
+      ]
+    },
+    "implementation": "Converts 16-bit integers between host byte order and network byte order (big-endian). On big-endian machines this is an identity/no-op; on little-endian (x86/x64/ARM LE) compiles to byte-swap instruction or shift/ror. There is no failure mode.",
+    "pitfalls": [
+      "Network byte order is big-endian; port numbers in sockaddr_in must use htons/ntohs",
+      "htons and ntohs are equivalent in practice but use semantically correct direction",
+      "Only 16-bit; use htonl/ntohl for 32-bit addresses",
+      "Does not convert 64-bit values; no standard htonll"
+    ],
+    "example": "uint16_t port = htons(8080);\nuint16_t host = ntohs(port);\nprintf(\"%u\\n\", (unsigned)host);",
+    "see_also": [
+      "posix/htons",
+      "posix/ntohs",
+      "posix/htonl",
+      "posix/ntohl",
+      "posix/bind",
+      "posix/connect"
+    ],
+    "tags": [
+      "posix",
+      "network",
+      "conversion",
+      "pure"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/htonl",
+    "since": "POSIX.1-2001",
+    "summary": "Converts a 32-bit integer between host byte order and network byte order (host to network).",
+    "params": [
+      {
+        "name": "hostlong",
+        "dir": "in",
+        "nullable": false,
+        "desc": "32-bit value to convert."
+      }
+    ],
+    "returns": {
+      "desc": "The byte-swapped/converted 32-bit value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/htonl",
+        "posix/ntohl",
+        "posix/htons",
+        "posix/ntohs"
+      ]
+    },
+    "implementation": "Converts 32-bit integers between host byte order and network byte order (big-endian). Identity on big-endian; bswap/shifts on little-endian. IPv4 addresses in sockaddr_in.sin_addr.s_addr are stored network-order. No error return.",
+    "pitfalls": [
+      "Use for IPv4 addresses, not ports (ports use htons)",
+      "Does not convert strings; use inet_pton/inet_ntop",
+      "Network order is always big-endian regardless of host",
+      "No 64-bit standard equivalent"
+    ],
+    "example": "uint32_t addr = htonl(INADDR_ANY);\nprintf(\"%08x\\n\", (unsigned)ntohl(addr));",
+    "see_also": [
+      "posix/htonl",
+      "posix/ntohl",
+      "posix/htons",
+      "posix/ntohs",
+      "posix/inet_pton"
+    ],
+    "tags": [
+      "posix",
+      "network",
+      "conversion",
+      "pure"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/ntohl",
+    "since": "POSIX.1-2001",
+    "summary": "Converts a 32-bit integer between host byte order and network byte order (network to host).",
+    "params": [
+      {
+        "name": "netlong",
+        "dir": "in",
+        "nullable": false,
+        "desc": "32-bit value to convert."
+      }
+    ],
+    "returns": {
+      "desc": "The byte-swapped/converted 32-bit value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/htonl",
+        "posix/ntohl",
+        "posix/htons",
+        "posix/ntohs"
+      ]
+    },
+    "implementation": "Converts 32-bit integers between host byte order and network byte order (big-endian). Identity on big-endian; bswap/shifts on little-endian. IPv4 addresses in sockaddr_in.sin_addr.s_addr are stored network-order. No error return.",
+    "pitfalls": [
+      "Use for IPv4 addresses, not ports (ports use htons)",
+      "Does not convert strings; use inet_pton/inet_ntop",
+      "Network order is always big-endian regardless of host",
+      "No 64-bit standard equivalent"
+    ],
+    "example": "uint32_t addr = htonl(INADDR_ANY);\nprintf(\"%08x\\n\", (unsigned)ntohl(addr));",
+    "see_also": [
+      "posix/htonl",
+      "posix/ntohl",
+      "posix/htons",
+      "posix/ntohs",
+      "posix/inet_pton"
+    ],
+    "tags": [
+      "posix",
+      "network",
+      "conversion",
+      "pure"
+    ],
+    "reviewed": true
+  }
+]

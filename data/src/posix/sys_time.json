@@ -1,0 +1,487 @@
+[
+  {
+    "id": "posix/gettimeofday",
+    "since": "POSIX.1-2001",
+    "summary": "Retrieves the current wall-clock time (and optionally obsolete timezone).",
+    "params": [
+      {
+        "name": "tv",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional pointer to struct timeval receiving seconds/microseconds since the Unix epoch; may be NULL if only tz requested (deprecated)."
+      },
+      {
+        "name": "tz",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Obsolete timezone pointer; should be NULL. The struct timezone is not used for timezone conversion on Linux and is kept only for compatibility."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EFAULT (invalid pointers), maybe EPERM on settimeofday; gettimeofday itself rarely fails on Linux."
+    },
+    "errno": [
+      "EFAULT"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "tv",
+        "tz"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": true,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "On Linux, glibc/musl call the vsyscall/vDSO or SYS_gettimeofday, reading the kernel clocksource (KUSER_SHARED_DATA-like vvar page on newer kernels). Time is wall-clock and adjusted by NTP/settimeofday, not monotonic. The tz argument is obsolete; timezone handling requires localtime/strftime.",
+    "pitfalls": [
+      "Not monotonic; system clock can jump forwards/backwards due to NTP/manual changes",
+      "Microsecond resolution but actual resolution depends on clocksource; for intervals use clock_gettime(CLOCK_MONOTONIC)",
+      "tz pointer is obsolete and should be NULL; passing non-NULL has unspecified/unused semantics",
+      "Not guaranteed async-signal-safe by POSIX; use clock_gettime in signal handlers"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/clock_gettime",
+      "posix/settimeofday",
+      "libc/time"
+    ],
+    "tags": [
+      "posix",
+      "time",
+      "out-param",
+      "deprecated"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/getitimer",
+    "since": "POSIX.1-2001",
+    "summary": "Retrieves the current value and interval of a process interval timer.",
+    "params": [
+      {
+        "name": "which",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Timer to query: ITIMER_REAL (wall clock), ITIMER_VIRTUAL (user CPU time) or ITIMER_PROF (user+system CPU time)."
+      },
+      {
+        "name": "curr_value",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the current timer value/interval as struct itimerval (it_value time until next signal, it_interval reload value)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EFAULT, EINVAL (invalid which)."
+    },
+    "errno": [
+      "EFAULT",
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "curr_value"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls SYS_getitimer; the kernel copies the per-process itimerval for the selected timer (stored in signal_struct->real_timer etc.) into curr_value. ITIMER_REAL delivers SIGALRM, ITIMER_VIRTUAL SIGVTALRM, ITIMER_PROF SIGPROF when it expires.",
+    "pitfalls": [
+      "Interval timers are per-process (not per-thread) and shared by all threads; signals may be delivered to any thread not blocking them",
+      "Precision is limited by kernel timer tick/hrtimer resolution",
+      "Setting it_value to zero disarms timer",
+      "ITIMER_VIRTUAL/PROF only count CPU time of the process, can be delayed"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/setitimer",
+      "posix/alarm"
+    ],
+    "tags": [
+      "posix",
+      "time",
+      "signal",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/setitimer",
+    "since": "POSIX.1-2001",
+    "summary": "Arms or disarms a process interval timer.",
+    "params": [
+      {
+        "name": "which",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Timer to set: ITIMER_REAL, ITIMER_VIRTUAL or ITIMER_PROF."
+      },
+      {
+        "name": "new_value",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New timer value: it_value is initial time until signal (0 disarms), it_interval is reload interval for periodic delivery."
+      },
+      {
+        "name": "old_value",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional pointer receiving the previous timer value; may be NULL."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EFAULT, EINVAL (bad which or invalid timeval values)."
+    },
+    "errno": [
+      "EFAULT",
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "old_value"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls SYS_setitimer; the kernel updates the selected per-process timer and writes the old configuration to old_value if non-NULL. ITIMER_REAL uses hrtimer and delivers SIGALRM; virtual/prof timers charge CPU time and deliver SIGVTALRM/SIGPROF. Setting it_value to 0 disarms the timer.",
+    "pitfalls": [
+      "Timers are per-process; concurrent use by libraries can conflict",
+      "Signal disposition must be set (SIGALRM etc.) or default terminates process",
+      "Timeval it_value < 0 or tv_usec outside [0,999999] yields EINVAL",
+      "Intervals smaller than timer resolution may coalesce",
+      "Old timer is replaced; save old_value to restore later if needed"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/getitimer",
+      "libc/signal"
+    ],
+    "tags": [
+      "posix",
+      "time",
+      "signal"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/utimes",
+    "since": "POSIX.1-2001",
+    "summary": "Sets the access and modification times of a file path with microsecond precision.",
+    "params": [
+      {
+        "name": "path",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pathname of the file whose timestamps are modified."
+      },
+      {
+        "name": "times",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional array of two struct timeval values (access time, modification time); NULL sets both to the current time."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EACCES, EFAULT, ENOENT, ENOTDIR, EPERM, EROFS."
+    },
+    "errno": [
+      "EACCES",
+      "EFAULT",
+      "ENOENT",
+      "ENOTDIR",
+      "EPERM",
+      "EROFS"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Implemented via utimensat(AT_FDCWD, path, timespecs, 0) on Linux/musl/glibc (converting timeval us to timespec ns; times==NULL => UTIME_NOW); or legacy utimes syscall. Checks ownership/write permission and updates inode atime/mtime.",
+    "pitfalls": [
+      "tv_usec outside [0,999999] returns EINVAL",
+      "Follows symbolic links (modifies target)",
+      "Explicit times require owner/privilege, while current time requires write permission or ownership",
+      "Precision may be truncated to filesystem granularity",
+      "times array must contain two valid entries"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/futimes",
+      "posix/futimesat",
+      "posix/utimensat",
+      "posix/utime"
+    ],
+    "tags": [
+      "posix",
+      "file",
+      "time",
+      "filesystem"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/futimes",
+    "since": "POSIX.1-2008",
+    "summary": "Sets the access and modification times of an open file descriptor.",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Open file descriptor for the file whose times are updated."
+      },
+      {
+        "name": "times",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional array of two struct timeval values (access, modification); NULL sets both to current time."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF, EFAULT, EINVAL, EPERM, EROFS."
+    },
+    "errno": [
+      "EBADF",
+      "EFAULT",
+      "EINVAL",
+      "EPERM",
+      "EROFS"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "On Linux/musl/glibc implemented by converting timevals to timespec and calling futimens(fd, ts) (utimensat(fd, NULL, ...)). The kernel updates inode timestamps without path lookup.",
+    "pitfalls": [
+      "Linux implementation uses futimens(AT_EMPTY_PATH-like); on other systems futimes may be emulated or absent",
+      "tv_usec range [0,999999] or EINVAL",
+      "fd must be open and support timestamp updates; ownership/privilege rules apply"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/utimes",
+      "posix/futimesat",
+      "posix/futimens"
+    ],
+    "tags": [
+      "posix",
+      "file",
+      "time",
+      "filesystem"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/futimesat",
+    "since": "POSIX.1-2008",
+    "summary": "Sets access/modification times for a path relative to a directory file descriptor.",
+    "params": [
+      {
+        "name": "dirfd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Directory file descriptor or AT_FDCWD."
+      },
+      {
+        "name": "path",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Pathname relative to dirfd; NULL may operate on dirfd directly on Linux implementations."
+      },
+      {
+        "name": "times",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional array of two timeval values (access, modification), or NULL to set current time."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EACCES, EBADF, EFAULT, EINVAL, ENOENT, ENOTDIR, EPERM, EROFS."
+    },
+    "errno": [
+      "EACCES",
+      "EBADF",
+      "EFAULT",
+      "EINVAL",
+      "ENOENT",
+      "ENOTDIR",
+      "EPERM",
+      "EROFS"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "GNU/Linux historical wrapper implemented via utimensat(dirfd, path, ts, 0), converting timevals to timespec. A NULL path may target dirfd itself in glibc; it resolves paths relative to dirfd and updates timestamps.",
+    "pitfalls": [
+      "Non-standard on some systems; emulated via utimensat on modern libcs",
+      "timeval tv_usec validation",
+      "path NULL semantics are implementation-specific; prefer futimens for fds or utimensat with non-NULL path",
+      "Follows symlinks"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/futimes",
+      "posix/utimes",
+      "posix/utimensat"
+    ],
+    "tags": [
+      "posix",
+      "file",
+      "time",
+      "filesystem"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/settimeofday",
+    "since": "POSIX.1-2001",
+    "summary": "Sets the system-wide wall-clock time (and optionally obsolete timezone).",
+    "params": [
+      {
+        "name": "tv",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New wall-clock time as struct timeval (seconds/microseconds since Unix epoch)."
+      },
+      {
+        "name": "tz",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Obsolete timezone pointer; must be NULL, non-NULL with non-zero data may fail EPERM under Linux if tz_minuteswest != 0."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EFAULT, EINVAL, EPERM."
+    },
+    "errno": [
+      "EFAULT",
+      "EINVAL",
+      "EPERM"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": []
+    },
+    "implementation": "Calls SYS_settimeofday; requires CAP_SYS_TIME (root) on Linux. The kernel validates the timeval, updates the kernel timekeeper/realtime clock and may step or slew system time depending on configuration; timezone handling is obsolete and ignored (timezones come from /etc/localtime/TZ).",
+    "pitfalls": [
+      "Requires administrative privilege (CAP_SYS_TIME/root)",
+      "Changing the clock abruptly affects timers, file timestamps, certificates, logging and can make time go backwards; consider adjtime/NTP instead",
+      "Non-NULL tz is obsolete; Linux returns EPERM if timezone fields nonzero",
+      "Not async-signal-safe"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/gettimeofday",
+      "posix/clock_gettime"
+    ],
+    "tags": [
+      "posix",
+      "time",
+      "dangerous",
+      "platform"
+    ],
+    "reviewed": true
+  }
+]

@@ -36,7 +36,7 @@ LIB_OBJS := \
 	$(OBJ)/db.o \
 	$(OBJ)/cJSON.o
 
-.PHONY: all lib tools data web stubs launcher test dist install clean
+.PHONY: all lib tools data check-data web stubs launcher test dist install clean
 
 all: lib tools data launcher
 
@@ -74,6 +74,11 @@ tools: $(BUILD)/coogle-datacc.exe $(BUILD)/coogle-extract.exe
 
 data: $(BUILD)/coogle-datacc.exe
 	./$(BUILD)/coogle-datacc.exe .
+
+# validate stubs/sources/cross-references without writing outputs (safe while
+# several content batches are being edited)
+check-data: $(BUILD)/coogle-datacc.exe
+	./$(BUILD)/coogle-datacc.exe . --check
 
 web: data
 

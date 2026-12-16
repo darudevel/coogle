@@ -1,0 +1,1052 @@
+[
+  {
+    "id": "libc/iswalnum",
+    "since": "C95",
+    "summary": "Tests whether a wide character is alphanumeric (letter or digit) in the current locale.",
+    "params": [
+      {
+        "name": "wc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide character value (wint_t) to test; WEOF is accepted and returns 0."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero if wc is alphanumeric (letter or digit), 0 otherwise (or if wc is WEOF); the non-zero value is unspecified.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/iswalpha",
+        "libc/iswdigit"
+      ]
+    },
+    "implementation": "Classifies the wide character wc according to the current LC_CTYPE locale's wide-character classification tables (glibc/musl use locale tables, potentially covering Unicode categories in UTF-8 locales). Unlike isalpha, the argument is wint_t and represents a wide character/code point, not a single byte.",
+    "pitfalls": [
+      "Locale-dependent: call setlocale first if non-C classification is needed",
+      "Treat result as boolean; any non-zero int may be returned",
+      "Do not pass negative byte values expecting byte classification; use is* for bytes",
+      "Not async-signal-safe and depends on global locale state"
+    ],
+    "example": "wint_t wc = L'A';\nif (iswalnum(wc)) puts(\"match\");",
+    "see_also": [
+      "libc/iswalpha",
+      "libc/iswdigit",
+      "libc/iswctype",
+      "libc/setlocale"
+    ],
+    "tags": [
+      "wide-char",
+      "locale-dependent"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/iswalpha",
+    "since": "C95",
+    "summary": "Tests whether a wide character is alphabetic in the current locale.",
+    "params": [
+      {
+        "name": "wc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide character value (wint_t) to test; WEOF is accepted and returns 0."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero if wc is alphabetic, 0 otherwise (or if wc is WEOF); the non-zero value is unspecified.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/iswlower",
+        "libc/iswupper"
+      ]
+    },
+    "implementation": "Classifies the wide character wc according to the current LC_CTYPE locale's wide-character classification tables (glibc/musl use locale tables, potentially covering Unicode categories in UTF-8 locales). Unlike isalpha, the argument is wint_t and represents a wide character/code point, not a single byte.",
+    "pitfalls": [
+      "Locale-dependent: call setlocale first if non-C classification is needed",
+      "Treat result as boolean; any non-zero int may be returned",
+      "Do not pass negative byte values expecting byte classification; use is* for bytes",
+      "Not async-signal-safe and depends on global locale state"
+    ],
+    "example": "wint_t wc = L'A';\nif (iswalpha(wc)) puts(\"match\");",
+    "see_also": [
+      "libc/iswlower",
+      "libc/iswupper",
+      "libc/iswctype",
+      "libc/setlocale"
+    ],
+    "tags": [
+      "wide-char",
+      "locale-dependent"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/iswblank",
+    "since": "C99",
+    "summary": "Tests whether a wide character is blank (space or horizontal tab) in the current locale.",
+    "params": [
+      {
+        "name": "wc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide character value (wint_t) to test; WEOF is accepted and returns 0."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero if wc is blank (space or horizontal tab), 0 otherwise (or if wc is WEOF); the non-zero value is unspecified.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/iswspace",
+        "libc/iswgraph"
+      ]
+    },
+    "implementation": "Classifies the wide character wc according to the current LC_CTYPE locale's wide-character classification tables (glibc/musl use locale tables, potentially covering Unicode categories in UTF-8 locales). Unlike isalpha, the argument is wint_t and represents a wide character/code point, not a single byte.",
+    "pitfalls": [
+      "Locale-dependent: call setlocale first if non-C classification is needed",
+      "Treat result as boolean; any non-zero int may be returned",
+      "Do not pass negative byte values expecting byte classification; use is* for bytes",
+      "Not async-signal-safe and depends on global locale state"
+    ],
+    "example": "wint_t wc = L'A';\nif (iswblank(wc)) puts(\"match\");",
+    "see_also": [
+      "libc/iswspace",
+      "libc/iswgraph",
+      "libc/iswctype",
+      "libc/setlocale"
+    ],
+    "tags": [
+      "wide-char",
+      "locale-dependent"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/iswcntrl",
+    "since": "C95",
+    "summary": "Tests whether a wide character is control character in the current locale.",
+    "params": [
+      {
+        "name": "wc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide character value (wint_t) to test; WEOF is accepted and returns 0."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero if wc is control character, 0 otherwise (or if wc is WEOF); the non-zero value is unspecified.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/iswprint",
+        "libc/iswgraph"
+      ]
+    },
+    "implementation": "Classifies the wide character wc according to the current LC_CTYPE locale's wide-character classification tables (glibc/musl use locale tables, potentially covering Unicode categories in UTF-8 locales). Unlike isalpha, the argument is wint_t and represents a wide character/code point, not a single byte.",
+    "pitfalls": [
+      "Locale-dependent: call setlocale first if non-C classification is needed",
+      "Treat result as boolean; any non-zero int may be returned",
+      "Do not pass negative byte values expecting byte classification; use is* for bytes",
+      "Not async-signal-safe and depends on global locale state"
+    ],
+    "example": "wint_t wc = L'A';\nif (iswcntrl(wc)) puts(\"match\");",
+    "see_also": [
+      "libc/iswprint",
+      "libc/iswgraph",
+      "libc/iswctype",
+      "libc/setlocale"
+    ],
+    "tags": [
+      "wide-char",
+      "locale-dependent"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/iswdigit",
+    "since": "C95",
+    "summary": "Tests whether a wide character is decimal digit in the current locale.",
+    "params": [
+      {
+        "name": "wc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide character value (wint_t) to test; WEOF is accepted and returns 0."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero if wc is decimal digit, 0 otherwise (or if wc is WEOF); the non-zero value is unspecified.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/iswxdigit",
+        "libc/iswalnum"
+      ]
+    },
+    "implementation": "Classifies the wide character wc according to the current LC_CTYPE locale's wide-character classification tables (glibc/musl use locale tables, potentially covering Unicode categories in UTF-8 locales). Unlike isalpha, the argument is wint_t and represents a wide character/code point, not a single byte.",
+    "pitfalls": [
+      "Locale-dependent: call setlocale first if non-C classification is needed",
+      "Treat result as boolean; any non-zero int may be returned",
+      "Do not pass negative byte values expecting byte classification; use is* for bytes",
+      "Not async-signal-safe and depends on global locale state"
+    ],
+    "example": "wint_t wc = L'A';\nif (iswdigit(wc)) puts(\"match\");",
+    "see_also": [
+      "libc/iswxdigit",
+      "libc/iswalnum",
+      "libc/iswctype",
+      "libc/setlocale"
+    ],
+    "tags": [
+      "wide-char",
+      "locale-dependent"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/iswgraph",
+    "since": "C95",
+    "summary": "Tests whether a wide character is graphical character (printable except space) in the current locale.",
+    "params": [
+      {
+        "name": "wc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide character value (wint_t) to test; WEOF is accepted and returns 0."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero if wc is graphical character (printable except space), 0 otherwise (or if wc is WEOF); the non-zero value is unspecified.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/iswprint",
+        "libc/iswpunct"
+      ]
+    },
+    "implementation": "Classifies the wide character wc according to the current LC_CTYPE locale's wide-character classification tables (glibc/musl use locale tables, potentially covering Unicode categories in UTF-8 locales). Unlike isalpha, the argument is wint_t and represents a wide character/code point, not a single byte.",
+    "pitfalls": [
+      "Locale-dependent: call setlocale first if non-C classification is needed",
+      "Treat result as boolean; any non-zero int may be returned",
+      "Do not pass negative byte values expecting byte classification; use is* for bytes",
+      "Not async-signal-safe and depends on global locale state"
+    ],
+    "example": "wint_t wc = L'A';\nif (iswgraph(wc)) puts(\"match\");",
+    "see_also": [
+      "libc/iswprint",
+      "libc/iswpunct",
+      "libc/iswctype",
+      "libc/setlocale"
+    ],
+    "tags": [
+      "wide-char",
+      "locale-dependent"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/iswlower",
+    "since": "C95",
+    "summary": "Tests whether a wide character is lower-case letter in the current locale.",
+    "params": [
+      {
+        "name": "wc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide character value (wint_t) to test; WEOF is accepted and returns 0."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero if wc is lower-case letter, 0 otherwise (or if wc is WEOF); the non-zero value is unspecified.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/iswupper",
+        "libc/iswalpha"
+      ]
+    },
+    "implementation": "Classifies the wide character wc according to the current LC_CTYPE locale's wide-character classification tables (glibc/musl use locale tables, potentially covering Unicode categories in UTF-8 locales). Unlike isalpha, the argument is wint_t and represents a wide character/code point, not a single byte.",
+    "pitfalls": [
+      "Locale-dependent: call setlocale first if non-C classification is needed",
+      "Treat result as boolean; any non-zero int may be returned",
+      "Do not pass negative byte values expecting byte classification; use is* for bytes",
+      "Not async-signal-safe and depends on global locale state"
+    ],
+    "example": "wint_t wc = L'A';\nif (iswlower(wc)) puts(\"match\");",
+    "see_also": [
+      "libc/iswupper",
+      "libc/iswalpha",
+      "libc/iswctype",
+      "libc/setlocale"
+    ],
+    "tags": [
+      "wide-char",
+      "locale-dependent"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/iswprint",
+    "since": "C95",
+    "summary": "Tests whether a wide character is printable character in the current locale.",
+    "params": [
+      {
+        "name": "wc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide character value (wint_t) to test; WEOF is accepted and returns 0."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero if wc is printable character, 0 otherwise (or if wc is WEOF); the non-zero value is unspecified.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/iswgraph",
+        "libc/iswcntrl"
+      ]
+    },
+    "implementation": "Classifies the wide character wc according to the current LC_CTYPE locale's wide-character classification tables (glibc/musl use locale tables, potentially covering Unicode categories in UTF-8 locales). Unlike isalpha, the argument is wint_t and represents a wide character/code point, not a single byte.",
+    "pitfalls": [
+      "Locale-dependent: call setlocale first if non-C classification is needed",
+      "Treat result as boolean; any non-zero int may be returned",
+      "Do not pass negative byte values expecting byte classification; use is* for bytes",
+      "Not async-signal-safe and depends on global locale state"
+    ],
+    "example": "wint_t wc = L'A';\nif (iswprint(wc)) puts(\"match\");",
+    "see_also": [
+      "libc/iswgraph",
+      "libc/iswcntrl",
+      "libc/iswctype",
+      "libc/setlocale"
+    ],
+    "tags": [
+      "wide-char",
+      "locale-dependent"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/iswpunct",
+    "since": "C95",
+    "summary": "Tests whether a wide character is punctuation character in the current locale.",
+    "params": [
+      {
+        "name": "wc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide character value (wint_t) to test; WEOF is accepted and returns 0."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero if wc is punctuation character, 0 otherwise (or if wc is WEOF); the non-zero value is unspecified.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/iswgraph",
+        "libc/iswalnum"
+      ]
+    },
+    "implementation": "Classifies the wide character wc according to the current LC_CTYPE locale's wide-character classification tables (glibc/musl use locale tables, potentially covering Unicode categories in UTF-8 locales). Unlike isalpha, the argument is wint_t and represents a wide character/code point, not a single byte.",
+    "pitfalls": [
+      "Locale-dependent: call setlocale first if non-C classification is needed",
+      "Treat result as boolean; any non-zero int may be returned",
+      "Do not pass negative byte values expecting byte classification; use is* for bytes",
+      "Not async-signal-safe and depends on global locale state"
+    ],
+    "example": "wint_t wc = L'A';\nif (iswpunct(wc)) puts(\"match\");",
+    "see_also": [
+      "libc/iswgraph",
+      "libc/iswalnum",
+      "libc/iswctype",
+      "libc/setlocale"
+    ],
+    "tags": [
+      "wide-char",
+      "locale-dependent"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/iswspace",
+    "since": "C95",
+    "summary": "Tests whether a wide character is whitespace character in the current locale.",
+    "params": [
+      {
+        "name": "wc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide character value (wint_t) to test; WEOF is accepted and returns 0."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero if wc is whitespace character, 0 otherwise (or if wc is WEOF); the non-zero value is unspecified.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/iswblank",
+        "libc/iswprint"
+      ]
+    },
+    "implementation": "Classifies the wide character wc according to the current LC_CTYPE locale's wide-character classification tables (glibc/musl use locale tables, potentially covering Unicode categories in UTF-8 locales). Unlike isalpha, the argument is wint_t and represents a wide character/code point, not a single byte.",
+    "pitfalls": [
+      "Locale-dependent: call setlocale first if non-C classification is needed",
+      "Treat result as boolean; any non-zero int may be returned",
+      "Do not pass negative byte values expecting byte classification; use is* for bytes",
+      "Not async-signal-safe and depends on global locale state"
+    ],
+    "example": "wint_t wc = L'A';\nif (iswspace(wc)) puts(\"match\");",
+    "see_also": [
+      "libc/iswblank",
+      "libc/iswprint",
+      "libc/iswctype",
+      "libc/setlocale"
+    ],
+    "tags": [
+      "wide-char",
+      "locale-dependent"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/iswupper",
+    "since": "C95",
+    "summary": "Tests whether a wide character is upper-case letter in the current locale.",
+    "params": [
+      {
+        "name": "wc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide character value (wint_t) to test; WEOF is accepted and returns 0."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero if wc is upper-case letter, 0 otherwise (or if wc is WEOF); the non-zero value is unspecified.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/iswlower",
+        "libc/iswalpha"
+      ]
+    },
+    "implementation": "Classifies the wide character wc according to the current LC_CTYPE locale's wide-character classification tables (glibc/musl use locale tables, potentially covering Unicode categories in UTF-8 locales). Unlike isalpha, the argument is wint_t and represents a wide character/code point, not a single byte.",
+    "pitfalls": [
+      "Locale-dependent: call setlocale first if non-C classification is needed",
+      "Treat result as boolean; any non-zero int may be returned",
+      "Do not pass negative byte values expecting byte classification; use is* for bytes",
+      "Not async-signal-safe and depends on global locale state"
+    ],
+    "example": "wint_t wc = L'A';\nif (iswupper(wc)) puts(\"match\");",
+    "see_also": [
+      "libc/iswlower",
+      "libc/iswalpha",
+      "libc/iswctype",
+      "libc/setlocale"
+    ],
+    "tags": [
+      "wide-char",
+      "locale-dependent"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/iswxdigit",
+    "since": "C95",
+    "summary": "Tests whether a wide character is hexadecimal digit in the current locale.",
+    "params": [
+      {
+        "name": "wc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide character value (wint_t) to test; WEOF is accepted and returns 0."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero if wc is hexadecimal digit, 0 otherwise (or if wc is WEOF); the non-zero value is unspecified.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/iswdigit",
+        "libc/iswalnum"
+      ]
+    },
+    "implementation": "Classifies the wide character wc according to the current LC_CTYPE locale's wide-character classification tables (glibc/musl use locale tables, potentially covering Unicode categories in UTF-8 locales). Unlike isalpha, the argument is wint_t and represents a wide character/code point, not a single byte.",
+    "pitfalls": [
+      "Locale-dependent: call setlocale first if non-C classification is needed",
+      "Treat result as boolean; any non-zero int may be returned",
+      "Do not pass negative byte values expecting byte classification; use is* for bytes",
+      "Not async-signal-safe and depends on global locale state"
+    ],
+    "example": "wint_t wc = L'A';\nif (iswxdigit(wc)) puts(\"match\");",
+    "see_also": [
+      "libc/iswdigit",
+      "libc/iswalnum",
+      "libc/iswctype",
+      "libc/setlocale"
+    ],
+    "tags": [
+      "wide-char",
+      "locale-dependent"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/iswctype",
+    "since": "C95",
+    "summary": "Tests whether a wide character belongs to the character class named by a descriptor.",
+    "params": [
+      {
+        "name": "wc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide character to classify (WEOF yields 0)."
+      },
+      {
+        "name": "desc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Character-class descriptor returned by wctype(), or an implementation-defined class token."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero if wc belongs to the class described by desc, or 0 otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/iswalpha",
+        "libc/wctype"
+      ]
+    },
+    "implementation": "Looks up wc in the locale's wide-character class table selected by desc (wctype_t value produced by wctype()). glibc/musl map descriptors to table bits/indices; invalid or stale descriptors cause undefined behavior.",
+    "pitfalls": [
+      "desc must come from wctype() in the same locale/library; don't invent values",
+      "Locale-dependent classification; change locale invalidates? (use new descriptor)",
+      "WEOF returns 0",
+      "Non-zero value unspecified"
+    ],
+    "example": "wctype_t alpha = wctype(\"alpha\");\nif (alpha && iswctype(L'x', alpha)) puts(\"alpha\");",
+    "see_also": [
+      "libc/wctype",
+      "libc/iswalpha",
+      "libc/towctrans",
+      "libc/iswdigit"
+    ],
+    "tags": [
+      "wide-char",
+      "locale-dependent"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/towctrans",
+    "since": "C95",
+    "summary": "Applies a wide-character mapping (such as tolower/toupper) selected by a descriptor.",
+    "params": [
+      {
+        "name": "wc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide character to transform (WEOF is returned unchanged)."
+      },
+      {
+        "name": "desc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Mapping descriptor returned by wctrans(\"tolower\" or \"toupper\")."
+      }
+    ],
+    "returns": {
+      "desc": "The transformed wide character, or wc unchanged if no mapping applies (WEOF returns WEOF).",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/towlower",
+        "libc/towupper",
+        "libc/wctrans"
+      ]
+    },
+    "implementation": "Maps wc through the wide-character translation table selected by desc (wctrans_t from wctrans(\"tolower\"/\"toupper\")), using the current locale's LC_CTYPE data. glibc/musl implement as table lookup with identity fallback.",
+    "pitfalls": [
+      "desc must come from wctrans(); invalid descriptor is undefined behavior",
+      "Locale-dependent mapping",
+      "WEOF maps to WEOF",
+      "Non-letter characters are returned unchanged"
+    ],
+    "example": "wctrans_t lower = wctrans(\"tolower\");\nif (lower) { wint_t c = towctrans(L'A', lower); (void)c; }",
+    "see_also": [
+      "libc/wctrans",
+      "libc/towlower",
+      "libc/towupper",
+      "libc/iswctype"
+    ],
+    "tags": [
+      "wide-char",
+      "locale-dependent"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/towlower",
+    "since": "C95",
+    "summary": "Converts a wide character to lower case in the current locale.",
+    "params": [
+      {
+        "name": "wc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide character to convert; WEOF is returned unchanged."
+      }
+    ],
+    "returns": {
+      "desc": "The lower-case equivalent of wc if one exists, otherwise wc unchanged.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/towupper",
+        "libc/towctrans"
+      ]
+    },
+    "implementation": "Performs locale-dependent wide-character lower-case mapping (Unicode simple case mapping in UTF-8 locales, C-locale mapping otherwise) using LC_CTYPE tables. glibc/musl handle it via locale data; WEOF maps to WEOF.",
+    "pitfalls": [
+      "One-to-many Unicode case mappings are not handled (returns single wide char)",
+      "Locale-dependent: setlocale changes behavior",
+      "Not suitable for full Unicode case folding/strings; use library-specific APIs",
+      "WEOF passes through"
+    ],
+    "example": "wint_t wc = towlower(L'Q');\nif (wc != WEOF) printf(\"%lc\\n\", (wchar_t)wc);",
+    "see_also": [
+      "libc/towupper",
+      "libc/towctrans",
+      "libc/tolower"
+    ],
+    "tags": [
+      "wide-char",
+      "locale-dependent"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/towupper",
+    "since": "C95",
+    "summary": "Converts a wide character to upper case in the current locale.",
+    "params": [
+      {
+        "name": "wc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide character to convert; WEOF returns WEOF."
+      }
+    ],
+    "returns": {
+      "desc": "The upper-case equivalent of wc if one exists, otherwise wc unchanged.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/towlower",
+        "libc/towctrans"
+      ]
+    },
+    "implementation": "Performs locale-dependent wide-character upper-case mapping using LC_CTYPE tables; in UTF-8 locales handles Unicode simple case mappings. WEOF returns WEOF; glibc/musl implement via locale conversion tables.",
+    "pitfalls": [
+      "Single-code-point mappings only (no multi-char expansions like ß -> SS)",
+      "Locale-dependent",
+      "WEOF returns WEOF",
+      "Not full Unicode case conversion for strings"
+    ],
+    "example": "wint_t wc = towupper(L'q');\nif (wc != WEOF) printf(\"%lc\\n\", (wchar_t)wc);",
+    "see_also": [
+      "libc/towlower",
+      "libc/towctrans",
+      "libc/toupper"
+    ],
+    "tags": [
+      "wide-char",
+      "locale-dependent"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/wctrans",
+    "since": "C95",
+    "summary": "Returns a wide-character mapping descriptor for a named transformation.",
+    "params": [
+      {
+        "name": "property",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Mapping name string, typically \"tolower\" or \"toupper\"."
+      }
+    ],
+    "returns": {
+      "desc": "A wctrans_t descriptor usable with towctrans, or 0 if the property name is not supported.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/wctype",
+        "libc/towctrans"
+      ]
+    },
+    "implementation": "Looks up property (\"tolower\", \"toupper\", plus implementation-specific names) against the C library's wide-character transformation table and returns an opaque handle; invalid names return 0. glibc/musl compare strings and return internal descriptors.",
+    "pitfalls": [
+      "Property names are case-sensitive and limited to \"tolower\"/\"toupper\" portably",
+      "Returns 0 for unknown names; check before calling towctrans",
+      "Descriptors are implementation-specific tokens; don't store across library versions/ABIs",
+      "Locale changes may affect mapping behavior"
+    ],
+    "example": "wctrans_t tr = wctrans(\"toupper\");\nif (tr) printf(\"%lc\\n\", (wchar_t)towctrans(L'a', tr));",
+    "see_also": [
+      "libc/towctrans",
+      "libc/wctype",
+      "libc/towupper"
+    ],
+    "tags": [
+      "wide-char",
+      "locale-dependent"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/wctype",
+    "since": "C95",
+    "summary": "Returns a wide-character classification descriptor for a named character class.",
+    "params": [
+      {
+        "name": "property",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Class name: \"alnum\", \"alpha\", \"blank\", \"cntrl\", \"digit\", \"graph\", \"lower\", \"print\", \"punct\", \"space\", \"upper\", \"xdigit\" (plus implementation-defined names)."
+      }
+    ],
+    "returns": {
+      "desc": "A wctype_t descriptor usable with iswctype, or 0 if the property name is not supported.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Resolves the class name string to an opaque wctype_t token by comparing against the C library's wide-character class table/names (glibc/musl implement string comparisons returning internal codes). Invalid names return 0.",
+    "pitfalls": [
+      "Returns 0 for unknown property names; check before use",
+      "Class names are case-sensitive; only the standard set is portable",
+      "Descriptors are implementation-specific and may depend on locale data",
+      "Not the same as functions iswalpha; wctype returns a token for iswctype"
+    ],
+    "example": "wctype_t digit = wctype(\"digit\");\nif (digit && iswctype(L'7', digit)) puts(\"digit\");",
+    "see_also": [
+      "libc/iswctype",
+      "libc/wctrans",
+      "libc/iswdigit"
+    ],
+    "tags": [
+      "wide-char",
+      "locale-dependent"
+    ],
+    "reviewed": true
+  }
+]

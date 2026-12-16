@@ -1,0 +1,3584 @@
+[
+  {
+    "id": "libc/cacos",
+    "since": "C99",
+    "summary": "Computes the complex inverse cosine of z.",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "double complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the complex arc cosine of z. Returns a double complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> double complex function: Returns the complex arc cosine of z. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/cacosf",
+    "since": "C99",
+    "summary": "Computes the complex inverse cosine of z (float variant).",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "float complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the complex arc cosine of z. Returns a float complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> float complex function: Returns the complex arc cosine of z. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/cacosl",
+    "since": "C99",
+    "summary": "Computes the complex inverse cosine of z (long double variant).",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "long double complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the complex arc cosine of z. Returns a long double complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> long double complex function: Returns the complex arc cosine of z. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/casin",
+    "since": "C99",
+    "summary": "Computes the complex inverse sine of z.",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "double complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the complex arc sine of z. Returns a double complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> double complex function: Returns the complex arc sine of z. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/casinf",
+    "since": "C99",
+    "summary": "Computes the complex inverse sine of z (float variant).",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "float complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the complex arc sine of z. Returns a float complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> float complex function: Returns the complex arc sine of z. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/casinl",
+    "since": "C99",
+    "summary": "Computes the complex inverse sine of z (long double variant).",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "long double complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the complex arc sine of z. Returns a long double complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> long double complex function: Returns the complex arc sine of z. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/catan",
+    "since": "C99",
+    "summary": "Computes the complex inverse tangent of z.",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "double complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the complex arc tangent of z. Returns a double complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> double complex function: Returns the complex arc tangent of z. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/catanf",
+    "since": "C99",
+    "summary": "Computes the complex inverse tangent of z (float variant).",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "float complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the complex arc tangent of z. Returns a float complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> float complex function: Returns the complex arc tangent of z. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/catanl",
+    "since": "C99",
+    "summary": "Computes the complex inverse tangent of z (long double variant).",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "long double complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the complex arc tangent of z. Returns a long double complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> long double complex function: Returns the complex arc tangent of z. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/ccos",
+    "since": "C99",
+    "summary": "Computes the complex cosine of z.",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "double complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the complex cosine of z = cos(x)cosh(y) - i sin(x)sinh(y) for z = x + iy. Returns a double complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> double complex function: Returns the complex cosine of z = cos(x)cosh(y) - i sin(x)sinh(y) for z = x + iy. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/ccosf",
+    "since": "C99",
+    "summary": "Computes the complex cosine of z (float variant).",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "float complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the complex cosine of z = cos(x)cosh(y) - i sin(x)sinh(y) for z = x + iy. Returns a float complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> float complex function: Returns the complex cosine of z = cos(x)cosh(y) - i sin(x)sinh(y) for z = x + iy. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/ccosl",
+    "since": "C99",
+    "summary": "Computes the complex cosine of z (long double variant).",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "long double complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the complex cosine of z = cos(x)cosh(y) - i sin(x)sinh(y) for z = x + iy. Returns a long double complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> long double complex function: Returns the complex cosine of z = cos(x)cosh(y) - i sin(x)sinh(y) for z = x + iy. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/csin",
+    "since": "C99",
+    "summary": "Computes the complex sine of z.",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "double complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the complex sine of z = sin(x)cosh(y) + i cos(x)sinh(y). Returns a double complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> double complex function: Returns the complex sine of z = sin(x)cosh(y) + i cos(x)sinh(y). Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/csinf",
+    "since": "C99",
+    "summary": "Computes the complex sine of z (float variant).",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "float complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the complex sine of z = sin(x)cosh(y) + i cos(x)sinh(y). Returns a float complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> float complex function: Returns the complex sine of z = sin(x)cosh(y) + i cos(x)sinh(y). Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/csinl",
+    "since": "C99",
+    "summary": "Computes the complex sine of z (long double variant).",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "long double complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the complex sine of z = sin(x)cosh(y) + i cos(x)sinh(y). Returns a long double complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> long double complex function: Returns the complex sine of z = sin(x)cosh(y) + i cos(x)sinh(y). Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/ctan",
+    "since": "C99",
+    "summary": "Computes the complex tangent of z.",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "double complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the complex tangent of z (sin(z)/cos(z)). Returns a double complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> double complex function: Returns the complex tangent of z (sin(z)/cos(z)). Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/ctanf",
+    "since": "C99",
+    "summary": "Computes the complex tangent of z (float variant).",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "float complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the complex tangent of z (sin(z)/cos(z)). Returns a float complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> float complex function: Returns the complex tangent of z (sin(z)/cos(z)). Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/ctanl",
+    "since": "C99",
+    "summary": "Computes the complex tangent of z (long double variant).",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "long double complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the complex tangent of z (sin(z)/cos(z)). Returns a long double complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> long double complex function: Returns the complex tangent of z (sin(z)/cos(z)). Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/cacosh",
+    "since": "C99",
+    "summary": "Computes the complex inverse hyperbolic cosine of z.",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "double complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the complex inverse hyperbolic cosine of z. Returns a double complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> double complex function: Returns the complex inverse hyperbolic cosine of z. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/cacoshf",
+    "since": "C99",
+    "summary": "Computes the complex inverse hyperbolic cosine of z (float variant).",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "float complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the complex inverse hyperbolic cosine of z. Returns a float complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> float complex function: Returns the complex inverse hyperbolic cosine of z. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/cacoshl",
+    "since": "C99",
+    "summary": "Computes the complex inverse hyperbolic cosine of z (long double variant).",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "long double complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the complex inverse hyperbolic cosine of z. Returns a long double complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> long double complex function: Returns the complex inverse hyperbolic cosine of z. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/casinh",
+    "since": "C99",
+    "summary": "Computes the complex inverse hyperbolic sine of z.",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "double complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the complex inverse hyperbolic sine of z. Returns a double complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> double complex function: Returns the complex inverse hyperbolic sine of z. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/casinhf",
+    "since": "C99",
+    "summary": "Computes the complex inverse hyperbolic sine of z (float variant).",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "float complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the complex inverse hyperbolic sine of z. Returns a float complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> float complex function: Returns the complex inverse hyperbolic sine of z. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/casinhl",
+    "since": "C99",
+    "summary": "Computes the complex inverse hyperbolic sine of z (long double variant).",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "long double complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the complex inverse hyperbolic sine of z. Returns a long double complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> long double complex function: Returns the complex inverse hyperbolic sine of z. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/catanh",
+    "since": "C99",
+    "summary": "Computes the complex inverse hyperbolic tangent of z.",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "double complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the complex inverse hyperbolic tangent of z. Returns a double complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> double complex function: Returns the complex inverse hyperbolic tangent of z. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/catanhf",
+    "since": "C99",
+    "summary": "Computes the complex inverse hyperbolic tangent of z (float variant).",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "float complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the complex inverse hyperbolic tangent of z. Returns a float complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> float complex function: Returns the complex inverse hyperbolic tangent of z. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/catanhl",
+    "since": "C99",
+    "summary": "Computes the complex inverse hyperbolic tangent of z (long double variant).",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "long double complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the complex inverse hyperbolic tangent of z. Returns a long double complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> long double complex function: Returns the complex inverse hyperbolic tangent of z. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/ccosh",
+    "since": "C99",
+    "summary": "Computes the complex hyperbolic cosine of z.",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "double complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the complex hyperbolic cosine of z = cosh(x)cos(y) + i sinh(x)sin(y). Returns a double complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> double complex function: Returns the complex hyperbolic cosine of z = cosh(x)cos(y) + i sinh(x)sin(y). Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/ccoshf",
+    "since": "C99",
+    "summary": "Computes the complex hyperbolic cosine of z (float variant).",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "float complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the complex hyperbolic cosine of z = cosh(x)cos(y) + i sinh(x)sin(y). Returns a float complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> float complex function: Returns the complex hyperbolic cosine of z = cosh(x)cos(y) + i sinh(x)sin(y). Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/ccoshl",
+    "since": "C99",
+    "summary": "Computes the complex hyperbolic cosine of z (long double variant).",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "long double complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the complex hyperbolic cosine of z = cosh(x)cos(y) + i sinh(x)sin(y). Returns a long double complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> long double complex function: Returns the complex hyperbolic cosine of z = cosh(x)cos(y) + i sinh(x)sin(y). Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/csinh",
+    "since": "C99",
+    "summary": "Computes the complex hyperbolic sine of z.",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "double complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the complex hyperbolic sine of z = sinh(x)cos(y) + i cosh(x)sin(y). Returns a double complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> double complex function: Returns the complex hyperbolic sine of z = sinh(x)cos(y) + i cosh(x)sin(y). Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/csinhf",
+    "since": "C99",
+    "summary": "Computes the complex hyperbolic sine of z (float variant).",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "float complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the complex hyperbolic sine of z = sinh(x)cos(y) + i cosh(x)sin(y). Returns a float complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> float complex function: Returns the complex hyperbolic sine of z = sinh(x)cos(y) + i cosh(x)sin(y). Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/csinhl",
+    "since": "C99",
+    "summary": "Computes the complex hyperbolic sine of z (long double variant).",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "long double complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the complex hyperbolic sine of z = sinh(x)cos(y) + i cosh(x)sin(y). Returns a long double complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> long double complex function: Returns the complex hyperbolic sine of z = sinh(x)cos(y) + i cosh(x)sin(y). Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/ctanh",
+    "since": "C99",
+    "summary": "Computes the complex hyperbolic tangent of z.",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "double complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the complex hyperbolic tangent of z (sinh(z)/cosh(z)). Returns a double complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> double complex function: Returns the complex hyperbolic tangent of z (sinh(z)/cosh(z)). Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/ctanhf",
+    "since": "C99",
+    "summary": "Computes the complex hyperbolic tangent of z (float variant).",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "float complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the complex hyperbolic tangent of z (sinh(z)/cosh(z)). Returns a float complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> float complex function: Returns the complex hyperbolic tangent of z (sinh(z)/cosh(z)). Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/ctanhl",
+    "since": "C99",
+    "summary": "Computes the complex hyperbolic tangent of z (long double variant).",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "long double complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the complex hyperbolic tangent of z (sinh(z)/cosh(z)). Returns a long double complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> long double complex function: Returns the complex hyperbolic tangent of z (sinh(z)/cosh(z)). Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/cexp",
+    "since": "C99",
+    "summary": "Computes the complex exponential of z.",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "double complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns e^z = e^x * (cos(y) + i sin(y)) for z = x + iy. Returns a double complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> double complex function: Returns e^z = e^x * (cos(y) + i sin(y)) for z = x + iy. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "double complex w = cexp(z);",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/cexpf",
+    "since": "C99",
+    "summary": "Computes the complex exponential of z (float variant).",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "float complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns e^z = e^x * (cos(y) + i sin(y)) for z = x + iy. Returns a float complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> float complex function: Returns e^z = e^x * (cos(y) + i sin(y)) for z = x + iy. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/cexpl",
+    "since": "C99",
+    "summary": "Computes the complex exponential of z (long double variant).",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "long double complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns e^z = e^x * (cos(y) + i sin(y)) for z = x + iy. Returns a long double complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> long double complex function: Returns e^z = e^x * (cos(y) + i sin(y)) for z = x + iy. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/clog",
+    "since": "C99",
+    "summary": "Computes the complex natural logarithm of z.",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "double complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns ln(z) = ln|z| + i * arg(z) with the imaginary part in [-pi, pi]. Returns a double complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> double complex function: Returns ln(z) = ln|z| + i * arg(z) with the imaginary part in [-pi, pi]. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/clogf",
+    "since": "C99",
+    "summary": "Computes the complex natural logarithm of z (float variant).",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "float complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns ln(z) = ln|z| + i * arg(z) with the imaginary part in [-pi, pi]. Returns a float complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> float complex function: Returns ln(z) = ln|z| + i * arg(z) with the imaginary part in [-pi, pi]. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/clogl",
+    "since": "C99",
+    "summary": "Computes the complex natural logarithm of z (long double variant).",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "long double complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns ln(z) = ln|z| + i * arg(z) with the imaginary part in [-pi, pi]. Returns a long double complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> long double complex function: Returns ln(z) = ln|z| + i * arg(z) with the imaginary part in [-pi, pi]. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/cabs",
+    "since": "C99",
+    "summary": "Computes the magnitude of complex z.",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "double complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns |z| = sqrt(Re(z)^2 + Im(z)^2) as a real value. Returns a real double value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> double complex function: Returns |z| = sqrt(Re(z)^2 + Im(z)^2) as a real value. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "double m = cabs(z);",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/cabsf",
+    "since": "C99",
+    "summary": "Computes the magnitude of complex z (float variant).",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "float complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns |z| = sqrt(Re(z)^2 + Im(z)^2) as a real value. Returns a real float value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> float complex function: Returns |z| = sqrt(Re(z)^2 + Im(z)^2) as a real value. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/cabsl",
+    "since": "C99",
+    "summary": "Computes the magnitude of complex z (long double variant).",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "long double complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns |z| = sqrt(Re(z)^2 + Im(z)^2) as a real value. Returns a real long double value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> long double complex function: Returns |z| = sqrt(Re(z)^2 + Im(z)^2) as a real value. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/cpow",
+    "since": "C99",
+    "summary": "Computes the complex power of x raised to y.",
+    "params": [
+      {
+        "name": "x",
+        "dir": "in",
+        "nullable": false,
+        "desc": "double complex base."
+      },
+      {
+        "name": "y",
+        "dir": "in",
+        "nullable": false,
+        "desc": "double complex exponent."
+      }
+    ],
+    "returns": {
+      "desc": "Returns x^y computed as cexp(y * clog(x)) with special handling of zeros and NaNs. Returns a double complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> double complex function: Returns x^y computed as cexp(y * clog(x)) with special handling of zeros and NaNs. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/cpowf",
+    "since": "C99",
+    "summary": "Computes the complex power of x raised to y (float variant).",
+    "params": [
+      {
+        "name": "x",
+        "dir": "in",
+        "nullable": false,
+        "desc": "float complex base."
+      },
+      {
+        "name": "y",
+        "dir": "in",
+        "nullable": false,
+        "desc": "float complex exponent."
+      }
+    ],
+    "returns": {
+      "desc": "Returns x^y computed as cexp(y * clog(x)) with special handling of zeros and NaNs. Returns a float complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> float complex function: Returns x^y computed as cexp(y * clog(x)) with special handling of zeros and NaNs. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/cpowl",
+    "since": "C99",
+    "summary": "Computes the complex power of x raised to y (long double variant).",
+    "params": [
+      {
+        "name": "x",
+        "dir": "in",
+        "nullable": false,
+        "desc": "long double complex base."
+      },
+      {
+        "name": "y",
+        "dir": "in",
+        "nullable": false,
+        "desc": "long double complex exponent."
+      }
+    ],
+    "returns": {
+      "desc": "Returns x^y computed as cexp(y * clog(x)) with special handling of zeros and NaNs. Returns a long double complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> long double complex function: Returns x^y computed as cexp(y * clog(x)) with special handling of zeros and NaNs. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/csqrt",
+    "since": "C99",
+    "summary": "Computes the complex principal square root of z.",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "double complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the principal square root of z with Re(sqrt(z)) >= 0 and cut along the negative real axis. Returns a double complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> double complex function: Returns the principal square root of z with Re(sqrt(z)) >= 0 and cut along the negative real axis. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "double complex s = csqrt(z);",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/csqrtf",
+    "since": "C99",
+    "summary": "Computes the complex principal square root of z (float variant).",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "float complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the principal square root of z with Re(sqrt(z)) >= 0 and cut along the negative real axis. Returns a float complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> float complex function: Returns the principal square root of z with Re(sqrt(z)) >= 0 and cut along the negative real axis. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/csqrtl",
+    "since": "C99",
+    "summary": "Computes the complex principal square root of z (long double variant).",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "long double complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the principal square root of z with Re(sqrt(z)) >= 0 and cut along the negative real axis. Returns a long double complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> long double complex function: Returns the principal square root of z with Re(sqrt(z)) >= 0 and cut along the negative real axis. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/carg",
+    "since": "C99",
+    "summary": "Computes the argument (phase angle) of complex z.",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "double complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns atan2(Im(z), Re(z)) in [-pi, pi] as a real value. Returns a real double value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> double complex function: Returns atan2(Im(z), Re(z)) in [-pi, pi] as a real value. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "double a = carg(z);",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/cargf",
+    "since": "C99",
+    "summary": "Computes the argument (phase angle) of complex z (float variant).",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "float complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns atan2(Im(z), Re(z)) in [-pi, pi] as a real value. Returns a real float value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> float complex function: Returns atan2(Im(z), Re(z)) in [-pi, pi] as a real value. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/cargl",
+    "since": "C99",
+    "summary": "Computes the argument (phase angle) of complex z (long double variant).",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "long double complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns atan2(Im(z), Re(z)) in [-pi, pi] as a real value. Returns a real long double value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> long double complex function: Returns atan2(Im(z), Re(z)) in [-pi, pi] as a real value. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/cimag",
+    "since": "C99",
+    "summary": "Computes the imaginary part of complex z.",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "double complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the imaginary component of z as a real value. Returns a real double value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> double complex function: Returns the imaginary component of z as a real value. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "double i = cimag(z);",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/cimagf",
+    "since": "C99",
+    "summary": "Computes the imaginary part of complex z (float variant).",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "float complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the imaginary component of z as a real value. Returns a real float value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> float complex function: Returns the imaginary component of z as a real value. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/cimagl",
+    "since": "C99",
+    "summary": "Computes the imaginary part of complex z (long double variant).",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "long double complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the imaginary component of z as a real value. Returns a real long double value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> long double complex function: Returns the imaginary component of z as a real value. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/conj",
+    "since": "C99",
+    "summary": "Computes the complex complex conjugate of z.",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "double complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a complex value with the same real part and negated imaginary part. Returns a double complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> double complex function: Returns a complex value with the same real part and negated imaginary part. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "double complex c = conj(z);",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/conjf",
+    "since": "C99",
+    "summary": "Computes the complex complex conjugate of z (float variant).",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "float complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a complex value with the same real part and negated imaginary part. Returns a float complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> float complex function: Returns a complex value with the same real part and negated imaginary part. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/conjl",
+    "since": "C99",
+    "summary": "Computes the complex complex conjugate of z (long double variant).",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "long double complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a complex value with the same real part and negated imaginary part. Returns a long double complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> long double complex function: Returns a complex value with the same real part and negated imaginary part. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/cproj",
+    "since": "C99",
+    "summary": "Computes the complex projection onto the Riemann sphere of z.",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "double complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns z for finite values, or a positive-infinity real part with signed zero imaginary part for infinities. Returns a double complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> double complex function: Returns z for finite values, or a positive-infinity real part with signed zero imaginary part for infinities. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/cprojf",
+    "since": "C99",
+    "summary": "Computes the complex projection onto the Riemann sphere of z (float variant).",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "float complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns z for finite values, or a positive-infinity real part with signed zero imaginary part for infinities. Returns a float complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> float complex function: Returns z for finite values, or a positive-infinity real part with signed zero imaginary part for infinities. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/cprojl",
+    "since": "C99",
+    "summary": "Computes the complex projection onto the Riemann sphere of z (long double variant).",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "long double complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns z for finite values, or a positive-infinity real part with signed zero imaginary part for infinities. Returns a long double complex value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> long double complex function: Returns z for finite values, or a positive-infinity real part with signed zero imaginary part for infinities. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/creal",
+    "since": "C99",
+    "summary": "Computes the real part of complex z.",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "double complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the real component of z as a real value. Returns a real double value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> double complex function: Returns the real component of z as a real value. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "double r = creal(z);",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/crealf",
+    "since": "C99",
+    "summary": "Computes the real part of complex z (float variant).",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "float complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the real component of z as a real value. Returns a real float value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> float complex function: Returns the real component of z as a real value. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/creall",
+    "since": "C99",
+    "summary": "Computes the real part of complex z (long double variant).",
+    "params": [
+      {
+        "name": "z",
+        "dir": "in",
+        "nullable": false,
+        "desc": "long double complex input value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the real component of z as a real value. Returns a real long double value.",
+      "ownership": "none",
+      "on_error": "Invalid or infinite inputs may return NaN/Inf components and may set errno; check cisfinite()/isnan() on the real and imaginary parts."
+    },
+    "errno": [
+      "EDOM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Standard C <complex.h> long double complex function: Returns the real component of z as a real value. Implementations (musl/glibc) compute the real and imaginary parts from the corresponding real math functions with C99 Annex G special-case handling for infinities, zeros and NaNs.",
+    "pitfalls": [
+      "Branch cuts follow C99 Annex G (negative real axis for csqrt/clog/cpow etc.)",
+      "Compare floating-point components with tolerance; signed zeros matter for branch cuts",
+      "NaN components propagate according to complex multiplication rules"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "math",
+      "libc",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  }
+]

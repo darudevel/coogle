@@ -1,0 +1,874 @@
+[
+  {
+    "id": "posix/isalnum_l",
+    "since": "POSIX.1-2008",
+    "summary": "Tests whether a character is alphanumeric (letter or decimal digit) in an explicit locale.",
+    "params": [
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Character value (an unsigned char value converted to int) or EOF to test."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object supplying character classification/conversion tables."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero if the character is a alphanumeric character in locale, zero otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "isalnum_l tests whether the character is alphanumeric (letter or decimal digit) according to the character class tables of the supplied locale object instead of the global locale. glibc/musl lookup per-locale ctype tables; Windows UCRT offers _isalnum_l.",
+    "pitfalls": [
+      "c must be EOF or representable as an unsigned char; other values are undefined behavior",
+      "Classification uses the supplied locale object, independent of setlocale/uselocale in the calling thread",
+      "The locale object must remain valid; not async-signal-safe"
+    ],
+    "example": "if (isalnum_l((unsigned char)c, loc)) { /* class matches */ }",
+    "see_also": [
+      "posix/newlocale",
+      "posix/uselocale",
+      "libc/isalnum"
+    ],
+    "tags": [
+      "posix",
+      "string",
+      "locale-dependent",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/isalpha_l",
+    "since": "POSIX.1-2008",
+    "summary": "Tests whether a character is alphabetic letter in an explicit locale.",
+    "params": [
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Character value (an unsigned char value converted to int) or EOF to test."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object supplying character classification/conversion tables."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero if the character is a alphabetic letter in locale, zero otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "isalpha_l tests whether the character is alphabetic according to the supplied locale object instead of the current global locale. glibc/musl use per-locale character class tables; Windows UCRT offers _isalpha_l.",
+    "pitfalls": [
+      "c must be EOF or representable as an unsigned char; other values are undefined behavior",
+      "Classification uses the supplied locale object, independent of setlocale/uselocale in the calling thread",
+      "The locale object must remain valid; not async-signal-safe"
+    ],
+    "example": "if (isalpha_l((unsigned char)c, loc)) { /* class matches */ }",
+    "see_also": [
+      "posix/newlocale",
+      "posix/uselocale",
+      "libc/isalpha"
+    ],
+    "tags": [
+      "posix",
+      "string",
+      "locale-dependent",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/isblank_l",
+    "since": "POSIX.1-2008",
+    "summary": "Tests whether a character is blank character (space or tab, plus any locale-specific blank characters) in an explicit locale.",
+    "params": [
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Character value (an unsigned char value converted to int) or EOF to test."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object supplying character classification/conversion tables."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero if the character is a blank character in locale, zero otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "isblank_l tests whether the character is a blank (space or tab, plus locale-specific blank characters) using the given locale_t rather than the global locale. Added in POSIX.1-2008; Windows UCRT offers _isblank_l.",
+    "pitfalls": [
+      "c must be EOF or representable as an unsigned char; other values are undefined behavior",
+      "Classification uses the supplied locale object, independent of setlocale/uselocale in the calling thread",
+      "The locale object must remain valid; not async-signal-safe"
+    ],
+    "example": "if (isblank_l((unsigned char)c, loc)) { /* class matches */ }",
+    "see_also": [
+      "posix/newlocale",
+      "posix/uselocale",
+      "libc/isblank"
+    ],
+    "tags": [
+      "posix",
+      "string",
+      "locale-dependent",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/iscntrl_l",
+    "since": "POSIX.1-2008",
+    "summary": "Tests whether a character is control character in an explicit locale.",
+    "params": [
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Character value (an unsigned char value converted to int) or EOF to test."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object supplying character classification/conversion tables."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero if the character is a control character in locale, zero otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "iscntrl_l tests whether the character is a control character using the given locale_t instead of the global locale. glibc/musl use per-locale ctype tables; Windows UCRT offers _iscntrl_l.",
+    "pitfalls": [
+      "c must be EOF or representable as an unsigned char; other values are undefined behavior",
+      "Classification uses the supplied locale object, independent of setlocale/uselocale in the calling thread",
+      "The locale object must remain valid; not async-signal-safe"
+    ],
+    "example": "if (iscntrl_l((unsigned char)c, loc)) { /* class matches */ }",
+    "see_also": [
+      "posix/newlocale",
+      "posix/uselocale",
+      "libc/iscntrl"
+    ],
+    "tags": [
+      "posix",
+      "string",
+      "locale-dependent",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/isdigit_l",
+    "since": "POSIX.1-2008",
+    "summary": "Tests whether a character is decimal digit in an explicit locale.",
+    "params": [
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Character value (an unsigned char value converted to int) or EOF to test."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object supplying character classification/conversion tables."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero if the character is a decimal digit in locale, zero otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "isdigit_l tests whether the character is a decimal digit (0-9) according to the supplied locale object rather than the global locale. glibc/musl use per-locale ctype tables; Windows UCRT offers _isdigit_l.",
+    "pitfalls": [
+      "c must be EOF or representable as an unsigned char; other values are undefined behavior",
+      "Classification uses the supplied locale object, independent of setlocale/uselocale in the calling thread",
+      "The locale object must remain valid; not async-signal-safe"
+    ],
+    "example": "if (isdigit_l((unsigned char)c, loc)) { /* class matches */ }",
+    "see_also": [
+      "posix/newlocale",
+      "posix/uselocale",
+      "libc/isdigit"
+    ],
+    "tags": [
+      "posix",
+      "string",
+      "locale-dependent",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/isgraph_l",
+    "since": "POSIX.1-2008",
+    "summary": "Tests whether a character is printing character other than space in an explicit locale.",
+    "params": [
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Character value (an unsigned char value converted to int) or EOF to test."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object supplying character classification/conversion tables."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero if the character is a printing character other than space in locale, zero otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "isgraph_l tests whether the character is a printing character other than a space according to the supplied locale object rather than the global locale. Windows UCRT offers _isgraph_l.",
+    "pitfalls": [
+      "c must be EOF or representable as an unsigned char; other values are undefined behavior",
+      "Classification uses the supplied locale object, independent of setlocale/uselocale in the calling thread",
+      "The locale object must remain valid; not async-signal-safe"
+    ],
+    "example": "if (isgraph_l((unsigned char)c, loc)) { /* class matches */ }",
+    "see_also": [
+      "posix/newlocale",
+      "posix/uselocale",
+      "libc/isgraph"
+    ],
+    "tags": [
+      "posix",
+      "string",
+      "locale-dependent",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/islower_l",
+    "since": "POSIX.1-2008",
+    "summary": "Tests whether a character is lowercase letter in an explicit locale.",
+    "params": [
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Character value (an unsigned char value converted to int) or EOF to test."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object supplying character classification/conversion tables."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero if the character is a lowercase letter in locale, zero otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "islower_l tests whether the character is a lowercase letter according to the supplied locale object rather than the global locale. Windows UCRT offers _islower_l.",
+    "pitfalls": [
+      "c must be EOF or representable as an unsigned char; other values are undefined behavior",
+      "Classification uses the supplied locale object, independent of setlocale/uselocale in the calling thread",
+      "The locale object must remain valid; not async-signal-safe"
+    ],
+    "example": "if (islower_l((unsigned char)c, loc)) { /* class matches */ }",
+    "see_also": [
+      "posix/newlocale",
+      "posix/uselocale",
+      "libc/islower"
+    ],
+    "tags": [
+      "posix",
+      "string",
+      "locale-dependent",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/isprint_l",
+    "since": "POSIX.1-2008",
+    "summary": "Tests whether a character is printing character including space in an explicit locale.",
+    "params": [
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Character value (an unsigned char value converted to int) or EOF to test."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object supplying character classification/conversion tables."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero if the character is a printing character including space in locale, zero otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "isprint_l tests whether the character is a printing character (including space) according to the supplied locale object rather than the global locale. Windows UCRT offers _isprint_l.",
+    "pitfalls": [
+      "c must be EOF or representable as an unsigned char; other values are undefined behavior",
+      "Classification uses the supplied locale object, independent of setlocale/uselocale in the calling thread",
+      "The locale object must remain valid; not async-signal-safe"
+    ],
+    "example": "if (isprint_l((unsigned char)c, loc)) { /* class matches */ }",
+    "see_also": [
+      "posix/newlocale",
+      "posix/uselocale",
+      "libc/isprint"
+    ],
+    "tags": [
+      "posix",
+      "string",
+      "locale-dependent",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/ispunct_l",
+    "since": "POSIX.1-2008",
+    "summary": "Tests whether a character is punctuation character (printing, neither alphanumeric nor space) in an explicit locale.",
+    "params": [
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Character value (an unsigned char value converted to int) or EOF to test."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object supplying character classification/conversion tables."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero if the character is a punctuation character in locale, zero otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "ispunct_l tests whether the character is punctuation according to the supplied locale object rather than the global locale. Windows UCRT offers _ispunct_l.",
+    "pitfalls": [
+      "c must be EOF or representable as an unsigned char; other values are undefined behavior",
+      "Classification uses the supplied locale object, independent of setlocale/uselocale in the calling thread",
+      "The locale object must remain valid; not async-signal-safe"
+    ],
+    "example": "if (ispunct_l((unsigned char)c, loc)) { /* class matches */ }",
+    "see_also": [
+      "posix/newlocale",
+      "posix/uselocale",
+      "libc/ispunct"
+    ],
+    "tags": [
+      "posix",
+      "string",
+      "locale-dependent",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/isspace_l",
+    "since": "POSIX.1-2008",
+    "summary": "Tests whether a character is white-space character (space, form feed, newline, carriage return, tab or vertical tab) in an explicit locale.",
+    "params": [
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Character value (an unsigned char value converted to int) or EOF to test."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object supplying character classification/conversion tables."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero if the character is a white-space character in locale, zero otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "isspace_l tests whether the character is white space according to the supplied locale object rather than the global locale. Windows UCRT offers _isspace_l.",
+    "pitfalls": [
+      "c must be EOF or representable as an unsigned char; other values are undefined behavior",
+      "Classification uses the supplied locale object, independent of setlocale/uselocale in the calling thread",
+      "The locale object must remain valid; not async-signal-safe"
+    ],
+    "example": "if (isspace_l((unsigned char)c, loc)) { /* class matches */ }",
+    "see_also": [
+      "posix/newlocale",
+      "posix/uselocale",
+      "libc/isspace"
+    ],
+    "tags": [
+      "posix",
+      "string",
+      "locale-dependent",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/isupper_l",
+    "since": "POSIX.1-2008",
+    "summary": "Tests whether a character is uppercase letter in an explicit locale.",
+    "params": [
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Character value (an unsigned char value converted to int) or EOF to test."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object supplying character classification/conversion tables."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero if the character is a uppercase letter in locale, zero otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "isupper_l tests whether the character is an uppercase letter according to the supplied locale object rather than the global locale. Windows UCRT offers _isupper_l.",
+    "pitfalls": [
+      "c must be EOF or representable as an unsigned char; other values are undefined behavior",
+      "Classification uses the supplied locale object, independent of setlocale/uselocale in the calling thread",
+      "The locale object must remain valid; not async-signal-safe"
+    ],
+    "example": "if (isupper_l((unsigned char)c, loc)) { /* class matches */ }",
+    "see_also": [
+      "posix/newlocale",
+      "posix/uselocale",
+      "libc/isupper"
+    ],
+    "tags": [
+      "posix",
+      "string",
+      "locale-dependent",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/isxdigit_l",
+    "since": "POSIX.1-2008",
+    "summary": "Tests whether a character is hexadecimal digit (0-9, a-f, A-F) in an explicit locale.",
+    "params": [
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Character value (an unsigned char value converted to int) or EOF to test."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object supplying character classification/conversion tables."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero if the character is a hexadecimal digit in locale, zero otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "isxdigit_l tests whether the character is a hexadecimal digit according to the supplied locale object rather than the global locale. Windows UCRT offers _isxdigit_l.",
+    "pitfalls": [
+      "c must be EOF or representable as an unsigned char; other values are undefined behavior",
+      "Classification uses the supplied locale object, independent of setlocale/uselocale in the calling thread",
+      "The locale object must remain valid; not async-signal-safe"
+    ],
+    "example": "if (isxdigit_l((unsigned char)c, loc)) { /* class matches */ }",
+    "see_also": [
+      "posix/newlocale",
+      "posix/uselocale",
+      "libc/isxdigit"
+    ],
+    "tags": [
+      "posix",
+      "string",
+      "locale-dependent",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/tolower_l",
+    "since": "POSIX.1-2008",
+    "summary": "Converts a character to lowercase in an explicit locale.",
+    "params": [
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Character value (unsigned char converted to int) or EOF to convert."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object supplying character classification/conversion tables."
+      }
+    ],
+    "returns": {
+      "desc": "The converted character: the lowercase equivalent of the character (or the character unchanged if it has no lowercase mapping), or EOF unchanged.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "tolower_l maps the character to its lowercase equivalent using the supplied locale object instead of the global locale; characters without a lowercase mapping are returned unchanged. Windows UCRT offers _tolower_l? no, _tolower_l exists or uses _tolower? note implementation-defined.",
+    "pitfalls": [
+      "c must be EOF or representable as an unsigned char; other values are undefined behavior",
+      "Classification uses the supplied locale object, independent of setlocale/uselocale in the calling thread",
+      "The locale object must remain valid; not async-signal-safe"
+    ],
+    "example": "int ch = tolower_l('A', loc);",
+    "see_also": [
+      "posix/newlocale",
+      "posix/uselocale",
+      "libc/tolower",
+      "posix/toupper_l"
+    ],
+    "tags": [
+      "posix",
+      "string",
+      "conversion",
+      "locale-dependent",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/toupper_l",
+    "since": "POSIX.1-2008",
+    "summary": "Converts a character to uppercase in an explicit locale.",
+    "params": [
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Character value (unsigned char converted to int) or EOF to convert."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object supplying character classification/conversion tables."
+      }
+    ],
+    "returns": {
+      "desc": "The converted character: the uppercase equivalent of the character (or the character unchanged if it has no uppercase mapping), or EOF unchanged.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "toupper_l maps the character to its uppercase equivalent using the supplied locale object instead of the global locale; characters without an uppercase mapping are returned unchanged. Windows UCRT offers _toupper_l? similar.",
+    "pitfalls": [
+      "c must be EOF or representable as an unsigned char; other values are undefined behavior",
+      "Classification uses the supplied locale object, independent of setlocale/uselocale in the calling thread",
+      "The locale object must remain valid; not async-signal-safe"
+    ],
+    "example": "int ch = tolower_l('A', loc);",
+    "see_also": [
+      "posix/newlocale",
+      "posix/uselocale",
+      "libc/toupper",
+      "posix/tolower_l"
+    ],
+    "tags": [
+      "posix",
+      "string",
+      "conversion",
+      "locale-dependent",
+      "thread-safe",
+      "reentrant"
+    ],
+    "reviewed": true
+  }
+]

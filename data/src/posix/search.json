@@ -1,0 +1,787 @@
+[
+  {
+    "id": "posix/hdestroy",
+    "since": "POSIX.1-2001",
+    "summary": "Destroys the hash table created by hcreate and frees its storage.",
+    "params": [],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": "global hash table created by hcreate (single table per process)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": null,
+      "dangerous": false,
+      "alternatives": [
+        "posix/tsearch",
+        "posix/tdelete"
+      ]
+    },
+    "implementation": "Frees the internal open-addressing hash table and bucket arrays allocated by hcreate and resets the global table pointer, allowing hcreate to be called again. It does not free the key/value strings or pointers stored in entries—the caller owns that memory. There is only one global hash table in the classic search.h API.",
+    "pitfalls": [
+      "Does not free entry keys/values—release them yourself before hdestroy if needed",
+      "Only one hash table exists per process; not thread-safe",
+      "Using ENTER/FIND hsearch after hdestroy (without hcreate) is invalid",
+      "Legacy XSI/POSIX.1-2001 API removed from later POSIX revisions but still provided by glibc and musl"
+    ],
+    "example": "hcreate(32);\nENTRY e = { \"key\", \"value\" };\nhsearch(&e, ENTER);\nhdestroy();",
+    "see_also": [
+      "posix/hcreate",
+      "posix/hsearch",
+      "posix/tsearch"
+    ],
+    "tags": [
+      "posix",
+      "hidden-state",
+      "frees",
+      "not-thread-safe"
+    ],
+    "notes_uncertain": [
+      "hdestroy/hcreate/hsearch were removed from POSIX.1-2008 (kept in XSI/glibc/musl); deprecated is null because availability varies."
+    ],
+    "reviewed": true
+  },
+  {
+    "reviewed": true,
+    "id": "posix/hcreate",
+    "since": "POSIX.1-2001",
+    "summary": "Creates the process-global hash table used by hsearch and hdestroy.",
+    "params": [
+      {
+        "name": "nel",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Estimate of the maximum number of entries the table will hold; the implementation may round the size up to favorable hash-table dimensions."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero on success, 0 on failure.",
+      "ownership": "none",
+      "on_error": "Returns 0 if sufficient storage for the table cannot be allocated (ENOMEM may be set in errno)."
+    },
+    "errno": [
+      "ENOMEM"
+    ],
+    "memory": {
+      "allocates": {
+        "what": "global open-addressing hash table storage for hcreate/hsearch",
+        "free_with": "posix/hdestroy"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process-global hash table and bucket array (only one hcreate table exists per process)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": null,
+      "dangerous": false,
+      "alternatives": [
+        "posix/tsearch"
+      ]
+    },
+    "implementation": "Allocates and initializes the single process-global hash table used by hsearch. The table stores ENTRY values (key and data pointers) in an open-addressing table sized from nel; hashing and key comparison use strcmp on item.key. Calling hcreate while a previous table is still alive is not defined; call hdestroy first. glibc and musl allocate bucket and entry arrays with calloc/malloc.",
+    "pitfalls": [
+      "There is only one global hash table per process; not thread-safe",
+      "The table does not grow automatically beyond the capacity chosen from nel; ENTER returns NULL when it is full",
+      "Calling hcreate twice without hdestroy leaks the first table",
+      "Key and data strings/objects are not copied; the table stores the pointers from the ENTRY passed to hsearch",
+      "Optional XSI API; not available on every platform"
+    ],
+    "example": "if (!hcreate(64)) {\n    perror(\"hcreate\");\n    return 1;\n}\nENTRY item = { \"answer\", \"42\" };\nhsearch(item, ENTER);\nhdestroy();",
+    "see_also": [
+      "posix/hsearch",
+      "posix/hdestroy",
+      "posix/tsearch",
+      "posix/lsearch"
+    ],
+    "tags": [
+      "posix",
+      "allocates",
+      "hidden-state",
+      "not-thread-safe",
+      "lifetime-pair"
+    ],
+    "notes_uncertain": [
+      "hcreate/hsearch/hdestroy are XSI (System V) extensions rather than base POSIX; they are listed as optional in POSIX.1-2001 through POSIX.1-2017 and may be absent on some platforms, so deprecated is left null."
+    ]
+  },
+  {
+    "reviewed": true,
+    "id": "posix/hsearch",
+    "since": "POSIX.1-2001",
+    "summary": "Searches the table created by hcreate for a key, optionally inserting an entry.",
+    "params": [
+      {
+        "name": "item",
+        "dir": "in",
+        "nullable": false,
+        "desc": "ENTRY structure passed by value: item.key points to a NUL-terminated key string compared with strcmp, and item.data is an arbitrary pointer stored with the entry."
+      },
+      {
+        "name": "action",
+        "dir": "in",
+        "nullable": false,
+        "desc": "ACTION value: FIND searches only; ENTER inserts item when the key is not already present."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the matching ENTRY stored in the global table (or the existing ENTRY when ENTER finds the key), or NULL if FIND does not find the key or ENTER cannot insert because the table is full.",
+      "ownership": "borrowed",
+      "on_error": "Returns NULL if action is FIND and no entry matches, or if action is ENTER and the table is full (ENOMEM may be set in errno)."
+    },
+    "errno": [
+      "ENOMEM"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process-global hash table created by hcreate (shared by all hsearch callers in the process)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": null,
+      "dangerous": false,
+      "alternatives": [
+        "posix/tsearch",
+        "posix/lfind"
+      ]
+    },
+    "implementation": "Looks up item.key (strcmp) in the global hash table created by hcreate. With FIND it returns NULL when the key is absent. With ENTER it returns the existing ENTRY when the key is already present, otherwise it stores a copy of the ENTRY struct (the key and data pointers are copied, the strings/data are not) if the table has room and returns a pointer to the stored entry. No comparison callback is used: keys are C strings compared with strcmp.",
+    "pitfalls": [
+      "Key and data are stored by pointer; keep the key string and data alive and do not modify key strings while the table is in use",
+      "ENTER with an existing key returns the old entry and does not update its data pointer",
+      "The table capacity is fixed by hcreate(nel); inserting more entries fails with NULL on ENTER",
+      "hdestroy frees only the table storage, never the key/data objects you stored",
+      "Only one global table exists and it is not thread-safe",
+      "Optional XSI API; not available on every platform"
+    ],
+    "example": "hcreate(64);\nENTRY item = { \"answer\", \"42\" };\nENTRY *slot = hsearch(item, ENTER);\nitem.key = \"answer\";\nslot = hsearch(item, FIND);\nif (slot) printf(\"%s\\n\", (char *)slot->data);\nhdestroy();",
+    "see_also": [
+      "posix/hcreate",
+      "posix/hdestroy",
+      "posix/tsearch",
+      "posix/lfind"
+    ],
+    "tags": [
+      "posix",
+      "hidden-state",
+      "borrows",
+      "not-thread-safe"
+    ],
+    "notes_uncertain": [
+      "hcreate/hsearch/hdestroy are XSI (System V) extensions rather than base POSIX; they are listed as optional in POSIX.1-2001 through POSIX.1-2017 and may be absent on some platforms, so deprecated is left null."
+    ]
+  },
+  {
+    "reviewed": true,
+    "id": "posix/insque",
+    "since": "POSIX.1-2001",
+    "summary": "Inserts an element into a doubly-linked queue after a given predecessor.",
+    "params": [
+      {
+        "name": "element",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Node to insert. The first two members of the pointed-to structure must be pointers to the same structure type: a forward (next) pointer followed by a backward (previous) pointer."
+      },
+      {
+        "name": "pred",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Node after which element is inserted; NULL inserts element as the head of a linear queue and clears its own forward/backward pointers."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "element",
+        "pred"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/remque"
+      ]
+    },
+    "implementation": "Treats element and pred as nodes of a doubly-linked queue (the first two members are next and previous pointers). It links element immediately after pred, updating pred->next and the following node's previous pointer. If pred is NULL, element becomes the head of a linear queue with NULL next/previous pointers. Circular lists work when the caller has initialized the first node's next/previous pointers to point to itself.",
+    "pitfalls": [
+      "The node struct must begin with two compatible pointers in next/prev order; the function casts to an internal layout without checking",
+      "pred must be NULL (start a linear list) or a node already linked in the queue",
+      "Never insert the same node twice or insert into a list with mismatched linear/circular conventions",
+      "Does not allocate or free nodes; the caller manages node lifetime",
+      "For a circular list initialize the first node to point to itself before the first insque"
+    ],
+    "example": "struct node { struct node *next, *prev; int value; };\nstruct node a = {0}, b = {0};\na.value = 1; b.value = 2;\ninsque(&a, NULL);   /* linear queue head: a */\ninsque(&b, &a);     /* a -> b */",
+    "see_also": [
+      "posix/remque"
+    ],
+    "tags": [
+      "posix",
+      "memory",
+      "mutates-input"
+    ]
+  },
+  {
+    "reviewed": true,
+    "id": "posix/remque",
+    "since": "POSIX.1-2001",
+    "summary": "Removes an element from a doubly-linked queue.",
+    "params": [
+      {
+        "name": "element",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Node currently linked in a queue to remove. Its first two members hold the forward and backward queue pointers."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "element"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/insque"
+      ]
+    },
+    "implementation": "Unlinks element from its doubly-linked queue by making its predecessor's forward pointer and its successor's backward pointer bypass it (handling linear NULL ends or circular links). The node's own link fields are left stale/unspecified by the operation and it is not freed; the caller owns the node storage. glibc and musl perform the pointer updates directly.",
+    "pitfalls": [
+      "element must currently be in a queue; passing an unlinked node corrupts memory",
+      "Does not free the node: free it yourself after removal if it was heap-allocated",
+      "Do not reuse the removed node's stale next/prev fields before reinitializing them",
+      "The queue must consistently be linear (NULL-terminated) or circular",
+      "No validation of pointers; corrupt queues crash or loop forever"
+    ],
+    "example": "struct node { struct node *next, *prev; int value; };\nstruct node a = {0}, b = {0};\ninsque(&a, NULL);\ninsque(&b, &a);\nremque(&b);  /* queue is just a again */",
+    "see_also": [
+      "posix/insque"
+    ],
+    "tags": [
+      "posix",
+      "memory",
+      "mutates-input"
+    ]
+  },
+  {
+    "reviewed": true,
+    "id": "posix/lsearch",
+    "since": "POSIX.1-2001",
+    "summary": "Linearly searches an array and appends the key if no matching element is found.",
+    "params": [
+      {
+        "name": "key",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to the value to search for (and to copy into the table if it is not found)."
+      },
+      {
+        "name": "base",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to the first element of the array/table, which must have room for at least (*nelp + 1) elements of width bytes."
+      },
+      {
+        "name": "nelp",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to the current number of elements in the table; incremented when the key is appended."
+      },
+      {
+        "name": "width",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size in bytes of each element in the table."
+      },
+      {
+        "name": "compar",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Comparison callback invoked as compar(key, element) for each element; returns 0 if equal and non-zero otherwise."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the matching element inside base, or to the newly appended element when no match exists; NULL on error (no errors are defined).",
+      "ownership": "borrowed",
+      "on_error": "Returns NULL in case of error (POSIX defines no errors); if the array has no room for one more element the append writes past its end (undefined behavior)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "base",
+        "nelp"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": "base",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/lfind",
+        "libc/bsearch"
+      ]
+    },
+    "implementation": "Scans the table linearly: for i = 0 .. *nelp-1 it calls compar(key, (char *)base + i*width) and returns the first element for which compar returns 0. If no element matches, it copies width bytes from key to base + (*nelp)*width, increments *nelp, and returns that address. No capacity is passed, so the caller must guarantee space for one more element. glibc and musl implement the straightforward loop; lookup is O(*nelp).",
+    "pitfalls": [
+      "No capacity/width validation: if the table is full this overflows the buffer (no-bounds-check)",
+      "width must equal the true element size and key must point to width readable bytes; the element is copied with memcpy-like semantics",
+      "The comparison function must return 0 for equality (not a boolean \"true\") and must not modify the table",
+      "Linear search is O(n); for larger sorted tables use bsearch or a tree/hash structure",
+      "Because base is modified, passing a const array or overlapping key pointer inside base is unsafe"
+    ],
+    "example": "static int cmp_int(const void *a, const void *b) {\n    int x = *(const int *)a, y = *(const int *)b;\n    return (x > y) - (x < y);\n}\nint table[8] = { 1, 3, 5 };\nsize_t n = 3;\nint key = 4;\nint *p = lsearch(&key, table, &n, sizeof table[0], cmp_int);\n/* table[3] == 4, n == 4, p == &table[3] */",
+    "see_also": [
+      "posix/lfind",
+      "libc/bsearch",
+      "libc/qsort"
+    ],
+    "tags": [
+      "posix",
+      "memory",
+      "callback",
+      "mutates-input",
+      "no-bounds-check"
+    ]
+  },
+  {
+    "reviewed": true,
+    "id": "posix/lfind",
+    "since": "POSIX.1-2001",
+    "summary": "Linearly searches an array without modifying it.",
+    "params": [
+      {
+        "name": "key",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to the value to search for."
+      },
+      {
+        "name": "base",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to the first element of the array/table; it is not modified."
+      },
+      {
+        "name": "nelp",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to the current number of elements in the table; only *nelp elements are examined and *nelp is not modified."
+      },
+      {
+        "name": "width",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size in bytes of each element in the table."
+      },
+      {
+        "name": "compar",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Comparison callback invoked as compar(key, element) for each element; returns 0 if equal and non-zero otherwise."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the matching element inside base, or NULL if no element matches.",
+      "ownership": "borrowed",
+      "on_error": "Returns NULL if no element compares equal to key or in case of error (no errors are defined)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": "base",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/lsearch",
+        "libc/bsearch"
+      ]
+    },
+    "implementation": "Like lsearch, scans base linearly calling compar(key, (char *)base + i*width) for i = 0 .. *nelp-1, but never appends anything: it returns the first matching element pointer or NULL. It reads *nelp (the parameter is non-const for historical symmetry with lsearch) but does not change *nelp or base.",
+    "pitfalls": [
+      "Linear search is O(*nelp); sort and use bsearch for large tables",
+      "compar must return 0 for equality (like qsort/bsearch), not a boolean",
+      "width must match the stored element size and base must contain at least *nelp elements",
+      "The returned pointer is invalidated if the array is reallocated or modified",
+      "No capacity is known, so a wrong *nelp reads past the array"
+    ],
+    "example": "static int cmp_int(const void *a, const void *b) {\n    int x = *(const int *)a, y = *(const int *)b;\n    return (x > y) - (x < y);\n}\nint table[3] = { 1, 3, 5 };\nsize_t n = 3;\nint key = 3;\nint *p = lfind(&key, table, &n, sizeof table[0], cmp_int);\n/* p == &table[1], n stays 3 */",
+    "see_also": [
+      "posix/lsearch",
+      "libc/bsearch",
+      "libc/qsort"
+    ],
+    "tags": [
+      "posix",
+      "memory",
+      "callback",
+      "borrows"
+    ]
+  },
+  {
+    "reviewed": true,
+    "id": "posix/tdelete",
+    "since": "POSIX.1-2001",
+    "summary": "Deletes a node matching a key from a binary search tree created by tsearch.",
+    "params": [
+      {
+        "name": "key",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to the key to delete; compared with tree elements using compar."
+      },
+      {
+        "name": "rootp",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to the tree root pointer; updated when the deleted node is the root (set to NULL if the tree becomes empty)."
+      },
+      {
+        "name": "compar",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Comparison callback used to order the tree, called as compar(key, element); must return negative, zero or positive."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the parent of the deleted node, an unspecified non-null pointer if the root node was deleted, or NULL if the key was not found or rootp is NULL.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [
+        "rootp"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/tsearch"
+      ]
+    },
+    "implementation": "Searches the binary search tree rooted at *rootp for key using compar, unlinks the matching node (splicing in a child or relinking its successor when it has two children), frees the internal node storage allocated by tsearch, and updates *rootp if the root was deleted. It does not free the caller's key or data pointed to by the node. POSIX says the return value when deleting the root is an unspecified non-null pointer; glibc and musl free the node with free().",
+    "pitfalls": [
+      "When the root node is deleted the return value is an unspecified non-null pointer: use it only as a success/failure test, never dereference it",
+      "Frees only the tree node allocated by tsearch; caller key/data objects must be freed separately (for example while walking or after deletion)",
+      "Pointers returned by earlier tfind/tsearch calls are invalid after a successful delete",
+      "Uses the same comparison function as tsearch; calling with a different ordering corrupts the search result",
+      "key and rootp must be non-NULL; compar must not modify the tree"
+    ],
+    "example": "int key = 2;\nif (tdelete(&key, &root, cmp_int) == NULL) {\n    /* key not found (or rootp was NULL) */\n}\n/* tdelete freed the internal node; free your own element objects separately */",
+    "see_also": [
+      "posix/tsearch",
+      "posix/tfind",
+      "posix/twalk"
+    ],
+    "tags": [
+      "posix",
+      "memory",
+      "callback",
+      "frees",
+      "lifetime-pair",
+      "out-param"
+    ]
+  },
+  {
+    "reviewed": true,
+    "id": "posix/tfind",
+    "since": "POSIX.1-2001",
+    "summary": "Searches a binary search tree created by tsearch without modifying it.",
+    "params": [
+      {
+        "name": "key",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to the key to search for."
+      },
+      {
+        "name": "rootp",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to the root pointer of an existing tree; *rootp may be NULL for an empty tree."
+      },
+      {
+        "name": "compar",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Comparison callback called as compar(key, element); must return negative, zero or positive."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the matching element stored in the tree, or NULL if no match exists or rootp is NULL.",
+      "ownership": "borrowed",
+      "on_error": "Returns NULL if the key is not found or if rootp is NULL; no errors are defined."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/tsearch"
+      ]
+    },
+    "implementation": "Descends the binary search tree rooted at *rootp, comparing key against each node's stored element with compar(key, node_element), until it finds a match or reaches a null child. The tree and its nodes are not modified. glibc and musl implement a simple iterative descent.",
+    "pitfalls": [
+      "The tree must have been built with the same comparison function and ordering; otherwise results are undefined",
+      "Concurrent modification of the same tree (another thread calling tsearch/tdelete) is undefined",
+      "Pointers returned by earlier calls become invalid after a successful insert/delete on the tree",
+      "compar must be a strict weak ordering and must not modify the tree",
+      "Returns NULL for an empty tree (rootp or *rootp NULL)"
+    ],
+    "example": "int key = 3;\nint **found = tfind(&key, &root, cmp_int);\nif (found != NULL)\n    printf(\"found %d\\n\", **found);",
+    "see_also": [
+      "posix/tsearch",
+      "posix/tdelete",
+      "posix/twalk",
+      "posix/lfind"
+    ],
+    "tags": [
+      "posix",
+      "memory",
+      "callback",
+      "borrows"
+    ]
+  },
+  {
+    "reviewed": true,
+    "id": "posix/tsearch",
+    "since": "POSIX.1-2001",
+    "summary": "Searches for or inserts an element in a binary search tree.",
+    "params": [
+      {
+        "name": "key",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to the element to search for or insert; only this pointer value is copied into the new node, not the bytes it points to."
+      },
+      {
+        "name": "rootp",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to the tree root pointer; if *rootp is NULL the tree is empty and tsearch stores the new root node there."
+      },
+      {
+        "name": "compar",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Comparison callback called as compar(element, node_element); returns negative, zero or positive as the first element is less than, equal to, or greater than the second."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the matching element stored in the tree, or to the key pointer copied into a newly created node; NULL if rootp is NULL or there is not enough space for a new node.",
+      "ownership": "borrowed",
+      "on_error": "Returns NULL if rootp is NULL or if there is not enough space available to create a new node."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "binary search tree node for a newly inserted key (the node stores the key pointer and is freed by tdelete)",
+        "free_with": "posix/tdelete"
+      },
+      "frees": false,
+      "mutates": [
+        "rootp"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/lfind"
+      ]
+    },
+    "implementation": "Maintains a binary search tree whose nodes hold a copy of the element pointer (key). tsearch descends from *rootp using compar(element, node_element); if an equal element exists it returns the pointer to the stored element. Otherwise it allocates a new internal node containing the pointer value, links it as a leaf (or as the root when *rootp is NULL, updating *rootp), and returns a pointer to the stored element pointer (so casting the result to T** yields the T* key; the POSIX example reads it as *(struct element **)node).",
+    "pitfalls": [
+      "Only the pointer is stored: keys must outlive the tree and their comparison-relevant contents must not change while in the tree",
+      "Duplicate keys are not inserted; the existing node pointer is returned and the caller's new key/data remains caller-owned (free or ignore it)",
+      "After a successful insert/delete, pointers returned by previous tfind/tsearch calls must not be used",
+      "The comparison callback defines ordering and must not modify the tree; it is called with the search key first",
+      "Tree balancing is implementation-defined; badly ordered insertions can produce deep unbalanced trees",
+      "tdelete frees nodes (with tdelete) but never frees the element objects you stored—walk or delete and free them yourself",
+      "Node allocation failure returns NULL; rootp must point to a valid void* variable initialized to NULL for an empty tree"
+    ],
+    "example": "int keys[] = { 5, 2, 8 };\nvoid *root = NULL;\nfor (int i = 0; i < 3; i++) {\n    void *node = tsearch(&keys[i], &root, cmp_int);\n    if (node == NULL) { /* out of memory */ }\n}\nint **found = tfind(&keys[1], &root, cmp_int);\nif (found) printf(\"%d\\n\", **found);\nwhile (root != NULL)\n    tdelete(*(int *const *)root, &root, cmp_int);",
+    "see_also": [
+      "posix/tfind",
+      "posix/tdelete",
+      "posix/twalk",
+      "posix/lsearch"
+    ],
+    "tags": [
+      "posix",
+      "memory",
+      "callback",
+      "allocates",
+      "lifetime-pair",
+      "out-param"
+    ]
+  },
+  {
+    "reviewed": true,
+    "id": "posix/twalk",
+    "since": "POSIX.1-2001",
+    "summary": "Traverses a binary search tree in depth-first order, invoking a callback for each node.",
+    "params": [
+      {
+        "name": "root",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Root node of the tree to traverse (any node returned by tsearch/tfind may be used to walk the subtree below it); NULL is commonly accepted as an empty tree and then no callback is invoked."
+      },
+      {
+        "name": "action",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Callback invoked for each visited node as action(node_address, visit, level): node_address is the address of the internal tree node (cast to a pointer-to-pointer-to-element to read the stored key pointer), visit is preorder, endorder, postorder or leaf, and level is the depth from the root (root is level 0)."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/tfind"
+      ]
+    },
+    "implementation": "Performs a depth-first, left-to-right traversal from root. Each internal node is reported to action up to three times: preorder (before its children), endorder (after the left subtree, before the right subtree; the in-order position), and postorder (after both subtrees); leaf nodes are reported once with leaf. The node pointer passed to action is the address of the internal node whose first member is the stored element pointer; the application reads it by casting to pointer-to-pointer-to-element. glibc and musl implement a recursive walk.",
+    "pitfalls": [
+      "The callback must not call tsearch/tdelete or otherwise modify the tree; results are undefined",
+      "endorder means \"between left and right children\" (in-order), not after both children",
+      "Do not modify the node pointer passed to action; only read the stored element pointer from it",
+      "Level counts edges from the starting root (0); walking a subtree starts at level 0 again",
+      "Traversal recursion depth equals tree height; pathological insertion orders can overflow the stack",
+      "Use postorder or leaf to print elements in sorted order without duplicate callbacks"
+    ],
+    "example": "void print_key(const void *node, VISIT order, int level) {\n    if (order == postorder || order == leaf)\n        printf(\"%d\\n\", **(int *const *)node);\n}\n/* ... build root with tsearch ... */\ntwalk(root, print_key);",
+    "see_also": [
+      "posix/tsearch",
+      "posix/tfind",
+      "posix/tdelete"
+    ],
+    "tags": [
+      "posix",
+      "memory",
+      "callback"
+    ]
+  }
+]

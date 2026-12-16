@@ -1,0 +1,71 @@
+[
+  {
+    "id": "posix/ftok",
+    "since": "POSIX.1-2001",
+    "summary": "Generates a System V IPC key from a pathname and a project identifier.",
+    "params": [
+      {
+        "name": "pathname",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pathname of an existing accessible file whose inode/device data seed the key."
+      },
+      {
+        "name": "proj_id",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Project identifier; only the low 8 bits are used on Linux, and a nonzero value is recommended for useful distinction."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a generated key_t on success, or (key_t)-1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EACCES (path search permission), EIO, ENOENT, ENOTDIR, EOVERFLOW."
+    },
+    "errno": [
+      "EACCES",
+      "EIO",
+      "ENOENT",
+      "ENOTDIR",
+      "EOVERFLOW"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls stat(pathname) and combines the low 8 bits of the file system id (st_dev), the low 16 bits of the inode number (st_ino) and the low 8 bits of proj_id into a 32-bit key via ((proj_id & 0xFF) << 24) | ((st_dev & 0xFF) << 16) | (st_ino & 0xFFFF) on Linux/glibc/musl. The key is not guaranteed unique: collisions can occur and are possible across different files/projects.",
+    "pitfalls": [
+      "Collisions are possible; two different pathname/proj_id pairs can yield the same key",
+      "The file must exist and be accessible; if deleted/recreated on some filesystems inode may change",
+      "Only low bits of proj_id/inode/device contribute (8/16/8 bits on Linux)",
+      "Use IPC_PRIVATE instead of ftok when only a private IPC object is needed",
+      "Not async-signal-safe by POSIX"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/shmget",
+      "posix/semget",
+      "posix/msgget"
+    ],
+    "tags": [
+      "posix",
+      "ipc",
+      "platform",
+      "path"
+    ],
+    "reviewed": true
+  }
+]

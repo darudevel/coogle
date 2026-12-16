@@ -8,6 +8,8 @@
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" type="image/x-icon" href="assets/favicon.ico">
   <link rel="stylesheet" href="css/coogle.css">
+  <!-- Theme loader: applies the stored dark/darker preference before first paint. -->
+  <script src="js/theme.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -35,10 +37,23 @@
       </select>
       <button type="submit" class="btn-search" id="search-btn">Search</button>
     </form>
+    <button type="button" id="theme-toggle" class="btn-theme" aria-pressed="false"
+            title="Switch to the darker theme">
+      <span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">Darker</span>
+    </button>
   </header>
 
   <div class="layout">
     <aside class="sidebar" aria-label="Sidebar">
+      <nav class="side-block side-nav-block" aria-labelledby="side-nav-title">
+        <h2 id="side-nav-title">Browse</h2>
+        <ul class="side-nav" id="side-nav">
+          <li><a class="side-nav-link" href="#" data-nav="home"><span class="nav-label">Home</span></a></li>
+          <li><a class="side-nav-link" href="#pairs" data-nav="pairs"><span class="nav-label">Lifetime pairs</span><span class="nav-count" data-count="pairs">–</span></a></li>
+          <li><a class="side-nav-link" href="#dangerous" data-nav="dangerous"><span class="nav-label">Dangerous functions</span><span class="nav-count" data-count="dangerous">–</span></a></li>
+        </ul>
+      </nav>
+
       <section class="side-block" aria-labelledby="side-libs">
         <h2 id="side-libs">Libraries</h2>
         <ul id="lib-list" class="lib-list">

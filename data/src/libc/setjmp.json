@@ -1,0 +1,126 @@
+[
+  {
+    "id": "libc/setjmp",
+    "since": "C89",
+    "summary": "Saves the current execution context for a later non-local jump with longjmp.",
+    "params": [
+      {
+        "name": "env",
+        "dir": "out",
+        "nullable": false,
+        "desc": "jmp_buf object receiving the saved stack/register context."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 when called directly; returns the non-zero value passed to longjmp when control arrives back via longjmp.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "env"
+      ],
+      "hidden_state": "saved execution context (stack pointer, registers, signal mask on some platforms via sigsetjmp)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": []
+    },
+    "implementation": "Saves the caller's stack pointer, instruction pointer, callee-saved registers and, depending on implementation, signal mask into jmp_buf env; returns 0. A later longjmp(env, val) restores those registers/stack and makes setjmp appear to return val (or 1 if val==0). glibc/musl implement as macros/functions using architecture-specific register sets; compilers may perform lifetime optimizations on variables changed between setjmp and longjmp.",
+    "pitfalls": [
+      "Non-local jumps skip C cleanup (fclose, free, C++ destructors, pthread cleanup handlers)—use carefully",
+      "Automatic variables modified after setjmp and read after longjmp are indeterminate unless declared volatile",
+      "setjmp may only be called in a few contexts (whole expression, if/while condition, return operand, etc.)",
+      "A jmp_buf is only valid while the function that called setjmp is still active; longjmp into a returned function is undefined",
+      "jmp_buf contents are not portable across machines/ABIs and must not be copied between threads",
+      "Use sigsetjmp/siglongjmp if signal mask restoration matters"
+    ],
+    "example": "jmp_buf env;\nif (setjmp(env) == 0) {\n    /* try something */\n    longjmp(env, 1);\n}\n/* reached on error jump */",
+    "see_also": [
+      "libc/longjmp",
+      "posix/sigsetjmp",
+      "posix/siglongjmp"
+    ],
+    "tags": [
+      "memory",
+      "dangerous",
+      "libc"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/longjmp",
+    "since": "C89",
+    "summary": "Restores a context saved by setjmp and transfers control back to it.",
+    "params": [
+      {
+        "name": "env",
+        "dir": "in",
+        "nullable": false,
+        "desc": "jmp_buf previously filled by setjmp in an active function invocation on the same thread."
+      },
+      {
+        "name": "val",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Return value for the matching setjmp call; if 0 is passed, setjmp returns 1 instead."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return to its caller; control resumes at the matching setjmp with return value val (or 1 if val == 0).",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "restores saved stack pointer, registers and optionally signal mask",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": [
+        "posix/siglongjmp"
+      ]
+    },
+    "implementation": "Restores the stack/register context saved in env and transfers execution to the point of the setjmp call, making setjmp return val (forced to 1 if val is 0). Any stack frames between the longjmp call and the target setjmp are abandoned without running cleanup. glibc/musl implement via assembly register restoration and stack pointer switch.",
+    "pitfalls": [
+      "Undefined behavior if env was not initialized by an active setjmp call in the same thread",
+      "Skipped frames do not run cleanup (files, locks, C++ destructors remain leaked/locked)",
+      "Local non-volatile variables modified between setjmp and longjmp may read indeterminate values",
+      "longjmp from a signal handler: use siglongjmp to restore the signal mask; plain longjmp has restrictions",
+      "Must not jump into a function that has already returned",
+      "Pass val != 0 if you want to distinguish from the initial setjmp path"
+    ],
+    "example": "jmp_buf env;\nif (setjmp(env) == 0) {\n    longjmp(env, 42);\n} else {\n    puts(\"jumped back\");\n}",
+    "see_also": [
+      "libc/setjmp",
+      "posix/siglongjmp",
+      "posix/sigsetjmp"
+    ],
+    "tags": [
+      "memory",
+      "dangerous",
+      "libc"
+    ],
+    "reviewed": true
+  }
+]

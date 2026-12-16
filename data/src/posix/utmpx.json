@@ -1,0 +1,461 @@
+[
+  {
+    "id": "posix/setutxent",
+    "since": "POSIX.1-2001",
+    "summary": "Rewinds the user accounting database (utmpx) enumeration to the beginning.",
+    "params": [],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "utmpx database stream position and static result buffer",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Opens (if necessary) and rewinds the user accounting database (_PATH_UTMPX, commonly /var/run/utmp) so the next getutxent returns the first record. glibc and musl implement the utmpx family with a process-global stream and static/static-buffer record; endutxent closes it. Note POSIX utmpx functions are not required to be thread-safe.",
+    "pitfalls": [
+      "Process-global state; not thread-safe",
+      "Must be paired with endutxent to close the file",
+      "Modern systems may use systemd/wtmp-only logging where /var/run/utmp is sparse or absent—records may be few/empty",
+      "No error reporting from setutxent itself"
+    ],
+    "example": "setutxent();\nstruct utmpx *u;\nwhile ((u = getutxent()) != NULL)\n    printf(\"%s %s\\n\", u->ut_user, u->ut_line);\nendutxent();",
+    "see_also": [
+      "posix/getutxent",
+      "posix/endutxent",
+      "posix/getutxid",
+      "posix/getutxline",
+      "posix/pututxline"
+    ],
+    "tags": [
+      "posix",
+      "file",
+      "hidden-state",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/getutxent",
+    "since": "POSIX.1-2001",
+    "summary": "Returns the next entry from the user accounting database (utmpx).",
+    "params": [],
+    "returns": {
+      "desc": "Pointer to a struct utmpx in static storage describing the next record, or NULL at end-of-file or on error.",
+      "ownership": "static",
+      "on_error": "Returns NULL at end of database or on read error; errno may be set on error."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "static struct utmpx buffer and utmpx database stream position",
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Reads the next record sequentially from the utmpx database (usually /var/run/utmp) using the process-global stream opened by setutxent/getutxent and stores it in a static struct utmpx buffer. Fields include ut_type (USER_PROCESS, LOGIN_PROCESS, BOOT_TIME, ...), ut_pid, ut_line, ut_id, ut_user, ut_host and timestamps. musl and glibc provide the functions; many modern distributions have minimal utmp data.",
+    "pitfalls": [
+      "Returned struct is static and overwritten by the next getutx* call; copy fields you need",
+      "Not thread-safe",
+      "The utmp database format/availability varies across systems and containers; often only a few entries exist",
+      "NULL can mean EOF or error; clear errno first",
+      "String fields are fixed-size arrays and may not be NUL-terminated; use bounded lengths when copying"
+    ],
+    "example": "setutxent();\nstruct utmpx *u;\nwhile ((u = getutxent()) != NULL)\n    if (u->ut_type == USER_PROCESS) printf(\"%s on %.*s\\n\", u->ut_user, (int)sizeof u->ut_line, u->ut_line);\nendutxent();",
+    "see_also": [
+      "posix/setutxent",
+      "posix/endutxent",
+      "posix/getutxid",
+      "posix/getutxline",
+      "posix/pututxline"
+    ],
+    "tags": [
+      "posix",
+      "file",
+      "hidden-state",
+      "static-buffer",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/endutxent",
+    "since": "POSIX.1-2001",
+    "summary": "Closes the user accounting database stream used by getutxent.",
+    "params": [],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": "utmpx database stream and internal enumeration state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Closes the stream opened by setutxent/getutxent and releases internal enumeration buffers. It has no effect if the database is not open. The static result buffer used by getutxent is managed separately by the library.",
+    "pitfalls": [
+      "Not thread-safe (process-global stream)",
+      "Call to avoid leaking the utmp file descriptor",
+      "Does not write updates to the database—use pututxline for that",
+      "Records already copied by the caller remain valid only in the caller's own storage"
+    ],
+    "example": "setutxent();\nwhile (getutxent()) { /* inspect */ }\nendutxent();",
+    "see_also": [
+      "posix/setutxent",
+      "posix/getutxent",
+      "posix/getutxid",
+      "posix/getutxline"
+    ],
+    "tags": [
+      "posix",
+      "file",
+      "frees",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/getutxid",
+    "since": "POSIX.1-2001",
+    "summary": "Searches the utmpx database for the next entry matching a type and identifier.",
+    "params": [
+      {
+        "name": "id",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Template utmpx entry whose ut_type and ut_id (or ut_line/ut_pid depending type) specify the search criteria: RUN_LVL, BOOT_TIME, NEW_TIME, OLD_TIME, INIT_PROCESS, LOGIN_PROCESS, USER_PROCESS, DEAD_PROCESS."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a pointer to a static/thread-local struct utmpx for the next matching entry, or NULL if no entry matches (or EOF).",
+      "ownership": "static",
+      "on_error": "Returns NULL when no matching entry exists or at end of file; NULL is a normal end-of-search result."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Scans the utmpx database (typically /var/run/utmp on Linux) forward from the current position using the record matching rules: for USER_PROCESS/LOGIN_PROCESS/INIT_PROCESS/DEAD_PROCESS match ut_id (and ut_pid for INIT_PROCESS); for RUN_LVL/BOOT_TIME/NEW_TIME/OLD_TIME match ut_type only. Reads the next matching record into a static buffer and advances the stream.",
+    "pitfalls": [
+      "Uses static storage and a global stream position: not thread-safe; use *utxent_r variants where available (not standard POSIX).",
+      "NULL means no match/normal end; call setutxent to rewind",
+      "The returned pointer is overwritten by the next getutx* call",
+      "Adjacent records with same ut_id can match; semantics of ut_id for USER_PROCESS etc. tricky",
+      "utmpx file may be missing/empty => NULL"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/getutxent",
+      "posix/getutxline",
+      "posix/setutxent",
+      "posix/endutxent"
+    ],
+    "tags": [
+      "posix",
+      "file",
+      "platform",
+      "static-buffer",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/getutxline",
+    "since": "POSIX.1-2001",
+    "summary": "Searches the utmpx database for the next entry with a matching ut_line.",
+    "params": [
+      {
+        "name": "line",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Template utmpx entry whose ut_line identifies the terminal to match (ut_type is ignored/treated as search)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a pointer to static/thread-local struct utmpx for the next matching entry, or NULL if none found/end of file.",
+      "ownership": "static",
+      "on_error": "Returns NULL when no entry with matching ut_line or at end; no error code reliable."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Scans forward from the current utmpx database position, comparing each record's ut_line field with line->ut_line; on match copies the record to the static buffer and returns it. Used to find USER_PROCESS or LOGIN_PROCESS records for a terminal.",
+    "pitfalls": [
+      "Returns static storage overwritten by subsequent getutx* calls; not thread-safe",
+      "Only matches ut_line; use getutxid for type/pid/id matching",
+      "NULL is returned at EOF/no match; rewind with setutxent",
+      "A terminal can have multiple records (LOGIN_PROCESS then USER_PROCESS); matches whichever comes first"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/getutxid",
+      "posix/getutxent",
+      "posix/pututxline"
+    ],
+    "tags": [
+      "posix",
+      "file",
+      "platform",
+      "static-buffer",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/pututxline",
+    "since": "POSIX.1-2001",
+    "summary": "Writes a utmpx entry to the utmpx database, replacing an existing match if present.",
+    "params": [
+      {
+        "name": "utmpx",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to struct utmpx describing the record to write (ut_type, ut_pid, ut_line, ut_id, ut_user, ut_host, timestamps)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a pointer to a copy of the entry (static/implementation storage) on success, or NULL on error (errno set).",
+      "ownership": "static",
+      "on_error": "Returns NULL; errno is set to EPERM (insufficient privilege for the record type), ENOENT (utmpx file missing) or EIO."
+    },
+    "errno": [
+      "EPERM",
+      "ENOENT",
+      "EIO"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Opens/locks the utmpx file (glibc/musl use /var/run/utmp), searches for an existing record with matching ut_type/ut_id (or ut_line) and overwrites it in place, or appends a new record; the caller should set ut_tv and identity fields. Locks the database briefly for atomic update.",
+    "pitfalls": [
+      "Requires appropriate privileges to update system-owned utmp records (EPERM for non-root)",
+      "utmpx file format is implementation-defined and not portable across architectures/OSes; ut_tv/layout differ",
+      "Returned pointer points to static/impl copy; contents may be overwritten by next call",
+      "Concurrent updates from other processes race at record level; database locking is advisory/implementation-specific",
+      "Some fields (ut_user NUL-termination, ut_line) must be filled correctly by caller"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/getutxid",
+      "posix/getutxline",
+      "posix/updwtmpx",
+      "posix/setutxent"
+    ],
+    "tags": [
+      "posix",
+      "file",
+      "platform",
+      "not-thread-safe",
+      "static-buffer"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/updwtmpx",
+    "since": "POSIX.1-2001",
+    "summary": "Appends a utmpx record to the specified wtmp accounting file.",
+    "params": [
+      {
+        "name": "file",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pathname of the wtmp file to append to (typically _PATH_WTMP, e.g. \"/var/log/wtmp\")."
+      },
+      {
+        "name": "utmpx",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to the struct utmpx record to append."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return a value.",
+      "ownership": "none",
+      "on_error": "No return value; failures to open/write the file (EACCES, ENOENT, EIO) are silent except possibly errno."
+    },
+    "errno": [
+      "EACCES",
+      "ENOENT",
+      "EIO"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Opens the wtmp file (typically /var/log/wtmp; glibc uses O_WRONLY|O_APPEND|O_CREAT) and appends the binary utmpx record via write(2), then closes the file.",
+    "pitfalls": [
+      "Large numbers of logins/logouts grow wtmp without bound; rotation is external (logrotate) and can race",
+      "Binary utmpx format is system/architecture-specific; files not portable",
+      "No error reporting; callers should ensure permissions/paths",
+      "O_APPEND writes of fixed-size records are normally appended atomically for regular files, but concurrent writers can interleave if a write is partial."
+    ],
+    "example": "",
+    "see_also": [
+      "posix/pututxline",
+      "posix/utmpxname"
+    ],
+    "tags": [
+      "posix",
+      "file",
+      "io",
+      "platform"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/utmpxname",
+    "since": "POSIX.1-2001",
+    "summary": "Sets the pathname of the utmpx database used by the getutx*/pututxline functions.",
+    "params": [
+      {
+        "name": "file",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pathname of the utmpx file to use instead of the default (e.g. /var/run/utmp)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; -1 on error (e.g. name too long or inaccessible) with errno set on some systems.",
+      "ownership": "none",
+      "on_error": "Returns -1 if the name is too long or the file cannot be used; errno may be ENOENT/ENAMETOOLONG."
+    },
+    "errno": [
+      "ENOENT",
+      "ENAMETOOLONG"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "On glibc/musl it stores the alternate utmpx file name in a global buffer (glibc checks length <= PATH_MAX, may verify file/stat) and causes subsequent getutxent/getutxid/getutxline/pututxline calls to operate on that file; it does not change the file contents. The active file name is process-wide state.",
+    "pitfalls": [
+      "Process-wide global state shared by all threads; not thread-safe",
+      "Path length limits and missing-file behavior vary between libcs",
+      "Does not create or clear the file or reset the read stream; call setutxent/endutxent after switching as needed.",
+      "POSIX.1-2008 marks the utmpx family obsolescent; musl and glibc still provide it."
+    ],
+    "example": "",
+    "see_also": [
+      "posix/getutxid",
+      "posix/getutxline",
+      "posix/pututxline",
+      "posix/setutxent"
+    ],
+    "tags": [
+      "posix",
+      "file",
+      "platform",
+      "hidden-state",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  }
+]

@@ -1,0 +1,656 @@
+[
+  {
+    "id": "sdl/SDL_GetRectAndLineIntersection",
+    "since": "SDL3",
+    "summary": "Calculate the intersection of a rectangle and line segment.",
+    "params": [
+      {
+        "name": "rect",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an SDL_Rect structure representing the rectangle to intersect."
+      },
+      {
+        "name": "X1",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer to the starting X-coordinate of the line."
+      },
+      {
+        "name": "Y1",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer to the starting Y-coordinate of the line."
+      },
+      {
+        "name": "X2",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer to the ending X-coordinate of the line."
+      },
+      {
+        "name": "Y2",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer to the ending Y-coordinate of the line."
+      }
+    ],
+    "returns": {
+      "desc": "true if there is an intersection, false otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calculate the intersection of a rectangle and line segment. This function is used to clip a line segment to a rectangle. A line segment contained entirely within the rectangle or that does not intersect will remain unchanged. A line segment that crosses the rectangle at either or both ends will be clipped to the boundary of the rectangle and the new coordinates saved in X1, Y1, X2, and/or Y2 as necessary.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "math"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetRectAndLineIntersectionFloat",
+    "since": "SDL3",
+    "summary": "Calculate the intersection of a rectangle and line segment with float precision.",
+    "params": [
+      {
+        "name": "rect",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an SDL_FRect structure representing the rectangle to intersect."
+      },
+      {
+        "name": "X1",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer to the starting X-coordinate of the line."
+      },
+      {
+        "name": "Y1",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer to the starting Y-coordinate of the line."
+      },
+      {
+        "name": "X2",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer to the ending X-coordinate of the line."
+      },
+      {
+        "name": "Y2",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer to the ending Y-coordinate of the line."
+      }
+    ],
+    "returns": {
+      "desc": "true if there is an intersection, false otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calculate the intersection of a rectangle and line segment with float precision. This function is used to clip a line segment to a rectangle. A line segment contained entirely within the rectangle or that does not intersect will remain unchanged. A line segment that crosses the rectangle at either or both ends will be clipped to the boundary of the rectangle and the new coordinates saved in X1, Y1, X2, and/or Y2 as necessary.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "math"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetRectEnclosingPoints",
+    "since": "SDL3",
+    "summary": "Calculate a minimal rectangle enclosing a set of points.",
+    "params": [
+      {
+        "name": "points",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an array of SDL_Point structures representing points to be enclosed."
+      },
+      {
+        "name": "count",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the number of structures in the points array."
+      },
+      {
+        "name": "clip",
+        "dir": "in",
+        "nullable": true,
+        "desc": "an SDL_Rect used for clipping or NULL to enclose all points."
+      },
+      {
+        "name": "result",
+        "dir": "out",
+        "nullable": false,
+        "desc": "an SDL_Rect structure filled in with the minimal enclosing rectangle."
+      }
+    ],
+    "returns": {
+      "desc": "true if any points were enclosed or false if all the points were outside of the clipping rectangle.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "result"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calculate a minimal rectangle enclosing a set of points. If clip is not NULL then only points inside of the clipping rectangle are considered.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "math",
+      "mutates-input",
+      "out-param"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetRectEnclosingPointsFloat",
+    "since": "SDL3",
+    "summary": "Calculate a minimal rectangle enclosing a set of points with float precision.",
+    "params": [
+      {
+        "name": "points",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an array of SDL_FPoint structures representing points to be enclosed."
+      },
+      {
+        "name": "count",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the number of structures in the points array."
+      },
+      {
+        "name": "clip",
+        "dir": "in",
+        "nullable": true,
+        "desc": "an SDL_FRect used for clipping or NULL to enclose all points."
+      },
+      {
+        "name": "result",
+        "dir": "out",
+        "nullable": false,
+        "desc": "an SDL_FRect structure filled in with the minimal enclosing rectangle."
+      }
+    ],
+    "returns": {
+      "desc": "true if any points were enclosed or false if all the points were outside of the clipping rectangle.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "result"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calculate a minimal rectangle enclosing a set of points with float precision. If clip is not NULL then only points inside of the clipping rectangle are considered.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "math",
+      "mutates-input",
+      "out-param"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetRectIntersection",
+    "since": "SDL3",
+    "summary": "Calculate the intersection of two rectangles.",
+    "params": [
+      {
+        "name": "A",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an SDL_Rect structure representing the first rectangle."
+      },
+      {
+        "name": "B",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an SDL_Rect structure representing the second rectangle."
+      },
+      {
+        "name": "result",
+        "dir": "out",
+        "nullable": false,
+        "desc": "an SDL_Rect structure filled in with the intersection of rectangles A and B."
+      }
+    ],
+    "returns": {
+      "desc": "true if there is an intersection, false otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "result"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calculate the intersection of two rectangles. If result is NULL then this function will return false.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_HasRectIntersection"
+    ],
+    "tags": [
+      "sdl",
+      "math",
+      "mutates-input",
+      "out-param"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetRectIntersectionFloat",
+    "since": "SDL3",
+    "summary": "Calculate the intersection of two rectangles with float precision.",
+    "params": [
+      {
+        "name": "A",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an SDL_FRect structure representing the first rectangle."
+      },
+      {
+        "name": "B",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an SDL_FRect structure representing the second rectangle."
+      },
+      {
+        "name": "result",
+        "dir": "out",
+        "nullable": false,
+        "desc": "an SDL_FRect structure filled in with the intersection of rectangles A and B."
+      }
+    ],
+    "returns": {
+      "desc": "true if there is an intersection, false otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "result"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calculate the intersection of two rectangles with float precision. If result is NULL then this function will return false.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_HasRectIntersectionFloat"
+    ],
+    "tags": [
+      "sdl",
+      "math",
+      "mutates-input",
+      "out-param"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetRectUnion",
+    "since": "SDL3",
+    "summary": "Calculate the union of two rectangles.",
+    "params": [
+      {
+        "name": "A",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an SDL_Rect structure representing the first rectangle."
+      },
+      {
+        "name": "B",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an SDL_Rect structure representing the second rectangle."
+      },
+      {
+        "name": "result",
+        "dir": "out",
+        "nullable": false,
+        "desc": "an SDL_Rect structure filled in with the union of rectangles A and B."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "result"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calculate the union of two rectangles.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "math",
+      "mutates-input",
+      "out-param"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetRectUnionFloat",
+    "since": "SDL3",
+    "summary": "Calculate the union of two rectangles with float precision.",
+    "params": [
+      {
+        "name": "A",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an SDL_FRect structure representing the first rectangle."
+      },
+      {
+        "name": "B",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an SDL_FRect structure representing the second rectangle."
+      },
+      {
+        "name": "result",
+        "dir": "out",
+        "nullable": false,
+        "desc": "an SDL_FRect structure filled in with the union of rectangles A and B."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "result"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calculate the union of two rectangles with float precision.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "math",
+      "mutates-input",
+      "out-param"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_HasRectIntersection",
+    "since": "SDL3",
+    "summary": "Determine whether two rectangles intersect.",
+    "params": [
+      {
+        "name": "A",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an SDL_Rect structure representing the first rectangle."
+      },
+      {
+        "name": "B",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an SDL_Rect structure representing the second rectangle."
+      }
+    ],
+    "returns": {
+      "desc": "true if there is an intersection, false otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Determine whether two rectangles intersect. If either pointer is NULL the function will return false.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetRectIntersection"
+    ],
+    "tags": [
+      "sdl",
+      "math",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_HasRectIntersectionFloat",
+    "since": "SDL3",
+    "summary": "Determine whether two rectangles intersect with float precision.",
+    "params": [
+      {
+        "name": "A",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an SDL_FRect structure representing the first rectangle."
+      },
+      {
+        "name": "B",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an SDL_FRect structure representing the second rectangle."
+      }
+    ],
+    "returns": {
+      "desc": "true if there is an intersection, false otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Determine whether two rectangles intersect with float precision. If either pointer is NULL the function will return false.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetRectIntersection"
+    ],
+    "tags": [
+      "sdl",
+      "math"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  }
+]

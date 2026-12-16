@@ -1,0 +1,1702 @@
+[
+  {
+    "id": "posix/gethostent",
+    "since": "POSIX.1-2001",
+    "summary": "Returns the next entry from the hosts database.",
+    "params": [],
+    "returns": {
+      "desc": "Pointer to a struct hostent in static storage for the next host entry, or NULL at end-of-file or on error.",
+      "ownership": "static",
+      "on_error": "Returns NULL at end of database or on error; errno may be set (for example ENOENT or EIO), so clear errno before checking NULL."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "static struct hostent buffer and hosts database stream position",
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/getaddrinfo",
+        "posix/gethostbyname"
+      ]
+    },
+    "implementation": "Sequentially enumerates the hosts database (local /etc/hosts file and, on glibc, NSS host modules when the stream is open with sethostent). Data is stored in a static struct hostent and static string/pointer buffers, overwritten on each call. On musl it reads the hosts file directly; Windows POSIX layers vary. endhostent closes the enumeration stream.",
+    "pitfalls": [
+      "Returned struct and name/address strings are overwritten by the next call",
+      "Not thread-safe; use getaddrinfo/gethostbyname_r style APIs for concurrent lookups",
+      "NULL indicates both end-of-list and error—set errno = 0 first",
+      "hostent address list depends on IPv4/IPv6 records in the hosts database"
+    ],
+    "example": "sethostent(0);\nstruct hostent *h;\nwhile ((h = gethostent()) != NULL)\n    puts(h->h_name);\nendhostent();",
+    "see_also": [
+      "posix/sethostent",
+      "posix/endhostent",
+      "posix/gethostbyname",
+      "posix/getaddrinfo"
+    ],
+    "tags": [
+      "posix",
+      "network",
+      "filesystem",
+      "hidden-state",
+      "static-buffer",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/endhostent",
+    "since": "POSIX.1-2001",
+    "summary": "Closes the hosts database stream used by gethostent.",
+    "params": [],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": "hosts database enumeration stream",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/getaddrinfo"
+      ]
+    },
+    "implementation": "Closes the stream opened by sethostent/gethostent and releases internal enumeration buffers. It is a no-op if the hosts database is not open. Does not affect the static struct hostent storage contents already returned to the caller.",
+    "pitfalls": [
+      "Not thread-safe; global stream state",
+      "Call it to avoid leaking the hosts database file descriptor",
+      "Pointers returned by earlier gethostent calls remain invalid after other netdb calls"
+    ],
+    "example": "sethostent(0);\nwhile (gethostent()) { /* ... */ }\nendhostent();",
+    "see_also": [
+      "posix/gethostent",
+      "posix/sethostent",
+      "posix/gethostbyname",
+      "posix/getaddrinfo"
+    ],
+    "tags": [
+      "posix",
+      "network",
+      "filesystem",
+      "frees",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/getnetent",
+    "since": "POSIX.1-2001",
+    "summary": "Returns the next entry from the networks database.",
+    "params": [],
+    "returns": {
+      "desc": "Pointer to a struct netent in static storage for the next network entry, or NULL at end-of-file or on error.",
+      "ownership": "static",
+      "on_error": "Returns NULL at end of database or on error; errno may be set on error."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "static struct netent buffer and networks database stream position",
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/getnetbyname",
+        "posix/getnetbyaddr"
+      ]
+    },
+    "implementation": "Sequentially reads the networks database (traditionally /etc/networks) through a library-managed stream into static struct netent storage, returning one entry per call. Obsolete in modern systems; glibc provides NSS support and musl reads the file. Use setnetent to rewind and endnetent to close.",
+    "pitfalls": [
+      "Static result storage overwritten by later calls",
+      "Not thread-safe",
+      "NULL is ambiguous between EOF and error; set errno = 0 beforehand",
+      "Rarely useful on modern networks; prefer CIDR configuration and getifaddrs"
+    ],
+    "example": "setnetent(0);\nstruct netent *n;\nwhile ((n = getnetent()) != NULL)\n    puts(n->n_name);\nendnetent();",
+    "see_also": [
+      "posix/setnetent",
+      "posix/endnetent",
+      "posix/getnetbyname",
+      "posix/getnetbyaddr"
+    ],
+    "tags": [
+      "posix",
+      "network",
+      "filesystem",
+      "hidden-state",
+      "static-buffer",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/endnetent",
+    "since": "POSIX.1-2001",
+    "summary": "Closes the networks database stream used by getnetent.",
+    "params": [],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": "networks database enumeration stream",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/getnetbyname",
+        "posix/getnetbyaddr"
+      ]
+    },
+    "implementation": "Closes the stream opened by setnetent/getnetent and releases internal enumeration state. Safe to call when the stream is not open. The static result buffer contents are not separately freed.",
+    "pitfalls": [
+      "Process-global state, not thread-safe",
+      "Call on all paths to avoid leaking the database file descriptor",
+      "No effect on already returned struct netent pointers except their invalidation by later calls"
+    ],
+    "example": "setnetent(0);\nwhile (getnetent()) { /* ... */ }\nendnetent();",
+    "see_also": [
+      "posix/getnetent",
+      "posix/setnetent",
+      "posix/getnetbyname",
+      "posix/getnetbyaddr"
+    ],
+    "tags": [
+      "posix",
+      "network",
+      "filesystem",
+      "frees",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/getservent",
+    "since": "POSIX.1-2001",
+    "summary": "Returns the next entry from the services database.",
+    "params": [],
+    "returns": {
+      "desc": "Pointer to a struct servent in static storage for the next service entry, or NULL at end-of-file or on error.",
+      "ownership": "static",
+      "on_error": "Returns NULL at end or on error; errno may be set, so clear it before the call to distinguish."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "static struct servent buffer and services database stream position",
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/getservbyname",
+        "posix/getservbyport"
+      ]
+    },
+    "implementation": "Sequentially reads the services database (typically /etc/services plus NSS modules on glibc) via a library stream into static struct servent storage and static string buffers for name/aliases/proto. setservent rewinds/opens, endservent closes. Port numbers are returned in network byte order.",
+    "pitfalls": [
+      "Result overwritten by the next netdb call; copy s_name/s_proto/aliases if needed",
+      "Not thread-safe",
+      "NULL can be EOF or error; set errno = 0 before checking",
+      "s_port is in network byte order (use ntohs before printing)"
+    ],
+    "example": "setservent(0);\nstruct servent *s;\nwhile ((s = getservent()) != NULL)\n    printf(\"%s %s %u\\n\", s->s_name, s->s_proto, ntohs((unsigned short)s->s_port));\nendservent();",
+    "see_also": [
+      "posix/endservent",
+      "posix/setservent",
+      "posix/getservbyname",
+      "posix/getservbyport"
+    ],
+    "tags": [
+      "posix",
+      "network",
+      "filesystem",
+      "hidden-state",
+      "static-buffer",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/endservent",
+    "since": "POSIX.1-2001",
+    "summary": "Closes the services database stream used by getservent.",
+    "params": [],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": "services database enumeration stream",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/getservbyname",
+        "posix/getservbyport"
+      ]
+    },
+    "implementation": "Closes the database stream opened by setservent/getservent and releases internal enumeration buffers. Safe to call when no enumeration is open. Does not release the static struct servent result buffer itself.",
+    "pitfalls": [
+      "Process-global state; not thread-safe",
+      "Call to avoid leaking an open file descriptor",
+      "Results from earlier getservent calls remain valid only until overwritten"
+    ],
+    "example": "setservent(1);\nwhile (getservent()) { /* ... */ }\nendservent();",
+    "see_also": [
+      "posix/getservent",
+      "posix/setservent",
+      "posix/getservbyname",
+      "posix/getservbyport"
+    ],
+    "tags": [
+      "posix",
+      "network",
+      "filesystem",
+      "frees",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/getprotoent",
+    "since": "POSIX.1-2001",
+    "summary": "Returns the next entry from the protocols database.",
+    "params": [],
+    "returns": {
+      "desc": "Pointer to a struct protoent in static storage for the next protocol entry, or NULL at end-of-file or on error.",
+      "ownership": "static",
+      "on_error": "Returns NULL at end or error; errno may be set on error."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "static struct protoent buffer and protocols database stream position",
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/getprotobyname",
+        "posix/getprotobynumber"
+      ]
+    },
+    "implementation": "Enumerates the protocols database (typically /etc/protocols, NSS on glibc) through a library-managed stream, storing the current entry in a static struct protoent with static alias strings. setprotoent controls rewind/stayopen, endprotoent closes the stream.",
+    "pitfalls": [
+      "Static data overwritten on next call; not thread-safe",
+      "NULL means EOF or error; set errno = 0 first",
+      "Alias list and strings live in static buffers",
+      "On modern systems only a handful of legacy protocols are present"
+    ],
+    "example": "setprotoent(1);\nstruct protoent *p;\nwhile ((p = getprotoent()) != NULL)\n    printf(\"%s %d\\n\", p->p_name, p->p_proto);\nendprotoent();",
+    "see_also": [
+      "posix/endprotoent",
+      "posix/setprotoent",
+      "posix/getprotobyname",
+      "posix/getprotobynumber"
+    ],
+    "tags": [
+      "posix",
+      "network",
+      "filesystem",
+      "hidden-state",
+      "static-buffer",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/endprotoent",
+    "since": "POSIX.1-2001",
+    "summary": "Closes the protocols database stream used by getprotoent.",
+    "params": [],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": "protocols database enumeration stream",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/getprotobyname",
+        "posix/getprotobynumber"
+      ]
+    },
+    "implementation": "Closes the stream opened by setprotoent/getprotoent and frees internal enumeration state. Safe when the database is not open. Static result storage for struct protoent remains library-managed.",
+    "pitfalls": [
+      "Not thread-safe (global stream state)",
+      "Call it to avoid descriptor leaks",
+      "Does not affect records already copied by the caller"
+    ],
+    "example": "setprotoent(1);\nwhile (getprotoent()) { /* ... */ }\nendprotoent();",
+    "see_also": [
+      "posix/getprotoent",
+      "posix/setprotoent",
+      "posix/getprotobyname",
+      "posix/getprotobynumber"
+    ],
+    "tags": [
+      "posix",
+      "network",
+      "filesystem",
+      "frees",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/if_nameindex",
+    "since": "POSIX.1-2001",
+    "summary": "Returns an array of network interface indices and names.",
+    "params": [],
+    "returns": {
+      "desc": "Pointer to a dynamically allocated array of struct if_nameindex entries terminated by {0, NULL}, or NULL on failure.",
+      "ownership": "owned",
+      "on_error": "Returns NULL and sets errno (for example ENOMEM or ENOBUFS, depending on the system) on failure; an empty interface list returns a valid array with just the terminating entry."
+    },
+    "errno": [
+      "ENOMEM",
+      "ENOBUFS"
+    ],
+    "memory": {
+      "allocates": {
+        "what": "array of struct if_nameindex entries plus interface name strings",
+        "free_with": "posix/if_freenameindex"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/if_nametoindex",
+        "posix/if_indextoname"
+      ]
+    },
+    "implementation": "Enumerates the system interfaces (Linux via netlink RTM_GETLINK or /proc/net/dev/ioctl SIOCGIFCONF; BSD/macOS via getifaddrs; Windows via GetAdaptersAddresses/GetInterfaceInfo depending on library), collects interface names and kernel indices into one heap allocation containing the struct array and strings, and terminates the list with index 0 and name NULL. The result must be freed as a whole with if_freenameindex.",
+    "pitfalls": [
+      "Must be freed with if_freenameindex; do not free individual names or the array",
+      "The interface list is a snapshot and can change immediately afterward",
+      "Check the terminating entry {0, NULL} when iterating",
+      "Not async-signal-safe; failure sets errno"
+    ],
+    "example": "struct if_nameindex *ifs = if_nameindex();\nif (!ifs) { perror(\"if_nameindex\"); return 1; }\nfor (struct if_nameindex *p = ifs; p->if_index != 0; p++)\n    printf(\"%u: %s\\n\", p->if_index, p->if_name);\nif_freenameindex(ifs);",
+    "see_also": [
+      "posix/if_freenameindex",
+      "posix/if_nametoindex",
+      "posix/if_indextoname"
+    ],
+    "tags": [
+      "posix",
+      "network",
+      "allocates",
+      "ownership-transfer",
+      "lifetime-pair",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/getaddrinfo",
+    "since": "POSIX.1-2001",
+    "summary": "Translates a host name and/or service into a linked list of socket addresses.",
+    "params": [
+      {
+        "name": "node",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Host name, numeric address string, or NULL (with AI_PASSIVE wildcard/localhost depending flags)."
+      },
+      {
+        "name": "service",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Service name (e.g. \"http\") or numeric port string, or NULL."
+      },
+      {
+        "name": "hints",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional addrinfo criteria (ai_family, ai_socktype, ai_protocol, ai_flags such as AI_PASSIVE, AI_CANONNAME, AI_NUMERICHOST, AI_NUMERICSERV, AI_ADDRCONFIG), or NULL."
+      },
+      {
+        "name": "res",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Pointer receiving allocated linked list of addrinfo results on success."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or a non-zero EAI_* error code (not errno) on failure; use gai_strerror for text.",
+      "ownership": "none",
+      "on_error": "Returns EAI_NONAME, EAI_AGAIN, EAI_FAIL, EAI_FAMILY, EAI_SOCKTYPE, EAI_SERVICE, EAI_MEMORY, EAI_SYSTEM (sets errno), EAI_OVERFLOW etc.; results must be freed with freeaddrinfo."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "linked list of addrinfo structures, sockaddr and canonname strings",
+        "free_with": "posix/freeaddrinfo"
+      },
+      "frees": false,
+      "mutates": [
+        "res"
+      ],
+      "hidden_state": "resolver configuration (/etc/resolv.conf, NSS, hosts database)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/getnameinfo",
+        "posix/gethostbyname",
+        "posix/gethostbyaddr"
+      ]
+    },
+    "implementation": "Modern protocol-independent name resolution: consults /etc/hosts, DNS stub resolver/NSS (nscd/systemd-resolved), service database (/etc/services) for service names; applies hints filtering and returns addrinfo list with ai_family/ai_socktype/ai_protocol/ai_addr/ai_addrlen/ai_canonname. Uses environment (LOCALDOMAIN, RES_OPTIONS) and thread-safe resolver state.",
+    "pitfalls": [
+      "Return value is EAI_* code, not errno; use gai_strerror; EAI_SYSTEM uses errno",
+      "Free list with freeaddrinfo; never free individual entries",
+      "Passing hints with ai_flags/AI_PASSIVE requires node NULL for wildcard",
+      "AI_ADDRCONFIG/AI_V4MAPPED behavior platform-dependent",
+      "Service names depend on /etc/services; numeric service with AI_NUMERICSERV",
+      "Blocking network DNS lookup; can be slow—run in worker thread for responsive apps",
+      "hints must be zero-initialized and ai_socktype consistent with protocol"
+    ],
+    "example": "struct addrinfo hints = {0}, *res = NULL;\nhints.ai_family = AF_UNSPEC;\nhints.ai_socktype = SOCK_STREAM;\nint rc = getaddrinfo(\"example.com\", \"80\", &hints, &res);\nif (rc != 0) fprintf(stderr, \"%s\\n\", gai_strerror(rc));\nelse { /* iterate res */ freeaddrinfo(res); }",
+    "see_also": [
+      "posix/freeaddrinfo",
+      "posix/getnameinfo",
+      "posix/gai_strerror",
+      "posix/socket",
+      "posix/connect",
+      "posix/bind",
+      "posix/gethostbyname"
+    ],
+    "tags": [
+      "posix",
+      "network",
+      "allocates",
+      "ownership-transfer",
+      "lifetime-pair",
+      "out-param",
+      "error-handling"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/freeaddrinfo",
+    "since": "POSIX.1-2001",
+    "summary": "Frees a linked list of addrinfo results returned by getaddrinfo.",
+    "params": [
+      {
+        "name": "ai",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Result list from getaddrinfo (NULL is a no-op on glibc; POSIX expects valid list)."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/getaddrinfo"
+      ]
+    },
+    "implementation": "Walks the linked addrinfo list starting at ai and frees each node and its associated sockaddr/canonname allocations (freeaddrinfo(3)). Must only be used with lists from getaddrinfo; individual entries must not be freed separately.",
+    "pitfalls": [
+      "Do not free individual addrinfo nodes yourself",
+      "Do not use ai pointers after freeaddrinfo",
+      "Passing a list not from getaddrinfo / freeing twice is undefined/crash",
+      "On getaddrinfo failure no list to free",
+      "NULL handling implementation-dependent (glibc no-op)"
+    ],
+    "example": "struct addrinfo *res = NULL;\nif (getaddrinfo(\"localhost\", \"80\", NULL, &res) == 0)\n    freeaddrinfo(res);",
+    "see_also": [
+      "posix/getaddrinfo",
+      "posix/getnameinfo",
+      "posix/gai_strerror"
+    ],
+    "tags": [
+      "posix",
+      "network",
+      "frees",
+      "lifetime-pair"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/getnameinfo",
+    "since": "POSIX.1-2001",
+    "summary": "Converts a socket address into host and service name strings.",
+    "params": [
+      {
+        "name": "sa",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Socket address to translate."
+      },
+      {
+        "name": "salen",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size in bytes of sockaddr pointed by sa."
+      },
+      {
+        "name": "host",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Buffer receiving host name (or numeric address); may be NULL with hostlen 0 to skip."
+      },
+      {
+        "name": "hostlen",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of host buffer in bytes."
+      },
+      {
+        "name": "serv",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Buffer receiving service name (or numeric port); may be NULL with servlen 0 to skip."
+      },
+      {
+        "name": "servlen",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of serv buffer in bytes."
+      },
+      {
+        "name": "flags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Flags: NI_NUMERICHOST, NI_NUMERICSERV, NI_NAMEREQD, NI_NOFQDN, NI_DGRAM."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or EAI_* error code (non-zero, not errno).",
+      "ownership": "none",
+      "on_error": "Returns EAI_NONAME (reverse lookup failed with NI_NAMEREQD), EAI_OVERFLOW (buffer too small), EAI_FAMILY, EAI_SYSTEM, EAI_MEMORY etc."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "host",
+        "serv"
+      ],
+      "hidden_state": "resolver configuration and files",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/inet_ntop",
+        "posix/getaddrinfo",
+        "posix/gai_strerror"
+      ]
+    },
+    "implementation": "Reverse-resolves sockaddr sa into host name (PTR DNS lookup via resolver, or numeric via NI_NUMERICHOST) and service name/port (getservbyport or numeric via NI_NUMERICSERV); NI_NAMEREQD fails if no name, NI_NOFQDN strips domain, NI_DGRAM affects service selection. Returns 0 or EAI_* code.",
+    "pitfalls": [
+      "Return is EAI_* code, not errno; use gai_strerror",
+      "Buffer too small EAI_OVERFLOW; size at least NI_MAXHOST/NI_MAXSERV",
+      "Host reverse lookup may block on DNS; use NI_NUMERICHOST for fast/numeric",
+      "salen must match sa family/struct size",
+      "NULL host/serv with length 0 to skip component",
+      "No RFC1918/numeric fallback unless NI_NUMERICHOST set"
+    ],
+    "example": "char host[NI_MAXHOST], serv[NI_MAXSERV];\nif (getnameinfo((struct sockaddr *)&sa, sizeof sa, host, sizeof host, serv, sizeof serv, NI_NUMERICHOST | NI_NUMERICSERV) == 0)\n    printf(\"%s:%s\\n\", host, serv);",
+    "see_also": [
+      "posix/getaddrinfo",
+      "posix/gai_strerror",
+      "posix/inet_ntop",
+      "posix/freeaddrinfo"
+    ],
+    "tags": [
+      "posix",
+      "network",
+      "conversion",
+      "out-param",
+      "mutates-input",
+      "error-handling"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/gai_strerror",
+    "since": "POSIX.1-2001",
+    "summary": "Returns a text explanation for a getaddrinfo/getnameinfo error code.",
+    "params": [
+      {
+        "name": "ecode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "EAI_* error code returned by getaddrinfo or getnameinfo."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to a string describing the error code, or an unknown-error string if unrecognized.",
+      "ownership": "static",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/hstrerror",
+        "libc/strerror",
+        "posix/herror"
+      ]
+    },
+    "implementation": "Maps EAI_* codes (EAI_AGAIN, EAI_BADFLAGS, EAI_FAIL, EAI_FAMILY, EAI_MEMORY, EAI_NONAME, EAI_SERVICE, EAI_SOCKTYPE, EAI_SYSTEM, ...) to static English description strings (gai_strerror(3)). Never returns NULL; does not use errno.",
+    "pitfalls": [
+      "Static string—do not free/modify",
+      "Thread-safe in glibc/musl (static table) but wording platform-specific",
+      "EAI_SYSTEM means consult errno for underlying system error",
+      "Odd/unknown codes return \"Unknown error\""
+    ],
+    "example": "int rc = getaddrinfo(\"bad..host\", \"80\", NULL, NULL);\nif (rc) fprintf(stderr, \"%s\\n\", gai_strerror(rc));",
+    "see_also": [
+      "posix/getaddrinfo",
+      "posix/getnameinfo",
+      "posix/herror",
+      "posix/hstrerror",
+      "libc/strerror"
+    ],
+    "tags": [
+      "posix",
+      "network",
+      "error-handling",
+      "string",
+      "static-buffer",
+      "thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/sethostent",
+    "since": "POSIX.1-2001",
+    "summary": "Opens the hosts database for sequential gethostent access.",
+    "params": [
+      {
+        "name": "stayopen",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Non-zero to keep database stream open across get* calls; zero to close after each lookup? (stayopen flag)."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "hosts database enumeration stream and position",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/getaddrinfo",
+        "posix/gethostbyname"
+      ]
+    },
+    "implementation": "Opens/resets the hosts database stream used by gethostent (sethostent(3)); stayopen controls whether connection/file remains open between calls. Pair with endhostent. Legacy NSS/file iteration; not thread-safe.",
+    "pitfalls": [
+      "Process-global stream state—not thread-safe",
+      "Must call endhostent to close stream",
+      "gethostent returns static hostent overwritten each call",
+      "Use getaddrinfo for modern/thread-safe resolution"
+    ],
+    "example": "sethostent(1);\nwhile (gethostent()) { /* ... */ }\nendhostent();",
+    "see_also": [
+      "posix/gethostent",
+      "posix/endhostent",
+      "posix/gethostbyname",
+      "posix/gethostbyaddr",
+      "posix/getaddrinfo"
+    ],
+    "tags": [
+      "posix",
+      "network",
+      "hidden-state",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/setnetent",
+    "since": "POSIX.1-2001",
+    "summary": "Opens/resets the networks database stream for getnetent.",
+    "params": [
+      {
+        "name": "stayopen",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Non-zero to keep stream open between calls."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "networks database enumeration stream",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/getnetbyname",
+        "posix/getnetbyaddr"
+      ]
+    },
+    "implementation": "Opens/rewinds the networks file stream (typically /etc/networks) for sequential getnetent enumeration (setnetent(3)); stayopen controls keeping stream open. Legacy non-thread-safe API.",
+    "pitfalls": [
+      "Global stream state; not thread-safe",
+      "Must endnetent to close",
+      "Static netent overwritten by calls",
+      "Networks database rarely useful on modern networks"
+    ],
+    "example": "setnetent(1);\nwhile (getnetent()) { /* ... */ }\nendnetent();",
+    "see_also": [
+      "posix/getnetent",
+      "posix/endnetent",
+      "posix/getnetbyname",
+      "posix/getnetbyaddr"
+    ],
+    "tags": [
+      "posix",
+      "network",
+      "hidden-state",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/getnetbyaddr",
+    "since": "POSIX.1-2001",
+    "summary": "Looks up a network entry by network number and address family.",
+    "params": [
+      {
+        "name": "net",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Network number in host byte order."
+      },
+      {
+        "name": "type",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Address family, typically AF_INET."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to a static struct netent for the network, or NULL if not found/error.",
+      "ownership": "static",
+      "on_error": "Returns NULL if not found; errno may be set? legacy h_errno?"
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "static struct netent buffer and databases",
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/getnetbyname",
+        "posix/getnetent"
+      ]
+    },
+    "implementation": "Searches networks database (/etc/networks/NSS) for entry matching network number net and type; returns static struct netent or NULL. Legacy IPv4-oriented API; not thread-safe.",
+    "pitfalls": [
+      "Static result overwritten by next netdb call",
+      "Not thread-safe",
+      "Only AF_INET historically meaningful",
+      "Network number host byte order; n_addr field network byte order? check",
+      "Use modern interface/config APIs instead"
+    ],
+    "example": "struct netent *n = getnetbyaddr(0x7f000000u, AF_INET);\nif (n) puts(n->n_name);",
+    "see_also": [
+      "posix/getnetbyname",
+      "posix/getnetent",
+      "posix/setnetent",
+      "posix/endnetent"
+    ],
+    "tags": [
+      "posix",
+      "network",
+      "static-buffer",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/getnetbyname",
+    "since": "POSIX.1-2001",
+    "summary": "Looks up a network entry by name.",
+    "params": [
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Network name to search for."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to a static struct netent for the named network, or NULL if not found.",
+      "ownership": "static",
+      "on_error": "Returns NULL if not found."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "static struct netent buffer",
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/getnetbyaddr",
+        "posix/getnetent"
+      ]
+    },
+    "implementation": "Searches networks database (/etc/networks/NSS) by name, returning static struct netent or NULL. Legacy network name mapping; not thread-safe.",
+    "pitfalls": [
+      "Static storage overwritten",
+      "Not thread-safe",
+      "Modern networks don't rely on names in netent",
+      "Name case-sensitive depending database"
+    ],
+    "example": "struct netent *n = getnetbyname(\"loopback\");\nif (n) puts(n->n_name);",
+    "see_also": [
+      "posix/getnetbyaddr",
+      "posix/getnetent",
+      "posix/setnetent",
+      "posix/endnetent"
+    ],
+    "tags": [
+      "posix",
+      "network",
+      "static-buffer",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/setservent",
+    "since": "POSIX.1-2001",
+    "summary": "Opens/resets the services database stream for getservent.",
+    "params": [
+      {
+        "name": "stayopen",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Non-zero keeps service database stream open between calls."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "services database enumeration stream",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/getservbyname",
+        "posix/getservbyport"
+      ]
+    },
+    "implementation": "Opens/rewinds services database (typically /etc/services and NSS) for getservent enumeration (setservent(3)); stayopen controls close behavior. Legacy static API.",
+    "pitfalls": [
+      "Process-global stream; not thread-safe",
+      "Must endservent to close",
+      "Static servent overwritten",
+      "Use getaddrinfo with service name or getservbyname"
+    ],
+    "example": "setservent(1);\nwhile (getservent()) { /* ... */ }\nendservent();",
+    "see_also": [
+      "posix/getservent",
+      "posix/endservent",
+      "posix/getservbyname",
+      "posix/getservbyport"
+    ],
+    "tags": [
+      "posix",
+      "network",
+      "hidden-state",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/getservbyname",
+    "since": "POSIX.1-2001",
+    "summary": "Looks up a network service by name and protocol.",
+    "params": [
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Service name (e.g. \"http\"), or NULL/port? name string."
+      },
+      {
+        "name": "proto",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Protocol name (\"tcp\", \"udp\") or NULL to match any protocol."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to static struct servent (with s_port in network byte order) or NULL if not found.",
+      "ownership": "static",
+      "on_error": "Returns NULL if service not found."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "static struct servent buffer and services database",
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/getservbyport",
+        "posix/getservent",
+        "posix/getaddrinfo"
+      ]
+    },
+    "implementation": "Searches /etc/services/NSS for service name and optional protocol (case-sensitive name, protocol lowercase), returns static struct servent containing name, aliases, port (network byte order) and proto; NULL if none. Legacy, non-thread-safe.",
+    "pitfalls": [
+      "Static result overwritten by next netdb call",
+      "s_port is network byte order—use ntohs",
+      "Not thread-safe",
+      "Case sensitivity of service/proto names",
+      "getaddrinfo handles service names thread-safely/modern"
+    ],
+    "example": "struct servent *s = getservbyname(\"http\", \"tcp\");\nif (s) printf(\"%u\\n\", ntohs((unsigned short)s->s_port));",
+    "see_also": [
+      "posix/getservbyport",
+      "posix/getservent",
+      "posix/setservent",
+      "posix/endservent",
+      "posix/getaddrinfo"
+    ],
+    "tags": [
+      "posix",
+      "network",
+      "static-buffer",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/getservbyport",
+    "since": "POSIX.1-2001",
+    "summary": "Looks up a network service by port number and protocol.",
+    "params": [
+      {
+        "name": "port",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Port number in network byte order."
+      },
+      {
+        "name": "proto",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Protocol name (\"tcp\", \"udp\") or NULL to match any."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to static struct servent for the port/protocol, or NULL if not found.",
+      "ownership": "static",
+      "on_error": "Returns NULL if no matching service."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "static struct servent buffer and services database",
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/getservbyname",
+        "posix/getservent",
+        "posix/getnameinfo"
+      ]
+    },
+    "implementation": "Searches services database by port (network byte order!) and optional protocol via getservbyport(3), returning static struct servent or NULL. Legacy non-thread-safe API.",
+    "pitfalls": [
+      "port must be passed in network byte order (htons)",
+      "Static buffer overwritten; not thread-safe",
+      "proto NULL matches any entry (ambiguous if same port tcp/udp)",
+      "Use getnameinfo with NI_NUMERICSERV or protocol-aware code"
+    ],
+    "example": "struct servent *s = getservbyport(htons(80), \"tcp\");\nif (s) puts(s->s_name);",
+    "see_also": [
+      "posix/getservbyname",
+      "posix/getservent",
+      "posix/endservent",
+      "posix/getnameinfo"
+    ],
+    "tags": [
+      "posix",
+      "network",
+      "static-buffer",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/setprotoent",
+    "since": "POSIX.1-2001",
+    "summary": "Opens/resets the protocols database stream for getprotoent.",
+    "params": [
+      {
+        "name": "stayopen",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Non-zero keeps protocol database stream open between calls."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "protocols database enumeration stream",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/getprotobyname",
+        "posix/getprotobynumber"
+      ]
+    },
+    "implementation": "Opens/rewinds protocols database (typically /etc/protocols/NSS) for getprotoent enumeration (setprotoent(3)); stayopen controls stream persistence. Legacy global-state API.",
+    "pitfalls": [
+      "Not thread-safe; global stream",
+      "Must endprotoent to close",
+      "Static protoent overwritten",
+      "Protocol database mostly legacy IP protocol numbers"
+    ],
+    "example": "setprotoent(1);\nwhile (getprotoent()) { /* ... */ }\nendprotoent();",
+    "see_also": [
+      "posix/getprotoent",
+      "posix/endprotoent",
+      "posix/getprotobyname",
+      "posix/getprotobynumber"
+    ],
+    "tags": [
+      "posix",
+      "network",
+      "hidden-state",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/getprotobyname",
+    "since": "POSIX.1-2001",
+    "summary": "Looks up a network protocol entry by name.",
+    "params": [
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Protocol name (e.g. \"tcp\", \"udp\", \"icmp\")."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to static struct protoent for the named protocol, or NULL if not found.",
+      "ownership": "static",
+      "on_error": "Returns NULL if not found."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "static struct protoent buffer and protocols database",
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/getprotobynumber",
+        "posix/getprotoent"
+      ]
+    },
+    "implementation": "Searches protocols database (/etc/protocols/NSS) for name, returns static struct protoent with p_name, p_aliases, p_proto number or NULL. Legacy non-thread-safe lookup.",
+    "pitfalls": [
+      "Static buffer overwritten",
+      "Not thread-safe",
+      "Name case-sensitive",
+      "Protocol numbers mostly for raw sockets/system APIs"
+    ],
+    "example": "struct protoent *p = getprotobyname(\"tcp\");\nif (p) printf(\"%d\\n\", p->p_proto);",
+    "see_also": [
+      "posix/getprotobynumber",
+      "posix/getprotoent",
+      "posix/setprotoent",
+      "posix/endprotoent"
+    ],
+    "tags": [
+      "posix",
+      "network",
+      "static-buffer",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/getprotobynumber",
+    "since": "POSIX.1-2001",
+    "summary": "Looks up a network protocol entry by protocol number.",
+    "params": [
+      {
+        "name": "proto",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Protocol number (e.g. 6 for TCP, 17 for UDP)."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to static struct protoent for the protocol number, or NULL if not found.",
+      "ownership": "static",
+      "on_error": "Returns NULL if not found."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "static struct protoent buffer",
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/getprotobyname",
+        "posix/getprotoent"
+      ]
+    },
+    "implementation": "Searches protocols database for protocol number proto (getprotobynumber(3)), returning static struct protoent or NULL. Legacy non-thread-safe lookup.",
+    "pitfalls": [
+      "Static result overwritten",
+      "Not thread-safe",
+      "Unknown protocol numbers return NULL",
+      "p_proto int; aliases list static"
+    ],
+    "example": "struct protoent *p = getprotobynumber(6);\nif (p) puts(p->p_name);",
+    "see_also": [
+      "posix/getprotobyname",
+      "posix/getprotoent",
+      "posix/endprotoent"
+    ],
+    "tags": [
+      "posix",
+      "network",
+      "static-buffer",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/gethostbyname",
+    "since": "POSIX.1-2001",
+    "summary": "Legacy IPv4 host lookup by name returning a static hostent.",
+    "params": [
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Host name or dotted-decimal IPv4 address string."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to static struct hostent with IPv4 addresses and aliases, or NULL on failure (check h_errno).",
+      "ownership": "static",
+      "on_error": "Returns NULL on failure; error code in h_errno (HOST_NOT_FOUND, TRY_AGAIN, NO_RECOVERY, NO_DATA), describe with herror/hstrerror."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "static struct hostent buffer and resolver state (h_errno per-thread?)",
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": true,
+      "dangerous": false,
+      "alternatives": [
+        "posix/getaddrinfo",
+        "posix/gethostbyaddr"
+      ]
+    },
+    "implementation": "Legacy resolver call: consults /etc/hosts/DNS for IPv4 A records (or numeric address), returns static struct hostent with h_addr_list array of in_addr; uses global/thread-local h_errno for errors. IPv4 only; IPv6 requires gethostbyname2 (GNU) or getaddrinfo. Non-thread-safe static storage.",
+    "pitfalls": [
+      "Static buffer overwritten by subsequent netdb/resolver calls; not thread-safe",
+      "IPv4 only; no AF_INET6/dual-stack",
+      "Errors reported via h_errno, not errno; NULL return; use herror/hstrerror",
+      "Deprecated/obsolete; use getaddrinfo",
+      "Name resolution may block on DNS",
+      "Only returns hostent struct with pointers into static storage"
+    ],
+    "example": "struct hostent *h = gethostbyname(\"example.com\");\nif (!h) herror(\"gethostbyname\");\nelse if (h->h_addr_list[0]) { /* struct in_addr * */ }",
+    "see_also": [
+      "posix/gethostbyaddr",
+      "posix/getaddrinfo",
+      "posix/herror",
+      "posix/hstrerror"
+    ],
+    "tags": [
+      "posix",
+      "network",
+      "static-buffer",
+      "not-thread-safe",
+      "deprecated"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/gethostbyaddr",
+    "since": "POSIX.1-2001",
+    "summary": "Legacy reverse host lookup by address returning a static hostent.",
+    "params": [
+      {
+        "name": "addr",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to binary address (e.g. struct in_addr for AF_INET), in network byte order."
+      },
+      {
+        "name": "len",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Length of address in bytes (4 for IPv4, 16 for IPv6)."
+      },
+      {
+        "name": "type",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Address family (AF_INET or AF_INET6)."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to static struct hostent for the address, or NULL on failure with h_errno set.",
+      "ownership": "static",
+      "on_error": "Returns NULL; error in h_errno (HOST_NOT_FOUND, TRY_AGAIN, NO_RECOVERY, NO_DATA)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "static struct hostent buffer and resolver state",
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": true,
+      "dangerous": false,
+      "alternatives": [
+        "posix/getnameinfo",
+        "posix/gethostbyname",
+        "posix/getaddrinfo"
+      ]
+    },
+    "implementation": "Legacy reverse DNS lookup (PTR) for address addr len bytes family type, returns static struct hostent with host name/aliases/addresses; NULL on failure with h_errno. IPv4 commonly; IPv6 supported depending resolver. Non-thread-safe, obsolete.",
+    "pitfalls": [
+      "Static result overwritten; not thread-safe",
+      "addr must point to network-order binary address of correct len/family",
+      "Errors in h_errno not errno",
+      "Reverse DNS may be slow/block",
+      "Use getnameinfo(NI_NAMEREQD or numeric) instead",
+      "Deprecated legacy API"
+    ],
+    "example": "struct in_addr a;\ninet_pton(AF_INET, \"127.0.0.1\", &a);\nstruct hostent *h = gethostbyaddr(&a, sizeof a, AF_INET);\nif (h) puts(h->h_name);",
+    "see_also": [
+      "posix/gethostbyname",
+      "posix/getnameinfo",
+      "posix/herror",
+      "posix/hstrerror",
+      "posix/getaddrinfo"
+    ],
+    "tags": [
+      "posix",
+      "network",
+      "static-buffer",
+      "not-thread-safe",
+      "deprecated"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/herror",
+    "since": "POSIX.1-2001",
+    "summary": "Prints a host-lookup error message from h_errno to standard error.",
+    "params": [
+      {
+        "name": "s",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Prefix string printed before \": \", or NULL/empty for no prefix."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "h_errno value and stderr stream",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": true,
+      "dangerous": false,
+      "alternatives": [
+        "posix/gai_strerror",
+        "libc/perror"
+      ]
+    },
+    "implementation": "Legacy companion to gethostbyname/gethostbyaddr: reads h_errno and prints \"<s>: <message>\" to stderr similar to perror (herror(3)). No longer preferred; getaddrinfo/gai_strerror replace it.",
+    "pitfalls": [
+      "Deprecated; only reflects h_errno from legacy resolver",
+      "Not thread-safe/uses stdio",
+      "Output text varies by system",
+      "Message prefix empty/NULL handling like perror",
+      "h_errno may be clobbered by intervening resolver calls"
+    ],
+    "example": "struct hostent *h = gethostbyname(name);\nif (!h) herror(\"lookup\");",
+    "see_also": [
+      "posix/hstrerror",
+      "posix/gethostbyname",
+      "posix/gethostbyaddr",
+      "libc/perror",
+      "posix/gai_strerror"
+    ],
+    "tags": [
+      "posix",
+      "network",
+      "error-handling",
+      "deprecated",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/hstrerror",
+    "since": "POSIX.1-2001",
+    "summary": "Returns a text description for a host-lookup error code in h_errno.",
+    "params": [
+      {
+        "name": "err",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Host error code (h_errno value: HOST_NOT_FOUND, TRY_AGAIN, NO_RECOVERY, NO_DATA)."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to a static string describing the host error.",
+      "ownership": "static",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": true,
+      "dangerous": false,
+      "alternatives": [
+        "posix/gai_strerror",
+        "posix/herror",
+        "libc/strerror"
+      ]
+    },
+    "implementation": "Maps h_errno codes (HOST_NOT_FOUND \"Unknown host\", TRY_AGAIN \"Host name lookup failure\"/temporary, NO_RECOVERY, NO_DATA, NO_ADDRESS) to static message strings (hstrerror(3)); legacy resolver helper.",
+    "pitfalls": [
+      "Static string, do not free/modify",
+      "Deprecated; use gai_strerror/getaddrinfo",
+      "Message wording platform-dependent",
+      "Unknown codes return \"Resolver error N\"/unknown"
+    ],
+    "example": "struct hostent *h = gethostbyname(\"nonexistent.invalid\");\nif (!h) fprintf(stderr, \"%s\\n\", hstrerror(h_errno));",
+    "see_also": [
+      "posix/herror",
+      "posix/gethostbyname",
+      "posix/gai_strerror",
+      "libc/strerror"
+    ],
+    "tags": [
+      "posix",
+      "network",
+      "error-handling",
+      "string",
+      "static-buffer",
+      "deprecated"
+    ],
+    "reviewed": true
+  }
+]

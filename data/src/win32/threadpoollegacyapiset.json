@@ -1,0 +1,214 @@
+[
+  {
+    "id": "win32/CreateTimerQueue",
+    "since": "Win32",
+    "summary": "Creates a timer queue for scheduling timer callbacks on a thread pool.",
+    "params": [],
+    "returns": {
+      "desc": "Returns a handle to the new timer queue, or NULL on failure.",
+      "ownership": "none",
+      "on_error": "Returns NULL and sets the last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Allocates a timer-queue object managed by the system thread pool, with its own synchronization and worker dispatch; timers added with CreateTimerQueueTimer are serviced by thread-pool threads. The queue is freed with DeleteTimerQueueEx (not part of this stub set).",
+    "pitfalls": [
+      "Must eventually destroy with DeleteTimerQueueEx to stop callbacks and free resources",
+      "Callbacks run on thread-pool threads with no guaranteed order/thread",
+      "Do not delete a queue from inside one of its callbacks without care"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/CreateTimerQueueTimer",
+      "win32/DeleteTimerQueueTimer"
+    ],
+    "tags": [
+      "windows",
+      "thread",
+      "time",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/CreateTimerQueueTimer",
+    "since": "Win32",
+    "summary": "Creates a timer in a timer queue that invokes a callback after a due time and optionally periodically.",
+    "params": [
+      {
+        "name": "phNewTimer",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives a handle to the new timer object."
+      },
+      {
+        "name": "TimerQueue",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Timer queue handle from CreateTimerQueue, or NULL to use the default process timer queue."
+      },
+      {
+        "name": "Callback",
+        "dir": "in",
+        "nullable": false,
+        "desc": "WAITORTIMERCALLBACK function to invoke when the timer expires."
+      },
+      {
+        "name": "Parameter",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional user parameter passed to Callback."
+      },
+      {
+        "name": "DueTime",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Initial delay in milliseconds before the first callback."
+      },
+      {
+        "name": "Period",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Recurrence period in milliseconds; 0 for a one-shot timer."
+      },
+      {
+        "name": "Flags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Flags such as WT_EXECUTEDEFAULT, WT_EXECUTEINTIMERTHREAD, WT_EXECUTEONLYONCE, WT_EXECUTELONGFUNCTION."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE if the timer was created; phNewTimer receives its handle. Returns FALSE on failure.",
+      "ownership": "owned",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "timer queue timer object",
+        "free_with": "win32/DeleteTimerQueueTimer"
+      },
+      "frees": false,
+      "mutates": [
+        "phNewTimer"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Registers a timer with the thread pool/timer queue (RtlSetTimerQueueTimer); a kernel timer waits DueTime milliseconds and then periodically Period milliseconds, queueing the callback to a thread-pool worker (or timer thread depending on flags).",
+    "pitfalls": [
+      "Timer resolution is limited by the system clock (~15.6 ms default)",
+      "The callback runs asynchronously on a thread-pool thread; keep it short and thread-safe",
+      "Delete the timer with DeleteTimerQueueTimer; callbacks may still be running/queued when deletion returns unless you wait",
+      "One-shot timers: Period=0; do not combine WT_EXECUTEONLYONCE with a nonzero period"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/CreateTimerQueue",
+      "win32/DeleteTimerQueueTimer"
+    ],
+    "tags": [
+      "windows",
+      "thread",
+      "time",
+      "callback",
+      "allocates",
+      "ownership-transfer",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/DeleteTimerQueueTimer",
+    "since": "Win32",
+    "summary": "Deletes a timer created by CreateTimerQueueTimer and optionally waits for callbacks to finish.",
+    "params": [
+      {
+        "name": "TimerQueue",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Handle to the timer queue that owns the timer, or NULL for the default queue."
+      },
+      {
+        "name": "Timer",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the timer returned by CreateTimerQueueTimer."
+      },
+      {
+        "name": "CompletionEvent",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional event handle signaled when all callbacks for the timer have completed; NULL does not wait."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure (with a non-NULL CompletionEvent, FALSE/ERROR_IO_PENDING indicates callbacks are still pending).",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError(). ERROR_IO_PENDING with a completion event means callbacks are still running and the event will be signaled later."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Cancels the timer and removes it from the timer queue; if a callback is currently executing, the call coordinates with the completion event/thread-pool. The system thread pool releases the timer object once in-flight callbacks finish.",
+    "pitfalls": [
+      "With CompletionEvent, wait on the event when FALSE/ERROR_IO_PENDING is returned",
+      "Do not free callback-related memory until completion is confirmed",
+      "Calling from inside the timer callback with a completion event can deadlock"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/CreateTimerQueueTimer",
+      "win32/CreateTimerQueue"
+    ],
+    "tags": [
+      "windows",
+      "thread",
+      "time",
+      "frees"
+    ],
+    "reviewed": true
+  }
+]

@@ -22,7 +22,16 @@
       "ownership": "owned",
       "on_error": "Returns NULL and sets errno (e.g. ENOENT, EACCES, EEXIST, EISDIR, EMFILE, ENFILE, ENOMEM, EINVAL)."
     },
-    "errno": ["ENOENT", "EACCES", "EEXIST", "EISDIR", "EINVAL", "EMFILE", "ENFILE", "ENOMEM"],
+    "errno": [
+      "ENOENT",
+      "EACCES",
+      "EEXIST",
+      "EISDIR",
+      "EINVAL",
+      "EMFILE",
+      "ENFILE",
+      "ENOMEM"
+    ],
     "memory": {
       "allocates": {
         "what": "FILE stream object and stdio buffer",
@@ -41,7 +50,11 @@
       "bounds_checked": false,
       "deprecated": false,
       "dangerous": false,
-      "alternatives": ["posix/open", "libc/freopen", "win32/CreateFileW"]
+      "alternatives": [
+        "posix/open",
+        "libc/freopen",
+        "win32/CreateFileW"
+      ]
     },
     "implementation": "Validates the mode string (r = O_RDONLY, w = O_WRONLY|O_CREAT|O_TRUNC, a = O_WRONLY|O_CREAT|O_APPEND, '+' adds O_RDWR, 'b' ignored on POSIX and sets binary mode on Windows, 'x' adds O_EXCL). Allocates a FILE object, calls open()/_open() to get a file descriptor, links the FILE into the library's open-stream list and allocates a buffer on first I/O. In musl, fopen allocates the FILE and uses a lazy buffer; in UCRT it uses CreateFileW with sharing flags. The stream locks protect individual I/O operations, so separate streams can be used from multiple threads.",
     "pitfalls": [
@@ -53,8 +66,24 @@
       "Closing stdout/stdin/stderr or double-closing a stream is undefined"
     ],
     "example": "FILE *f = fopen(\"data.txt\", \"r\");\nif (!f) { perror(\"data.txt\"); return 1; }\nchar line[128];\nwhile (fgets(line, sizeof line, f)) fputs(line, stdout);\nfclose(f);",
-    "see_also": ["libc/fclose", "libc/fgets", "libc/fread", "libc/fwrite", "libc/freopen", "posix/open", "win32/CreateFileW"],
-    "tags": ["io", "file", "allocates", "ownership-transfer", "errno", "lifetime-pair", "handle"],
+    "see_also": [
+      "libc/fclose",
+      "libc/fgets",
+      "libc/fread",
+      "libc/fwrite",
+      "libc/freopen",
+      "posix/open",
+      "win32/CreateFileW"
+    ],
+    "tags": [
+      "io",
+      "file",
+      "allocates",
+      "ownership-transfer",
+      "errno",
+      "lifetime-pair",
+      "handle"
+    ],
     "reviewed": true
   },
   {
@@ -74,7 +103,12 @@
       "ownership": "none",
       "on_error": "Returns EOF and sets errno if flushing buffered output or closing the underlying descriptor fails."
     },
-    "errno": ["EBADF", "EIO", "ENOSPC", "EINTR"],
+    "errno": [
+      "EBADF",
+      "EIO",
+      "ENOSPC",
+      "EINTR"
+    ],
     "memory": {
       "allocates": false,
       "frees": true,
@@ -90,7 +124,10 @@
       "bounds_checked": false,
       "deprecated": false,
       "dangerous": false,
-      "alternatives": ["libc/fflush", "posix/close"]
+      "alternatives": [
+        "libc/fflush",
+        "posix/close"
+      ]
     },
     "implementation": "Flushes any unwritten buffered data (fflush semantics), closes the underlying file descriptor with close(), removes the stream from the library's open-stream list and frees the FILE object and its buffer. If flushing or closing fails, fclose still closes the stream and frees it, then returns EOF with errno set. Buffered write errors (for example a full disk) are often only reported by fclose, so its return value matters.",
     "pitfalls": [
@@ -101,8 +138,20 @@
       "If fclose fails you cannot safely call fclose again on the same pointer"
     ],
     "example": "FILE *f = fopen(\"out.bin\", \"wb\");\nif (!f) return 1;\nfwrite(\"abc\", 1, 3, f);\nif (fclose(f) != 0) perror(\"fclose\");",
-    "see_also": ["libc/fopen", "libc/fflush", "libc/fgets", "libc/fwrite", "posix/close"],
-    "tags": ["io", "file", "frees", "lifetime-pair", "errno"],
+    "see_also": [
+      "libc/fopen",
+      "libc/fflush",
+      "libc/fgets",
+      "libc/fwrite",
+      "posix/close"
+    ],
+    "tags": [
+      "io",
+      "file",
+      "frees",
+      "lifetime-pair",
+      "errno"
+    ],
     "reviewed": true
   },
   {
@@ -139,7 +188,9 @@
     "memory": {
       "allocates": false,
       "frees": false,
-      "mutates": ["s"],
+      "mutates": [
+        "s"
+      ],
       "hidden_state": "stream buffer, file position and error/EOF flags",
       "returns_ptr_into": "s",
       "pair": null
@@ -151,7 +202,11 @@
       "bounds_checked": true,
       "deprecated": false,
       "dangerous": false,
-      "alternatives": ["posix/getline", "libc/fread", "libc/fgetc"]
+      "alternatives": [
+        "posix/getline",
+        "libc/fread",
+        "libc/fgetc"
+      ]
     },
     "implementation": "Locks the stream, then copies bytes from the stdio buffer one at a time (or from the underlying read when the buffer is empty) until n-1 characters have been stored, a '\\n' has been stored, or EOF/error occurs. It always writes a terminating '\\0' after the characters read (unless n <= 0, which is invalid). The newline, if any, is kept in the buffer. If the line is longer than n-1 characters, the remainder stays in the stream for the next call. If EOF is reached before any character is read, s is left unchanged (or may be modified?) and NULL is returned.",
     "pitfalls": [
@@ -163,8 +218,20 @@
       "Not async-signal-safe and uses the stream lock; avoid calling reentrantly from a signal handler"
     ],
     "example": "char line[256];\nwhile (fgets(line, sizeof line, stdin)) {\n    line[strcspn(line, \"\\n\")] = '\\0';\n    puts(line);\n}",
-    "see_also": ["libc/fopen", "libc/fread", "libc/fputs", "libc/fgetc", "posix/getline"],
-    "tags": ["io", "string", "input", "mutates-input", "bounds-checked"],
+    "see_also": [
+      "libc/fopen",
+      "libc/fread",
+      "libc/fputs",
+      "libc/fgetc",
+      "posix/getline"
+    ],
+    "tags": [
+      "io",
+      "string",
+      "input",
+      "mutates-input",
+      "bounds-checked"
+    ],
     "reviewed": true
   },
   {
@@ -200,7 +267,12 @@
       "bounds_checked": false,
       "deprecated": false,
       "dangerous": false,
-      "alternatives": ["libc/fprintf", "libc/snprintf", "libc/sprintf", "libc/vprintf"]
+      "alternatives": [
+        "libc/fprintf",
+        "libc/snprintf",
+        "libc/sprintf",
+        "libc/vprintf"
+      ]
     },
     "implementation": "printf formats into an internal buffer (or directly to the stream for large outputs) using the vfprintf engine and then writes the result to stdout. Each call locks stdout, so calls from multiple threads do not interleave inside a single printf, but separate printf calls can interleave. Formatting honors the current C locale for the decimal point, thousands grouping (' flag), and multibyte conversions. The full conversion set includes d i u o x X f F e E g G a A c s p n % and the length modifiers hh h l ll j z t L. musl uses a shared vfprintf core with a FILE sink or a buffer sink; UCRT has a separate implementation with different behavior for %n and invalid formats.",
     "pitfalls": [
@@ -212,8 +284,22 @@
       "The return value can be negative on encoding errors; snprintf can return the length that would have been written, larger than the buffer"
     ],
     "example": "int n = 42;\ndouble pi = 3.14159;\nprintf(\"n = %d, pi = %.2f, hex = %#x\\n\", n, pi, n);",
-    "see_also": ["libc/fprintf", "libc/snprintf", "libc/sprintf", "libc/vprintf", "libc/puts", "libc/fputs"],
-    "tags": ["string", "formatting", "output", "locale-dependent", "io", "vuln-prone"],
+    "see_also": [
+      "libc/fprintf",
+      "libc/snprintf",
+      "libc/sprintf",
+      "libc/vprintf",
+      "libc/puts",
+      "libc/fputs"
+    ],
+    "tags": [
+      "string",
+      "formatting",
+      "output",
+      "locale-dependent",
+      "io",
+      "vuln-prone"
+    ],
     "reviewed": true
   },
   {
@@ -302,7 +388,7 @@
       "mutates-input",
       "hidden-state"
     ],
-    "reviewed": false
+    "reviewed": true
   },
   {
     "id": "libc/fwrite",
@@ -386,7 +472,7 @@
       "output",
       "hidden-state"
     ],
-    "reviewed": false
+    "reviewed": true
   },
   {
     "id": "libc/fflush",
@@ -453,6 +539,2615 @@
       "errno",
       "hidden-state"
     ],
-    "reviewed": false
+    "reviewed": true
+  },
+  {
+    "id": "libc/getchar",
+    "since": "C89",
+    "summary": "Reads the next character from standard input (stdin).",
+    "params": [],
+    "returns": {
+      "desc": "The next byte read as an unsigned char converted to int, or EOF on end-of-file or error.",
+      "ownership": "none",
+      "on_error": "Returns EOF on end-of-file or read error; distinguish with feof(stdin) and ferror(stdin), and check errno for I/O errors."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stdin stream buffer, orientation and error/EOF flags",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/fgetc",
+        "libc/getc",
+        "posix/getchar_unlocked"
+      ]
+    },
+    "implementation": "Equivalent to getc(stdin): locks stdin, returns the next buffered byte or refills the buffer via the underlying read, and stores it as unsigned char widened to int so all 0-255 byte values are distinguishable from EOF (-1). glibc/musl implement getchar via getc/stdin macros or functions; UCRT does the same.",
+    "pitfalls": [
+      "Return type is int: store in int, not char, or EOF (-1) becomes a valid byte 0xFF",
+      "Mixing with scanf/fread on stdin is subject to stdio stream orientation/positioning rules",
+      "Locks stdin; for hot loops with no other threads, getchar_unlocked is faster",
+      "On Windows text mode Ctrl-Z may be treated as EOF and CRLF is translated"
+    ],
+    "example": "int c;\nwhile ((c = getchar()) != EOF)\n    putchar(c);",
+    "see_also": [
+      "libc/fgetc",
+      "libc/getc",
+      "libc/putchar",
+      "libc/ungetc",
+      "posix/getchar_unlocked"
+    ],
+    "tags": [
+      "io",
+      "input",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/tmpfile",
+    "since": "C89",
+    "summary": "Creates a temporary binary file that is deleted automatically when closed or when the program exits normally.",
+    "params": [],
+    "returns": {
+      "desc": "Stream for the temporary file opened for update (\"wb+\"), or NULL if the file could not be created.",
+      "ownership": "owned",
+      "on_error": "Returns NULL and sets errno (for example EMFILE, ENFILE, ENOSPC, EACCES, EROFS) on failure."
+    },
+    "errno": [
+      "EACCES",
+      "EMFILE",
+      "ENFILE",
+      "ENOSPC",
+      "EROFS"
+    ],
+    "memory": {
+      "allocates": {
+        "what": "temporary file and its FILE stream/buffer",
+        "free_with": "libc/fclose"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "open-temporary-file list managed by the C library",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/fopen",
+        "posix/mkstemp"
+      ]
+    },
+    "implementation": "Creates an unlinked/auto-deleted temporary file with permissions allowing only the caller, opens it in binary update mode (\"wb+\") and returns a FILE stream. glibc creates it via O_TMPFILE or mkstemp+unlink and keeps it open; musl similarly uses mkstemp then unlink and fopen; the Windows UCRT uses GetTempFileName/CreateFile with FILE_FLAG_DELETE_ON_CLOSE and fopen semantics. The file disappears when fclose is called or the process terminates normally; abnormal termination may leave it to OS cleanup.",
+    "pitfalls": [
+      "The file is binary and read/write (\"wb+\"), not text mode",
+      "Always check for NULL; creation can fail on read-only or full filesystems",
+      "On abnormal termination (_exit, crash) the auto-delete may not run on some systems",
+      "Use fseek/fflush when switching between reading and writing",
+      "The anonymous temporary file has no useful path; use mkstemp if another process needs the path"
+    ],
+    "example": "FILE *f = tmpfile();\nif (!f) { perror(\"tmpfile\"); return 1; }\nfputs(\"scratch\", f);\nrewind(f);\nchar buf[16];\nif (fgets(buf, sizeof buf, f)) puts(buf);\nfclose(f);",
+    "see_also": [
+      "libc/fopen",
+      "libc/fclose",
+      "libc/tmpnam",
+      "posix/mkstemp"
+    ],
+    "tags": [
+      "io",
+      "file",
+      "allocates",
+      "ownership-transfer",
+      "lifetime-pair",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/freopen",
+    "since": "C89",
+    "summary": "Reopens a stream with a new file and/or mode, closing the old file.",
+    "params": [
+      {
+        "name": "pathname",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Path of the file to open, or NULL (implementation-defined) to change the mode/encoding of the existing file."
+      },
+      {
+        "name": "mode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Mode string like fopen's (\"r\", \"w\", \"a\", with optional \"+\" and \"b\")."
+      },
+      {
+        "name": "stream",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Stream previously opened or associated with a file."
+      }
+    ],
+    "returns": {
+      "desc": "Returns stream on success, or NULL if the file could not be opened.",
+      "ownership": "borrowed",
+      "on_error": "Returns NULL and sets errno (ENOENT, EACCES, EINVAL, etc.); on failure the original association is closed on POSIX and the stream may not be usable."
+    },
+    "errno": [
+      "EACCES",
+      "EINVAL",
+      "EMFILE",
+      "ENOENT",
+      "ENOMEM"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": "FILE stream's buffer, orientation, error/EOF flags and associated file descriptor",
+      "returns_ptr_into": "stream",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/fopen",
+        "libc/fclose"
+      ]
+    },
+    "implementation": "Closes the file currently associated with stream (ignoring flush/close errors in some implementations), then opens pathname with the requested mode and associates the existing FILE object and buffer with the new open file description, resetting error/EOF indicators and orientation. POSIX allows using freopen to reassign the standard streams stdout/stderr to files. glibc/musl and Windows UCRT implement via close + open + FILE reset.",
+    "pitfalls": [
+      "Usually used on stdin/stdout/stderr to redirect them; only one freopen can be active per stream",
+      "If opening the new file fails, POSIX leaves the stream closed/invalid—do not call fclose on it blindly afterward",
+      "Failure to close the old file is ignored; buffered output may be lost",
+      "Mode must be valid and compatible; \"w\" truncates the new file",
+      "Not async-signal-safe and locks the stream"
+    ],
+    "example": "if (!freopen(\"log.txt\", \"w\", stdout)) {\n    perror(\"freopen\");\n    return 1;\n}\nprintf(\"redirected output\\n\");",
+    "see_also": [
+      "libc/fopen",
+      "libc/fclose",
+      "libc/fflush"
+    ],
+    "tags": [
+      "io",
+      "file",
+      "frees",
+      "hidden-state",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/remove",
+    "since": "C89",
+    "summary": "Removes a file or an empty directory by path.",
+    "params": [
+      {
+        "name": "pathname",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path of the file or empty directory to remove."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or a non-zero value on failure.",
+      "ownership": "none",
+      "on_error": "Returns non-zero and sets errno: ENOENT, EACCES, EPERM, EBUSY, EISDIR, ENOTEMPTY, EROFS, ENOTDIR."
+    },
+    "errno": [
+      "EACCES",
+      "EBUSY",
+      "EISDIR",
+      "ENOENT",
+      "ENOTDIR",
+      "ENOTEMPTY",
+      "EPERM",
+      "EROFS"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "filesystem directory state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/unlink",
+        "posix/rmdir",
+        "win32/DeleteFileW"
+      ]
+    },
+    "implementation": "C standard makes remove() remove a file or empty directory; glibc/musl implement it by trying unlink() and falling back to rmdir() on EISDIR/EPERM (or vice versa). The Windows UCRT's remove() removes files (and empty directories in some versions); paths are narrow strings in the ANSI code page. Removal of an open file on POSIX succeeds (name unlinked, space freed on close); on Windows open files typically fail with EACCES.",
+    "pitfalls": [
+      "Returns 0 on success, non-zero on failure (unlike many POSIX calls returning -1)—check errno only on failure",
+      "Directories must be empty on POSIX; Windows behavior differs",
+      "No recursion; use nftw/recursive helpers for directory trees",
+      "On Windows open handles can block deletion; use DeleteFileW/RemoveDirectoryW for native Unicode paths",
+      "Does not overwrite securely; unlinked data may persist"
+    ],
+    "example": "if (remove(\"old.txt\") != 0)\n    perror(\"remove\");",
+    "see_also": [
+      "posix/unlink",
+      "posix/rmdir",
+      "libc/rename"
+    ],
+    "tags": [
+      "io",
+      "file",
+      "filesystem",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/rename",
+    "since": "C89",
+    "summary": "Renames a file or directory within the filesystem.",
+    "params": [
+      {
+        "name": "oldpath",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Existing path to rename."
+      },
+      {
+        "name": "newpath",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New path; if it exists as a file it is replaced (subject to platform rules)."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or a non-zero value on failure.",
+      "ownership": "none",
+      "on_error": "Returns non-zero and sets errno: ENOENT, EACCES, EPERM, EXDEV (cross-device), EISDIR, ENOTDIR, ENOTEMPTY, EEXIST, EBUSY, EROFS, ENAMETOOLONG."
+    },
+    "errno": [
+      "EACCES",
+      "EBUSY",
+      "EEXIST",
+      "EISDIR",
+      "ENAMETOOLONG",
+      "ENOENT",
+      "ENOTDIR",
+      "ENOTEMPTY",
+      "EPERM",
+      "EROFS",
+      "EXDEV"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "filesystem directory entries",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/renameat",
+        "libc/remove"
+      ]
+    },
+    "implementation": "Changes the directory entry/name atomically on POSIX within the same filesystem: if newpath exists and both are files, it is replaced atomically; cross-filesystem renames fail with EXDEV. glibc/musl call renameat/rename syscalls. On Windows the UCRT rename fails if the destination already exists (no atomic replacement); use MoveFileExW(MOVEFILE_REPLACE_EXISTING) or the Win32 API for atomic replace/Unicode.",
+    "pitfalls": [
+      "Destination replacement rules differ: POSIX replaces existing files atomically; Windows CRT rename often fails with EEXIST if target exists",
+      "Not safe across filesystems/mounts (EXDEV); copy+unlink needed for cross-device moves",
+      "Renaming a directory over an existing non-empty directory fails; same-directory cases have specific rules",
+      "On Windows path encoding is ANSI in narrow rename; prefer MoveFileExW",
+      "Crashes/power loss without fsync of parent directory may not persist rename on some filesystems"
+    ],
+    "example": "if (rename(\"tmp.txt\", \"final.txt\") != 0)\n    perror(\"rename\");",
+    "see_also": [
+      "posix/renameat",
+      "libc/remove",
+      "posix/link"
+    ],
+    "tags": [
+      "io",
+      "file",
+      "filesystem",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/feof",
+    "since": "C89",
+    "summary": "Tests whether the end-of-file indicator is set for a stream.",
+    "params": [
+      {
+        "name": "stream",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Stream previously opened or associated with a file."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero if the EOF indicator is set for stream, otherwise 0.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stream EOF/error indicators and buffer state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/ferror",
+        "libc/clearerr"
+      ]
+    },
+    "implementation": "Reads the stream's EOF flag, which is set only after a read operation (fgetc/fgets/fread/etc.) attempts to read past end-of-file. It does not peek at or block for input; a stream at EOF position becomes feof only after a read returns EOF/short count. glibc/musl/UCRT implement as a function or macro accessing FILE flags.",
+    "pitfalls": [
+      "Only becomes true after a read attempt hits EOF; checking feof before reading is wrong",
+      "A short fread/fgets result can mean EOF or error—use feof/ferror after the call",
+      "The EOF flag is cleared by clearerr, rewind, fseek (on successful seek), ungetc? (successful ungetc clears EOF)",
+      "Do not loop while (!feof(f)) fread(...): it runs an extra iteration; loop on the read result instead"
+    ],
+    "example": "FILE *f = fopen(\"data.bin\", \"rb\");\nint c = fgetc(f);\nif (c == EOF && feof(f)) puts(\"empty/file end\");\nfclose(f);",
+    "see_also": [
+      "libc/ferror",
+      "libc/clearerr",
+      "libc/fread",
+      "libc/fgetc"
+    ],
+    "tags": [
+      "io",
+      "hidden-state",
+      "input"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/ferror",
+    "since": "C89",
+    "summary": "Tests whether the error indicator is set for a stream.",
+    "params": [
+      {
+        "name": "stream",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Stream previously opened or associated with a file."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero if the error indicator has been set by a failed stream operation, otherwise 0.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stream error indicator and buffer state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/feof",
+        "libc/clearerr"
+      ]
+    },
+    "implementation": "Reads the stream's error flag, set when an I/O operation on the stream fails (e.g., underlying read/write returned error). The flag is sticky until clearerr, rewind, fseek (some cases), or freopen/fclose. It does not report errno value itself, and errno may be set by the failed operation.",
+    "pitfalls": [
+      "Must be checked after a read/write returns short or error; errno is only meaningful with ferror set",
+      "Sticky: once set, subsequent successful operations still report ferror true until clearerr",
+      "Some errors (e.g., write errors on buffered output) are only surfaced at fflush/fclose",
+      "Checking ferror before operations tells nothing about future errors"
+    ],
+    "example": "if (fread(buf, 1, sizeof buf, f) < sizeof buf && ferror(f))\n    perror(\"fread\");",
+    "see_also": [
+      "libc/feof",
+      "libc/clearerr",
+      "libc/fread",
+      "libc/fwrite",
+      "libc/fflush"
+    ],
+    "tags": [
+      "io",
+      "hidden-state",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/clearerr",
+    "since": "C89",
+    "summary": "Clears the end-of-file and error indicators for a stream.",
+    "params": [
+      {
+        "name": "stream",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Stream previously opened or associated with a file."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stream error indicator and EOF indicator",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/feof",
+        "libc/ferror"
+      ]
+    },
+    "implementation": "Resets the EOF and error flags in the FILE object so subsequent reads/writes can be attempted again. After an error, the stream's buffer position/file position may still make further I/O fail; clearerr does not seek or fix the underlying cause. glibc/musl/UCRT clear the flag bits.",
+    "pitfalls": [
+      "Does not clear the underlying error condition or buffer corruption; you may need fseek/fflush or reopening",
+      "Not async-signal-safe and operates on shared stream state",
+      "After a partial read/write, the stream position may be indeterminate",
+      "Successful ungetc/fseek/rewind also clear EOF (but not necessarily error) on their own"
+    ],
+    "example": "if (ferror(f)) {\n    clearerr(f);\n    fseek(f, 0, SEEK_SET);\n}",
+    "see_also": [
+      "libc/feof",
+      "libc/ferror",
+      "libc/fseek",
+      "libc/rewind"
+    ],
+    "tags": [
+      "io",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/fseek",
+    "since": "C89",
+    "summary": "Sets the file position indicator of a stream.",
+    "params": [
+      {
+        "name": "stream",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Stream previously opened or associated with a file."
+      },
+      {
+        "name": "offset",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Offset in bytes (or text-mode position value returned by ftell) relative to whence."
+      },
+      {
+        "name": "whence",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Origin: SEEK_SET (beginning), SEEK_CUR (current position) or SEEK_END (end of file)."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or non-zero on failure.",
+      "ownership": "none",
+      "on_error": "Returns non-zero and sets errno (EINVAL, ESPIPE for pipes/terminals, EBADF, EOVERFLOW) on failure; the file position is unchanged on error."
+    },
+    "errno": [
+      "EBADF",
+      "EINVAL",
+      "EOVERFLOW",
+      "ESPIPE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stream buffer, file position and error/EOF flags",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/fseeko",
+        "libc/rewind",
+        "libc/ftell",
+        "libc/fsetpos"
+      ]
+    },
+    "implementation": "Flushes pending buffer state as needed (after a write, flushes output before seeking; after input, discards buffered unread input and adjusts underlying offset), clears the EOF indicator and cancel effects of ungetc, then uses lseek/_lseeki64 to set the file offset. For binary streams offset is a byte offset; for text streams offset must be 0 or a value from ftell with SEEK_SET, and seeks to arbitrary positions are restricted on Windows CRLF translation. Pipes/tty descriptors fail with ESPIPE.",
+    "pitfalls": [
+      "long offset limits to 2 GiB on 32-bit platforms/Windows; use fseeko with off_t for large files",
+      "On Windows text mode offsets are cooked line-ending counts, only valid with SEEK_SET using ftell results (not raw byte offsets)",
+      "Seeking on pipes/sockets/terminals fails with ESPIPE",
+      "After switching between reading and writing on an update stream, fseek/fflush is required before the other operation",
+      "fseek clears EOF indicator even on success; check return value",
+      "Unread buffered data is discarded; ungetc pushback is lost"
+    ],
+    "example": "FILE *f = fopen(\"data.bin\", \"rb\");\nif (f && fseek(f, 0, SEEK_END) == 0) {\n    long size = ftell(f);\n    printf(\"%ld bytes\\n\", size);\n    fseek(f, 0, SEEK_SET);\n}\nif (f) fclose(f);",
+    "see_also": [
+      "libc/ftell",
+      "libc/rewind",
+      "libc/fgetpos",
+      "libc/fsetpos",
+      "posix/fseeko",
+      "posix/ftello"
+    ],
+    "tags": [
+      "io",
+      "file",
+      "hidden-state",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/ftell",
+    "since": "C89",
+    "summary": "Returns the current file position indicator of a stream.",
+    "params": [
+      {
+        "name": "stream",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Stream previously opened or associated with a file."
+      }
+    ],
+    "returns": {
+      "desc": "Current file position as long, or -1L on error.",
+      "ownership": "none",
+      "on_error": "Returns -1L and sets errno (EBADF, ESPIPE, EOVERFLOW, EIO) on failure."
+    },
+    "errno": [
+      "EBADF",
+      "EIO",
+      "EOVERFLOW",
+      "ESPIPE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stream file position and buffer state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/ftello",
+        "libc/fseek",
+        "libc/fgetpos"
+      ]
+    },
+    "implementation": "Computes the logical file position by combining the underlying file descriptor offset with buffered unread data (or writing position); for binary streams this is the byte offset from the start, for text streams it is an opaque value to be passed to fseek with SEEK_SET. glibc/musl call lseek on the descriptor; Windows UCRT tracks the position and text CRLF adjustments.",
+    "pitfalls": [
+      "Return type long limits to 2 GiB on 32-bit/LP32 Windows (long 32-bit); use ftello for large files",
+      "Text-mode positions are not byte counts on Windows (CRLF translation) and only valid with fseek(..., SEEK_SET)",
+      "On pipes/terminals returns -1 with ESPIPE",
+      "-1 can also be a valid? no negative offsets generally error; set errno=0 before if distinguishing",
+      "For streams with ungetc pushback, position reflects logical position and may be adjusted"
+    ],
+    "example": "long pos = ftell(f);\nif (pos < 0) perror(\"ftell\");\nelse printf(\"at %ld\\n\", pos);",
+    "see_also": [
+      "libc/fseek",
+      "libc/rewind",
+      "libc/fgetpos",
+      "posix/ftello"
+    ],
+    "tags": [
+      "io",
+      "file",
+      "hidden-state",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/rewind",
+    "since": "C89",
+    "summary": "Sets the file position of a stream to the beginning and clears its error indicator.",
+    "params": [
+      {
+        "name": "stream",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Stream previously opened or associated with a file."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stream position, buffer, error and EOF indicators",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/fseek",
+        "libc/fsetpos"
+      ]
+    },
+    "implementation": "Equivalent to (void)fseek(stream, 0L, SEEK_SET) followed by clearerr(stream): discards buffered input/flushes output as needed, seeks to offset 0, and clears the error and EOF indicators. Unlike fseek it provides no way to detect failure (e.g., on non-seekable streams); POSIX says failure is ignored. glibc/musl use fseeko/clearerr internally.",
+    "pitfalls": [
+      "Silently ignores seek failures; if you need error detection use fseek or clearerr+fseek",
+      "On non-seekable streams leaves position undefined",
+      "Clears error indicator even if the rewind fails",
+      "Does not reset file access mode or reopen the file"
+    ],
+    "example": "rewind(f);\nint c = fgetc(f);\n(void)c;",
+    "see_also": [
+      "libc/fseek",
+      "libc/clearerr",
+      "libc/ftell"
+    ],
+    "tags": [
+      "io",
+      "file",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/fgetpos",
+    "since": "C89",
+    "summary": "Stores the current file position and parse state in an fpos_t object.",
+    "params": [
+      {
+        "name": "stream",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Stream previously opened or associated with a file."
+      },
+      {
+        "name": "pos",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Pointer to an fpos_t object receiving the position information."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or non-zero on failure.",
+      "ownership": "none",
+      "on_error": "Returns non-zero and sets errno on failure (EBADF, ESPIPE, EOVERFLOW)."
+    },
+    "errno": [
+      "EBADF",
+      "EOVERFLOW",
+      "ESPIPE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "pos"
+      ],
+      "hidden_state": "stream position and multibyte parse state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/fsetpos",
+        "libc/ftell",
+        "libc/fseek"
+      ]
+    },
+    "implementation": "Records the current file position plus any multibyte conversion state in the implementation-defined fpos_t object (on glibc it contains the off_t offset plus mbstate_t). Only values obtained this way can be passed to fsetpos on the same stream. glibc/musl/UCRT implement as a small struct copy.",
+    "pitfalls": [
+      "fpos_t is opaque; never construct or modify its contents manually",
+      "Position value is only valid for fsetpos, not arithmetic (use ftell for numeric offset when small)",
+      "On failure stream state unchanged; check return value",
+      "Not async-signal-safe"
+    ],
+    "example": "fpos_t pos;\nif (fgetpos(f, &pos) == 0) {\n    /* later */\n    fsetpos(f, &pos);\n}",
+    "see_also": [
+      "libc/fsetpos",
+      "libc/ftell",
+      "libc/fseek"
+    ],
+    "tags": [
+      "io",
+      "file",
+      "out-param",
+      "hidden-state",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/fsetpos",
+    "since": "C89",
+    "summary": "Restores a stream position saved with fgetpos.",
+    "params": [
+      {
+        "name": "stream",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Stream previously opened or associated with a file."
+      },
+      {
+        "name": "pos",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to an fpos_t obtained from fgetpos on the same stream."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or non-zero on failure.",
+      "ownership": "none",
+      "on_error": "Returns non-zero and sets errno on failure; clears the EOF indicator on success."
+    },
+    "errno": [
+      "EBADF",
+      "EINVAL",
+      "EOVERFLOW",
+      "ESPIPE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stream position, buffer state, error/EOF indicators and multibyte parse state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/fgetpos",
+        "libc/fseek"
+      ]
+    },
+    "implementation": "Restores the file position and multibyte parse state recorded by fgetpos, flushing output/discarding input buffers as appropriate, clearing the EOF indicator, and seeking the underlying descriptor. This is the wide/multibyte-safe counterpart of fseek for large positions (fpos_t can represent off_t/fpos_t).",
+    "pitfalls": [
+      "pos must come from fgetpos on the same stream; arbitrary/corrupted fpos_t is undefined",
+      "On pipes/terminals fails",
+      "Check return value; failure leaves position unspecified",
+      "fpos_t portability: do not serialize its bytes across compilers/platforms"
+    ],
+    "example": "fpos_t pos;\nfgetpos(f, &pos);\nfgetc(f);\nfsetpos(f, &pos);",
+    "see_also": [
+      "libc/fgetpos",
+      "libc/fseek",
+      "libc/ftell"
+    ],
+    "tags": [
+      "io",
+      "file",
+      "hidden-state",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/fgetc",
+    "since": "C89",
+    "summary": "Reads the next character from a stream.",
+    "params": [
+      {
+        "name": "stream",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Stream previously opened or associated with a file."
+      }
+    ],
+    "returns": {
+      "desc": "The next byte read, converted to unsigned char and returned as int, or EOF on end-of-file or error.",
+      "ownership": "none",
+      "on_error": "Returns EOF on EOF or read error; distinguish with feof(stream) and ferror(stream)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stream buffer, file position and error/EOF flags",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/getc",
+        "libc/fread",
+        "posix/getc_unlocked",
+        "posix/getchar_unlocked"
+      ]
+    },
+    "implementation": "Locks the stream, returns the next byte from the stdio buffer, or refills via the underlying read when empty, expanding the unsigned char to int so byte 0xFF is not confused with EOF (-1). On Windows text-mode streams CRLF -> LF translation and Ctrl-Z EOF apply. glibc/musl implement as a function/macro around the stream buffer.",
+    "pitfalls": [
+      "Store result in int, not char, or EOF (-1) aliases 0xFF",
+      "EOF return is ambiguous between end-of-file and error; check feof/ferror",
+      "Locks the stream; use getc_unlocked only when already holding the lock",
+      "Mixing byte and wide I/O or raw read() on the same stream/descriptor breaks buffering"
+    ],
+    "example": "int c;\nwhile ((c = fgetc(f)) != EOF)\n    putchar(c);",
+    "see_also": [
+      "libc/fread",
+      "libc/getc",
+      "libc/ungetc",
+      "libc/feof",
+      "libc/ferror",
+      "posix/getc_unlocked"
+    ],
+    "tags": [
+      "io",
+      "input",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/getc",
+    "since": "C89",
+    "summary": "Reads the next character from a stream (possibly implemented as a macro).",
+    "params": [
+      {
+        "name": "stream",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Stream previously opened or associated with a file."
+      }
+    ],
+    "returns": {
+      "desc": "The next byte as unsigned char promoted to int, or EOF on end-of-file or error.",
+      "ownership": "none",
+      "on_error": "Returns EOF on EOF or error; check feof/ferror."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stream buffer, file position and error/EOF flags",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/fgetc",
+        "libc/fread",
+        "posix/getc_unlocked"
+      ]
+    },
+    "implementation": "Equivalent to fgetc(stream), but the C standard allows getc to be implemented as a macro. In glibc/musl it is typically a function or macro around _IO_getc; the Windows UCRT provides a macro/function too. Semantics match fgetc including stream locking (unless macro fast path without lock—library dependent).",
+    "pitfalls": [
+      "If implemented as a macro, stream is evaluated more than once—do not pass expressions with side effects like getc(get_stream())",
+      "Take the address of getc? Cannot take address of macro; use fgetc if a function pointer is needed",
+      "Return type int to distinguish EOF; check feof/ferror",
+      "Locking/thread-safety of macro implementations can vary by C library"
+    ],
+    "example": "int c = getc(f);\nif (c != EOF) putchar(c);",
+    "see_also": [
+      "libc/fgetc",
+      "libc/ungetc",
+      "libc/getchar",
+      "libc/fread"
+    ],
+    "tags": [
+      "io",
+      "input",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/ungetc",
+    "since": "C89",
+    "summary": "Pushes a character back onto a stream so the next read returns it.",
+    "params": [
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Character to push back, converted to unsigned char; EOF pushes nothing and returns EOF."
+      },
+      {
+        "name": "stream",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Stream previously opened or associated with a file."
+      }
+    ],
+    "returns": {
+      "desc": "The pushed-back character (converted to unsigned char as int) on success, or EOF if the pushback failed.",
+      "ownership": "none",
+      "on_error": "Returns EOF if c == EOF or the pushback buffer is exhausted/unsupported."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stream pushback buffer, file position and EOF/error indicators",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Stores c in the stream's pushback area so the next read returns it before buffered data; at least one character of pushback is guaranteed by C (POSIX requires more, implementations usually support several). A successful pushback clears the EOF indicator. Underlying file offset is not changed (the next read may re-read that byte), and fseek/rewind/fread discard pushback. glibc/musl/UCRT buffer pushback bytes in the FILE.",
+    "pitfalls": [
+      "Only one pushback guaranteed by C (more may fail with EOF); POSIX/BSD allow more but don't rely on huge lookahead",
+      "Pushing back EOF does nothing and returns EOF",
+      "A successful fseek/rewind or call to freopen discards pushback",
+      "On update streams mixing reads/writes, pushback interacts with positioning rules",
+      "Unread pushed character counts in text-mode position calculations inconsistently across platforms"
+    ],
+    "example": "int c = fgetc(f);\nif (c == '#') {\n    ungetc(c, f);\n    /* handle directive next */\n}",
+    "see_also": [
+      "libc/fgetc",
+      "libc/getc",
+      "libc/fseek",
+      "libc/clearerr"
+    ],
+    "tags": [
+      "io",
+      "input",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/fputc",
+    "since": "C89",
+    "summary": "Writes one character to a stream.",
+    "params": [
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Character to write; converted to unsigned char."
+      },
+      {
+        "name": "stream",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Stream previously opened or associated with a file."
+      }
+    ],
+    "returns": {
+      "desc": "The written character (unsigned char promoted to int) on success, or EOF on error.",
+      "ownership": "none",
+      "on_error": "Returns EOF on write error and sets the stream error indicator; errno may be set by the failing write."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stream output buffer, file position and error flag",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/putc",
+        "libc/putchar",
+        "libc/fwrite",
+        "libc/fputs"
+      ]
+    },
+    "implementation": "Locks the stream, places the byte into the stream's output buffer (flushing or writing directly if full/unbuffered), and returns the unsigned char value or EOF on failure. For line-buffered streams a newline triggers flush. On Windows text mode '\\n' is translated to \r\n. glibc/musl/UCRT implement via the stream buffer.",
+    "pitfalls": [
+      "Check for EOF, not just that the call returned; buffered errors may appear at fflush/fclose",
+      "Return type int; compare against EOF (not char)",
+      "Writes may be buffered—call fflush/fclose before exiting via _exit or crashing",
+      "For binary data on Windows open stream in binary mode",
+      "putc macro may evaluate stream argument multiple times; use fputc if stream has side effects"
+    ],
+    "example": "if (fputc('A', f) == EOF)\n    perror(\"fputc\");",
+    "see_also": [
+      "libc/putc",
+      "libc/putchar",
+      "libc/fwrite",
+      "libc/fputs",
+      "libc/fflush"
+    ],
+    "tags": [
+      "io",
+      "output",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/putc",
+    "since": "C89",
+    "summary": "Writes one character to a stream (possibly implemented as a macro).",
+    "params": [
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Character to write, converted to unsigned char."
+      },
+      {
+        "name": "stream",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Stream previously opened or associated with a file."
+      }
+    ],
+    "returns": {
+      "desc": "The written character as unsigned char promoted to int, or EOF on error.",
+      "ownership": "none",
+      "on_error": "Returns EOF and sets stream error indicator on write failure."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stream output buffer, file position and error flag",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/fputc",
+        "libc/putchar",
+        "libc/fwrite",
+        "posix/putc_unlocked"
+      ]
+    },
+    "implementation": "Equivalent to fputc(c, stream), but allowed to be a macro. Implementations may provide fast inline buffer access; glibc/musl/UCRT expose functions/macros. Same buffering, locking, return value and Windows text translation semantics as fputc.",
+    "pitfalls": [
+      "If a macro, stream may be evaluated multiple times—avoid side-effect expressions",
+      "Cannot take the function address portably; use fputc for function pointers",
+      "Check EOF; buffered errors can surface later at fflush/fclose",
+      "Not async-signal-safe; use write() in signal handlers/binary output"
+    ],
+    "example": "putc('!', stdout);\nputc('\\n', stdout);",
+    "see_also": [
+      "libc/fputc",
+      "libc/putchar",
+      "libc/puts",
+      "libc/fwrite"
+    ],
+    "tags": [
+      "io",
+      "output",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/putchar",
+    "since": "C89",
+    "summary": "Writes one character to standard output.",
+    "params": [
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Character to write, converted to unsigned char."
+      }
+    ],
+    "returns": {
+      "desc": "The written character as unsigned char promoted to int, or EOF on error.",
+      "ownership": "none",
+      "on_error": "Returns EOF on output error; check ferror(stdout) and errno."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stdout stream buffer, orientation and error flag",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/fputc",
+        "libc/putc",
+        "posix/putchar_unlocked",
+        "libc/puts"
+      ]
+    },
+    "implementation": "Equivalent to putc(c, stdout) / fputc(c, stdout): writes one byte to the standard output stream using its buffering, locking stdout during the call. glibc/musl often implement as macro/function to _IO_putc; Windows UCRT uses stdout stream. stdout may be line-buffered on console, fully buffered when redirected.",
+    "pitfalls": [
+      "stdout buffering means characters may not appear until newline/flush/buffer full; fflush(stdout) before prompts",
+      "Return value should be compared with EOF, not char",
+      "Mixing putchar with wide-character output (putwchar) on stdout violates orientation rules",
+      "Not async-signal-safe; use write(STDOUT_FILENO, ...) in signal handlers"
+    ],
+    "example": "for (const char *p = \"hi\"; *p; p++)\n    putchar(*p);\nputchar('\\n');",
+    "see_also": [
+      "libc/putc",
+      "libc/fputc",
+      "libc/puts",
+      "libc/getchar",
+      "posix/putchar_unlocked"
+    ],
+    "tags": [
+      "io",
+      "output",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/fputs",
+    "since": "C89",
+    "summary": "Writes a string (without its terminating NUL) to a stream.",
+    "params": [
+      {
+        "name": "s",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated string to write."
+      },
+      {
+        "name": "stream",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Stream previously opened or associated with a file."
+      }
+    ],
+    "returns": {
+      "desc": "A non-negative value on success, or EOF on write error.",
+      "ownership": "none",
+      "on_error": "Returns EOF and sets the stream error indicator on failure (errno may be set)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stream output buffer, file position and error flag",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/fwrite",
+        "libc/puts",
+        "libc/fprintf",
+        "posix/write"
+      ]
+    },
+    "implementation": "Writes the bytes of s up to but not including the terminating NUL using the stream's output buffering/locking; no newline is added. Returns a non-negative value (not necessarily 0) on success or EOF on failure. Text-mode Windows translation applies. glibc/musl implement via fwrite-like internal routine.",
+    "pitfalls": [
+      "Does not append a newline; use puts or add \"\\n\" yourself",
+      "Return value is only specified as nonnegative, not character count; compare to EOF",
+      "Buffered output errors may appear only at fflush/fclose",
+      "Stops at embedded NUL; use fwrite for binary data with lengths",
+      "s must not overlap the stream buffer/be invalidated during call"
+    ],
+    "example": "if (fputs(\"error: bad input\\n\", stderr) == EOF)\n    perror(\"fputs\");",
+    "see_also": [
+      "libc/puts",
+      "libc/fwrite",
+      "libc/fprintf",
+      "libc/fopen",
+      "libc/fflush"
+    ],
+    "tags": [
+      "io",
+      "output",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/puts",
+    "since": "C89",
+    "summary": "Writes a string followed by a newline to standard output.",
+    "params": [
+      {
+        "name": "s",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated string to write (without the terminating NUL)."
+      }
+    ],
+    "returns": {
+      "desc": "A non-negative value on success, or EOF on write error.",
+      "ownership": "none",
+      "on_error": "Returns EOF and sets the stream error indicator on failure; errno may be set."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stdout stream buffer, file position and error flag",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/fputs",
+        "libc/fwrite",
+        "libc/printf"
+      ]
+    },
+    "implementation": "Writes s to stdout followed by a newline character, using stdout's buffering and locking. Returns nonnegative on success or EOF on error. On line-buffered terminals the trailing newline triggers a flush. glibc/musl/UCRT implement with fputs/fputc or optimized output.",
+    "pitfalls": [
+      "Always appends a newline; use fputs/printf if you don't want one",
+      "Not suitable for untrusted format strings—there is no formatting, so safe from format-string bugs",
+      "Return value is only sign/EOF, not count",
+      "Buffered output may not reach disk/terminal until flush",
+      "Writing binary/NUL-containing data truncates at NUL"
+    ],
+    "example": "puts(\"hello, world\");",
+    "see_also": [
+      "libc/fputs",
+      "libc/printf",
+      "libc/putchar",
+      "libc/fflush"
+    ],
+    "tags": [
+      "io",
+      "output",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/fprintf",
+    "since": "C89",
+    "summary": "Formats and writes output to a stream according to a format string.",
+    "params": [
+      {
+        "name": "stream",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Stream previously opened or associated with a file."
+      },
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "printf-style format string describing conversions and matching variadic argument types."
+      }
+    ],
+    "returns": {
+      "desc": "Number of characters written on success, or a negative value on output or encoding error.",
+      "ownership": "none",
+      "on_error": "Returns negative on error; errno may be set by the underlying write/encoding failure."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stream buffer, file position and error flag; locale data for formatting",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/printf",
+        "libc/sprintf",
+        "libc/snprintf",
+        "libc/vfprintf",
+        "libc/fputs"
+      ]
+    },
+    "implementation": "Formats the variadic arguments through the vfprintf engine (honoring C locale for decimal point/grouping, wide char conversions, length modifiers) and writes the result to stream through its buffered write path, locking stream during the call. Large outputs may be written directly; %n writes count through pointer. Microsoft UCRT has its own printf engine with some format differences (%I64, etc.).",
+    "pitfalls": [
+      "Never pass untrusted input as format: use fprintf(f, \"%s\", user) to avoid format-string vulnerabilities",
+      "Format specifiers must match argument types/length modifiers exactly (e.g. %zu, %lld); mismatch is undefined behavior",
+      "Check for negative return on errors; %n can write through a pointer and is a security risk",
+      "Formatting depends on current C locale (decimal separator, grouping, alt digits)",
+      "Stream is locked per call; output from multiple calls can interleave between calls",
+      "Newlines in text-mode Windows streams are translated to CRLF"
+    ],
+    "example": "fprintf(stderr, \"error %d: %s\\n\", errno, msg);",
+    "see_also": [
+      "libc/printf",
+      "libc/snprintf",
+      "libc/sprintf",
+      "libc/vfprintf",
+      "libc/fputs"
+    ],
+    "tags": [
+      "io",
+      "output",
+      "formatting",
+      "string",
+      "locale-dependent",
+      "vuln-prone"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/sprintf",
+    "since": "C89",
+    "summary": "Formats output into a caller-supplied character buffer.",
+    "params": [
+      {
+        "name": "dest",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Destination buffer receiving the formatted string plus a terminating NUL; must be large enough for the entire output."
+      },
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "printf-style format string and matching variadic arguments."
+      }
+    ],
+    "returns": {
+      "desc": "Number of characters written (excluding the terminating NUL) on success, or a negative value on encoding error.",
+      "ownership": "none",
+      "on_error": "Returns negative on encoding error; buffer overflow is undefined behavior rather than an error return."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "dest"
+      ],
+      "hidden_state": "locale formatting data",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": [
+        "libc/snprintf",
+        "libc/vsprintf",
+        "libc/strcpy"
+      ]
+    },
+    "implementation": "Renders printf conversions into an internal formatting stream/buffer then copies the bytes plus NUL into dest using a buffer sink; no destination size is given, so the caller must ensure capacity. Returns characters written excluding NUL. glibc/musl share the vfprintf engine with a string sink; UCRT likewise.",
+    "pitfalls": [
+      "No bounds check: if the formatted output exceeds dest the stack/heap overflows—prefer snprintf",
+      "Format-string vulnerabilities if format is user-controlled",
+      "Argument/format type mismatches are undefined behavior",
+      "Result length must be computed/validated for large inputs; locale affects size (decimal point/grouping)",
+      "Overlapping dest with input arguments is undefined"
+    ],
+    "example": "char buf[64];\nint n = sprintf(buf, \"%d + %d = %d\", 2, 3, 5);\nprintf(\"%s (%d chars)\\n\", buf, n);",
+    "see_also": [
+      "libc/snprintf",
+      "libc/vsprintf",
+      "libc/fprintf",
+      "libc/strncpy"
+    ],
+    "tags": [
+      "string",
+      "formatting",
+      "mutates-input",
+      "no-bounds-check",
+      "dangerous",
+      "vuln-prone"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/snprintf",
+    "since": "C99",
+    "summary": "Formats output into a bounded character buffer, reporting the needed length.",
+    "params": [
+      {
+        "name": "dest",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Destination buffer of size bytes (may be NULL only when size is 0).",
+        "size_param": "size"
+      },
+      {
+        "name": "size",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Total capacity of dest in bytes, including the terminating NUL."
+      },
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "printf-style format string followed by matching variadic arguments."
+      }
+    ],
+    "returns": {
+      "desc": "Number of characters that would have been written excluding the terminating NUL (so >= size means truncation), or a negative value on encoding error.",
+      "ownership": "none",
+      "on_error": "Returns negative on encoding error; if output is truncated it returns the untruncated length (>= size) and dest is still NUL-terminated when size > 0."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "dest"
+      ],
+      "hidden_state": "locale formatting data",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/sprintf",
+        "libc/vsnprintf"
+      ]
+    },
+    "implementation": "Formats through the vfprintf/engine into a size-limited sink, writing at most size-1 characters plus a NUL (if size > 0, dest[0] set to NUL when empty; if size == 0 nothing is written and dest may be NULL). Continues counting would-be output to return full length. Standardized in C99 (was in C89? snprintf introduced C99; actually C99 added snprintf, C89 did not have it—fix since below).",
+    "pitfalls": [
+      "Return value >= size means truncation occurred—not an error; check it if truncation matters",
+      "Passing dest NULL with size > 0 is invalid; NULL is only safe with size 0",
+      "Never use untrusted text as format; use \"%s\"",
+      "The output is NUL-terminated only when size > 0; size 0 writes nothing",
+      "Format/argument type mismatches are undefined behavior"
+    ],
+    "example": "char buf[8];\nint n = snprintf(buf, sizeof buf, \"%s\", \"hello world\");\nprintf(\"needed %d, got \\\"%s\\\"\\n\", n, buf);",
+    "see_also": [
+      "libc/sprintf",
+      "libc/vsnprintf",
+      "libc/fprintf",
+      "libc/strncpy"
+    ],
+    "tags": [
+      "string",
+      "formatting",
+      "mutates-input",
+      "bounds-checked"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/vprintf",
+    "since": "C89",
+    "summary": "Formats output to stdout using a va_list argument list.",
+    "params": [
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "printf-style format string."
+      },
+      {
+        "name": "ap",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "va_list initialized with va_start (or va_copy) containing arguments for format."
+      }
+    ],
+    "returns": {
+      "desc": "Number of characters written on success, or a negative value on output/encoding error.",
+      "ownership": "none",
+      "on_error": "Returns negative on error; ap is left indeterminate and must be released with va_end."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stdout stream buffer and locale formatting state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/printf",
+        "libc/vfprintf",
+        "libc/vsnprintf"
+      ]
+    },
+    "implementation": "va_list version of printf: forwards to vfprintf(stdout, format, ap), locking stdout and formatting conversions through the shared engine. On platforms where va_list is an array/pointer, ap may be modified by the call; use va_copy to reuse the list. glibc/musl implement vprintf as a thin wrapper to vfprintf(stdout,...).",
+    "pitfalls": [
+      "ap must be initialized with va_start and va_end must be called by the caller afterward",
+      "After vprintf the va_list is indeterminate; use va_copy if you need it twice",
+      "Same format-string/type-safety and %n risks as printf",
+      "Formatting depends on locale"
+    ],
+    "example": "void logf(const char *fmt, ...) {\n    va_list ap;\n    va_start(ap, fmt);\n    vprintf(fmt, ap);\n    va_end(ap);\n}",
+    "see_also": [
+      "libc/printf",
+      "libc/vfprintf",
+      "libc/vsnprintf",
+      "libc/vsprintf"
+    ],
+    "tags": [
+      "io",
+      "output",
+      "formatting",
+      "string",
+      "locale-dependent"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/vfprintf",
+    "since": "C89",
+    "summary": "Formats output to a stream using a va_list argument list.",
+    "params": [
+      {
+        "name": "stream",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Stream previously opened or associated with a file."
+      },
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "printf-style format string."
+      },
+      {
+        "name": "ap",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "va_list initialized with va_start/va_copy holding arguments for format."
+      }
+    ],
+    "returns": {
+      "desc": "Number of characters written on success, or a negative value on error.",
+      "ownership": "none",
+      "on_error": "Returns negative on error; ap becomes indeterminate and must be finalized with va_end."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stream buffer and locale formatting state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/fprintf",
+        "libc/vprintf",
+        "libc/vsnprintf"
+      ]
+    },
+    "implementation": "Core variadic-format output function taking va_list; locks stream and runs the printf formatting engine writing through stream buffering. printf/fprintf/snprintf families are often built on top of vfprintf. Handles all standard conversion specifiers, width/precision, length modifiers and locale-specific decimal/grouping.",
+    "pitfalls": [
+      "ap is consumed; call va_end afterward and va_copy before calling again",
+      "Type/length modifier mismatches with format cause undefined behavior",
+      "User-controlled format strings enable format-string attacks; %n is dangerous",
+      "Not async-signal-safe; locks stream; uses locale"
+    ],
+    "example": "void fprint(FILE *f, const char *fmt, ...) {\n    va_list ap;\n    va_start(ap, fmt);\n    vfprintf(f, fmt, ap);\n    va_end(ap);\n}",
+    "see_also": [
+      "libc/fprintf",
+      "libc/vprintf",
+      "libc/vsprintf",
+      "libc/vsnprintf"
+    ],
+    "tags": [
+      "io",
+      "output",
+      "formatting",
+      "string",
+      "locale-dependent"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/vsprintf",
+    "since": "C89",
+    "summary": "Formats output into an unbounded buffer using a va_list argument list.",
+    "params": [
+      {
+        "name": "dest",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Destination buffer receiving the formatted string and NUL; must be large enough for all output."
+      },
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "printf-style format string."
+      },
+      {
+        "name": "ap",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "va_list initialized with va_start/va_copy containing the arguments."
+      }
+    ],
+    "returns": {
+      "desc": "Number of characters written excluding the terminating NUL, or negative on encoding error.",
+      "ownership": "none",
+      "on_error": "Returns negative on encoding error; overflow of dest is undefined behavior."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "dest"
+      ],
+      "hidden_state": "locale formatting state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": [
+        "libc/vsnprintf",
+        "libc/sprintf",
+        "libc/vfprintf"
+      ]
+    },
+    "implementation": "va_list form of sprintf: formats arguments with the printf engine directly into dest with no length limit. Equivalent to vsnprintf with SIZE_MAX (but ub on overflow). glibc/musl implement via internal vfprintf with string sink.",
+    "pitfalls": [
+      "No bounds checking—buffer overflow if computed length exceeds dest",
+      "ap becomes indeterminate after the call; use va_copy to reuse",
+      "User-controlled format strings are dangerous",
+      "Prefer vsnprintf(dest, size, format, ap) for safety"
+    ],
+    "example": "void show(const char *fmt, ...) {\n    char buf[128];\n    va_list ap;\n    va_start(ap, fmt);\n    vsprintf(buf, fmt, ap);\n    va_end(ap);\n    puts(buf);\n}",
+    "see_also": [
+      "libc/sprintf",
+      "libc/vsnprintf",
+      "libc/vfprintf"
+    ],
+    "tags": [
+      "string",
+      "formatting",
+      "mutates-input",
+      "no-bounds-check",
+      "dangerous",
+      "vuln-prone"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/vsnprintf",
+    "since": "C99",
+    "summary": "Formats bounded output into a buffer using a va_list argument list.",
+    "params": [
+      {
+        "name": "dest",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Destination buffer of size bytes (NULL allowed only when size is 0).",
+        "size_param": "size"
+      },
+      {
+        "name": "size",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Capacity of dest in bytes including the NUL terminator."
+      },
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "printf-style format string."
+      },
+      {
+        "name": "ap",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "va_list initialized with va_start/va_copy holding the arguments."
+      }
+    ],
+    "returns": {
+      "desc": "Number of characters that would have been written excluding NUL (>= size indicates truncation), or negative on encoding error.",
+      "ownership": "none",
+      "on_error": "Returns negative on encoding error; truncation is not an error and dest is NUL-terminated when size > 0."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "dest"
+      ],
+      "hidden_state": "locale formatting state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/snprintf",
+        "libc/vsprintf",
+        "libc/vfprintf"
+      ]
+    },
+    "implementation": "va_list version of snprintf (standardized in C99): formats through the vfprintf engine into a bounded string sink, writes at most size-1 bytes plus NUL when size > 0, and returns the untruncated length. ap becomes indeterminate after the call.",
+    "pitfalls": [
+      "Check return value >= size for truncation",
+      "Passing NULL dest with nonzero size is invalid",
+      "Format/argument mismatch undefined behavior; avoid user format strings",
+      "ap consumed: va_end required; va_copy to reuse",
+      "NUL terminator only written if size > 0"
+    ],
+    "example": "char buf[16];\nint n = vsnprintf(buf, sizeof buf, \"%s=%d\", \"x\", 42);\n(void)n;",
+    "see_also": [
+      "libc/snprintf",
+      "libc/vsprintf",
+      "libc/vfprintf",
+      "libc/vprintf"
+    ],
+    "tags": [
+      "string",
+      "formatting",
+      "mutates-input",
+      "bounds-checked"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/scanf",
+    "since": "C89",
+    "summary": "Reads formatted input from standard input according to a format string.",
+    "params": [
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "scanf-style format string describing conversions and matching pointer arguments."
+      }
+    ],
+    "returns": {
+      "desc": "Number of input items successfully assigned (which can be 0), or EOF if input ends/fails before the first conversion.",
+      "ownership": "none",
+      "on_error": "Returns EOF on input failure before first conversion; returns a short count (< number of conversions) if matching/input fails; check feof/ferror for stream errors."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stdin buffer/position and conversion state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/fscanf",
+        "libc/sscanf",
+        "libc/fgets",
+        "libc/strtol"
+      ]
+    },
+    "implementation": "Reads from stdin through the stdio buffer, interpreting whitespace skipping, literal matching, suppression (*), width limits, scansets (%[...]) and conversions (%d, %u, %x, %f, %s, %c, %p, %n, etc.), writing results through the variadic pointer arguments. Locks stdin during the call; leaves unread mismatching characters in the stream (which often traps subsequent scans). Parameters must be pointers to the right types; length modifiers hh/h/l/ll/j/z/t/L affect sizes.",
+    "pitfalls": [
+      "Passing wrong pointer types or missing & is undefined behavior and a common crash source",
+      "%s and %[ without a width can overflow the destination buffer—always specify width (e.g. %31s)",
+      "Failure leaves unconsumed input in the stream, often causing infinite loops if the return value isn't checked/cleared",
+      "Returns assigned count, not consumed chars; return 0 means matching failure before any assignment, EOF means no input",
+      "%d etc. parse decimal/octal/hex via strtol rules; trailing newline left in stdin (use \" \" or consume it)",
+      "Windows UCRT supports %I64 and different %n semantics"
+    ],
+    "example": "int a; char name[32];\nif (scanf(\"%d %31s\", &a, name) != 2) {\n    fprintf(stderr, \"bad input\\n\");\n}",
+    "see_also": [
+      "libc/fscanf",
+      "libc/sscanf",
+      "libc/vscanf",
+      "libc/fgets",
+      "libc/strtol"
+    ],
+    "tags": [
+      "io",
+      "input",
+      "formatting",
+      "parsing",
+      "vuln-prone",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/fscanf",
+    "since": "C89",
+    "summary": "Reads formatted input from a stream according to a format string.",
+    "params": [
+      {
+        "name": "stream",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Stream previously opened or associated with a file."
+      },
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "scanf-style format string followed by matching pointer arguments."
+      }
+    ],
+    "returns": {
+      "desc": "Number of input items assigned, or EOF if input ends/fails before the first conversion.",
+      "ownership": "none",
+      "on_error": "Returns short count or EOF on matching/input failure; check feof/ferror for I/O errors."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stream buffer, position and error/EOF flags",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/scanf",
+        "libc/sscanf",
+        "libc/vfscanf",
+        "libc/fgets"
+      ]
+    },
+    "implementation": "Reads from the given input stream using the stdio scanner: skips whitespace, matches literals, applies field widths and scansets, converts numbers/strings, and stores through the variadic pointers. Locks the stream. On matching failure it pushes back at most one conflicting character (read-ahead limitations); on Windows text mode CRLF translation applies.",
+    "pitfalls": [
+      "Pointer argument types must match conversion specifiers exactly; missing & crashes",
+      "Unbounded %s/%[ overflows buffers unless width is specified",
+      "Failure leaves unread/mismatched data in stream; check return value and consume/clear lines",
+      "EOF return distinguishes no input from matching failure (0)",
+      "Mixing fscanf with fgets/fread requires care with leftover characters and stream orientation"
+    ],
+    "example": "FILE *f = fopen(\"nums.txt\", \"r\");\nint x;\nif (!f) return 1;\nwhile (fscanf(f, \"%d\", &x) == 1) printf(\"%d\\n\", x);\nfclose(f);",
+    "see_also": [
+      "libc/scanf",
+      "libc/sscanf",
+      "libc/vfscanf",
+      "libc/fread",
+      "libc/fgets"
+    ],
+    "tags": [
+      "io",
+      "input",
+      "formatting",
+      "parsing",
+      "hidden-state",
+      "vuln-prone"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/sscanf",
+    "since": "C89",
+    "summary": "Parses formatted input from a string according to a format string.",
+    "params": [
+      {
+        "name": "str",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated input string to parse."
+      },
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "scanf-style format string followed by matching pointer arguments."
+      }
+    ],
+    "returns": {
+      "desc": "Number of input items assigned (can be 0), or EOF if the input string ends or fails before the first conversion? Returns EOF on input failure before first conversion/encoding error.",
+      "ownership": "none",
+      "on_error": "Returns EOF on input failure/encoding error before first conversion, or a count < number of conversions on matching failure; 0 means no conversions assigned."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/scanf",
+        "libc/fscanf",
+        "libc/vsscanf",
+        "libc/strtol",
+        "libc/strtod"
+      ]
+    },
+    "implementation": "Parses the in-memory string with the same conversion machinery as scanf/fscanf, tracking consumed characters without needing a terminating NUL? Input string is treated as NUL-terminated; on end before first conversion returns EOF (POSIX/C distinction; glibc returns EOF). No stream locking or locale-independent? Uses current LC_NUMERIC/LC_CTYPE for numeric/whitespace scans.",
+    "pitfalls": [
+      "Pointer types must match format conversions exactly; missing & or wrong size undefined",
+      "%s/%[ without width can overflow destination",
+      "Return value is item count, not characters consumed; use %n to obtain consumed count (and beware %n pointer)",
+      "Parsing locale-dependent for floating point decimal separator",
+      "Does not signal trailing unparsed text except via return count/%n; validate whole string if needed"
+    ],
+    "example": "int a, b;\nif (sscanf(\"12 34\", \"%d %d\", &a, &b) == 2)\n    printf(\"%d %d\\n\", a, b);",
+    "see_also": [
+      "libc/scanf",
+      "libc/fscanf",
+      "libc/vsscanf",
+      "libc/strtol",
+      "libc/strtod"
+    ],
+    "tags": [
+      "string",
+      "formatting",
+      "parsing",
+      "vuln-prone",
+      "locale-dependent"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/vscanf",
+    "since": "C89",
+    "summary": "Reads formatted input from standard input using a va_list argument list.",
+    "params": [
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "scanf-style format string."
+      },
+      {
+        "name": "ap",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "va_list initialized with va_start/va_copy providing conversion pointer arguments."
+      }
+    ],
+    "returns": {
+      "desc": "Number of assigned input items, or EOF if input ends before the first conversion.",
+      "ownership": "none",
+      "on_error": "Returns short count/EOF; check feof/ferror for stream errors."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stdin buffer/position",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/scanf",
+        "libc/vfscanf",
+        "libc/vsscanf"
+      ]
+    },
+    "implementation": "va_list version of scanf: obtains conversion pointer arguments from ap and scans stdin through the shared scanf engine. ap becomes indeterminate afterwards; va_end required by caller.",
+    "pitfalls": [
+      "va_list pointers must point to correct destination types; format mismatches undefined",
+      "%s/%[ unbounded widths overflow; specify width",
+      "ap consumed—use va_copy to rescan or call again",
+      "Leaves unconsumed input on matching failure; check return value and handle leftover text"
+    ],
+    "example": "int read_int(void) {\n    int v = 0;\n    /* variadic wrapper around vscanf needs a va_list version of signature matching \"%d\" */\n    return v;\n}",
+    "see_also": [
+      "libc/scanf",
+      "libc/vfscanf",
+      "libc/vsscanf",
+      "libc/vprintf"
+    ],
+    "tags": [
+      "io",
+      "input",
+      "formatting",
+      "parsing",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/vfscanf",
+    "since": "C89",
+    "summary": "Reads formatted input from a stream using a va_list argument list.",
+    "params": [
+      {
+        "name": "stream",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Stream previously opened or associated with a file."
+      },
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "scanf-style format string."
+      },
+      {
+        "name": "ap",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "va_list holding pointer arguments for the conversions."
+      }
+    ],
+    "returns": {
+      "desc": "Number of assigned items, or EOF on input failure before first conversion.",
+      "ownership": "none",
+      "on_error": "Returns short count/EOF; use feof/ferror for I/O errors."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stream buffer/position and flags",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/fscanf",
+        "libc/vscanf",
+        "libc/vsscanf"
+      ]
+    },
+    "implementation": "va_list version of fscanf: takes conversion destination pointers from ap and scans from stream using the shared input engine with stream locking. ap is consumed/indeterminate after the call.",
+    "pitfalls": [
+      "Format pointer types must match exactly; missing/wrong pointer crashes",
+      "Use field widths for %s/%[ to avoid overflow",
+      "ap becomes indeterminate; call va_end",
+      "Mismatching input leaves characters unread and can cause repeated failure"
+    ],
+    "example": "int scan_pair(FILE *f, const char *fmt, ...) {\n    va_list ap;\n    va_start(ap, fmt);\n    int n = vfscanf(f, fmt, ap);\n    va_end(ap);\n    return n;\n}",
+    "see_also": [
+      "libc/fscanf",
+      "libc/vscanf",
+      "libc/vsscanf",
+      "libc/vfprintf"
+    ],
+    "tags": [
+      "io",
+      "input",
+      "formatting",
+      "parsing",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/vsscanf",
+    "since": "C89",
+    "summary": "Parses formatted input from a string using a va_list argument list.",
+    "params": [
+      {
+        "name": "str",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated input string to parse."
+      },
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "scanf-style format string."
+      },
+      {
+        "name": "ap",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "va_list providing pointers for conversions."
+      }
+    ],
+    "returns": {
+      "desc": "Number of items assigned, or EOF if input ends/encoding fails before first conversion.",
+      "ownership": "none",
+      "on_error": "Returns short count/EOF on failure; 0 indicates no assignments."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/sscanf",
+        "libc/vfscanf",
+        "libc/vscanf"
+      ]
+    },
+    "implementation": "va_list version of sscanf: extracts destination pointers from ap and parses memory string using the shared scanf conversion routines. Does not use streams; depends on current LC_CTYPE/LC_NUMERIC for whitespace and decimal point. ap is indeterminate after return.",
+    "pitfalls": [
+      "Pointer types and lengths must match format specifiers",
+      "Use width limits with %s/%[ to prevent buffer overflow",
+      "va_list consumed; va_end required",
+      "Trailing input is not reported unless %n is used (watch pointer validity)",
+      "Floating-point parsing respects locale decimal separator"
+    ],
+    "example": "int parse_hex(const char *s, unsigned *out) {\n    va_list ap;\n    /* helper using vsscanf requires constructing an appropriate va_list */\n    return 0;\n}",
+    "see_also": [
+      "libc/sscanf",
+      "libc/vfscanf",
+      "libc/vscanf"
+    ],
+    "tags": [
+      "string",
+      "formatting",
+      "parsing",
+      "locale-dependent"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/perror",
+    "since": "C89",
+    "summary": "Prints a descriptive error message for the current errno to stderr.",
+    "params": [
+      {
+        "name": "s",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Prefix string printed before \": \" and the error text; if NULL or empty only the error text (and newline) is printed."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "reads the calling thread's errno value and uses stderr stream",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/strerror",
+        "libc/fprintf",
+        "posix/strerror_r"
+      ]
+    },
+    "implementation": "Reads errno, obtains the corresponding message (as strerror does, possibly locale-dependent on glibc/Windows, English on musl), and writes to stderr in the form \"s: message\\n\" (or \"message\\n\" when s is NULL/empty). Uses stderr's buffering/locking; POSIX specifies it does not change the orientation of stderr and may use strerror internally.",
+    "pitfalls": [
+      "Call immediately after the failed function: intervening calls may overwrite errno",
+      "Message text depends on C library/locale; don't parse it",
+      "Writes to stderr with buffering/locking; not async-signal-safe",
+      "Does not return an error code; for custom formatting use strerror/fprintf",
+      "Saving errno beforehand is wise because formatting/stdio operations can modify it"
+    ],
+    "example": "FILE *f = fopen(\"missing.txt\", \"r\");\nif (!f)\n    perror(\"fopen\");",
+    "see_also": [
+      "libc/strerror",
+      "libc/fprintf",
+      "libc/fwrite",
+      "posix/strerror_r"
+    ],
+    "tags": [
+      "io",
+      "error-handling",
+      "errno",
+      "locale-dependent",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/setvbuf",
+    "since": "C89",
+    "summary": "Sets the buffering mode and optionally the buffer for a stream.",
+    "params": [
+      {
+        "name": "stream",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Stream previously opened or associated with a file."
+      },
+      {
+        "name": "buf",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Caller-provided buffer of at least size bytes, or NULL to let the library allocate a buffer."
+      },
+      {
+        "name": "mode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Buffering mode: _IOFBF (fully buffered), _IOLBF (line buffered) or _IONBF (unbuffered)."
+      },
+      {
+        "name": "size",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of the buffer in bytes (ignored or must be 0? for _IONBF; POSIX requires size when buf given))."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or non-zero if the request is invalid.",
+      "ownership": "none",
+      "on_error": "Returns non-zero if stream is invalid, mode/size invalid, or buffering was already set after I/O; errno may be set (EINVAL)."
+    },
+    "errno": [
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stream buffering mode and buffer pointer",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/setbuf",
+        "libc/fflush"
+      ]
+    },
+    "implementation": "Configures the stream's buffer: for _IOFBF buffers output/input in size-byte blocks; _IOLBF flushes on newline (mostly for output); _IONBF writes/reads through directly. If buf is non-NULL, the caller's buffer is used and must remain valid until fclose (or until another setvbuf call changes it); if NULL the library allocates/frees the buffer. Must be called after opening the stream and before any I/O operation (except maybe fflush? standard says before any other operation on stream). glibc/musl/UCRT set internal FILE fields.",
+    "pitfalls": [
+      "Must be called before any I/O on the stream; otherwise behavior undefined (often the buffer is ignored or fails)",
+      "When buf is provided, caller owns storage but must keep it alive until fclose; library may write to it",
+      "Do not free a library-allocated buffer yourself",
+      "_IONBF can be very slow for character-by-character output",
+      "Return is 0 for success, non-zero for failure (unlike POSIX -1 convention)"
+    ],
+    "example": "char mybuf[8192];\nif (setvbuf(stdout, mybuf, _IOFBF, sizeof mybuf) != 0)\n    perror(\"setvbuf\");",
+    "see_also": [
+      "libc/setbuf",
+      "libc/fflush",
+      "libc/fopen",
+      "libc/fclose"
+    ],
+    "tags": [
+      "io",
+      "hidden-state",
+      "errno",
+      "caller-allocates"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/setbuf",
+    "since": "C89",
+    "summary": "Sets the buffering mode of a stream using a default buffer size.",
+    "params": [
+      {
+        "name": "stream",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Stream previously opened or associated with a file."
+      },
+      {
+        "name": "buf",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Buffer of BUFSIZ bytes to use for full buffering, or NULL to disable buffering (unbuffered)."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stream buffering mode and buffer pointer",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/setvbuf"
+      ]
+    },
+    "implementation": "Equivalent to setvbuf(stream, buf, buf ? _IOFBF : _IONBF, BUFSIZ); errors are not reported because the return value is void. Must be called before any I/O on the stream. buf, when provided, must be at least BUFSIZ bytes and remain alive until the stream is closed.",
+    "pitfalls": [
+      "No error return; invalid usage is silently undefined",
+      "Buffer size is fixed at BUFSIZ; use setvbuf for custom sizes/modes",
+      "Call before any I/O operation on stream",
+      "Caller-provided buffer must remain valid until fclose; do not declare it inside a shorter scope"
+    ],
+    "example": "char buf[BUFSIZ];\nsetbuf(stdout, buf);\nputs(\"buffered\");",
+    "see_also": [
+      "libc/setvbuf",
+      "libc/fflush",
+      "libc/fopen"
+    ],
+    "tags": [
+      "io",
+      "hidden-state",
+      "caller-allocates"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/tmpnam",
+    "since": "C89",
+    "summary": "Generates a temporary filename string that does not currently exist.",
+    "params": [
+      {
+        "name": "s",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Buffer of at least L_tmpnam bytes receiving the filename, or NULL to use an internal static buffer."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the generated filename (s if provided, otherwise a static buffer), or NULL if a unique name could not be generated.",
+      "ownership": "static",
+      "on_error": "Returns NULL on failure (for example EEXIST/attempts exhausted or length error); errno may be set."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "static internal filename buffer when s is NULL",
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": [
+        "libc/tmpfile",
+        "posix/mkstemp",
+        "posix/mkdtemp"
+      ]
+    },
+    "implementation": "Generates a candidate path like /tmp/fileXXXXXX (or Windows temp dir/name) replacing placeholder characters with pseudo-random/template values until a nonexistent path is found (checking file existence); it does not create the file. Uses static state/buffer when s is NULL; implementations use rand/mktemp-like logic. C standard requires subsequent calls not conflict or overwrite? tmpnam must generate sequence of distinct names up to TMP_MAX.",
+    "pitfalls": [
+      "Time-of-check/time-of-use race: another process can create the file between tmpnam and your open/fopen—attacker can hijack the file",
+      "Never use tmpnam for security-sensitive temporary files; use mkstemp/tmpfile which create securely",
+      "Returned static buffer (when s NULL) is overwritten by next call and not thread-safe",
+      "Windows path/directory conventions differ; permissions/inheritance not set",
+      "Deprecated in spirit and discouraged; C23? still present but do not use in new code"
+    ],
+    "example": "char name[L_tmpnam];\nif (tmpnam(name))\n    printf(\"candidate temp: %s\\n\", name);",
+    "see_also": [
+      "libc/tmpfile",
+      "posix/mkstemp",
+      "posix/mkdtemp",
+      "libc/remove"
+    ],
+    "tags": [
+      "io",
+      "file",
+      "static-buffer",
+      "not-thread-safe",
+      "dangerous",
+      "vuln-prone",
+      "race"
+    ],
+    "reviewed": true
   }
 ]

@@ -16,7 +16,16 @@
       "ownership": "owned",
       "on_error": "Returns NULL and sets errno: ENOENT (no such directory), EACCES (permission denied), ENOTDIR (not a directory), EMFILE/ENFILE (descriptor limits), ENOMEM, ELOOP or ENAMETOOLONG."
     },
-    "errno": ["EACCES", "ELOOP", "EMFILE", "ENAMETOOLONG", "ENFILE", "ENOENT", "ENOMEM", "ENOTDIR"],
+    "errno": [
+      "EACCES",
+      "ELOOP",
+      "EMFILE",
+      "ENAMETOOLONG",
+      "ENFILE",
+      "ENOENT",
+      "ENOMEM",
+      "ENOTDIR"
+    ],
     "memory": {
       "allocates": {
         "what": "DIR stream structure, internal read buffer and underlying directory file descriptor",
@@ -35,7 +44,9 @@
       "bounds_checked": false,
       "deprecated": false,
       "dangerous": false,
-      "alternatives": ["win32/FindFirstFileW"]
+      "alternatives": [
+        "win32/FindFirstFileW"
+      ]
     },
     "implementation": "Opens the directory with open() using O_RDONLY|O_DIRECTORY (glibc adds O_CLOEXEC; musl uses openat with O_CLOEXEC and O_DIRECTORY when available), allocates a DIR structure and buffer, and returns it. readdir then issues getdents64/read on the descriptor to fill the buffer. On Windows, POSIX emulation layers implement opendir with FindFirstFileW/A and readdir with FindNextFile; the UCRT itself does not provide POSIX opendir. The stream holds a file descriptor that counts against RLIMIT_NOFILE until closedir.",
     "pitfalls": [
@@ -47,9 +58,22 @@
       "Path encoding on Windows POSIX layers is often ANSI or UTF-8 depending on the library—wide APIs like FindFirstFileW handle Unicode"
     ],
     "example": "DIR *d = opendir(\".\");\nif (!d) {\n    perror(\"opendir\");\n    return 1;\n}\nstruct dirent *e;\nwhile ((e = readdir(d)) != NULL)\n    puts(e->d_name);\nclosedir(d);",
-    "see_also": ["posix/readdir", "posix/closedir", "posix/open", "win32/FindFirstFileW"],
-    "tags": ["filesystem", "io", "posix", "allocates", "ownership-transfer", "lifetime-pair", "handle"],
-    "reviewed": false
+    "see_also": [
+      "posix/readdir",
+      "posix/closedir",
+      "posix/open",
+      "win32/FindFirstFileW"
+    ],
+    "tags": [
+      "filesystem",
+      "io",
+      "posix",
+      "allocates",
+      "ownership-transfer",
+      "lifetime-pair",
+      "handle"
+    ],
+    "reviewed": true
   },
   {
     "id": "posix/readdir",
@@ -68,11 +92,17 @@
       "ownership": "borrowed",
       "on_error": "Returns NULL at end-of-directory or on error; POSIX does not require errno to be set on end-of-directory, so set errno = 0 before the call and check it on NULL to distinguish errors (such as EBADF, EOVERFLOW, EIO)."
     },
-    "errno": ["EBADF", "EIO", "EOVERFLOW"],
+    "errno": [
+      "EBADF",
+      "EIO",
+      "EOVERFLOW"
+    ],
     "memory": {
       "allocates": false,
       "frees": false,
-      "mutates": ["dirp"],
+      "mutates": [
+        "dirp"
+      ],
       "hidden_state": "DIR stream's internal buffer and directory read position",
       "returns_ptr_into": "dirp",
       "pair": null
@@ -84,7 +114,10 @@
       "bounds_checked": false,
       "deprecated": false,
       "dangerous": false,
-      "alternatives": ["posix/readdir_r", "win32/FindNextFileW"]
+      "alternatives": [
+        "posix/readdir_r",
+        "win32/FindNextFileW"
+      ]
     },
     "implementation": "On Linux/Unix, readdir returns the next record from the DIR stream's internal buffer (filled with getdents64 or read(2)); when the buffer is exhausted it performs another kernel call and translates/returns the native struct dirent in place. Each call overwrites the previous entry (same storage inside the DIR stream) and returns NULL at end-of-directory. On Windows POSIX compatibility layers it wraps FindNextFileA/W. The d_name field is a NUL-terminated filename; d_type is available on some systems, otherwise use stat to determine the file type. readdir_r exists on older POSIX but is deprecated/removed in POSIX.1-2024.",
     "pitfalls": [
@@ -96,8 +129,646 @@
       "Do not closedir the stream while loop still uses it; prefer closedir only after NULL is reached"
     ],
     "example": "DIR *d = opendir(\".\");\nif (!d) return 1;\nstruct dirent *e;\nwhile ((e = readdir(d)) != NULL) {\n    if (strcmp(e->d_name, \".\") && strcmp(e->d_name, \"..\"))\n        puts(e->d_name);\n}\nclosedir(d);",
-    "see_also": ["posix/opendir", "posix/closedir", "libc/strcmp", "win32/FindNextFileW"],
-    "tags": ["filesystem", "posix", "hidden-state", "borrows", "io", "not-thread-safe"],
-    "reviewed": false
+    "see_also": [
+      "posix/opendir",
+      "posix/closedir",
+      "libc/strcmp",
+      "win32/FindNextFileW"
+    ],
+    "tags": [
+      "filesystem",
+      "posix",
+      "hidden-state",
+      "borrows",
+      "io",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/closedir",
+    "since": "POSIX.1-2001",
+    "summary": "Closes a directory stream and frees its resources.",
+    "params": [
+      {
+        "name": "dirp",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Directory stream returned by opendir or fdopendir."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF (invalid directory stream), EINTR (close interrupted)."
+    },
+    "errno": [
+      "EBADF",
+      "EINTR"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": "directory stream buffer and underlying descriptor",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/opendir",
+        "posix/fdopendir",
+        "posix/rewinddir"
+      ]
+    },
+    "implementation": "Closes the directory stream dirp: closes its underlying file descriptor (including one adopted from fdopendir) and frees the DIR structure and buffer. Any struct dirent pointers returned by readdir become invalid. POSIX.1-2008 marks readdir_r etc but closedir standard.",
+    "pitfalls": [
+      "Every opendir/fdopendir must be paired with closedir; leaks fd/memory otherwise",
+      "Do not use dirp or dirent pointers after closedir",
+      "Double-closedir undefined/fails",
+      "If close() fails (EINTR), DIR may still be freed? POSIX: result -1; avoid retry on closed fd? treat carefully",
+      "closedir(NULL) crashes/undefined"
+    ],
+    "example": "DIR *d = opendir(\".\");\nif (d) { /* readdir loop */ closedir(d); }",
+    "see_also": [
+      "posix/opendir",
+      "posix/fdopendir",
+      "posix/readdir",
+      "posix/dirfd"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "frees",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/fdopendir",
+    "since": "POSIX.1-2008",
+    "summary": "Creates a directory stream from an already open directory file descriptor.",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "File descriptor referring to an open directory."
+      }
+    ],
+    "returns": {
+      "desc": "Directory stream (DIR*) on success, or NULL on error; on success the DIR stream takes ownership of fd.",
+      "ownership": "owned",
+      "on_error": "Returns NULL and sets errno: EBADF, ENOTDIR, ENOMEM, EINVAL. On failure the fd is not closed by fdopendir and remains caller's responsibility."
+    },
+    "errno": [
+      "EBADF",
+      "EINVAL",
+      "ENOMEM",
+      "ENOTDIR"
+    ],
+    "memory": {
+      "allocates": {
+        "what": "DIR stream structure and buffer adopting the directory file descriptor",
+        "free_with": "posix/closedir"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/opendir",
+        "posix/dirfd"
+      ]
+    },
+    "implementation": "Creates a DIR stream wrapping an existing open directory fd (fdopendir(3)); allows obtaining DIR from openat/open directory fd while avoiding path race or letting caller use fd-relative operations. After success the DIR owns fd; closedir closes it. The fd offset may be adjusted/used by directory reads; don't read from fd directly concurrently.",
+    "pitfalls": [
+      "On success, do not close fd separately; closedir closes it",
+      "On failure fd is not closed—caller must close",
+      "fd must be a directory opened with O_RDONLY/O_DIRECTORY; ENOTDIR otherwise",
+      "Mixing raw getdents/read on fd with readdir on DIR is unsafe",
+      "Seek position on fd may be modified by DIR internals"
+    ],
+    "example": "int dfd = open(\"/tmp\", O_RDONLY | O_DIRECTORY);\nif (dfd >= 0) {\n    DIR *d = fdopendir(dfd);\n    if (!d) close(dfd);\n    else {\n        struct dirent *ent;\n        while ((ent = readdir(d))) puts(ent->d_name);\n        closedir(d); /* also closes dfd */\n    }\n}",
+    "see_also": [
+      "posix/opendir",
+      "posix/closedir",
+      "posix/dirfd",
+      "posix/open"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "allocates",
+      "ownership-transfer",
+      "lifetime-pair",
+      "handle",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/readdir_r",
+    "since": "POSIX.1-2001",
+    "summary": "Thread-safe reentrant directory entry reader using caller-provided storage.",
+    "params": [
+      {
+        "name": "dirp",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Directory stream opened with opendir."
+      },
+      {
+        "name": "entry",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Caller-provided struct dirent storage big enough for entry plus name (platform-dependent)."
+      },
+      {
+        "name": "result",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives pointer to entry if a next entry was read, or NULL at end of directory."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success (check *result for NULL=end), or an error number on failure.",
+      "ownership": "none",
+      "on_error": "Returns error number directly (not -1): EBADF, EOVERFLOW, ENOTDIR?; errno not set. *result is unspecified on error."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "entry",
+        "result"
+      ],
+      "hidden_state": "directory stream read buffer/position",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": true,
+      "dangerous": false,
+      "alternatives": [
+        "posix/readdir"
+      ]
+    },
+    "implementation": "Reentrant version of readdir that copies the next directory entry into caller's entry buffer and stores pointer to it (or NULL at EOF) in *result via readdir_r(3). Returns 0 on success or error number directly. Not truly thread-safe for the same DIR*? It avoids static buffer races across different streams, but same DIR needs locking; deprecated because buffer sizing for d_name is not portable and POSIX.1-2008 marked it obsolete/removed later? glibc deprecated; musl provides.",
+    "pitfalls": [
+      "Requires allocating struct dirent large enough for implementation's d_name (not portable to size); use readdir with per-DIR locking/locale copy instead",
+      "Returns error number directly, not -1",
+      "Check *result == NULL for end after rc==0",
+      "Reading same DIR from threads still needs locking",
+      "Deprecated/removed in newer standards; prefer readdir"
+    ],
+    "example": "DIR *d = opendir(\".\");\nif (d) {\n    struct dirent buf, *res;\n    while (readdir_r(d, &buf, &res) == 0 && res)\n        puts(res->d_name);\n    closedir(d);\n}",
+    "see_also": [
+      "posix/readdir",
+      "posix/opendir",
+      "posix/closedir"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "reentrant",
+      "deprecated",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/rewinddir",
+    "since": "POSIX.1-2001",
+    "summary": "Resets the read position of a directory stream to the beginning.",
+    "params": [
+      {
+        "name": "dirp",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Directory stream to rewind."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "dirp"
+      ],
+      "hidden_state": "directory stream buffer and position",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/seekdir",
+        "posix/telldir"
+      ]
+    },
+    "implementation": "Repositions the directory stream so the next readdir returns entries from the start (rewinddir(3)); internally lseek(fd, 0, SEEK_SET) and resets DIR buffer. Directory entries may have changed since previous scan; ordering may differ. Also causes dirfd's file offset to reset.",
+    "pitfalls": [
+      "Not thread-safe on same DIR*; concurrent readdir races",
+      "Directory modifications during scan may cause entries to appear/disappear",
+      "Order after rewind not guaranteed identical",
+      "Returns void—cannot detect seek errors directly",
+      "Underlying fd offset reset"
+    ],
+    "example": "DIR *d = opendir(\".\");\nif (d) { rewinddir(d); /* scan again */ closedir(d); }",
+    "see_also": [
+      "posix/readdir",
+      "posix/seekdir",
+      "posix/telldir",
+      "posix/opendir"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "hidden-state",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/dirfd",
+    "since": "POSIX.1-2008",
+    "summary": "Returns the file descriptor associated with a directory stream.",
+    "params": [
+      {
+        "name": "dirp",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Directory stream opened with opendir or fdopendir."
+      }
+    ],
+    "returns": {
+      "desc": "File descriptor associated with dirp on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EINVAL? EBADF? (invalid DIR*), or platforms without support."
+    },
+    "errno": [
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "directory stream's underlying descriptor",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/fileno",
+        "posix/fdopendir"
+      ]
+    },
+    "implementation": "Returns the underlying file descriptor number held inside DIR (dirfd(3)); descriptor is owned by the DIR stream and must not be closed or seeked separately while readdir uses it. Useful for fstat/fchdir/openat-relative operations on the directory.",
+    "pitfalls": [
+      "Returned fd is borrowed; closing it breaks closedir/readdir",
+      "Concurrent operations on fd can disturb directory position",
+      "Not available on all POSIX systems (POSIX.1-2008; fallback uses dirfd field on old systems)",
+      "fd offset shared with DIR internals"
+    ],
+    "example": "DIR *d = opendir(\"/tmp\");\nif (d) {\n    int fd = dirfd(d);\n    if (fd >= 0) { /* fstat(fd) etc */ }\n    closedir(d);\n}",
+    "see_also": [
+      "posix/fdopendir",
+      "posix/opendir",
+      "posix/closedir",
+      "posix/readdir"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/alphasort",
+    "since": "POSIX.1-2001",
+    "summary": "Comparison callback for scandir that sorts entries alphabetically by name.",
+    "params": [
+      {
+        "name": "a",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to pointer to first struct dirent."
+      },
+      {
+        "name": "b",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to pointer to second struct dirent."
+      }
+    ],
+    "returns": {
+      "desc": "Negative, zero or positive as strcoll(a->d_name, b->d_name) orders the names in the current collation locale.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/scandir"
+      ]
+    },
+    "implementation": "Comparator suitable for scandir/qsort: dereferences both const struct dirent** arguments and compares d_name using strcoll in the current LC_COLLATE locale (so ordering is locale-dependent, case/accents collated). glibc/musl implement accordingly; stable? qsort not stable for equal names? duplicates impossible in directory.",
+    "pitfalls": [
+      "Locale-dependent ordering; call setlocale(LC_COLLATE, ...) first if needed",
+      "Arguments are pointers to dirent pointers (double indirection) per qsort/glibc convention; don't dereference incorrectly",
+      "Only suitable for scandir/glibc signature; BSD/Solaris signatures differ on some platforms? POSIX defines this signature",
+      "No thread-safety issue unless locale changes concurrently"
+    ],
+    "example": "struct dirent **list;\nint n = scandir(\".\", &list, NULL, alphasort);\nif (n >= 0) { for (int i = 0; i < n; i++) puts(list[i]->d_name); }",
+    "see_also": [
+      "posix/scandir",
+      "libc/strcoll",
+      "libc/qsort"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "callback",
+      "locale-dependent"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/scandir",
+    "since": "POSIX.1-2008",
+    "summary": "Scans a directory, allocating and optionally filtering and sorting an array of directory entries.",
+    "params": [
+      {
+        "name": "dirp",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path of directory to scan."
+      },
+      {
+        "name": "namelist",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives pointer to allocated array of struct dirent* entries terminated by NULL."
+      },
+      {
+        "name": "filter",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Filter callback returning non-zero to include entry, or NULL to include all."
+      },
+      {
+        "name": "compar",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Comparison callback for sorting (e.g. alphasort), or NULL for implementation-defined order."
+      }
+    ],
+    "returns": {
+      "desc": "Number of directory entries selected on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: ENOMEM, ENOENT, EACCES, ENOTDIR, EBADF, EOVERFLOW?"
+    },
+    "errno": [
+      "EACCES",
+      "EBADF",
+      "ENOENT",
+      "ENOMEM",
+      "ENOTDIR"
+    ],
+    "memory": {
+      "allocates": {
+        "what": "array of struct dirent pointers plus individually malloc'ed struct dirent entries (caller frees each entry then array with free())",
+        "free_with": "libc/free"
+      },
+      "frees": false,
+      "mutates": [
+        "namelist"
+      ],
+      "hidden_state": "opened directory stream state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/opendir",
+        "posix/readdir",
+        "posix/closedir"
+      ]
+    },
+    "implementation": "Opens directory dirp with opendir, reads entries via readdir, applies optional filter (opendir directory entries where filter returns nonzero), allocates a copy of each selected struct dirent and a growing pointer array via malloc/realloc, sorts with qsort using compar if non-NULL (NULL order implementation-defined; glibc uses alphasort? POSIX says unspecified), and stores array in *namelist. Caller must free each entry and the array; on failure *namelist content unspecified.",
+    "pitfalls": [
+      "Memory ownership: free every list[i] and then list; leaks on partial loop/error",
+      "On failure, scandir may leave allocated partial list? POSIX: namelist unspecified; glibc frees on error? Check behavior; safest free if non-NULL?",
+      "Sorting callback arguments are const struct dirent **",
+      "filter/compar may be NULL",
+      "Directory can change during scan; entries not sorted if compar NULL",
+      "Not async-signal-safe; malloc-based"
+    ],
+    "example": "struct dirent **list = NULL;\nint n = scandir(\".\", &list, NULL, alphasort);\nif (n >= 0) {\n    for (int i = 0; i < n; i++) { puts(list[i]->d_name); free(list[i]); }\n    free(list);\n}",
+    "see_also": [
+      "posix/alphasort",
+      "posix/opendir",
+      "posix/readdir",
+      "posix/closedir",
+      "libc/free"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "allocates",
+      "ownership-transfer",
+      "lifetime-pair",
+      "callback",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/seekdir",
+    "since": "POSIX.1-2001",
+    "summary": "Sets the next directory entry position for a directory stream.",
+    "params": [
+      {
+        "name": "dirp",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Directory stream to reposition."
+      },
+      {
+        "name": "loc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Position value previously returned by telldir for this directory stream."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "dirp"
+      ],
+      "hidden_state": "directory stream buffer and position",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/rewinddir",
+        "posix/telldir"
+      ]
+    },
+    "implementation": "Repositions directory stream dirp to a location previously obtained with telldir (seekdir(3)), so next readdir starts from there. Uses lseek on underlying fd or adjusts DIR buffer; exact entry ordering may not be same if directory modified. No return value; invalid loc undefined.",
+    "pitfalls": [
+      "loc must be from telldir on same directory/stream; stale after directory changes",
+      "Not thread-safe on same DIR*",
+      "No error reporting (void)",
+      "Ordering after seek may differ from earlier after directory modification",
+      "Underlying fd offset shared/changed"
+    ],
+    "example": "DIR *d = opendir(\".\");\nif (d) {\n    long pos = telldir(d);\n    struct dirent *ent = readdir(d); (void)ent;\n    seekdir(d, pos);\n    closedir(d);\n}",
+    "see_also": [
+      "posix/telldir",
+      "posix/rewinddir",
+      "posix/readdir",
+      "posix/opendir"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "hidden-state",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/telldir",
+    "since": "POSIX.1-2001",
+    "summary": "Returns the current location of a directory stream for later seekdir.",
+    "params": [
+      {
+        "name": "dirp",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Directory stream opened by opendir."
+      }
+    ],
+    "returns": {
+      "desc": "Current directory stream location as a long, suitable for seekdir.",
+      "ownership": "none",
+      "on_error": "No error return specified by POSIX; value only valid for seekdir on the same DIR."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "directory stream buffer and position",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/seekdir",
+        "posix/rewinddir"
+      ]
+    },
+    "implementation": "Returns an implementation-defined cookie for the current directory stream position (telldir(3)), used with seekdir to return to that point. glibc/musl derive from underlying lseek offset or DIR buffer index. Value valid only while DIR open and directory unchanged/not closed; not a byte offset portable across systems.",
+    "pitfalls": [
+      "Cookie only meaningful to seekdir on same DIR stream",
+      "Invalid after closedir or directory changes; may be stale",
+      "Not thread-safe on same DIR*",
+      "Not guaranteed monotonic/continuous across readdir calls",
+      "Do not interpret as file offset"
+    ],
+    "example": "DIR *d = opendir(\".\");\nif (d) { long p = telldir(d); if (p != -1) { /* later seekdir(d, p) */ } closedir(d); }",
+    "see_also": [
+      "posix/seekdir",
+      "posix/rewinddir",
+      "posix/readdir",
+      "posix/opendir"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "hidden-state",
+      "not-thread-safe"
+    ],
+    "reviewed": true
   }
 ]

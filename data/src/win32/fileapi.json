@@ -71,7 +71,10 @@
       "bounds_checked": false,
       "deprecated": false,
       "dangerous": false,
-      "alternatives": ["win32/CreateFileA", "posix/open"]
+      "alternatives": [
+        "win32/CreateFileA",
+        "posix/open"
+      ]
     },
     "implementation": "CreateFileW is the Unicode entry point of the Win32 file API; it validates parameters and transitions to kernelbase!CreateFileW, which builds an OBJECT_ATTRIBUTES + IO_STATUS_BLOCK and calls NtCreateFile in ntdll. The kernel resolves the path through the object manager (DOS device map, reparse points, symlinks), checks sharing against existing file objects, applies the creation disposition, and returns a handle in the process handle table. A handle opened for a directory requires FILE_FLAG_BACKUP_SEMANTICS. Metadata-only handles can be opened with dwDesiredAccess = 0 and FILE_READ_ATTRIBUTES. Failures return INVALID_HANDLE_VALUE rather than NULL, so checking == NULL or != 0 is wrong.",
     "pitfalls": [
@@ -85,8 +88,24 @@
       "The generic CRT file APIs (fopen) use ANSI or UTF-8 paths depending on the CRT/manifest; use CreateFileW directly for full Unicode"
     ],
     "example": "HANDLE h = CreateFileW(L\"data.bin\", GENERIC_READ, FILE_SHARE_READ, NULL,\n                       OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);\nif (h == INVALID_HANDLE_VALUE) {\n    DWORD err = GetLastError();\n    /* handle error */\n} else {\n    BYTE buf[256];\n    DWORD got = 0;\n    ReadFile(h, buf, sizeof buf, &got, NULL);\n    CloseHandle(h);\n}",
-    "see_also": ["win32/CloseHandle", "win32/ReadFile", "win32/WriteFile", "win32/GetLastError", "win32/CreateFileA", "win32/SetFilePointerEx"],
-    "tags": ["windows", "io", "file", "handle", "allocates", "ownership-transfer", "unicode", "error-handling"],
+    "see_also": [
+      "win32/CloseHandle",
+      "win32/ReadFile",
+      "win32/WriteFile",
+      "win32/GetLastError",
+      "win32/CreateFileA",
+      "win32/SetFilePointerEx"
+    ],
+    "tags": [
+      "windows",
+      "io",
+      "file",
+      "handle",
+      "allocates",
+      "ownership-transfer",
+      "unicode",
+      "error-handling"
+    ],
     "reviewed": true
   },
   {
@@ -196,7 +215,7 @@
       "lifetime-pair",
       "error-handling"
     ],
-    "reviewed": false
+    "reviewed": true
   },
   {
     "id": "win32/ReadFile",
@@ -246,7 +265,8 @@
       "frees": false,
       "mutates": [
         "lpBuffer",
-        "lpNumberOfBytesRead"
+        "lpNumberOfBytesRead",
+        "lpOverlapped"
       ],
       "hidden_state": "handle file pointer and kernel I/O state when lpOverlapped is NULL",
       "returns_ptr_into": null,
@@ -291,7 +311,7 @@
       "mutates-input",
       "out-param"
     ],
-    "reviewed": false
+    "reviewed": true
   },
   {
     "id": "win32/WriteFile",
@@ -340,7 +360,8 @@
       "allocates": false,
       "frees": false,
       "mutates": [
-        "lpNumberOfBytesWritten"
+        "lpNumberOfBytesWritten",
+        "lpOverlapped"
       ],
       "hidden_state": "handle file pointer and kernel I/O state when lpOverlapped is NULL",
       "returns_ptr_into": null,
@@ -384,6 +405,2068 @@
       "output",
       "handle"
     ],
-    "reviewed": false
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetFileAttributesW",
+    "since": "Win32",
+    "summary": "Retrieves attributes of a file or directory from its UTF-16 path.",
+    "params": [
+      {
+        "name": "lpFileName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path of the file or directory to query (wide/UTF-16 string)."
+      }
+    ],
+    "returns": {
+      "desc": "A FILE_ATTRIBUTE_* bitmask of the file attributes, or INVALID_FILE_ATTRIBUTES (0xFFFFFFFF) on failure.",
+      "ownership": "none",
+      "on_error": "Returns INVALID_FILE_ATTRIBUTES (0xFFFFFFFF); call GetLastError() (ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND, ERROR_ACCESS_DENIED)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtQueryAttributesFile through kernelbase and maps the resulting file attributes to FILE_ATTRIBUTE_* bits. Reparse points and symlinks are not followed for the query; directories include FILE_ATTRIBUTE_DIRECTORY.",
+    "pitfalls": [
+      "Check for INVALID_FILE_ATTRIBUTES (0xFFFFFFFF), not -1 or 0",
+      "MAX_PATH limits apply unless the path uses the \\\\?\\ prefix or long-path support is enabled"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetFileAttributesA",
+      "win32/GetFileAttributesExW",
+      "win32/SetFileAttributesW"
+    ],
+    "tags": [
+      "windows",
+      "file",
+      "filesystem",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetFileAttributesA",
+    "since": "Win32",
+    "summary": "Retrieves attributes of a file or directory from an ANSI code-page path.",
+    "params": [
+      {
+        "name": "lpFileName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path of the file or directory to query (ANSI string in the system code page)."
+      }
+    ],
+    "returns": {
+      "desc": "A FILE_ATTRIBUTE_* bitmask of the file attributes, or INVALID_FILE_ATTRIBUTES (0xFFFFFFFF) on failure.",
+      "ownership": "none",
+      "on_error": "Returns INVALID_FILE_ATTRIBUTES (0xFFFFFFFF); call GetLastError(). The path is converted from the ANSI code page and cannot represent arbitrary Unicode names."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Converts the ANSI path to UTF-16 using the active system code page and forwards to the wide implementation (NtQueryAttributesFile in kernelbase). Characters not representable in the code page are lost.",
+    "pitfalls": [
+      "Check for INVALID_FILE_ATTRIBUTES, not 0",
+      "Non-ASCII paths can be corrupted or fail; prefer GetFileAttributesW"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetFileAttributesW"
+    ],
+    "tags": [
+      "windows",
+      "file",
+      "filesystem"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/SetFilePointer",
+    "since": "Win32",
+    "summary": "Moves the file pointer of an open file using a 32-bit signed offset.",
+    "params": [
+      {
+        "name": "hFile",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the file opened with GENERIC_READ and/or GENERIC_WRITE."
+      },
+      {
+        "name": "lDistanceToMove",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Signed number of bytes to move the file pointer."
+      },
+      {
+        "name": "lpDistanceToMoveHigh",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "Optional pointer to the high 32 bits of a 64-bit signed distance; receives the high half of the new file pointer."
+      },
+      {
+        "name": "dwMoveMethod",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Starting point: FILE_BEGIN, FILE_CURRENT or FILE_END."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the new file pointer value as a 32-bit DWORD (low part), or INVALID_SET_FILE_POINTER (0xFFFFFFFF) on failure.",
+      "ownership": "none",
+      "on_error": "Returns INVALID_SET_FILE_POINTER; call GetLastError() only if the result is INVALID_SET_FILE_POINTER (0xFFFFFFFF is also a valid pointer value)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpDistanceToMoveHigh"
+      ],
+      "hidden_state": "open file object current byte offset",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Builds a 64-bit offset from lDistanceToMove and the optional high part, invokes NtSetInformationFile(FilePositionInformation) on the file handle and returns the low 32 bits of the resulting offset. For synchronous handles the position is shared with all duplicated handles.",
+    "pitfalls": [
+      "A valid offset can equal 0xFFFFFFFF; clear last error before the call and check it on INVALID_SET_FILE_POINTER",
+      "Use SetFilePointerEx for files larger than 2 GB or to avoid ambiguity",
+      "The file pointer is shared by duplicated handles and is not protected for concurrent seeks"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/SetFilePointerEx"
+    ],
+    "tags": [
+      "windows",
+      "file",
+      "io",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/SetFilePointerEx",
+    "since": "Win32",
+    "summary": "Moves the file pointer of an open file using a 64-bit offset and returns the new position.",
+    "params": [
+      {
+        "name": "hFile",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the file opened with GENERIC_READ and/or GENERIC_WRITE."
+      },
+      {
+        "name": "liDistanceToMove",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Signed 64-bit distance in bytes to move the file pointer."
+      },
+      {
+        "name": "lpNewFilePointer",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional pointer that receives the new 64-bit file pointer."
+      },
+      {
+        "name": "dwMoveMethod",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Starting point: FILE_BEGIN, FILE_CURRENT or FILE_END."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; lpNewFilePointer receives the new file position if supplied.",
+      "ownership": "none",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpNewFilePointer"
+      ],
+      "hidden_state": "open file object current byte offset",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Issues NtSetInformationFile(FilePositionInformation) with the 64-bit offset and returns the resulting position. It avoids the 0xFFFFFFFF ambiguity of SetFilePointer and works for large files.",
+    "pitfalls": [
+      "Position changes are shared across duplicated handles",
+      "A negative resulting position fails with ERROR_NEGATIVE_SEEK",
+      "Seeking past EOF is allowed; a subsequent write extends the file with zeros"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/SetFilePointer",
+      "win32/ReadFile",
+      "win32/WriteFile",
+      "win32/GetFileSizeEx"
+    ],
+    "tags": [
+      "windows",
+      "file",
+      "io",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetFileInformationByHandle",
+    "since": "Win32",
+    "summary": "Fills a BY_HANDLE_FILE_INFORMATION structure with metadata for an open file handle.",
+    "params": [
+      {
+        "name": "hFile",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the file, directory or device to query."
+      },
+      {
+        "name": "lpFileInformation",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives attributes, creation/access/write times, volume serial number, file size, link count and file index."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; lpFileInformation describes the object. On failure returns FALSE.",
+      "ownership": "none",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpFileInformation"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Queries the file object with NtQueryInformationFile(FileBasicInformation/FileStandardInformation/FileInternalInformation) and combines the attributes, timestamps, allocation size and file ID into BY_HANDLE_FILE_INFORMATION.",
+    "pitfalls": [
+      "For directories and devices the size/index fields have special meaning",
+      "File index and volume serial identify a file on one volume but can change with reparse points or reopening",
+      "The timestamp fields are UTC FILETIMEs"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetFileAttributesExW",
+      "win32/GetFileSizeEx",
+      "win32/GetFileTime"
+    ],
+    "tags": [
+      "windows",
+      "file",
+      "handle",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetFileSize",
+    "since": "Win32",
+    "summary": "Returns the size of an open file as a 32-bit value with an optional high 32-bit part.",
+    "params": [
+      {
+        "name": "hFile",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the file whose size is queried."
+      },
+      {
+        "name": "lpFileSizeHigh",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional pointer that receives the high 32 bits of the file size; may be NULL if the file is at most 4 GB."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the low 32 bits of the file size, or INVALID_FILE_SIZE (0xFFFFFFFF) on failure.",
+      "ownership": "none",
+      "on_error": "Returns INVALID_FILE_SIZE (0xFFFFFFFF); call GetLastError() if that value is returned (it is also a valid file size)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpFileSizeHigh"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Queries FILE_STANDARD_INFORMATION through NtQueryInformationFile and returns the low 32 bits of EndOfFile; when lpFileSizeHigh is non-NULL the high 32 bits are written there.",
+    "pitfalls": [
+      "0xFFFFFFFF is ambiguous with a real 4 GB-minus-1 file; clear last error before the call or use GetFileSizeEx",
+      "Fails on non-disk handles such as pipes whose size is meaningless"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetFileSizeEx"
+    ],
+    "tags": [
+      "windows",
+      "file",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetFileSizeEx",
+    "since": "Win32",
+    "summary": "Returns the size of an open file as a signed 64-bit LARGE_INTEGER.",
+    "params": [
+      {
+        "name": "hFile",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the file whose size is queried."
+      },
+      {
+        "name": "lpFileSize",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the file size in bytes as a LARGE_INTEGER."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; lpFileSize receives the file size in bytes.",
+      "ownership": "none",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpFileSize"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Retrieves FILE_STANDARD_INFORMATION via NtQueryInformationFile and copies the 64-bit EndOfFile value into lpFileSize. Unlike GetFileSize it avoids the 0xFFFFFFFF ambiguity.",
+    "pitfalls": [
+      "The size is the logical end-of-file, not allocated size on disk",
+      "Not meaningful for pipes or console handles"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetFileSize",
+      "win32/SetEndOfFile",
+      "win32/SetFilePointerEx"
+    ],
+    "tags": [
+      "windows",
+      "file",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetFileType",
+    "since": "Win32",
+    "summary": "Identifies the type of an open file handle.",
+    "params": [
+      {
+        "name": "hFile",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the file, console, pipe or device to classify."
+      }
+    ],
+    "returns": {
+      "desc": "Returns FILE_TYPE_DISK, FILE_TYPE_CHAR, FILE_TYPE_PIPE or FILE_TYPE_UNKNOWN (0) on failure.",
+      "ownership": "none",
+      "on_error": "Returns FILE_TYPE_UNKNOWN; call GetLastError() to distinguish an error from an unknown device type."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Queries the kernel object type behind the handle (File, Console/Character device, NamedPipe) and returns the corresponding FILE_TYPE_* constant through NtQueryVolumeInformationFile/object type checks.",
+    "pitfalls": [
+      "FILE_TYPE_UNKNOWN means either failure or an unsupported device; check GetLastError()",
+      "The result describes the handle, not the path used to open it"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetFileInformationByHandle"
+    ],
+    "tags": [
+      "windows",
+      "file",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetFullPathNameW",
+    "since": "Win32",
+    "summary": "Resolves a relative or absolute path to its full UTF-16 path without checking that the file exists.",
+    "params": [
+      {
+        "name": "lpFileName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "File name or path to resolve (wide/UTF-16 string)."
+      },
+      {
+        "name": "nBufferLength",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of lpBuffer in characters."
+      },
+      {
+        "name": "lpBuffer",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the NUL-terminated full path."
+      },
+      {
+        "name": "lpFilePart",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional pointer that receives a pointer inside lpBuffer to the file-name component; may be NULL."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the length of the resulting full path in characters, excluding the NUL terminator. If the buffer is too small, returns the required buffer size including the NUL.",
+      "ownership": "none",
+      "on_error": "Returns 0 on failure; call GetLastError(). If the buffer is too small the required size is returned and lpBuffer contents are undefined/truncated."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpBuffer",
+        "lpFilePart"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Normalizes the path by combining it with the current directory when relative, resolving \".\" and \"..\", collapsing separators and prepending the drive/UNC prefix; it performs string processing and does not require the target to exist.",
+    "pitfalls": [
+      "Return value semantics exceed buffer size by including NUL; compare against nBufferLength carefully",
+      "Does not expand environment variables or 8.3 short names",
+      "Result can still exceed MAX_PATH; use a sufficiently large buffer"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetFullPathNameA",
+      "win32/GetCurrentDirectoryW"
+    ],
+    "tags": [
+      "windows",
+      "file",
+      "path",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetFullPathNameA",
+    "since": "Win32",
+    "summary": "Resolves a relative or absolute path to its full ANSI path without checking that the file exists.",
+    "params": [
+      {
+        "name": "lpFileName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "File name or path to resolve (ANSI string)."
+      },
+      {
+        "name": "nBufferLength",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of lpBuffer in bytes."
+      },
+      {
+        "name": "lpBuffer",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the NUL-terminated full path."
+      },
+      {
+        "name": "lpFilePart",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional pointer that receives a pointer inside lpBuffer to the file-name component; may be NULL."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the length of the resulting full path in characters, excluding the NUL terminator; if the buffer is too small, returns the required size including NUL.",
+      "ownership": "none",
+      "on_error": "Returns 0 on failure; call GetLastError()."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpBuffer",
+        "lpFilePart"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "ANSI wrapper around the path-normalization logic: converts the input to UTF-16, resolves relative components and \"..\", then converts the result back to the system code page.",
+    "pitfalls": [
+      "Non-ASCII names may be corrupted by code-page conversion; prefer GetFullPathNameW",
+      "Return value includes the NUL when the buffer is too small"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetFullPathNameW"
+    ],
+    "tags": [
+      "windows",
+      "file",
+      "path"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetTempPathW",
+    "since": "Win32",
+    "summary": "Returns the path of the directory designated for temporary files as UTF-16.",
+    "params": [
+      {
+        "name": "nBufferLength",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of lpBuffer in characters."
+      },
+      {
+        "name": "lpBuffer",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the NUL-terminated temp directory path."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the length of the path in characters, excluding the NUL terminator; if the buffer is too small, returns the required size including NUL.",
+      "ownership": "none",
+      "on_error": "Returns 0 on failure; call GetLastError(). If the buffer is too small the required size is returned and lpBuffer is truncated/unchanged."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpBuffer"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Checks the TMP, TEMP, USERPROFILE and Windows-directory environment variables (in that order) and returns the first existing/candidate directory, ensuring a trailing backslash.",
+    "pitfalls": [
+      "Returns with a trailing backslash, unlike GetCurrentDirectory",
+      "No buffer-size ambiguity: too-small returns required length including NUL",
+      "The directory is per-user/session and may be cleaned by the system; do not store permanent data there"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetTempPathA"
+    ],
+    "tags": [
+      "windows",
+      "file",
+      "path",
+      "environment",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetTempPathA",
+    "since": "Win32",
+    "summary": "Returns the path of the directory designated for temporary files as an ANSI string.",
+    "params": [
+      {
+        "name": "nBufferLength",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of lpBuffer in bytes."
+      },
+      {
+        "name": "lpBuffer",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the NUL-terminated temp directory path."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the length in characters excluding NUL, or the required size including NUL if the buffer is too small.",
+      "ownership": "none",
+      "on_error": "Returns 0 on failure; call GetLastError()."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpBuffer"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Wide implementation reads TMP/TEMP/USERPROFILE and converts the resulting directory path to the ANSI code page.",
+    "pitfalls": [
+      "Prefer GetTempPathW for Unicode user names and paths",
+      "Trailing backslash is included; too-small buffer returns required length including NUL"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetTempPathW"
+    ],
+    "tags": [
+      "windows",
+      "file",
+      "path",
+      "environment"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/CompareFileTime",
+    "since": "Win32",
+    "summary": "Compares two FILETIME values and returns their ordering.",
+    "params": [
+      {
+        "name": "lpFileTime1",
+        "dir": "in",
+        "nullable": false,
+        "desc": "First FILETIME (100-nanosecond intervals since 1601-01-01 UTC)."
+      },
+      {
+        "name": "lpFileTime2",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Second FILETIME."
+      }
+    ],
+    "returns": {
+      "desc": "Returns -1 if lpFileTime1 is earlier than lpFileTime2, 0 if equal, or 1 if lpFileTime1 is later.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Compares the high 32-bit dwHighDateTime parts first, then the low dwLowDateTime parts as unsigned values, giving the lexicographic order of the 64-bit FILETIME.",
+    "pitfalls": [
+      "FILETIMEs must be UTC; compare local times only after explicit conversion",
+      "Returns LONG but only -1/0/1; do not confuse with a general subtraction"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/SystemTimeToFileTime"
+    ],
+    "tags": [
+      "windows",
+      "time",
+      "pure"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetFileTime",
+    "since": "Win32",
+    "summary": "Retrieves the creation, last-access and last-write FILETIME values of an open file.",
+    "params": [
+      {
+        "name": "hFile",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the file or directory queried with FILE_READ_ATTRIBUTES access."
+      },
+      {
+        "name": "lpCreationTime",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional pointer to receive the creation time; may be NULL."
+      },
+      {
+        "name": "lpLastAccessTime",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional pointer to receive the last-access time; may be NULL."
+      },
+      {
+        "name": "lpLastWriteTime",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional pointer to receive the last-write time; may be NULL."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; the requested FILETIME outputs are filled.",
+      "ownership": "none",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpCreationTime",
+        "lpLastAccessTime",
+        "lpLastWriteTime"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Issues NtQueryInformationFile(FileBasicInformation) and converts the NT timestamps to FILETIME values. Any of the output pointers may be NULL if that timestamp is not needed.",
+    "pitfalls": [
+      "Times are UTC FILETIMEs; convert with FileTimeToSystemTime/LocalFileTime for display",
+      "FAT/exFAT volumes have coarse 2-second or date-only resolution",
+      "The handle needs FILE_READ_ATTRIBUTES access"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/SetFileTime",
+      "win32/FileTimeToSystemTime"
+    ],
+    "tags": [
+      "windows",
+      "file",
+      "time",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/SetFileTime",
+    "since": "Win32",
+    "summary": "Sets the creation, last-access and/or last-write FILETIME values of an open file.",
+    "params": [
+      {
+        "name": "hFile",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the file opened with FILE_WRITE_ATTRIBUTES access."
+      },
+      {
+        "name": "lpCreationTime",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional new creation time; NULL leaves it unchanged."
+      },
+      {
+        "name": "lpLastAccessTime",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional new last-access time; NULL leaves it unchanged."
+      },
+      {
+        "name": "lpLastWriteTime",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional new last-write time; NULL leaves it unchanged."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; the supplied timestamps are applied to the file.",
+      "ownership": "none",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Builds FILE_BASIC_INFORMATION from the supplied FILETIME values (NULL fields carry the no-change sentinel) and calls NtSetInformationFile(FileBasicInformation); timestamps are taken as UTC FILETIMEs.",
+    "pitfalls": [
+      "Requires FILE_WRITE_ATTRIBUTES on the handle",
+      "Passing a non-NULL FILETIME of -1 can suppress updates on Windows (use NULL to leave unchanged)",
+      "Not all filesystems support creation time or fine-grained timestamps"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetFileTime",
+      "win32/SystemTimeToFileTime"
+    ],
+    "tags": [
+      "windows",
+      "file",
+      "time",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/CreateDirectoryW",
+    "since": "Win32",
+    "summary": "Creates a new directory with the specified UTF-16 path.",
+    "params": [
+      {
+        "name": "lpPathName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path of the directory to create (wide/UTF-16 string)."
+      },
+      {
+        "name": "lpSecurityAttributes",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional SECURITY_ATTRIBUTES controlling the directory DACL and handle inheritance; NULL uses the default security descriptor."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE if the directory was created; FALSE otherwise.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError(). ERROR_ALREADY_EXISTS means the directory already exists; ERROR_PATH_NOT_FOUND means a parent is missing."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtCreateFile with FILE_CREATE and FILE_DIRECTORY_FILE, creating one directory level; it does not create missing intermediate directories. The directory is created with default inherited ACLs unless lpSecurityAttributes supplies a descriptor.",
+    "pitfalls": [
+      "Only creates the final component; create parents separately",
+      "ERROR_ALREADY_EXISTS is common when racing or retrying; check it explicitly",
+      "Trailing backslashes are not allowed on long paths; use the \\\\?\\ prefix for paths over MAX_PATH"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/CreateDirectoryA",
+      "win32/RemoveDirectoryW",
+      "win32/CreateFileW"
+    ],
+    "tags": [
+      "windows",
+      "file",
+      "filesystem",
+      "path",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/CreateDirectoryA",
+    "since": "Win32",
+    "summary": "Creates a new directory with the specified ANSI code-page path.",
+    "params": [
+      {
+        "name": "lpPathName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path of the directory to create (ANSI string)."
+      },
+      {
+        "name": "lpSecurityAttributes",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional SECURITY_ATTRIBUTES; NULL uses the default security descriptor."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE if the directory was created; FALSE otherwise.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError(). ERROR_ALREADY_EXISTS indicates an existing directory."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Converts the ANSI path to UTF-16 and calls the wide CreateDirectoryW implementation (NtCreateFile with FILE_DIRECTORY_FILE).",
+    "pitfalls": [
+      "Use CreateDirectoryW for non-ASCII paths",
+      "Only one directory level is created; missing parents produce ERROR_PATH_NOT_FOUND"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/CreateDirectoryW"
+    ],
+    "tags": [
+      "windows",
+      "file",
+      "filesystem"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/RemoveDirectoryW",
+    "since": "Win32",
+    "summary": "Deletes an existing empty directory using its UTF-16 path.",
+    "params": [
+      {
+        "name": "lpPathName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path of the directory to delete (wide/UTF-16 string)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE if the directory was removed; FALSE otherwise.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError(). ERROR_DIR_NOT_EMPTY means the directory contains files/subdirectories; ERROR_ACCESS_DENIED means it is in use or protected."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Opens the directory with DELETE access and FILE_FLAG_BACKUP_SEMANTICS and calls NtSetInformationFile(FileDispositionInformation) to mark it for deletion; the directory must be empty when the handle is closed.",
+    "pitfalls": [
+      "Only empty directories can be removed; enumerate and delete contents first",
+      "The directory may linger with delete-pending status while handles are open",
+      "Reparse points/symlinks are removed as links, not targets"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/RemoveDirectoryA",
+      "win32/CreateDirectoryW",
+      "win32/DeleteFileW"
+    ],
+    "tags": [
+      "windows",
+      "file",
+      "filesystem",
+      "path",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/RemoveDirectoryA",
+    "since": "Win32",
+    "summary": "Deletes an existing empty directory using its ANSI path.",
+    "params": [
+      {
+        "name": "lpPathName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path of the directory to delete (ANSI string)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE if the directory was removed; FALSE otherwise.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError()."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Converts the ANSI path to UTF-16 and forwards to the wide RemoveDirectoryNtSetInformationFile path.",
+    "pitfalls": [
+      "Directory must be empty",
+      "Prefer RemoveDirectoryW for Unicode paths"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/RemoveDirectoryW"
+    ],
+    "tags": [
+      "windows",
+      "file",
+      "filesystem"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/DeleteFileW",
+    "since": "Win32",
+    "summary": "Deletes an existing file or symbolic link using its UTF-16 path.",
+    "params": [
+      {
+        "name": "lpFileName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path of the file to delete (wide/UTF-16 string)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE if the file was marked for deletion; FALSE otherwise.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError(). ERROR_FILE_NOT_FOUND, ERROR_ACCESS_DENIED (read-only or in use), ERROR_SHARING_VIOLATION."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Opens the file with DELETE access and FILE_SHARE_DELETE, then calls NtSetInformationFile(FileDispositionInformation) to set delete-pending; the file disappears when the last open handle closes.",
+    "pitfalls": [
+      "Fails on read-only files unless the attribute is cleared first",
+      "Deletion is deferred while other handles are open (delete-pending)",
+      "For directories use RemoveDirectoryW; for open files use SetFileInformationByHandle"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/DeleteFileA",
+      "win32/CreateFileW",
+      "win32/SetFileAttributesW"
+    ],
+    "tags": [
+      "windows",
+      "file",
+      "filesystem",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/DeleteFileA",
+    "since": "Win32",
+    "summary": "Deletes an existing file using its ANSI code-page path.",
+    "params": [
+      {
+        "name": "lpFileName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path of the file to delete (ANSI string)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE if the file was marked for deletion; FALSE otherwise.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError()."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Converts the ANSI path to UTF-16 and calls the wide delete path that sets FileDispositionInformation on an opened handle.",
+    "pitfalls": [
+      "Use DeleteFileW for Unicode paths",
+      "Read-only files must have the read-only attribute cleared first"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/DeleteFileW"
+    ],
+    "tags": [
+      "windows",
+      "file",
+      "filesystem"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/FindFirstFileW",
+    "since": "Win32",
+    "summary": "Searches a directory for the first file matching a UTF-16 wildcard pattern.",
+    "params": [
+      {
+        "name": "lpFileName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Search path/wildcard such as \"dir\\\\*\" or a single file path (wide/UTF-16 string)."
+      },
+      {
+        "name": "lpFindFileData",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives WIN32_FIND_DATAW attributes, times, size and file name for the first match."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a search handle used with FindNextFileW/FindClose, or INVALID_HANDLE_VALUE if no matching file was found or on error.",
+      "ownership": "owned",
+      "on_error": "Returns INVALID_HANDLE_VALUE; call GetLastError(). ERROR_FILE_NOT_FOUND means the pattern matched nothing (not necessarily a hard error)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "search handle and directory enumeration state",
+        "free_with": "win32/FindClose"
+      },
+      "frees": false,
+      "mutates": [
+        "lpFindFileData"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Opens the directory, converts the pattern to an NtQueryDirectoryFile expression and returns a handle; the first matching entry is copied into lpFindFileData. If the path has no wildcard, the single named file is returned.",
+    "pitfalls": [
+      "Must call FindClose even when the search ends early or fails after returning a handle",
+      "The \".\" and \"..\" entries are not returned",
+      "Results are a snapshot affected by concurrent changes; lookups can race (TOCTOU)"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/FindFirstFileA",
+      "win32/FindNextFileW",
+      "win32/FindClose",
+      "win32/FindFirstFileExW"
+    ],
+    "tags": [
+      "windows",
+      "file",
+      "filesystem",
+      "handle",
+      "allocates",
+      "ownership-transfer",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/FindFirstFileA",
+    "since": "Win32",
+    "summary": "Searches a directory for the first file matching an ANSI wildcard pattern.",
+    "params": [
+      {
+        "name": "lpFileName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Search path/wildcard (ANSI string)."
+      },
+      {
+        "name": "lpFindFileData",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives WIN32_FIND_DATAA information and file name."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a search handle or INVALID_HANDLE_VALUE if no match or on error.",
+      "ownership": "owned",
+      "on_error": "Returns INVALID_HANDLE_VALUE; call GetLastError(). ERROR_FILE_NOT_FOUND means no match."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "search handle and directory enumeration state",
+        "free_with": "win32/FindClose"
+      },
+      "frees": false,
+      "mutates": [
+        "lpFindFileData"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Converts the ANSI pattern and output name between the code page and UTF-16, delegating the directory enumeration to the wide implementation.",
+    "pitfalls": [
+      "Use FindFirstFileW for Unicode names",
+      "Must call FindClose for every non-INVALID_HANDLE_VALUE result"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/FindFirstFileW"
+    ],
+    "tags": [
+      "windows",
+      "file",
+      "filesystem",
+      "handle",
+      "allocates"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/FindFirstFileExW",
+    "since": "Win32",
+    "summary": "Searches a directory for the first matching file with extended options and info levels.",
+    "params": [
+      {
+        "name": "lpFileName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Search path or wildcard (wide/UTF-16 string)."
+      },
+      {
+        "name": "fInfoLevelId",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Amount of data to return: FindExInfoStandard, FindExInfoBasic or FindExInfoMaxInfoLevel."
+      },
+      {
+        "name": "lpFindFileData",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the data structure matching fInfoLevelId (WIN32_FIND_DATAW for Standard/Basic)."
+      },
+      {
+        "name": "fSearchOp",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Search filter: FindExSearchNameMatch, FindExSearchLimitToDirectories or FindExSearchLimitToDevices."
+      },
+      {
+        "name": "lpSearchFilter",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional search filter structure; reserved, must be NULL for the standard search operations."
+      },
+      {
+        "name": "dwAdditionalFlags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Flags such as FIND_FIRST_EX_CASE_SENSITIVE, FIND_FIRST_EX_LARGE_FETCH or FIND_FIRST_EX_ON_DISK_ENTRIES_ONLY."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a search handle, or INVALID_HANDLE_VALUE when no file matches or on error.",
+      "ownership": "owned",
+      "on_error": "Returns INVALID_HANDLE_VALUE; call GetLastError(). ERROR_FILE_NOT_FOUND means the search pattern matched nothing."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "search handle and directory enumeration state",
+        "free_with": "win32/FindClose"
+      },
+      "frees": false,
+      "mutates": [
+        "lpFindFileData"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Opens the directory and queries it through NtQueryDirectoryFile/NtQueryDirectoryFileEx with the chosen info class and flags; FindExSearchLimitToDirectories uses a directory-only filter.",
+    "pitfalls": [
+      "FindExSearchLimitToDirectories is only effective on NTFS and may be ignored elsewhere",
+      "Always pair a valid handle with FindClose",
+      "Basic info level omits short (8.3) names and can be faster"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/FindFirstFileW",
+      "win32/FindNextFileW",
+      "win32/FindClose"
+    ],
+    "tags": [
+      "windows",
+      "file",
+      "filesystem",
+      "handle",
+      "allocates",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/FindNextFileW",
+    "since": "Win32",
+    "summary": "Returns the next file matching a search handle opened by FindFirstFileW/FindFirstFileExW.",
+    "params": [
+      {
+        "name": "hFindFile",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Search handle returned by FindFirstFileW or FindFirstFileExW."
+      },
+      {
+        "name": "lpFindFileData",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives WIN32_FIND_DATAW for the next matching entry."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE and fills lpFindFileData for the next match; FALSE when no more files match or on error.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError(). ERROR_NO_MORE_FILES signals normal end of enumeration; other errors are real failures."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpFindFileData"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Continues the directory enumeration started by FindFirstFile, reading the next batch from the directory handle and filtering entries by the original pattern in the kernel.",
+    "pitfalls": [
+      "ERROR_NO_MORE_FILES is expected at the end, not a failure",
+      "The handle must not be used concurrently from multiple threads without synchronization",
+      "Entries can change during enumeration and may be missed or duplicated"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/FindFirstFileW",
+      "win32/FindFirstFileExW",
+      "win32/FindClose"
+    ],
+    "tags": [
+      "windows",
+      "file",
+      "filesystem",
+      "handle",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/FindNextFileA",
+    "since": "Win32",
+    "summary": "Returns the next file matching a search handle using ANSI output.",
+    "params": [
+      {
+        "name": "hFindFile",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Search handle returned by FindFirstFileA/FindFirstFileW."
+      },
+      {
+        "name": "lpFindFileData",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives WIN32_FIND_DATAA for the next matching entry."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE and fills lpFindFileData, or FALSE when enumeration ends or fails.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError(). ERROR_NO_MORE_FILES marks normal completion."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpFindFileData"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Requests the next entry through the wide enumeration and converts the name and data to ANSI code-page representation.",
+    "pitfalls": [
+      "Non-ASCII names are converted with possible loss; prefer FindNextFileW",
+      "ERROR_NO_MORE_FILES is not an error"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/FindNextFileW",
+      "win32/FindClose"
+    ],
+    "tags": [
+      "windows",
+      "file",
+      "filesystem"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/FindClose",
+    "since": "Win32",
+    "summary": "Closes a file search handle created by FindFirstFile or FindFirstFileEx.",
+    "params": [
+      {
+        "name": "hFindFile",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Search handle returned by FindFirstFileA/W or FindFirstFileExW."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE if the handle was closed; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Releases the directory enumeration handle and associated kernel search state; equivalent to closing the underlying directory handle returned by the search APIs.",
+    "pitfalls": [
+      "Every valid FindFirstFile handle must be closed exactly once, even on early loop exit",
+      "Does not close handles passed to regular file I/O APIs"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/FindFirstFileW",
+      "win32/FindFirstFileExW",
+      "win32/FindNextFileW"
+    ],
+    "tags": [
+      "windows",
+      "file",
+      "filesystem",
+      "handle",
+      "frees"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/FlushFileBuffers",
+    "since": "Win32",
+    "summary": "Flushes buffered file data and metadata for a handle to the underlying storage device.",
+    "params": [
+      {
+        "name": "hFile",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the file whose buffered data should be flushed."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE if the buffers were flushed; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError(). ERROR_ACCESS_DENIED occurs when flushing a volume/console without the required access or when data cannot be flushed."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Sends an IRP_MJ_FLUSH_BUFFERS request to the file system/volume stack, forcing cached pages and file-system metadata for that file to persistent storage.",
+    "pitfalls": [
+      "May block for a long time on slow disks",
+      "On a volume handle it can fail with access denied; use FILE_FLAG_WRITE_THROUGH instead for sustained durability",
+      "Does not guarantee physical flush on drives with volatile write caches unless write-through is enabled"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/WriteFile",
+      "win32/CreateFileW"
+    ],
+    "tags": [
+      "windows",
+      "file",
+      "io",
+      "handle",
+      "blocking"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetFileAttributesExW",
+    "since": "Win32",
+    "summary": "Retrieves standard attributes, size and timestamps for a path in a single call.",
+    "params": [
+      {
+        "name": "lpFileName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path of the file or directory (wide/UTF-16 string)."
+      },
+      {
+        "name": "fInfoLevelId",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Info level to retrieve; use GetFileExInfoStandard."
+      },
+      {
+        "name": "lpFileInformation",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives WIN32_FILE_ATTRIBUTE_DATA (attributes, times, size)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success and fills lpFileInformation; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpFileInformation"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtQueryAttributesFile/NtQueryFullAttributesFile and fills WIN32_FILE_ATTRIBUTE_DATA with attributes, creation/access/write FILETIMEs and 64-bit file size. It avoids opening a handle.",
+    "pitfalls": [
+      "Only GetFileExInfoStandard is supported",
+      "Path is subject to MAX_PATH limits unless prefixed with \\\\?\\",
+      "Data can be stale immediately due to concurrent filesystem changes"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetFileAttributesExA",
+      "win32/GetFileAttributesW",
+      "win32/GetFileInformationByHandle"
+    ],
+    "tags": [
+      "windows",
+      "file",
+      "filesystem",
+      "out-param",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetFileAttributesExA",
+    "since": "Win32",
+    "summary": "Retrieves standard attributes, size and timestamps for an ANSI path in a single call.",
+    "params": [
+      {
+        "name": "lpFileName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path of the file or directory (ANSI string)."
+      },
+      {
+        "name": "fInfoLevelId",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Info level to retrieve; use GetFileExInfoStandard."
+      },
+      {
+        "name": "lpFileInformation",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives WIN32_FILE_ATTRIBUTE_DATA."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success and fills lpFileInformation; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpFileInformation"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Converts the ANSI path to UTF-16 and forwards to the wide GetFileAttributesEx implementation.",
+    "pitfalls": [
+      "Prefer GetFileAttributesExW for Unicode paths",
+      "Only GetFileExInfoStandard is supported"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetFileAttributesExW"
+    ],
+    "tags": [
+      "windows",
+      "file",
+      "filesystem",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/SetFileAttributesW",
+    "since": "Win32",
+    "summary": "Sets file or directory attributes for a UTF-16 path.",
+    "params": [
+      {
+        "name": "lpFileName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path of the file or directory (wide/UTF-16 string)."
+      },
+      {
+        "name": "dwFileAttributes",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New FILE_ATTRIBUTE_* bitmask (e.g. FILE_ATTRIBUTE_READONLY, HIDDEN, SYSTEM, ARCHIVE, NORMAL)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Opens the object with FILE_WRITE_ATTRIBUTES and writes FILE_BASIC_INFORMATION.FileAttributes through NtSetInformationFile; setting FILE_ATTRIBUTE_NORMAL clears other attributes.",
+    "pitfalls": [
+      "Cannot set directory/file-only flags on the wrong object type; invalid combinations fail",
+      "Marking a file read-only makes DeleteFile fail until cleared",
+      "Changing attributes may require ownership/ACL permissions"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/SetFileAttributesA",
+      "win32/GetFileAttributesW"
+    ],
+    "tags": [
+      "windows",
+      "file",
+      "filesystem",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/SetFileAttributesA",
+    "since": "Win32",
+    "summary": "Sets file or directory attributes for an ANSI path.",
+    "params": [
+      {
+        "name": "lpFileName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path of the file or directory (ANSI string)."
+      },
+      {
+        "name": "dwFileAttributes",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New FILE_ATTRIBUTE_* bitmask."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Converts the ANSI path to UTF-16 and forwards to the wide SetFileAttributes implementation.",
+    "pitfalls": [
+      "Use SetFileAttributesW for Unicode paths",
+      "FILE_ATTRIBUTE_NORMAL clears the other attribute bits"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/SetFileAttributesW"
+    ],
+    "tags": [
+      "windows",
+      "file",
+      "filesystem"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/SetEndOfFile",
+    "since": "Win32",
+    "summary": "Sets the end-of-file position of an open file to the current file pointer.",
+    "params": [
+      {
+        "name": "hFile",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the file whose end-of-file position is set."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtSetInformationFile(FileEndOfFileInformation) using the handle's current file pointer. If the pointer is beyond the current end, the file is extended and the new region is zero-filled (or sparse if FILE_FLAG_SPARSE).",
+    "pitfalls": [
+      "Truncating destroys data beyond the new end",
+      "The handle needs FILE_WRITE_DATA access and the file must be seeked to the desired size first",
+      "For a directory or non-file handle this fails"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/SetFilePointerEx",
+      "win32/GetFileSizeEx",
+      "win32/SetFilePointer"
+    ],
+    "tags": [
+      "windows",
+      "file",
+      "io",
+      "handle"
+    ],
+    "reviewed": true
   }
 ]

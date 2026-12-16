@@ -16,7 +16,9 @@
       "ownership": "owned",
       "on_error": "Returns NULL; errno is set to ENOMEM on allocation failure."
     },
-    "errno": ["ENOMEM"],
+    "errno": [
+      "ENOMEM"
+    ],
     "memory": {
       "allocates": {
         "what": "uninitialized heap block of size bytes",
@@ -35,7 +37,10 @@
       "bounds_checked": false,
       "deprecated": false,
       "dangerous": false,
-      "alternatives": ["libc/calloc", "libc/aligned_alloc"]
+      "alternatives": [
+        "libc/calloc",
+        "libc/aligned_alloc"
+      ]
     },
     "implementation": "C11 requires malloc to be thread-safe. musl uses a bin-based allocator backed by brk/mmap with per-arena locks; glibc uses ptmalloc2 with per-thread arenas; UCRT forwards to the Windows heap (HeapAlloc). Small requests are carved from larger chunks, so the usable size can exceed the request. The returned memory is not initialized, and the result of malloc(0) is implementation-defined (NULL or a unique freeable pointer).",
     "pitfalls": [
@@ -46,8 +51,18 @@
       "realloc, not malloc, is needed to resize an existing block"
     ],
     "example": "int *a = malloc(10 * sizeof *a);\nif (!a) { perror(\"malloc\"); return 1; }\nfor (int i = 0; i < 10; i++) a[i] = i * i;\nfree(a);",
-    "see_also": ["libc/calloc", "libc/realloc", "libc/free", "libc/aligned_alloc"],
-    "tags": ["memory", "allocates", "ownership-transfer", "errno"],
+    "see_also": [
+      "libc/calloc",
+      "libc/realloc",
+      "libc/free",
+      "libc/aligned_alloc"
+    ],
+    "tags": [
+      "memory",
+      "allocates",
+      "ownership-transfer",
+      "errno"
+    ],
     "reviewed": true
   },
   {
@@ -73,7 +88,9 @@
       "ownership": "owned",
       "on_error": "Returns NULL and leaves the original block untouched; free it to avoid a leak."
     },
-    "errno": ["ENOMEM"],
+    "errno": [
+      "ENOMEM"
+    ],
     "memory": {
       "allocates": {
         "what": "resized heap block (the returned pointer replaces the old block)",
@@ -92,7 +109,10 @@
       "bounds_checked": false,
       "deprecated": false,
       "dangerous": false,
-      "alternatives": ["libc/malloc", "libc/free"]
+      "alternatives": [
+        "libc/malloc",
+        "libc/free"
+      ]
     },
     "implementation": "If ptr is NULL, realloc(NULL, size) behaves like malloc(size). If size is 0, older standards allow either returning NULL after freeing ptr or returning a unique pointer that can be freed (C23 makes realloc(ptr, 0) undefined behavior). Otherwise the allocator tries to grow or shrink the block in place; if that fails it allocates a new block, copies min(old_size, new_size) bytes, frees the old block and returns the new pointer. Newly exposed bytes are uninitialized.",
     "pitfalls": [
@@ -103,8 +123,18 @@
       "size == 0 is implementation-defined in C17 and undefined in C23"
     ],
     "example": "int *a = malloc(4 * sizeof *a);\nif (!a) return 1;\nint *b = realloc(a, 8 * sizeof *a);\nif (!b) { free(a); return 1; }\na = b;\nfree(a);",
-    "see_also": ["libc/malloc", "libc/calloc", "libc/free"],
-    "tags": ["memory", "allocates", "frees", "ownership-transfer", "errno"],
+    "see_also": [
+      "libc/malloc",
+      "libc/calloc",
+      "libc/free"
+    ],
+    "tags": [
+      "memory",
+      "allocates",
+      "frees",
+      "ownership-transfer",
+      "errno"
+    ],
     "reviewed": true
   },
   {
@@ -140,7 +170,10 @@
       "bounds_checked": false,
       "deprecated": false,
       "dangerous": false,
-      "alternatives": ["libc/malloc", "libc/realloc"]
+      "alternatives": [
+        "libc/malloc",
+        "libc/realloc"
+      ]
     },
     "implementation": "Returns the block to the allocator: musl coalesces it with adjacent free chunks and puts it in a bin; glibc inserts it into a tcache/fastbin/smallbin; UCRT calls HeapFree. Blocks from mmap-backed large allocations are unmapped. free(NULL) is explicitly a no-op. The allocator may reuse the memory immediately for a later allocation.",
     "pitfalls": [
@@ -151,8 +184,16 @@
       "Mismatched allocator (e.g. malloc in a DLL, free in another CRT) corrupts the heap on Windows"
     ],
     "example": "char *p = malloc(100);\nif (!p) return 1;\nstrcpy(p, \"temporary\");\nfree(p);\np = NULL;",
-    "see_also": ["libc/malloc", "libc/calloc", "libc/realloc", "libc/aligned_alloc"],
-    "tags": ["memory", "frees"],
+    "see_also": [
+      "libc/malloc",
+      "libc/calloc",
+      "libc/realloc",
+      "libc/aligned_alloc"
+    ],
+    "tags": [
+      "memory",
+      "frees"
+    ],
     "reviewed": true
   },
   {
@@ -195,7 +236,9 @@
     "memory": {
       "allocates": false,
       "frees": false,
-      "mutates": ["base"],
+      "mutates": [
+        "base"
+      ],
       "hidden_state": null,
       "returns_ptr_into": null,
       "pair": null
@@ -207,7 +250,9 @@
       "bounds_checked": false,
       "deprecated": false,
       "dangerous": false,
-      "alternatives": ["libc/bsearch"]
+      "alternatives": [
+        "libc/bsearch"
+      ]
     },
     "implementation": "The C standard leaves the algorithm unspecified. musl uses an in-place smoothsort that allocates nothing; glibc uses mergesort with a temporary buffer (falling back to in-place quicksort when allocation fails) and introsort for some cases; UCRT uses a quicksort-style algorithm. Comparisons are made through the comparator callback using void pointers into the array. The sort is not stable in general.",
     "pitfalls": [
@@ -218,8 +263,15 @@
       "base must point to a writable array of at least nmemb * size bytes"
     ],
     "example": "int cmp_int(const void *a, const void *b) {\n    int x = *(const int *)a, y = *(const int *)b;\n    return (x > y) - (x < y);\n}\nint v[] = {3, 1, 2};\nqsort(v, 3, sizeof v[0], cmp_int);",
-    "see_also": ["libc/bsearch"],
-    "tags": ["memory", "callback", "mutates-input", "no-bounds-check"],
+    "see_also": [
+      "libc/bsearch"
+    ],
+    "tags": [
+      "memory",
+      "callback",
+      "mutates-input",
+      "no-bounds-check"
+    ],
     "reviewed": true
   },
   {
@@ -245,7 +297,7 @@
       "frees": false,
       "mutates": [],
       "hidden_state": "process environment block (the 'environ' array)",
-      "returns_ptr_into": null,
+      "returns_ptr_into": "static",
       "pair": null
     },
     "safety": {
@@ -266,8 +318,18 @@
       "Missing variables are not errors: check for NULL"
     ],
     "example": "const char *home = getenv(\"HOME\");\nif (!home) home = getenv(\"USERPROFILE\");\nif (home) puts(home);",
-    "see_also": ["posix/setenv", "posix/unsetenv", "posix/putenv"],
-    "tags": ["string", "environment", "static-buffer", "hidden-state", "not-thread-safe"],
+    "see_also": [
+      "posix/setenv",
+      "posix/unsetenv",
+      "posix/putenv"
+    ],
+    "tags": [
+      "string",
+      "environment",
+      "static-buffer",
+      "hidden-state",
+      "not-thread-safe"
+    ],
     "reviewed": true
   },
   {
@@ -299,7 +361,10 @@
       "ownership": "none",
       "on_error": "No digits: returns 0 and sets *endptr = nptr. Overflow: returns LONG_MAX or LONG_MIN and sets errno = ERANGE. Unsupported base sets errno = EINVAL (POSIX)."
     },
-    "errno": ["EINVAL", "ERANGE"],
+    "errno": [
+      "EINVAL",
+      "ERANGE"
+    ],
     "memory": {
       "allocates": false,
       "frees": false,
@@ -315,7 +380,11 @@
       "bounds_checked": false,
       "deprecated": false,
       "dangerous": false,
-      "alternatives": ["libc/strtoul", "libc/strtoll", "libc/strtod"]
+      "alternatives": [
+        "libc/strtoul",
+        "libc/strtoll",
+        "libc/strtod"
+      ]
     },
     "implementation": "Skips leading whitespace (isspace in the current locale), accepts an optional '+' or '-', determines the base (auto-detecting a 0x/0X prefix for base 16 or leading 0 for octal when base == 0), then accumulates ASCII digits 0-9 and a-z/A-Z up to the base. On each digit it checks for overflow before multiplying; if overflow occurs it sets errno = ERANGE and clamps to LONG_MAX/LONG_MIN while still consuming the remaining digits. endptr is set to the first unconsumed character. On Windows long is 32-bit even on x64, while on LP64 Unix it is 64-bit.",
     "pitfalls": [
@@ -327,8 +396,18 @@
       "errno = ERANGE plus clamping does not distinguish positive from negative overflow beyond the sign of the clamp"
     ],
     "example": "errno = 0;\nchar *end;\nlong v = strtol(\"  -42xyz\", &end, 10);\nif (end == \"  -42xyz\" || *end != 'x' || errno == ERANGE) { /* bad */ }\nprintf(\"%ld\\n\", v);",
-    "see_also": ["libc/strtoul", "libc/strtoll", "libc/strtod", "libc/atoi"],
-    "tags": ["string", "conversion", "parsing", "errno"],
+    "see_also": [
+      "libc/strtoul",
+      "libc/strtoll",
+      "libc/strtod",
+      "libc/atoi"
+    ],
+    "tags": [
+      "string",
+      "conversion",
+      "parsing",
+      "errno"
+    ],
     "reviewed": true
   },
   {
@@ -404,7 +483,7 @@
       "ownership-transfer",
       "errno"
     ],
-    "reviewed": false
+    "reviewed": true
   },
   {
     "id": "libc/atoi",
@@ -468,7 +547,7 @@
       "dangerous",
       "undefined-on-error"
     ],
-    "reviewed": false
+    "reviewed": true
   },
   {
     "id": "libc/strtod",
@@ -542,7 +621,7 @@
       "locale-dependent",
       "errno"
     ],
-    "reviewed": false
+    "reviewed": true
   },
   {
     "id": "libc/bsearch",
@@ -623,6 +702,2041 @@
       "memory",
       "callback"
     ],
-    "reviewed": false
+    "reviewed": true
+  },
+  {
+    "id": "libc/rand",
+    "since": "C89",
+    "summary": "Generates a pseudo-random integer in the range 0 to RAND_MAX.",
+    "params": [],
+    "returns": {
+      "desc": "A pseudo-random int between 0 and RAND_MAX inclusive.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "global pseudo-random sequence state seeded by srand (initially seed 1)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": [
+        "posix/rand_r",
+        "posix/random"
+      ]
+    },
+    "implementation": "Advances a C-library PRNG state and returns the next value in [0, RAND_MAX]. The algorithm is implementation-defined and differs: glibc uses an additive feedback generator (same family as random), musl uses a 64-bit LCG (Temam a=6364136223846793005, c=1) returning high bits, and the Windows UCRT uses a 32-bit LCG. RAND_MAX varies (32767 on Windows, 2^31-1 on glibc/musl).",
+    "pitfalls": [
+      "Not suitable for cryptography, tokens, keys or security-sensitive randomness—predictable seed/output",
+      "rand() % n introduces modulo bias; use a proper bounded sampling method or C++ <random>/arc4random",
+      "The sequence and RAND_MAX are implementation-defined and not portable across platforms",
+      "Uses global hidden state and is not thread-safe portably; concurrent calls race",
+      "srand(1) is the default seed if srand is not called, so sequences repeat every run unless seeded"
+    ],
+    "example": "srand(42);\nint r = rand() % 100; /* small demo only; biased modulo */\nprintf(\"%d\\n\", r);",
+    "see_also": [
+      "libc/srand",
+      "posix/rand_r",
+      "posix/random",
+      "posix/srandom"
+    ],
+    "tags": [
+      "random",
+      "hidden-state",
+      "not-thread-safe",
+      "dangerous"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/abort",
+    "since": "C89",
+    "summary": "Abnormally terminates the program by raising SIGABRT.",
+    "params": [],
+    "returns": {
+      "desc": "Does not return to the caller.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "signal handling state and stdio buffers (which are not guaranteed flushed)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/exit",
+        "libc/_Exit",
+        "libc/quick_exit"
+      ]
+    },
+    "implementation": "Causes abnormal program termination unless a handler for SIGABRT catches the signal and returns. On POSIX, abort raises SIGABRT (unblocking it first); if the signal is caught and the handler returns, abort resets SIGABRT to the default action and raises it again, so it ultimately terminates the process. It does not call atexit handlers or flush stdio streams (though implementations may flush, it is not guaranteed). glibc/musl implement with raise()/signal unblocking; Windows CRT terminates with exit code 3 after running abort behavior.",
+    "pitfalls": [
+      "Does not run atexit handlers and may lose buffered output; flush streams (or use exit) if you need orderly cleanup",
+      "Install a SIGABRT handler only if you can safely log/cleanup; returning from it still terminates after the second raise",
+      "In a signal handler, abort is async-signal-safe but produces core dumps depending on ulimits",
+      "On Windows abort may invoke the abort behavior/assert dialog depending on CRT settings"
+    ],
+    "example": "if (!ptr) {\n    fprintf(stderr, \"fatal: out of memory\\n\");\n    fflush(stderr);\n    abort();\n}",
+    "see_also": [
+      "libc/exit",
+      "libc/_Exit",
+      "libc/quick_exit",
+      "libc/atexit"
+    ],
+    "tags": [
+      "process",
+      "async-signal-safe",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/atol",
+    "since": "C89",
+    "summary": "Converts the leading decimal integer in a string to a long without error reporting.",
+    "params": [
+      {
+        "name": "nptr",
+        "dir": "in",
+        "nullable": false,
+        "desc": "String whose leading whitespace/sign/digits are parsed as a decimal long."
+      }
+    ],
+    "returns": {
+      "desc": "Converted long value, or 0 if no conversion could be performed.",
+      "ownership": "none",
+      "on_error": "No error reporting: returns 0 for non-numeric input and \"0\"; overflow of long is undefined behavior."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": [
+        "libc/strtol",
+        "libc/atoll",
+        "libc/atoi"
+      ]
+    },
+    "implementation": "Equivalent to (long)strtol(nptr, NULL, 10): skips leading whitespace, accepts optional sign, parses decimal digits and stops at first non-digit. Out-of-range values are undefined behavior (no clamping/errno). glibc/musl forward to strtol; Windows UCRT long is 32-bit even on x64.",
+    "pitfalls": [
+      "Cannot detect invalid input: \"abc\" and \"0\" both yield 0",
+      "Overflow is undefined behavior; use strtol with endptr and errno",
+      "Only base 10; leading 0 is decimal not octal and 0x stops at x",
+      "long is 32-bit on Windows x64",
+      "Trailing garbage is ignored"
+    ],
+    "example": "long v = atol(\"12345xyz\");\nprintf(\"%ld\\n\", v);",
+    "see_also": [
+      "libc/strtol",
+      "libc/atoi",
+      "libc/atoll",
+      "libc/atof"
+    ],
+    "tags": [
+      "string",
+      "conversion",
+      "parsing",
+      "dangerous",
+      "undefined-on-error"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/atoll",
+    "since": "C99",
+    "summary": "Converts the leading decimal integer in a string to a long long without error reporting.",
+    "params": [
+      {
+        "name": "nptr",
+        "dir": "in",
+        "nullable": false,
+        "desc": "String whose leading whitespace/sign/digits are parsed as decimal long long."
+      }
+    ],
+    "returns": {
+      "desc": "Converted long long value, or 0 if no conversion could be performed.",
+      "ownership": "none",
+      "on_error": "No error reporting: returns 0 on no conversion; overflow is undefined behavior."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": [
+        "libc/strtoll",
+        "libc/atol",
+        "libc/atoi"
+      ]
+    },
+    "implementation": "Equivalent to (long long)strtoll(nptr, NULL, 10). Skips leading whitespace, accepts sign, parses base-10 digits, stops at first invalid char; no overflow check and no endptr. glibc/musl call internal strtoll; Windows UCRT provides _atoi64/atoll behavior.",
+    "pitfalls": [
+      "No way to distinguish 0 from parse failure",
+      "Out-of-range values are undefined behavior",
+      "Decimal only; trailing garbage ignored",
+      "Use strtoll for validation and errno/ERANGE checks"
+    ],
+    "example": "long long v = atoll(\"9000000000\");\nprintf(\"%lld\\n\", v);",
+    "see_also": [
+      "libc/strtoll",
+      "libc/atol",
+      "libc/atoi",
+      "libc/atof"
+    ],
+    "tags": [
+      "string",
+      "conversion",
+      "parsing",
+      "dangerous",
+      "undefined-on-error"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/atof",
+    "since": "C89",
+    "summary": "Converts the leading floating-point number in a string to double without error reporting.",
+    "params": [
+      {
+        "name": "nptr",
+        "dir": "in",
+        "nullable": false,
+        "desc": "String whose leading numeric prefix is parsed as a double."
+      }
+    ],
+    "returns": {
+      "desc": "Converted double value, or 0.0 if no conversion could be performed.",
+      "ownership": "none",
+      "on_error": "No error reporting: invalid input yields 0.0; overflow/underflow behavior is undefined or returns HUGE_VAL/0 without a reliable indicator."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": [
+        "libc/strtod",
+        "libc/strtof",
+        "libc/atol"
+      ]
+    },
+    "implementation": "Equivalent to strtod(nptr, NULL): parses decimal/hex float, INF/NaN according to current LC_NUMERIC decimal point, skipping whitespace. No endptr or errno check is exposed to the caller; glibc/musl delegate to strtod.",
+    "pitfalls": [
+      "No error reporting; \"abc\" and \"0\" both yield 0.0",
+      "Conservative overflow/underflow cannot be detected reliably",
+      "Accepts leading whitespace, inf/nan and trailing garbage",
+      "Locale-dependent decimal separator",
+      "Use strtod to detect no-conversion/overflow with endptr"
+    ],
+    "example": "double x = atof(\"3.5e2\");\nprintf(\"%f\\n\", x);",
+    "see_also": [
+      "libc/strtod",
+      "libc/strtof",
+      "libc/atoi",
+      "libc/atol"
+    ],
+    "tags": [
+      "string",
+      "conversion",
+      "parsing",
+      "locale-dependent",
+      "dangerous",
+      "undefined-on-error"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/strtof",
+    "since": "C99",
+    "summary": "Parses a floating-point number prefix from a string as float.",
+    "params": [
+      {
+        "name": "nptr",
+        "dir": "in",
+        "nullable": false,
+        "desc": "String to parse: whitespace, optional sign, decimal/hex float, INF/NAN according to locale."
+      },
+      {
+        "name": "endptr",
+        "dir": "out",
+        "nullable": true,
+        "desc": "If non-NULL, receives pointer to first unconsumed char, or nptr if no conversion."
+      }
+    ],
+    "returns": {
+      "desc": "Converted float value; 0 if no conversion; ±HUGE_VALF or subnormal/0 with ERANGE on overflow/underflow.",
+      "ownership": "none",
+      "on_error": "No digits: returns 0 and *endptr = nptr. Overflow: returns ±HUGE_VALF with errno = ERANGE; underflow may set ERANGE and return small/subnormal/0 value."
+    },
+    "errno": [
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/strtod",
+        "libc/strtold",
+        "libc/atof"
+      ]
+    },
+    "implementation": "Skips whitespace, accepts optional sign, parses decimal floats, hex floats (0x...p...), INF/INFINITY and NAN(...), honoring LC_NUMERIC decimal point, then rounds to float (single precision). glibc/musl use correct/almost-correct decimal conversion; endptr is set to the first unconsumed character.",
+    "pitfalls": [
+      "Set errno = 0 and check both endptr and errno",
+      "Decimal separator is locale-dependent",
+      "Overflow clamps to ±HUGE_VALF, underflow may return 0/subnormal",
+      "Accepts inf/nan and hex floats — may not match strict decimal validation",
+      "Check endptr == end-of-string if whole input must parse"
+    ],
+    "example": "errno = 0;\nchar *end;\nfloat f = strtof(\"1.5xyz\", &end);\nif (end != \"1.5xyz\" && errno != ERANGE) printf(\"%f\\n\", f);",
+    "see_also": [
+      "libc/strtod",
+      "libc/strtold",
+      "libc/atof"
+    ],
+    "tags": [
+      "string",
+      "conversion",
+      "parsing",
+      "locale-dependent",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/strtold",
+    "since": "C99",
+    "summary": "Parses a floating-point number prefix from a string as long double.",
+    "params": [
+      {
+        "name": "nptr",
+        "dir": "in",
+        "nullable": false,
+        "desc": "String to parse: whitespace, optional sign, number in decimal/hex/INF/NAN form."
+      },
+      {
+        "name": "endptr",
+        "dir": "out",
+        "nullable": true,
+        "desc": "If non-NULL, receives pointer to first unconsumed character or nptr if no conversion."
+      }
+    ],
+    "returns": {
+      "desc": "Converted long double value; 0 if no conversion; ±HUGE_VALL on overflow with ERANGE, small/subnormal values on underflow.",
+      "ownership": "none",
+      "on_error": "No digits: returns 0 and sets *endptr = nptr. Overflow: ±HUGE_VALL with errno = ERANGE; underflow may set ERANGE."
+    },
+    "errno": [
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/strtod",
+        "libc/strtof",
+        "libc/atof"
+      ]
+    },
+    "implementation": "Same parsing grammar as strtod/strtof (decimal/hex floats, inf/nan, locale decimal point) but produces long double (80-bit extended on x86 Linux, 64-bit double on MSVC/ARM, 128-bit quad on some platforms). glibc/musl use extended-precision conversion routines; Windows UCRT long double == double.",
+    "pitfalls": [
+      "long double precision/layout is platform-dependent (80-bit vs 64-bit on Windows)",
+      "Set errno=0 and validate endptr",
+      "Locale decimal separator affects parsing",
+      "Overflow/underflow set ERANGE and clamp to ±HUGE_VALL",
+      "Accepts inf/nan and hex floats"
+    ],
+    "example": "char *end;\nlong double v = strtold(\"1e400x\", &end);\nif (errno == ERANGE) { /* overflow on most platforms */ }",
+    "see_also": [
+      "libc/strtod",
+      "libc/strtof",
+      "libc/atof"
+    ],
+    "tags": [
+      "string",
+      "conversion",
+      "parsing",
+      "locale-dependent",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/strtoul",
+    "since": "C89",
+    "summary": "Converts a string prefix to unsigned long with base detection and error reporting.",
+    "params": [
+      {
+        "name": "nptr",
+        "dir": "in",
+        "nullable": false,
+        "desc": "String to parse: optional whitespace, optional sign, digits in the given base."
+      },
+      {
+        "name": "endptr",
+        "dir": "out",
+        "nullable": true,
+        "desc": "If non-NULL, receives pointer to first unconsumed character, or nptr if no conversion was performed."
+      },
+      {
+        "name": "base",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Radix 2-36, or 0 to auto-detect (0x/0X hex, leading 0 octal, otherwise decimal)."
+      }
+    ],
+    "returns": {
+      "desc": "Converted value as unsigned long; 0 if no conversion; ULONG_MAX and errno = ERANGE on overflow.",
+      "ownership": "none",
+      "on_error": "No digits: returns 0 and sets *endptr = nptr. Overflow: returns ULONG_MAX and sets errno = ERANGE; unsupported base may set errno = EINVAL."
+    },
+    "errno": [
+      "EINVAL",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/strtol",
+        "libc/strtoul",
+        "libc/strtoll",
+        "libc/strtoull",
+        "libc/strtoimax"
+      ]
+    },
+    "implementation": "Skips leading whitespace, accepts optional +/-, selects base (auto-detecting 0x for base 0/16, leading 0 for octal when base 0), accumulates digits 0-9/a-z case-insensitively checking overflow before multiply/add. Overflow clamps to the type's max (or min for signed) and sets errno = ERANGE while consuming remaining digits. endptr points to the first unconsumed char. Unsigned strtoul accepts a leading minus sign and negates the unsigned result modulo ULONG_MAX+1.",
+    "pitfalls": [
+      "Set errno = 0 and check both endptr and errno",
+      "Base 0 treats leading 0 as octal (e.g. \"010\" is 8)",
+      "A leading minus is accepted even for unsigned conversions and wraps around",
+      "Check *endptr == '\\0' if the whole string must be valid",
+      "On Windows, long is 32-bit even on x64; use strtoll/strtoull for 64-bit"
+    ],
+    "example": "errno = 0;\nchar *end;\nunsigned long v = strtoul(\"0x1f\", &end, 0);\nif (end == \"0x1f\" || *end != '\\0' || errno == ERANGE) { /* bad */ }",
+    "see_also": [
+      "libc/strtol",
+      "libc/strtoul",
+      "libc/strtoll",
+      "libc/strtoull",
+      "libc/strtoimax",
+      "libc/strtoumax"
+    ],
+    "tags": [
+      "string",
+      "conversion",
+      "parsing",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/strtoll",
+    "since": "C99",
+    "summary": "Converts a string prefix to long long with base detection and error reporting.",
+    "params": [
+      {
+        "name": "nptr",
+        "dir": "in",
+        "nullable": false,
+        "desc": "String to parse: optional whitespace, optional sign, digits in the given base."
+      },
+      {
+        "name": "endptr",
+        "dir": "out",
+        "nullable": true,
+        "desc": "If non-NULL, receives pointer to first unconsumed character, or nptr if no conversion was performed."
+      },
+      {
+        "name": "base",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Radix 2-36, or 0 to auto-detect (0x/0X hex, leading 0 octal, otherwise decimal)."
+      }
+    ],
+    "returns": {
+      "desc": "Converted value as long long; 0 if no conversion; LLONG_MAX/LLONG_MIN and errno = ERANGE on overflow.",
+      "ownership": "none",
+      "on_error": "No digits: returns 0 and sets *endptr = nptr. Overflow: returns LLONG_MAX/LLONG_MIN and sets errno = ERANGE; unsupported base may set errno = EINVAL."
+    },
+    "errno": [
+      "EINVAL",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/strtol",
+        "libc/strtoul",
+        "libc/strtoll",
+        "libc/strtoull",
+        "libc/strtoimax"
+      ]
+    },
+    "implementation": "Skips leading whitespace, accepts optional +/-, selects base (auto-detecting 0x for base 0/16, leading 0 for octal when base 0), accumulates digits 0-9/a-z case-insensitively checking overflow before multiply/add. Overflow clamps to the type's max (or min for signed) and sets errno = ERANGE while consuming remaining digits. endptr points to the first unconsumed char. Signed strtoll clamps to LLONG_MIN/LLONG_MAX on overflow.",
+    "pitfalls": [
+      "Set errno = 0 and check both endptr and errno",
+      "Base 0 treats leading 0 as octal (e.g. \"010\" is 8)",
+      "A leading minus is accepted even for unsigned conversions and wraps around",
+      "Check *endptr == '\\0' if the whole string must be valid",
+      "On Windows, long is 32-bit even on x64; use strtoll/strtoull for 64-bit"
+    ],
+    "example": "errno = 0;\nchar *end;\nlong long v = strtoll(\"0x1f\", &end, 0);\nif (end == \"0x1f\" || *end != '\\0' || errno == ERANGE) { /* bad */ }",
+    "see_also": [
+      "libc/strtol",
+      "libc/strtoul",
+      "libc/strtoll",
+      "libc/strtoull",
+      "libc/strtoimax",
+      "libc/strtoumax"
+    ],
+    "tags": [
+      "string",
+      "conversion",
+      "parsing",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/strtoull",
+    "since": "C99",
+    "summary": "Converts a string prefix to unsigned long long with base detection and error reporting.",
+    "params": [
+      {
+        "name": "nptr",
+        "dir": "in",
+        "nullable": false,
+        "desc": "String to parse: optional whitespace, optional sign, digits in the given base."
+      },
+      {
+        "name": "endptr",
+        "dir": "out",
+        "nullable": true,
+        "desc": "If non-NULL, receives pointer to first unconsumed character, or nptr if no conversion was performed."
+      },
+      {
+        "name": "base",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Radix 2-36, or 0 to auto-detect (0x/0X hex, leading 0 octal, otherwise decimal)."
+      }
+    ],
+    "returns": {
+      "desc": "Converted value as unsigned long long; 0 if no conversion; ULLONG_MAX and errno = ERANGE on overflow.",
+      "ownership": "none",
+      "on_error": "No digits: returns 0 and sets *endptr = nptr. Overflow: returns ULLONG_MAX and sets errno = ERANGE; unsupported base may set errno = EINVAL."
+    },
+    "errno": [
+      "EINVAL",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/strtol",
+        "libc/strtoul",
+        "libc/strtoll",
+        "libc/strtoull",
+        "libc/strtoimax"
+      ]
+    },
+    "implementation": "Skips leading whitespace, accepts optional +/-, selects base (auto-detecting 0x for base 0/16, leading 0 for octal when base 0), accumulates digits 0-9/a-z case-insensitively checking overflow before multiply/add. Overflow clamps to the type's max (or min for signed) and sets errno = ERANGE while consuming remaining digits. endptr points to the first unconsumed char. Accepts a leading minus sign and wraps modulo ULLONG_MAX+1.",
+    "pitfalls": [
+      "Set errno = 0 and check both endptr and errno",
+      "Base 0 treats leading 0 as octal (e.g. \"010\" is 8)",
+      "A leading minus is accepted even for unsigned conversions and wraps around",
+      "Check *endptr == '\\0' if the whole string must be valid",
+      "On Windows, long is 32-bit even on x64; use strtoll/strtoull for 64-bit"
+    ],
+    "example": "errno = 0;\nchar *end;\nunsigned long long v = strtoull(\"0x1f\", &end, 0);\nif (end == \"0x1f\" || *end != '\\0' || errno == ERANGE) { /* bad */ }",
+    "see_also": [
+      "libc/strtol",
+      "libc/strtoul",
+      "libc/strtoll",
+      "libc/strtoull",
+      "libc/strtoimax",
+      "libc/strtoumax"
+    ],
+    "tags": [
+      "string",
+      "conversion",
+      "parsing",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/srand",
+    "since": "C89",
+    "summary": "Seeds the pseudo-random number generator used by rand.",
+    "params": [
+      {
+        "name": "seed",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Unsigned integer seed; each distinct seed starts a deterministic sequence."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "global pseudo-random generator state used by rand (initial default seed 1)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": [
+        "posix/srandom",
+        "posix/rand_r",
+        "posix/initstate"
+      ]
+    },
+    "implementation": "Resets the C library PRNG state associated with rand to a deterministic function of seed. glibc seeds its additive-feedback random() state; musl stores the 64-bit LCG state; Windows UCRT sets its 32-bit LCG seed. Calling srand with the same seed reproduces the same rand() sequence on the same implementation. Without a call, rand behaves as if srand(1) had been called.",
+    "pitfalls": [
+      "Algorithm and sequence are implementation-defined and differ across libc/platforms",
+      "Global mutable state—not thread-safe portably",
+      "Using time(NULL) as seed is predictable and causes identical seeds in processes started in the same second",
+      "Not suitable for cryptography",
+      "Re-seeding disrupts other code/library users of rand in the same process"
+    ],
+    "example": "srand(12345);\nint r = rand();\nprintf(\"%d\\n\", r);",
+    "see_also": [
+      "libc/rand",
+      "posix/srandom",
+      "posix/initstate",
+      "posix/rand_r"
+    ],
+    "tags": [
+      "random",
+      "hidden-state",
+      "not-thread-safe",
+      "dangerous"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/aligned_alloc",
+    "since": "C11",
+    "summary": "Allocates a block of memory with a specified alignment.",
+    "params": [
+      {
+        "name": "alignment",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Required alignment in bytes; must be a valid supported alignment (power of two; C11 requires a fundamental alignment? POSIX/C11 semantics)."
+      },
+      {
+        "name": "size",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of bytes to allocate."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the newly allocated block aligned to alignment (and suitable for free), or NULL on failure/invalid arguments.",
+      "ownership": "owned",
+      "on_error": "Returns NULL and sets errno = ENOMEM or EINVAL for invalid alignment/size (POSIX; C standard leaves errno unspecified)."
+    },
+    "errno": [
+      "EINVAL",
+      "ENOMEM"
+    ],
+    "memory": {
+      "allocates": {
+        "what": "heap block of size bytes aligned to alignment",
+        "free_with": "libc/free"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "allocator arenas and free lists",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/malloc",
+        "posix/posix_memalign",
+        "libc/calloc"
+      ]
+    },
+    "implementation": "Allocates size bytes with alignment: glibc/musl use memalign/aligned allocation paths (over-allocating and aligning, or special heap chunks on aligned boundaries) and ensure the pointer can be released with free(). POSIX aligned_alloc requires alignment to be a power of two multiple of sizeof(void*) and fails with EINVAL otherwise; C11 originally required size to be a multiple of alignment, later standards relaxed this.",
+    "pitfalls": [
+      "Must be freed with free(); do not mix with aligned delete/HeapFree",
+      "alignment must be valid (power of two, supported by allocator) or NULL/EINVAL is returned",
+      "C11 originally required size to be a multiple of alignment; portable code should satisfy that or use posix_memalign",
+      "Returned memory is uninitialized",
+      "Check for NULL on failure; avoid overflow in size calculations"
+    ],
+    "example": "void *p = aligned_alloc(64, 64 * 4);\nif (!p) return 1;\nmemset(p, 0, 256);\nfree(p);",
+    "see_also": [
+      "libc/free",
+      "libc/malloc",
+      "libc/calloc",
+      "posix/posix_memalign"
+    ],
+    "tags": [
+      "memory",
+      "allocates",
+      "ownership-transfer",
+      "lifetime-pair",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/atexit",
+    "since": "C89",
+    "summary": "Registers a function to be called when the program exits normally.",
+    "params": [
+      {
+        "name": "func",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Function with signature void func(void) to call during normal termination."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or a non-zero value if registration failed (for example too many handlers).",
+      "ownership": "none",
+      "on_error": "Returns non-zero if the handler could not be registered (array full or invalid); no errno is specified."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process-global list of exit handlers (called in reverse registration order)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/at_quick_exit",
+        "libc/exit",
+        "libc/quick_exit"
+      ]
+    },
+    "implementation": "Adds func to the process exit-handler list protected by the C library. Registered functions run in reverse order of registration when the program terminates via exit() or returning from main(), after stdio streams are flushed and files closed? (C order: atexit handlers called, then streams flushed/closed, then _Exit behavior; implementation details vary). Handlers take no arguments and cannot return a status; glibc runs them under lock and catches abnormal termination. At least 32 handlers are guaranteed by C; POSIX requires more (ATEXIT_MAX).",
+    "pitfalls": [
+      "Only runs on normal termination (exit or return from main), not on abort, _Exit, quick_exit or signals",
+      "Handlers run in reverse registration order; registration order should be managed carefully",
+      "Longjmp out of a handler or calling exit from within a handler is unsafe/undefined",
+      "Handlers run after main returns but before streams are fully closed; flushing may already/not yet occur depending on library",
+      "Do not call async-signal-unsafe functions in atexit handlers invoked during abnormal paths? (only normal exit)",
+      "Registration may fail: check return value"
+    ],
+    "example": "static void cleanup(void) { puts(\"bye\"); }\nif (atexit(cleanup) != 0) return 1;",
+    "see_also": [
+      "libc/exit",
+      "libc/_Exit",
+      "libc/at_quick_exit",
+      "libc/quick_exit"
+    ],
+    "tags": [
+      "process",
+      "callback",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/exit",
+    "since": "C89",
+    "summary": "Terminates the program normally after flushing streams and running atexit handlers.",
+    "params": [
+      {
+        "name": "status",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Exit status passed to the host environment: EXIT_SUCCESS (0), EXIT_FAILURE (1) or implementation-defined value)."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": "process exit-handler list, stdio buffers and open file state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/_Exit",
+        "libc/quick_exit",
+        "posix/_exit"
+      ]
+    },
+    "implementation": "Performs normal process termination: calls functions registered with atexit() in reverse registration order, flushes and closes all open stdio output streams (writing buffered data), removes tmpfile()-created files, and terminates the process with status masked by the host (0-255 on POSIX). Static objects/destructors in C++ are also run by the runtime. It never returns; if an atexit handler calls exit recursively behavior is undefined.",
+    "pitfalls": [
+      "Does not run on abort/_Exit/signal termination",
+      "Not async-signal-safe; use _Exit/_exit in signal handlers",
+      "Calling exit from multiple threads concurrently is unsafe/racy",
+      "Buffered output may still be lost if streams error on flush; fflush before exit if you need to check",
+      "Atexit handlers run after main's locals/temporaries may already be gone—avoid referencing them",
+      "Use _Exit for forked children unless they exec"
+    ],
+    "example": "FILE *f = fopen(\"out.txt\", \"w\");\nif (!f) exit(EXIT_FAILURE);\nfputs(\"done\\n\", f);\nexit(EXIT_SUCCESS);",
+    "see_also": [
+      "libc/_Exit",
+      "libc/quick_exit",
+      "libc/abort",
+      "libc/atexit",
+      "posix/_exit"
+    ],
+    "tags": [
+      "process",
+      "frees",
+      "hidden-state",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/_Exit",
+    "since": "C99",
+    "summary": "Terminates the program immediately without flushing streams or calling atexit handlers.",
+    "params": [
+      {
+        "name": "status",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Exit status passed to the host environment (EXIT_SUCCESS/EXIT_FAILURE or implementation-defined)."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/exit",
+        "posix/_exit",
+        "libc/abort"
+      ]
+    },
+    "implementation": "Invokes the operating system immediate termination primitive (_exit/_Exit on POSIX, ExitProcess/TerminateProcess in Windows CRT) without running atexit handlers, flushing stdio buffers, closing user-space files, or removing temporary files. Status is delivered to the parent/host as process exit status.",
+    "pitfalls": [
+      "Buffered stdio output not flushed is lost—call fflush/exit if needed",
+      "Skips atexit handlers and C++ destructors",
+      "Async-signal-safe on POSIX; safe in signal handlers/forked children",
+      "Does not release heap objects explicitly; OS reclaims address space",
+      "Exit status is truncated to 8 bits on POSIX"
+    ],
+    "example": "#include <stdlib.h>\nvoid fatal(void) { _Exit(1); }",
+    "see_also": [
+      "libc/exit",
+      "libc/quick_exit",
+      "libc/abort",
+      "posix/_exit"
+    ],
+    "tags": [
+      "process",
+      "async-signal-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/at_quick_exit",
+    "since": "C11",
+    "summary": "Registers a function to run during quick_exit.",
+    "params": [
+      {
+        "name": "func",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handler void func(void) invoked by quick_exit."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or a non-zero value if registration failed.",
+      "ownership": "none",
+      "on_error": "Returns non-zero if the handler table is full or cannot register."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process-global quick-exit handler list",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/atexit",
+        "libc/quick_exit"
+      ]
+    },
+    "implementation": "Adds func to a separate quick-exit handler list used only by quick_exit(), called in reverse registration order. Independent from atexit handlers and stdio flushing. glibc/musl implement with a small static array/lock; at least 32 handlers guaranteed.",
+    "pitfalls": [
+      "Handlers run only via quick_exit, not exit or _Exit",
+      "Order is reverse of registration",
+      "At least 32 handlers; check return value",
+      "quick_exit handlers should not rely on stdio being flushed or atexit state",
+      "Do not call quick_exit from inside a handler"
+    ],
+    "example": "static void note(void) { write(2, \"bye\\n\", 4); }\nat_quick_exit(note);\nquick_exit(0);",
+    "see_also": [
+      "libc/quick_exit",
+      "libc/atexit",
+      "libc/exit",
+      "libc/_Exit"
+    ],
+    "tags": [
+      "process",
+      "callback",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/quick_exit",
+    "since": "C11",
+    "summary": "Terminates the program quickly by running at_quick_exit handlers without flushing stdio or calling atexit handlers.",
+    "params": [
+      {
+        "name": "status",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Exit status passed to the host environment."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": "quick-exit handler list",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/exit",
+        "libc/_Exit",
+        "libc/at_quick_exit"
+      ]
+    },
+    "implementation": "Calls functions registered with at_quick_exit() in reverse order of registration, then terminates the process with status without flushing open stdio streams, removing tmpfiles or calling atexit handlers. Unlike _Exit it runs quick-exit cleanup callbacks; glibc/musl support it.",
+    "pitfalls": [
+      "Does not flush stdio buffers—flush streams yourself if needed",
+      "Does not run atexit handlers or C++ static destructors",
+      "Not async-signal-safe in general; use _Exit in signal handlers",
+      "Handlers registered with at_quick_exit only run through quick_exit, and vice versa",
+      "Status truncation to 8 bits on POSIX hosts"
+    ],
+    "example": "at_quick_exit(cleanup_no_stdio);\nquick_exit(0);",
+    "see_also": [
+      "libc/at_quick_exit",
+      "libc/exit",
+      "libc/_Exit",
+      "libc/abort"
+    ],
+    "tags": [
+      "process",
+      "frees",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/system",
+    "since": "C89",
+    "summary": "Executes a command line through the host environment's command processor.",
+    "params": [
+      {
+        "name": "command",
+        "dir": "in",
+        "nullable": true,
+        "desc": "NUL-terminated shell command string, or NULL to test whether a command processor is available."
+      }
+    ],
+    "returns": {
+      "desc": "If command is non-NULL: an implementation-defined status from the command processor (decoded with WIFEXITED/WEXITSTATUS on POSIX), or -1 on error. If command is NULL: non-zero if a command processor is available, 0 otherwise.",
+      "ownership": "none",
+      "on_error": "Returns -1 with errno set (EINTR, ECHILD, ENOMEM, EAGAIN) when process creation/wait fails; non-zero return from the shell is encoded in status, not -1."
+    },
+    "errno": [
+      "EAGAIN",
+      "ECHILD",
+      "EINTR",
+      "ENOMEM"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "child shell process, process signal dispositions/mask handling and system() state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": [
+        "posix/posix_spawn",
+        "posix/fork",
+        "posix/execve",
+        "win32/CreateProcessW"
+      ]
+    },
+    "implementation": "POSIX: temporarily blocks/ignores SIGINT/SIGQUIT in the caller, forks, execs \"/bin/sh -c command\", waits for the child (handling EINTR), restores signal dispositions and returns the wait status. Failure to fork/exec yields status indicating exit 127 or -1 on fork/wait errors. Windows UCRT starts cmd.exe /c command via CreateProcess and returns the exit code (often 0/nonzero directly). Tree of shell/child processes inherits environment and file descriptors (except close-on-exec).",
+    "pitfalls": [
+      "Command-injection risk: never interpolate untrusted input into command; pass to execve/argv-style API instead",
+      "Shell syntax and availability differ between POSIX sh and Windows cmd.exe",
+      "Not thread-safe (temporarily changes signal dispositions/process-wide state) and blocking",
+      "Failure detection is platform-specific: on POSIX use WIFEXITED/WEXITSTATUS, not just return value",
+      "Inherited file descriptors and environment can leak into the shell",
+      "SIGINT/SIGQUIT are ignored in parent during system(); concurrent signal handling affected"
+    ],
+    "example": "int rc = system(\"date\");\nif (rc == -1) perror(\"system\");",
+    "see_also": [
+      "posix/fork",
+      "posix/execve",
+      "posix/posix_spawn",
+      "posix/waitpid",
+      "win32/CreateProcessW"
+    ],
+    "tags": [
+      "process",
+      "dangerous",
+      "not-thread-safe",
+      "blocking",
+      "vuln-prone",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/abs",
+    "since": "C89",
+    "summary": "Returns the absolute value of a int integer.",
+    "params": [
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "int value whose absolute value is computed."
+      }
+    ],
+    "returns": {
+      "desc": "Absolute value of n as int.",
+      "ownership": "none",
+      "on_error": "Undefined behavior if n is the minimum representable int value because its negated value is not representable."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/labs",
+        "libc/llabs",
+        "libc/imaxabs"
+      ]
+    },
+    "implementation": "Computes |n| using a conditional negation or compiler builtin; no memory or errno use. Compilers may inline it (careful with INT_MIN optimization assumptions).",
+    "pitfalls": [
+      "abs(MIN) overflows and is undefined behavior",
+      "For unsigned types abs is meaningless",
+      "No errno; result type is signed int"
+    ],
+    "example": "printf(\"%lld\\n\", (long long)abs(-5));",
+    "see_also": [
+      "libc/abs",
+      "libc/labs",
+      "libc/llabs",
+      "libc/imaxabs"
+    ],
+    "tags": [
+      "math"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/labs",
+    "since": "C89",
+    "summary": "Returns the absolute value of a long integer.",
+    "params": [
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "long value whose absolute value is computed."
+      }
+    ],
+    "returns": {
+      "desc": "Absolute value of n as long.",
+      "ownership": "none",
+      "on_error": "Undefined behavior if n is the minimum representable long value because its negated value is not representable."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/abs",
+        "libc/llabs",
+        "libc/imaxabs"
+      ]
+    },
+    "implementation": "Computes |n| using a conditional negation or compiler builtin; no memory or errno use. Compilers may inline it (careful with INT_MIN optimization assumptions).",
+    "pitfalls": [
+      "labs(MIN) overflows and is undefined behavior",
+      "For unsigned types abs is meaningless",
+      "No errno; result type is signed long"
+    ],
+    "example": "printf(\"%lld\\n\", (long long)labs(-5));",
+    "see_also": [
+      "libc/abs",
+      "libc/labs",
+      "libc/llabs",
+      "libc/imaxabs"
+    ],
+    "tags": [
+      "math"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/llabs",
+    "since": "C99",
+    "summary": "Returns the absolute value of a long long integer.",
+    "params": [
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "long long value whose absolute value is computed."
+      }
+    ],
+    "returns": {
+      "desc": "Absolute value of n as long long.",
+      "ownership": "none",
+      "on_error": "Undefined behavior if n is the minimum representable long long value because its negated value is not representable."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/abs",
+        "libc/labs",
+        "libc/imaxabs"
+      ]
+    },
+    "implementation": "Computes |n| using a conditional negation or compiler builtin; no memory or errno use. Compilers may inline it (careful with INT_MIN optimization assumptions).",
+    "pitfalls": [
+      "llabs(MIN) overflows and is undefined behavior",
+      "For unsigned types abs is meaningless",
+      "No errno; result type is signed long long"
+    ],
+    "example": "printf(\"%lld\\n\", (long long)llabs(-5));",
+    "see_also": [
+      "libc/abs",
+      "libc/labs",
+      "libc/llabs",
+      "libc/imaxabs"
+    ],
+    "tags": [
+      "math"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/div",
+    "since": "C89",
+    "summary": "Computes quotient and remainder of two int integers in one call.",
+    "params": [
+      {
+        "name": "numer",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Dividend (numerator)."
+      },
+      {
+        "name": "denom",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Divisor (denominator); must be non-zero."
+      }
+    ],
+    "returns": {
+      "desc": "div_t structure with quot = numer / denom and rem = numer % denom (truncation toward zero).",
+      "ownership": "none",
+      "on_error": "Undefined behavior if denom is 0 or if numer is the minimum int value and denom is -1."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/imaxdiv",
+        "libc/div",
+        "libc/ldiv",
+        "libc/lldiv"
+      ]
+    },
+    "implementation": "Performs one integer division with remainder (a single idiv/compiler runtime call) and returns both values by value in a div_t struct. Quotient truncates toward zero and remainder has the sign of numer. glibc/musl may inline or call helper; UCRT has its own.",
+    "pitfalls": [
+      "Division by zero is undefined behavior (typically SIGFPE)",
+      "MIN / -1 overflows and is undefined",
+      "The result is a struct by value, not heap-allocated",
+      "Truncates toward zero; negative values do not floor-round"
+    ],
+    "example": "div_t qr = div(17, 5);\nprintf(\"%lld rem %lld\\n\", (long long)qr.quot, (long long)qr.rem);",
+    "see_also": [
+      "libc/imaxdiv",
+      "libc/div",
+      "libc/ldiv",
+      "libc/lldiv"
+    ],
+    "tags": [
+      "math"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/ldiv",
+    "since": "C89",
+    "summary": "Computes quotient and remainder of two long integers in one call.",
+    "params": [
+      {
+        "name": "numer",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Dividend (numerator)."
+      },
+      {
+        "name": "denom",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Divisor (denominator); must be non-zero."
+      }
+    ],
+    "returns": {
+      "desc": "ldiv_t structure with quot = numer / denom and rem = numer % denom (truncation toward zero).",
+      "ownership": "none",
+      "on_error": "Undefined behavior if denom is 0 or if numer is the minimum long value and denom is -1."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/imaxdiv",
+        "libc/div",
+        "libc/ldiv",
+        "libc/lldiv"
+      ]
+    },
+    "implementation": "Performs one integer division with remainder (a single idiv/compiler runtime call) and returns both values by value in a ldiv_t struct. Quotient truncates toward zero and remainder has the sign of numer. glibc/musl may inline or call helper; UCRT has its own.",
+    "pitfalls": [
+      "Division by zero is undefined behavior (typically SIGFPE)",
+      "MIN / -1 overflows and is undefined",
+      "The result is a struct by value, not heap-allocated",
+      "Truncates toward zero; negative values do not floor-round"
+    ],
+    "example": "ldiv_t qr = ldiv(17, 5);\nprintf(\"%lld rem %lld\\n\", (long long)qr.quot, (long long)qr.rem);",
+    "see_also": [
+      "libc/imaxdiv",
+      "libc/div",
+      "libc/ldiv",
+      "libc/lldiv"
+    ],
+    "tags": [
+      "math"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/lldiv",
+    "since": "C99",
+    "summary": "Computes quotient and remainder of two long long integers in one call.",
+    "params": [
+      {
+        "name": "numer",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Dividend (numerator)."
+      },
+      {
+        "name": "denom",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Divisor (denominator); must be non-zero."
+      }
+    ],
+    "returns": {
+      "desc": "lldiv_t structure with quot = numer / denom and rem = numer % denom (truncation toward zero).",
+      "ownership": "none",
+      "on_error": "Undefined behavior if denom is 0 or if numer is the minimum long long value and denom is -1."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/imaxdiv",
+        "libc/div",
+        "libc/ldiv",
+        "libc/lldiv"
+      ]
+    },
+    "implementation": "Performs one integer division with remainder (a single idiv/compiler runtime call) and returns both values by value in a lldiv_t struct. Quotient truncates toward zero and remainder has the sign of numer. glibc/musl may inline or call helper; UCRT has its own.",
+    "pitfalls": [
+      "Division by zero is undefined behavior (typically SIGFPE)",
+      "MIN / -1 overflows and is undefined",
+      "The result is a struct by value, not heap-allocated",
+      "Truncates toward zero; negative values do not floor-round"
+    ],
+    "example": "lldiv_t qr = lldiv(17, 5);\nprintf(\"%lld rem %lld\\n\", (long long)qr.quot, (long long)qr.rem);",
+    "see_also": [
+      "libc/imaxdiv",
+      "libc/div",
+      "libc/ldiv",
+      "libc/lldiv"
+    ],
+    "tags": [
+      "math"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/mblen",
+    "since": "C89",
+    "summary": "Determines the number of bytes in the next multibyte character using an internal conversion state.",
+    "params": [
+      {
+        "name": "s",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Multibyte string to inspect, or NULL to reset/query the internal conversion state."
+      },
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of bytes of s to examine."
+      }
+    ],
+    "returns": {
+      "desc": "If s is NULL: non-zero if the encoding is state-dependent, 0 otherwise. Otherwise: number of bytes in the next multibyte character (0 for NUL), or -1 on invalid/incomplete sequence.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno = EILSEQ for an invalid multibyte sequence."
+    },
+    "errno": [
+      "EILSEQ"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "internal mbstate_t conversion state (reset by mblen(NULL, 0))",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/mbrlen",
+        "libc/mbrtowc",
+        "libc/mbtowc"
+      ]
+    },
+    "implementation": "Legacy conversion-stateful function: uses a hidden static mbstate_t to parse the next character in the current LC_CTYPE encoding, inspecting at most n bytes. Returns character length in bytes, 0 for NUL, or -1/EILSEQ on invalid input. mblen(NULL, 0) resets state and returns whether the encoding is state-dependent. glibc/musl forward to mbrlen-like internals.",
+    "pitfalls": [
+      "Uses hidden internal state—not thread-safe or reentrant; use mbrlen/mbrtowc with explicit mbstate_t",
+      "Locale-dependent encoding; setlocale affects interpretation",
+      "May return -1 on incomplete sequence if n too small",
+      "Does not check that n offset stays within object bounds? n limits reading",
+      "Reset state with mblen(NULL, 0) when switching strings"
+    ],
+    "example": "setlocale(LC_CTYPE, \"C.UTF-8\");\nint len = mblen(\"A\", MB_CUR_MAX);\nprintf(\"%d\\n\", len);",
+    "see_also": [
+      "libc/mbrlen",
+      "libc/mbrtowc",
+      "libc/mbtowc"
+    ],
+    "tags": [
+      "locale-dependent",
+      "encoding",
+      "hidden-state",
+      "not-thread-safe",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/mbtowc",
+    "since": "C89",
+    "summary": "Converts the next multibyte character to a wide character using an internal conversion state.",
+    "params": [
+      {
+        "name": "pwc",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Pointer receiving the converted wchar_t, or NULL to only determine the character's byte length/validity."
+      },
+      {
+        "name": "s",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Multibyte input string, or NULL to reset/query the internal conversion state."
+      },
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of bytes to inspect from s."
+      }
+    ],
+    "returns": {
+      "desc": "Number of bytes consumed from s (0 if s points to a null byte), or -1 on invalid/incomplete sequence. With s NULL: non-zero if encoding is state-dependent, else 0.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno = EILSEQ for invalid multibyte sequences."
+    },
+    "errno": [
+      "EILSEQ"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "pwc"
+      ],
+      "hidden_state": "internal mbstate_t conversion state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/mbrtowc",
+        "libc/mblen",
+        "libc/mbrtoc32"
+      ]
+    },
+    "implementation": "Decodes one multibyte character under the current LC_CTYPE encoding using hidden static conversion state, stores the wide character in *pwc if non-NULL, and returns bytes consumed or -1/EILSEQ. mbtowc(NULL, NULL, 0) resets state; s == NULL queries state-dependence. Unlike mbrtowc it has no explicit state parameter.",
+    "pitfalls": [
+      "Hidden state makes it non-thread-safe/non-reentrant; prefer mbrtowc with explicit mbstate_t",
+      "Locale-dependent (setlocale(LC_CTYPE, ...))",
+      "Incomplete sequence within n bytes returns -1",
+      "Null byte converts to L'\\0' and returns 0",
+      "pwc may be NULL to compute length without conversion"
+    ],
+    "example": "wchar_t wc; char mb[] = \"A\";\nint len = mbtowc(&wc, mb, MB_CUR_MAX);\nif (len > 0) printf(\"%lc\\n\", wc);",
+    "see_also": [
+      "libc/mbrtowc",
+      "libc/mblen",
+      "libc/wctomb",
+      "libc/mbrtoc32"
+    ],
+    "tags": [
+      "locale-dependent",
+      "encoding",
+      "wide-char",
+      "hidden-state",
+      "not-thread-safe",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/wctomb",
+    "since": "C89",
+    "summary": "Converts a wide character to a multibyte character sequence using an internal conversion state.",
+    "params": [
+      {
+        "name": "s",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Buffer of at least MB_CUR_MAX bytes receiving the multibyte sequence, or NULL to reset/query the internal state."
+      },
+      {
+        "name": "wc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide character to convert (ignored when s is NULL? uses 0 to reset)."
+      }
+    ],
+    "returns": {
+      "desc": "Number of bytes written (0 if wc is L'\\0'), or -1 if wc cannot be represented/invalid. With s NULL: non-zero if encoding is state-dependent, else 0.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno = EILSEQ if wc is not a valid wide character or cannot be represented in the current locale encoding."
+    },
+    "errno": [
+      "EILSEQ"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "s"
+      ],
+      "hidden_state": "internal mbstate_t conversion state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/wcrtomb",
+        "libc/mbrtowc",
+        "libc/c32rtomb"
+      ]
+    },
+    "implementation": "Encodes wc into the current LC_CTYPE multibyte encoding (UTF-8 in UTF-8 locales) using hidden static conversion state, writing up to MB_CUR_MAX bytes to s (if non-NULL), returning byte count or -1/EILSEQ. wctomb(NULL, 0) resets state and returns whether encoding is state-dependent. Shares wcrtomb internals in glibc/musl.",
+    "pitfalls": [
+      "Hidden state—not thread-safe; use wcrtomb with explicit mbstate_t",
+      "s must point to at least MB_CUR_MAX bytes; no size argument is passed",
+      "Locale-dependent; \"C\" locale rejects non-ASCII",
+      "Call wctomb(NULL, 0) to reset state before new conversion sequence",
+      "Invalid/unrepresentable wc returns -1 with EILSEQ"
+    ],
+    "example": "char out[MB_CUR_MAX];\nint n = wctomb(out, L'A');\nif (n > 0) fwrite(out, 1, (size_t)n, stdout);",
+    "see_also": [
+      "libc/wcrtomb",
+      "libc/mbrtowc",
+      "libc/mbtowc",
+      "libc/c32rtomb"
+    ],
+    "tags": [
+      "locale-dependent",
+      "encoding",
+      "wide-char",
+      "hidden-state",
+      "not-thread-safe",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/mbstowcs",
+    "since": "C89",
+    "summary": "Converts a multibyte string to a wide-character string.",
+    "params": [
+      {
+        "name": "dest",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Destination wide-character buffer receiving up to n wchar_t values, or NULL to compute the required length.",
+        "size_param": "n"
+      },
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated multibyte source string in the current LC_CTYPE encoding."
+      },
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of wide characters to store in dest (ignored if dest is NULL)."
+      }
+    ],
+    "returns": {
+      "desc": "Number of wide characters converted excluding the terminating L'\\0' (when dest non-NULL), or the length needed when dest is NULL; (size_t)-1 on invalid multibyte sequence.",
+      "ownership": "none",
+      "on_error": "Returns (size_t)-1 and sets errno = EILSEQ if an invalid multibyte sequence is encountered."
+    },
+    "errno": [
+      "EILSEQ"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "dest"
+      ],
+      "hidden_state": "internal mbstate_t conversion state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/wcstombs",
+        "libc/mbsrtowcs",
+        "libc/mbtowc"
+      ]
+    },
+    "implementation": "Converts src from the current LC_CTYPE multibyte encoding to wchar_t values using internal conversion state (equivalent to mbsrtowcs with an internal state starting initial). If dest non-NULL, writes up to n wide chars including NUL terminator if reached; if n chars stored without NUL, no terminator and returns n. If dest NULL, returns total length needed (n ignored). Invalid bytes abort with (size_t)-1/errno EILSEQ.",
+    "pitfalls": [
+      "Uses hidden state; not thread-safe—prefer mbsrtowcs with explicit mbstate_t (or mbstowcs_l on POSIX)",
+      "If dest non-NULL and n is too small, no NUL terminator is written when limit reached",
+      "On error, dest contents/state are unspecified and partial output may exist",
+      "Locale-dependent encoding; setlocale(LC_CTYPE, ...) must match input bytes",
+      "dest==NULL requires src fully valid NUL-terminated"
+    ],
+    "example": "wchar_t wbuf[64];\nsize_t n = mbstowcs(wbuf, \"hello\", 64);\nif (n != (size_t)-1) wprintf(L\"%ls\\n\", wbuf);",
+    "see_also": [
+      "libc/wcstombs",
+      "libc/mbsrtowcs",
+      "libc/mbtowc",
+      "libc/mbrtowc"
+    ],
+    "tags": [
+      "locale-dependent",
+      "encoding",
+      "wide-char",
+      "hidden-state",
+      "not-thread-safe",
+      "bounds-checked",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/wcstombs",
+    "since": "C89",
+    "summary": "Converts a wide-character string to a multibyte string.",
+    "params": [
+      {
+        "name": "dest",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Destination byte buffer receiving up to n bytes, or NULL to compute the required byte count.",
+        "size_param": "n"
+      },
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated wide-character source string."
+      },
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of bytes to store in dest (ignored if dest is NULL)."
+      }
+    ],
+    "returns": {
+      "desc": "Number of bytes stored excluding the terminating NUL (when dest non-NULL), or required length if dest is NULL; (size_t)-1 on conversion error.",
+      "ownership": "none",
+      "on_error": "Returns (size_t)-1 and sets errno = EILSEQ if a wide character cannot be converted to a multibyte sequence."
+    },
+    "errno": [
+      "EILSEQ"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "dest"
+      ],
+      "hidden_state": "internal mbstate_t conversion state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/mbstowcs",
+        "libc/wcsrtombs",
+        "libc/wcrtomb"
+      ]
+    },
+    "implementation": "Encodes wide string src into the current LC_CTYPE multibyte encoding using internal conversion state, writing at most n bytes to dest (NUL terminator included if it fits); returns bytes excluding NUL. dest NULL returns needed bytes. Each wchar is encoded via wcrtomb semantics; unrepresentable chars fail with (size_t)-1/errno EILSEQ.",
+    "pitfalls": [
+      "Uses hidden state—not thread-safe; prefer wcsrtombs with explicit mbstate_t",
+      "n is a byte count, not wide character count",
+      "If buffer fills without room for NUL, result is not terminated",
+      "Locale-dependent; \"C\" locale cannot encode non-ASCII wide chars",
+      "On error partial output/state unspecified"
+    ],
+    "example": "char mb[64];\nsize_t n = wcstombs(mb, L\"hello\", sizeof mb);\nif (n != (size_t)-1) printf(\"%s\\n\", mb);",
+    "see_also": [
+      "libc/mbstowcs",
+      "libc/wcsrtombs",
+      "libc/wcrtomb",
+      "libc/mbrtowc"
+    ],
+    "tags": [
+      "locale-dependent",
+      "encoding",
+      "wide-char",
+      "hidden-state",
+      "not-thread-safe",
+      "bounds-checked",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/reallocarray",
+    "since": "unknown",
+    "summary": "Resizes a heap allocation to nmemb * size bytes with overflow checking.",
+    "params": [
+      {
+        "name": "ptr",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Previously allocated block (from malloc/calloc/realloc/reallocarray), or NULL to allocate a new block."
+      },
+      {
+        "name": "nmemb",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of elements."
+      },
+      {
+        "name": "size",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size in bytes of each element."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the resized block (possibly moved) or NULL on failure/overflow; on failure the original block is unchanged.",
+      "ownership": "owned",
+      "on_error": "Returns NULL and sets errno = ENOMEM if allocation fails or if nmemb * size overflows size_t; original ptr remains valid and must be freed."
+    },
+    "errno": [
+      "ENOMEM"
+    ],
+    "memory": {
+      "allocates": {
+        "what": "resized heap block of nmemb * size bytes",
+        "free_with": "libc/free"
+      },
+      "frees": true,
+      "mutates": [],
+      "hidden_state": "allocator arenas and free lists",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/realloc",
+        "libc/calloc",
+        "libc/malloc"
+      ]
+    },
+    "implementation": "Checks whether nmemb * size overflows size_t; if so returns NULL with errno=ENOMEM without touching ptr. Otherwise calls realloc(ptr, nmemb * size). Origin: OpenBSD, adopted by glibc 2.26 and musl; not in older ISO C but widely available (POSIX.1-2024 may include? keep unknown).",
+    "pitfalls": [
+      "Do not write p = reallocarray(p, ...) directly: on failure original pointer is lost/leaked",
+      "Overflow checks multiplication only, not allocation itself",
+      "Resulting bytes beyond old size are uninitialized",
+      "ptr must be NULL or from the same allocator family",
+      "Free with free()",
+      "Availability is non-standard in C17; guard with feature test macros on some systems"
+    ],
+    "example": "int *a = NULL;\nint *b = reallocarray(a, 100, sizeof *b);\nif (!b) { /* overflow or OOM; a still valid */ }\na = b;\nfree(a);",
+    "see_also": [
+      "libc/realloc",
+      "libc/calloc",
+      "libc/malloc",
+      "libc/free"
+    ],
+    "tags": [
+      "memory",
+      "allocates",
+      "frees",
+      "ownership-transfer",
+      "overflow",
+      "bounds-checked",
+      "errno"
+    ],
+    "notes_uncertain": [
+      "reallocarray originated in OpenBSD and is provided by glibc/musl/BSD libcs; its exact standardization status (non-ISO C, possibly POSIX.1-2024) varies, so since is \"unknown\"."
+    ],
+    "reviewed": true
   }
 ]

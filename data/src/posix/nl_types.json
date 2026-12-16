@@ -1,0 +1,209 @@
+[
+  {
+    "id": "posix/catopen",
+    "since": "POSIX.1-2001",
+    "summary": "Opens a message catalog for retrieval with catgets.",
+    "params": [
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Catalog name or path; if no '/' is present, NLSPATH templates and LC_MESSAGES are searched, otherwise treated as a pathname."
+      },
+      {
+        "name": "oflag",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Either NL_CAT_LOCALE (use LC_MESSAGES locale for NLSPATH expansion) or 0 (legacy, use LANG)."
+      }
+    ],
+    "returns": {
+      "desc": "Message catalog descriptor (nl_catd) to pass to catgets/catclose, or (nl_catd)-1 on failure.",
+      "ownership": "owned",
+      "on_error": "Returns (nl_catd)-1 and may set errno: ENOENT (catalog not found), EACCES, ENOMEM, EINVAL."
+    },
+    "errno": [
+      "ENOENT",
+      "EACCES",
+      "ENOMEM",
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": {
+        "what": "message catalog descriptor and loaded/mapped catalog data",
+        "free_with": "posix/catclose"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "loaded message catalog data and descriptor table",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Locates the catalog via NLSPATH/%N substitution or the given pathname, opens/reads or mmaps the binary catalog (glibc uses its own catgets format parser; musl uses a small mapping table), allocates an nl_catd descriptor and returns it. The catalog remains loaded until catclose. POSIX.1-2001; not available in Windows CRT.",
+    "pitfalls": [
+      "Close every successful catopen with catclose to avoid descriptor/memory leaks",
+      "Pass NL_CAT_LOCALE (not 0) for conforming locale-dependent NLSPATH lookup",
+      "Catalog file format/availability is platform-dependent (often requires genxcat/special tools)",
+      "Check for (nl_catd)-1 and inspect errno"
+    ],
+    "example": "nl_catd cat = catopen(\"messages\", NL_CAT_LOCALE);\nif (cat != (nl_catd)-1) {\n    puts(catgets(cat, 1, 1, \"default message\"));\n    catclose(cat);\n}",
+    "see_also": [
+      "posix/catgets",
+      "posix/catclose"
+    ],
+    "tags": [
+      "posix",
+      "locale",
+      "string",
+      "allocates",
+      "ownership-transfer",
+      "handle",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/catgets",
+    "since": "POSIX.1-2001",
+    "summary": "Retrieves a message string from an opened message catalog.",
+    "params": [
+      {
+        "name": "catd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Catalog descriptor returned by catopen."
+      },
+      {
+        "name": "set_id",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Message set identifier."
+      },
+      {
+        "name": "msg_id",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Message identifier within the set."
+      },
+      {
+        "name": "s",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Default fallback string returned when the catalog or message is not found."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the message string from the catalog (owned by the catalog descriptor, valid until catclose), or the fallback string if not found.",
+      "ownership": "borrowed",
+      "on_error": "None; missing messages return s."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Looks up message (set_id, msg_id) in the loaded catalog; if found returns a pointer to the catalog's NUL-terminated message text, otherwise returns the caller's fallback s. glibc searches its loaded catalog structures; musl uses its catalog mapping. The returned pointer is owned by the catalog and stays valid until catclose; thread-safety for concurrent catgets calls on the same descriptor is implementation-defined. POSIX.1-2001.",
+    "pitfalls": [
+      "Use the default string s as a safe fallback for missing catalogs/messages",
+      "Do not modify or free the returned catalog string",
+      "Keep catd open while using the returned pointer; invalid after catclose",
+      "Thread-safety of concurrent catgets on the same nl_catd is not guaranteed by POSIX"
+    ],
+    "example": "const char *msg = catgets(cat, 1, 2, \"File not found\");\nputs(msg);",
+    "see_also": [
+      "posix/catopen",
+      "posix/catclose"
+    ],
+    "tags": [
+      "posix",
+      "locale",
+      "string",
+      "borrows",
+      "locale-dependent",
+      "error-handling"
+    ],
+    "reviewed": true,
+    "notes_uncertain": [
+      "POSIX does not require catgets() to be thread-safe when the same catalog descriptor is used concurrently; implementation behavior varies."
+    ]
+  },
+  {
+    "id": "posix/catclose",
+    "since": "POSIX.1-2001",
+    "summary": "Closes a message catalog opened with catopen.",
+    "params": [
+      {
+        "name": "catd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Catalog descriptor to close."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno EBADF for an invalid catalog descriptor."
+    },
+    "errno": [
+      "EBADF"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": "loaded message catalog data and descriptor table",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Releases the nl_catd descriptor and unmaps/frees catalog storage loaded by catopen. Pointers returned by catgets for this catalog become invalid after the call. Returns 0 on success or -1 with errno on invalid descriptor. POSIX.1-2001.",
+    "pitfalls": [
+      "Do not use strings returned by catgets after catclose",
+      "Call catclose only on descriptors from a successful catopen",
+      "Do not close the same descriptor twice"
+    ],
+    "example": "if (catopen(...) != (nl_catd)-1) catclose(cat);",
+    "see_also": [
+      "posix/catopen",
+      "posix/catgets"
+    ],
+    "tags": [
+      "posix",
+      "locale",
+      "frees",
+      "handle",
+      "errno"
+    ],
+    "reviewed": true
+  }
+]

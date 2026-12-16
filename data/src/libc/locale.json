@@ -1,0 +1,122 @@
+[
+  {
+    "id": "libc/localeconv",
+    "since": "C89",
+    "summary": "Returns a pointer to a structure describing numeric and monetary formatting rules of the current locale.",
+    "params": [],
+    "returns": {
+      "desc": "Pointer to a static struct lconv populated for the current locale.",
+      "ownership": "static",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "static struct lconv buffer filled from the current LC_NUMERIC and LC_MONETARY locale data",
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/setlocale"
+      ]
+    },
+    "implementation": "The C library fills an internal static struct lconv from the active locale settings: decimal_point, thousands_sep, grouping, currency_symbol, int_curr_symbol, mon_decimal_point, mon_thousands_sep, mon_grouping, positive_sign, negative_sign, frac_digits, p_cs_precedes, n_sep_by_space, int_frac_digits and related fields. In the \"C\" locale decimal_point is \".\" and most other char fields are empty strings; grouping and *_digits use CHAR_MAX to mean \"no further grouping/not available\".",
+    "pitfalls": [
+      "The returned pointer refers to static storage overwritten by the next localeconv call or setlocale change; copy strings you need to keep",
+      "Do not free or modify the returned struct or its string pointers",
+      "Formatting conventions depend on the current locale—call setlocale(LC_ALL, \"\") or an explicit locale first",
+      "Char fields may be multibyte strings, not single bytes, and may be empty"
+    ],
+    "example": "struct lconv *lc = localeconv();\nprintf(\"decimal point: \\\"%s\\\"\\n\", lc->decimal_point);",
+    "see_also": [
+      "libc/setlocale"
+    ],
+    "tags": [
+      "locale",
+      "locale-dependent",
+      "static-buffer",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/setlocale",
+    "since": "C89",
+    "summary": "Changes the current C locale used by locale-dependent library functions.",
+    "params": [
+      {
+        "name": "category",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale category to modify: LC_ALL, LC_COLLATE, LC_CTYPE, LC_MONETARY, LC_NUMERIC or LC_TIME."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Locale name (\"C\", \"POSIX\", \"\" for environment-selected locale, or an installed locale), or NULL to query the current locale without changing it."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to a static string naming the new (or current, for NULL) locale for the category, or NULL if the request cannot be honored.",
+      "ownership": "static",
+      "on_error": "Returns NULL for an unknown locale name or invalid category (errno may be EINVAL); the locale remains unchanged."
+    },
+    "errno": [
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process-global per-category locale state and static result string",
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/newlocale",
+        "posix/uselocale"
+      ]
+    },
+    "implementation": "Parses the locale name and switches the given category (all categories for LC_ALL) to locale data provided by the C library or system locale files. Passing \"\" selects the locale from environment variables (LC_ALL, LC_<category>, LANG). glibc/musl maintain global per-category state; Windows UCRT uses its own locale names (\"English_United States.1252\", etc.). setlocale(category, NULL) queries without modifying.",
+    "pitfalls": [
+      "Returned string lives in static storage overwritten by later setlocale calls; copy it if needed",
+      "setlocale is not thread-safe; changing the locale while other threads call strtod/strftime/tolower/etc. causes races—use newlocale/uselocale for per-thread locales",
+      "Locale availability varies by OS and installed packs; always check the NULL return",
+      "Affects decimal separators, collation, ctype, monetary and time formatting process-wide",
+      "\"C\" locale is always available; programs start in \"C\" until setlocale is called"
+    ],
+    "example": "if (!setlocale(LC_ALL, \"C.UTF-8\") && !setlocale(LC_ALL, \"en_US.UTF-8\"))\n    setlocale(LC_ALL, \"C\");\nprintf(\"locale: %s\\n\", setlocale(LC_ALL, NULL));",
+    "see_also": [
+      "libc/localeconv",
+      "posix/newlocale",
+      "posix/uselocale",
+      "posix/duplocale",
+      "posix/freelocale"
+    ],
+    "tags": [
+      "locale",
+      "hidden-state",
+      "not-thread-safe",
+      "errno",
+      "static-buffer"
+    ],
+    "reviewed": true
+  }
+]

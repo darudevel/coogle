@@ -35,7 +35,9 @@
       "bounds_checked": false,
       "deprecated": false,
       "dangerous": false,
-      "alternatives": ["sdl/SDL_InitSubSystem"]
+      "alternatives": [
+        "sdl/SDL_InitSubSystem"
+      ]
     },
     "implementation": "SDL3's unified initialization entry point: for each requested subsystem flag it calls SDL_InitSubSystem, which initializes the subsystem on first use and increments its init reference count. Video initialization selects and loads a video backend/driver (windows, cocoa, x11, wayland, ...; override with SDL_VIDEODRIVER/VIDEO_DRIVER), enumerates displays/modes, and sets up keyboard/mouse/window support; audio loads an audio driver; events sets up the event queue; gamepad/joystick/haptic/sensor/camera initialize their respective device layers. Initialization happens on the calling thread and must be done on the main thread when video/events/windows are involved on most platforms. SDL_Init(0) succeeds and initializes no subsystems.",
     "pitfalls": [
@@ -47,9 +49,24 @@
       "Destroy your windows, renderers, textures and other objects before SDL_Quit"
     ],
     "example": "if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS)) {\n    SDL_Log(\"SDL_Init failed: %s\", SDL_GetError());\n    return 1;\n}\n/* ... create windows/renderers and run event loop ... */\nSDL_Quit();",
-    "see_also": ["sdl/SDL_Quit", "sdl/SDL_InitSubSystem", "sdl/SDL_QuitSubSystem", "sdl/SDL_WasInit", "sdl/SDL_GetError", "sdl/SDL_CreateWindow"],
-    "tags": ["sdl", "platform", "window", "graphics", "allocates", "lifetime-pair", "not-thread-safe"],
-    "reviewed": false
+    "see_also": [
+      "sdl/SDL_Quit",
+      "sdl/SDL_InitSubSystem",
+      "sdl/SDL_QuitSubSystem",
+      "sdl/SDL_WasInit",
+      "sdl/SDL_GetError",
+      "sdl/SDL_CreateWindow"
+    ],
+    "tags": [
+      "sdl",
+      "platform",
+      "window",
+      "graphics",
+      "allocates",
+      "lifetime-pair",
+      "not-thread-safe"
+    ],
+    "reviewed": true
   },
   {
     "id": "sdl/SDL_Quit",
@@ -77,7 +94,9 @@
       "bounds_checked": false,
       "deprecated": false,
       "dangerous": false,
-      "alternatives": ["sdl/SDL_QuitSubSystem"]
+      "alternatives": [
+        "sdl/SDL_QuitSubSystem"
+      ]
     },
     "implementation": "Shuts down all initialized SDL subsystems (calling SDL_QuitSubSystem for each) and tears down SDL's core state: platform backends and drivers are closed, monitor/display connections released, event queue and timers cleaned up, and global allocations freed. It must run on the main thread. SDL3 recommends destroying application-owned objects such as windows and renderers first; SDL_Quit cleans up remaining subsystem state but cannot free objects still referenced by user code. After SDL_Quit the library may be initialized again with SDL_Init. SDL3 docs advise calling SDL_Quit even if SDL_Init failed, to release anything partially initialized.",
     "pitfalls": [
@@ -88,8 +107,452 @@
       "Pair with SDL_Init and call at shutdown even after a failed initialization to clean up partial state"
     ],
     "example": "SDL_Init(SDL_INIT_VIDEO);\n/* create and use windows/renderers ... */\nSDL_Quit();",
-    "see_also": ["sdl/SDL_Init", "sdl/SDL_QuitSubSystem", "sdl/SDL_InitSubSystem", "sdl/SDL_DestroyWindow", "sdl/SDL_DestroyRenderer"],
-    "tags": ["sdl", "platform", "frees", "lifetime-pair", "not-thread-safe"],
+    "see_also": [
+      "sdl/SDL_Init",
+      "sdl/SDL_QuitSubSystem",
+      "sdl/SDL_InitSubSystem",
+      "sdl/SDL_DestroyWindow",
+      "sdl/SDL_DestroyRenderer"
+    ],
+    "tags": [
+      "sdl",
+      "platform",
+      "frees",
+      "lifetime-pair",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "sdl/SDL_GetAppMetadataProperty",
+    "since": "SDL3",
+    "summary": "Get metadata about your app.",
+    "params": [
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the name of the metadata property to get."
+      }
+    ],
+    "returns": {
+      "desc": "the current value of the metadata property, or the default if it is not set, NULL for properties with no default.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get metadata about your app. This returns metadata previously set using SDL_SetAppMetadata() or SDL_SetAppMetadataProperty(). See SDL_SetAppMetadataProperty() for the list of available properties and their meanings.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_SetAppMetadata",
+      "sdl/SDL_SetAppMetadataProperty"
+    ],
+    "tags": [
+      "sdl",
+      "platform",
+      "thread-safe"
+    ],
     "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_InitSubSystem",
+    "since": "SDL3",
+    "summary": "Compatibility function to initialize the SDL library.",
+    "params": [
+      {
+        "name": "flags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "any of the flags used by SDL_Init(); see SDL_Init for details."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Compatibility function to initialize the SDL library. This function and SDL_Init() are interchangeable.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_Init",
+      "sdl/SDL_Quit",
+      "sdl/SDL_QuitSubSystem"
+    ],
+    "tags": [
+      "sdl",
+      "platform"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_IsMainThread",
+    "since": "SDL3",
+    "summary": "Return whether this is the main thread.",
+    "params": [],
+    "returns": {
+      "desc": "true if this thread is the main thread, or false otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Return whether this is the main thread. On Apple platforms, the main thread is the thread that runs your program's main() entry point. On other platforms, the main thread is the one that calls SDL_Init(SDL_INIT_VIDEO), which should usually be the one that runs your program's main() entry point. If you are using the main callbacks, SDL_AppInit(), SDL_AppIterate(), and SDL_AppQuit() are all called on the main thread.",
+    "pitfalls": [
+      "On other platforms, the main thread is the one that calls SDL_Init(SDL_INIT_VIDEO), which should usually be the one that runs your program's main() entry point."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_RunOnMainThread"
+    ],
+    "tags": [
+      "sdl",
+      "platform",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_QuitSubSystem",
+    "since": "SDL3",
+    "summary": "Shut down specific SDL subsystems.",
+    "params": [
+      {
+        "name": "flags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "any of the flags used by SDL_Init(); see SDL_Init for details."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Shut down specific SDL subsystems. You still need to call SDL_Quit() even if you close all open subsystems with SDL_QuitSubSystem().",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_InitSubSystem",
+      "sdl/SDL_Quit"
+    ],
+    "tags": [
+      "sdl",
+      "platform",
+      "frees"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_RunOnMainThread",
+    "since": "SDL3",
+    "summary": "Call a function on the main thread during event processing.",
+    "params": [
+      {
+        "name": "callback",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the callback to call on the main thread."
+      },
+      {
+        "name": "userdata",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer that is passed to callback."
+      },
+      {
+        "name": "wait_complete",
+        "dir": "in",
+        "nullable": false,
+        "desc": "true to wait for the callback to complete, false to return immediately."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Call a function on the main thread during event processing. If this is called on the main thread, the callback is executed immediately. If this is called on another thread, this callback is queued for execution on the main thread during event processing. Be careful of deadlocks when using this functionality. You should not have the main thread wait for the current thread while this function is being called with wait_complete true.",
+    "pitfalls": [
+      "Be careful of deadlocks when using this functionality.",
+      "You should not have the main thread wait for the current thread while this function is being called with wait_complete true."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_IsMainThread"
+    ],
+    "tags": [
+      "sdl",
+      "platform",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_SetAppMetadata",
+    "since": "SDL3",
+    "summary": "Specify basic metadata about your app.",
+    "params": [
+      {
+        "name": "appname",
+        "dir": "in",
+        "nullable": false,
+        "desc": "The name of the application (\"My Game 2: Bad Guy's Revenge!\")."
+      },
+      {
+        "name": "appversion",
+        "dir": "in",
+        "nullable": false,
+        "desc": "The version of the application (\"1.0.0beta5\" or a git hash, or whatever makes sense)."
+      },
+      {
+        "name": "appidentifier",
+        "dir": "in",
+        "nullable": null,
+        "desc": "A unique string in reverse-domain format that identifies this app (\"com.example.mygame2\")."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Specify basic metadata about your app. You can optionally provide metadata about your app to SDL. This is not required, but strongly encouraged. There are several locations where SDL can make use of metadata (an \"About\" box in the macOS menu bar, the name of the app can be shown on some audio mixers, etc). Any piece of metadata can be left as NULL, if a specific detail doesn't make sense for the app. This function should be called as early as possible, before SDL_Init. Multiple calls to this function are allowed, but various state might not change once it has been set up with a previous call to this function. Passing a NULL removes any previous metadata. This is a simplified interface for the most important information. You can supply significantly more detailed metadata with SDL_SetAppMetadataProperty().",
+    "pitfalls": [
+      "This function should be called as early as possible, before SDL_Init."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_SetAppMetadataProperty"
+    ],
+    "tags": [
+      "sdl",
+      "platform",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_SetAppMetadataProperty",
+    "since": "SDL3",
+    "summary": "Specify metadata about your app through a set of properties.",
+    "params": [
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the name of the metadata property to set."
+      },
+      {
+        "name": "value",
+        "dir": "in",
+        "nullable": true,
+        "desc": "the value of the property, or NULL to remove that property."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Specify metadata about your app through a set of properties. You can optionally provide metadata about your app to SDL. This is not required, but strongly encouraged. There are several locations where SDL can make use of metadata (an \"About\" box in the macOS menu bar, the name of the app can be shown on some audio mixers, etc). Any piece of metadata can be left out, if a specific detail doesn't make sense for the app. This function should be called as early as possible, before SDL_Init. Multiple calls to this function are allowed, but various state might not change once it has been set up with a previous call to this function. Once set, this metadata can be read using SDL_GetAppMetadataProperty(). These are the supported properties: - SDL_PROP_APP_METADATA_NAME_STRING: The human-readable name of the application, like \"My Game 2: Bad Guy's Revenge!\". This will show up anywhere the OS shows the name of the application separately from window titles, such as volume control applets, etc. This defaults to \"SDL Application\". - SDL_PROP_APP_METADATA_VERSION_STRING: The version of the app that is running; there are no rules on format, so \"1.0.3beta2\" and \"April 22nd, 2024\" and a git hash are all valid options. This has no default. - SDL_PROP_APP_METADATA_IDENTIFIER_STRING: A unique string that identifies this app. This must be in reverse-domain format, like \"com.example.mygame2\". This string is used by desktop compositors to identify and group windows together, as well as match applications with associated desktop settings and icons. If you plan to package your application in a container such as Flatpak, the app ID should match the name of your Flatpak container as well. This has no default. - SDL_PROP_APP_METADATA_CREATOR_STRING: The human-readable name of the creator/developer/maker of this app, like \"MojoWorkshop, LLC\" - SDL_PROP_APP_METADATA_COPYRIGHT_STRING: The human-readable copyright notice, like \"Copyright (c) 2024 MojoWorkshop, LLC\" or whatnot. Keep this to one line, don't paste a copy of a whole software license in here. This has no default. - SDL_PROP_APP_METADATA_URL_STRING: A URL to the app on the web. Maybe a product page, or a storefront, or even a GitHub repository, for user's further information This has no default. - SDL_PROP_APP_METADATA_TYPE_STRING: The type of application this is. Currently this string can be \"game\" for a video game, \"mediaplayer\" for a media player, or generically \"application\" if nothing else applies. Future versions of SDL might add new types. This defaults to \"application\".",
+    "pitfalls": [
+      "This function should be called as early as possible, before SDL_Init.",
+      "This must be in reverse-domain format, like \"com.example.mygame2\".",
+      "If you plan to package your application in a container such as Flatpak, the app ID should match the name of your Flatpak container as well.",
+      "Keep this to one line, don't paste a copy of a whole software license in here."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetAppMetadataProperty",
+      "sdl/SDL_SetAppMetadata"
+    ],
+    "tags": [
+      "sdl",
+      "platform",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_WasInit",
+    "since": "SDL3",
+    "summary": "Get a mask of the specified subsystems which are currently initialized.",
+    "params": [
+      {
+        "name": "flags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "any of the flags used by SDL_Init(); see SDL_Init for details."
+      }
+    ],
+    "returns": {
+      "desc": "a mask of all initialized subsystems if flags is 0, otherwise it returns the initialization status of the specified subsystems.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get a mask of the specified subsystems which are currently initialized.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_Init",
+      "sdl/SDL_InitSubSystem"
+    ],
+    "tags": [
+      "sdl",
+      "platform"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
   }
 ]

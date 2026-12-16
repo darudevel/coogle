@@ -1,0 +1,156 @@
+[
+  {
+    "id": "sdl/SDL_Metal_CreateView",
+    "since": "SDL3",
+    "summary": "Create a CAMetalLayer-backed NSView/UIView and attach it to the specified window.",
+    "params": [
+      {
+        "name": "window",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the window."
+      }
+    ],
+    "returns": {
+      "desc": "handle NSView or UIView.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Create a CAMetalLayer-backed NSView/UIView and attach it to the specified window. On macOS, this does *not* associate a MTLDevice with the CAMetalLayer on its own. It is up to user code to do that. The returned handle can be casted directly to a NSView or UIView. To access the backing CAMetalLayer, call SDL_Metal_GetLayer().",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_Metal_DestroyView",
+      "sdl/SDL_Metal_GetLayer"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_Metal_DestroyView",
+    "since": "SDL3",
+    "summary": "Destroy an existing SDL_MetalView object.",
+    "params": [
+      {
+        "name": "view",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_MetalView object."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Destroy an existing SDL_MetalView object. This should be called before SDL_DestroyWindow, if SDL_Metal_CreateView was called after SDL_CreateWindow.",
+    "pitfalls": [
+      "This should be called before SDL_DestroyWindow, if SDL_Metal_CreateView was called after SDL_CreateWindow."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_Metal_CreateView"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_Metal_GetLayer",
+    "since": "SDL3",
+    "summary": "Get a pointer to the backing CAMetalLayer for the given view.",
+    "params": [
+      {
+        "name": "view",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_MetalView object."
+      }
+    ],
+    "returns": {
+      "desc": "a pointer.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get a pointer to the backing CAMetalLayer for the given view.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "gpu"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  }
+]

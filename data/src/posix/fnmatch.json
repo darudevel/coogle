@@ -1,0 +1,73 @@
+[
+  {
+    "id": "posix/fnmatch",
+    "since": "POSIX.1-2001",
+    "summary": "Tests whether a string matches a shell-style wildcard pattern (filename matching).",
+    "params": [
+      {
+        "name": "pattern",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Shell wildcard pattern containing * ? [brackets] and backslash escapes."
+      },
+      {
+        "name": "string",
+        "dir": "in",
+        "nullable": false,
+        "desc": "String (typically a file name) to test against the pattern."
+      },
+      {
+        "name": "flags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Flags: FNM_PATHNAME (wildcards do not match /), FNM_NOESCAPE (treat backslash literally), FNM_PERIOD (leading . matched only explicitly); GNU extensions FNM_CASEFOLD, FNM_LEADING_DIR, FNM_FILE_NAME(=PATHNAME)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 if string matches pattern, or FNM_NOMATCH (nonzero) if it does not; other nonzero values indicate error codes (implementation-defined).",
+      "ownership": "none",
+      "on_error": "Returns FNM_NOMATCH for no match; no errno defined. Invalid pattern syntax is generally treated as non-matching or error depending on libc."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Recursive/iterative glob matcher in libc (musl/glibc fnmatch): handles * (matches any sequence), ? (one char), [abc], [a-z], [!...] / [^...] character classes (including [:alpha:] classes), backslash escaping unless FNM_NOESCAPE, slash boundary rules with FNM_PATHNAME, leading period rule with FNM_PERIOD, and locale-aware collation/character classes via the current locale. Implementations use iterative/backtracking or memoized matching.",
+    "pitfalls": [
+      "Leading \".\" is matched by * unless FNM_PERIOD is set; shell globbing uses FNM_PERIOD",
+      "FNM_PATHNAME changes *? matching of \"/\"; fnmatch does not do path traversal or filesystem access itself",
+      "Pattern syntax errors may return FNM_NOMATCH or an error code; check",
+      "Locale affects character ranges/case classes; use FNM_CASEFOLD (GNU) only if portability allows",
+      "Catastrophic backtracking possible for adversarial patterns with many wildcards"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/glob",
+      "posix/wordexp"
+    ],
+    "tags": [
+      "posix",
+      "string",
+      "path",
+      "parsing",
+      "filesystem",
+      "locale-dependent",
+      "platform"
+    ],
+    "reviewed": true
+  }
+]

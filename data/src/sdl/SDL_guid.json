@@ -1,0 +1,112 @@
+[
+  {
+    "id": "sdl/SDL_GUIDToString",
+    "since": "SDL3",
+    "summary": "Get an ASCII string representation for a given SDL_GUID.",
+    "params": [
+      {
+        "name": "guid",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the SDL_GUID you wish to convert to string."
+      },
+      {
+        "name": "pszGUID",
+        "dir": "in",
+        "nullable": null,
+        "desc": "buffer in which to write the ASCII string."
+      },
+      {
+        "name": "cbGUID",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the size of pszGUID, should be at least 33 bytes."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get an ASCII string representation for a given SDL_GUID.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_StringToGUID"
+    ],
+    "tags": [
+      "sdl",
+      "platform",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_StringToGUID",
+    "since": "SDL3",
+    "summary": "Convert a GUID string into a SDL_GUID structure.",
+    "params": [
+      {
+        "name": "pchGUID",
+        "dir": "in",
+        "nullable": null,
+        "desc": "string containing an ASCII representation of a GUID."
+      }
+    ],
+    "returns": {
+      "desc": "a SDL_GUID structure.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Convert a GUID string into a SDL_GUID structure. Performs no error checking. If this function is given a string containing an invalid GUID, the function will silently succeed, but the GUID generated will not be useful.",
+    "pitfalls": [
+      "If this function is given a string containing an invalid GUID, the function will silently succeed, but the GUID generated will not be useful."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GUIDToString"
+    ],
+    "tags": [
+      "sdl",
+      "platform",
+      "thread-safe"
+    ],
+    "reviewed": false
+  }
+]

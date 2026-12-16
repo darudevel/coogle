@@ -1,0 +1,2695 @@
+[
+  {
+    "id": "sdl/SDL_CloseIO",
+    "since": "SDL3",
+    "summary": "Close and free an allocated SDL_IOStream structure.",
+    "params": [
+      {
+        "name": "context",
+        "dir": "in",
+        "nullable": null,
+        "desc": "SDL_IOStream structure to close."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Close and free an allocated SDL_IOStream structure. SDL_CloseIO() closes and cleans up the SDL_IOStream stream. It releases any resources used by the stream and frees the SDL_IOStream itself. This returns true on success, or false if the stream failed to flush to its output (e.g. to disk). Note that if this fails to flush the stream for any reason, this function reports an error, but the SDL_IOStream is still invalid once this function returns. This call flushes any buffered writes to the operating system, but there are no guarantees that those writes have gone to physical media; they might be in the OS's file cache, waiting to go to disk later. If it's absolutely crucial that writes go to disk immediately, so they are definitely stored even if the power fails before the file cache would have caught up, one should call SDL_FlushIO() before closing. Note that flushing takes time and makes the system and your app operate less efficiently, so do so sparingly.",
+    "pitfalls": [
+      "Note that if this fails to flush the stream for any reason, this function reports an error, but the SDL_IOStream is still invalid once this function returns.",
+      "If it's absolutely crucial that writes go to disk immediately, so they are definitely stored even if the power fails before the file cache would have caught up, one should call SDL_FlushIO() before closing."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_OpenIO"
+    ],
+    "tags": [
+      "sdl",
+      "io",
+      "frees",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_FlushIO",
+    "since": "SDL3",
+    "summary": "Flush any buffered data in the stream.",
+    "params": [
+      {
+        "name": "context",
+        "dir": "in",
+        "nullable": null,
+        "desc": "SDL_IOStream structure to flush."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Flush any buffered data in the stream. This function makes sure that any buffered data is written to the stream. Normally this isn't necessary but if the stream is a pipe or socket it guarantees that any pending data is sent.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_OpenIO",
+      "sdl/SDL_WriteIO"
+    ],
+    "tags": [
+      "sdl",
+      "io",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_GetIOProperties",
+    "since": "SDL3",
+    "summary": "Get the properties associated with an SDL_IOStream.",
+    "params": [
+      {
+        "name": "context",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer to an SDL_IOStream structure."
+      }
+    ],
+    "returns": {
+      "desc": "a valid property ID on success or 0 on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the properties associated with an SDL_IOStream.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "io",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_GetIOSize",
+    "since": "SDL3",
+    "summary": "Use this function to get the size of the data stream in an SDL_IOStream.",
+    "params": [
+      {
+        "name": "context",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the SDL_IOStream to get the size of the data stream from."
+      }
+    ],
+    "returns": {
+      "desc": "the size of the data stream in the SDL_IOStream on success or a negative error code on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Use this function to get the size of the data stream in an SDL_IOStream.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "io",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_GetIOStatus",
+    "since": "SDL3",
+    "summary": "Query the stream status of an SDL_IOStream.",
+    "params": [
+      {
+        "name": "context",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the SDL_IOStream to query."
+      }
+    ],
+    "returns": {
+      "desc": "an SDL_IOStatus enum with the current state.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Query the stream status of an SDL_IOStream. This information can be useful to decide if a short read or write was due to an error, an EOF, or a non-blocking operation that isn't yet ready to complete. An SDL_IOStream's status is only expected to change after a SDL_ReadIO or SDL_WriteIO call; don't expect it to change if you just call this query function in a tight loop.",
+    "pitfalls": [
+      "An SDL_IOStream's status is only expected to change after a SDL_ReadIO or SDL_WriteIO call; don't expect it to change if you just call this query function in a tight loop."
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "io",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_IOFromConstMem",
+    "since": "SDL3",
+    "summary": "Use this function to prepare a read-only memory buffer for use with SDL_IOStream.",
+    "params": [
+      {
+        "name": "mem",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer to a read-only buffer to feed an SDL_IOStream stream."
+      },
+      {
+        "name": "size",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the buffer size, in bytes."
+      }
+    ],
+    "returns": {
+      "desc": "a pointer to a new SDL_IOStream structure or NULL on failure; call SDL_GetError() for more information.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "a pointer to a new SDL_IOStream structure or NULL on failure; call SDL_GetError() for more information.",
+        "free_with": "sdl/SDL_CloseIO"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Use this function to prepare a read-only memory buffer for use with SDL_IOStream. This function sets up an SDL_IOStream struct based on a memory area of a certain size. It assumes the memory area is not writable. Attempting to write to this SDL_IOStream stream will report an error without writing to the memory buffer. This memory buffer is not copied by the SDL_IOStream; the pointer you provide must remain valid until you close the stream. Closing the stream will not free the original buffer. If you need to write to a memory buffer, you should use SDL_IOFromMem() with a writable buffer of memory instead. The following properties will be set at creation time by SDL: - SDL_PROP_IOSTREAM_MEMORY_POINTER: this will be the mem parameter that was passed to this function. - SDL_PROP_IOSTREAM_MEMORY_SIZE_NUMBER: this will be the size parameter that was passed to this function.",
+    "pitfalls": [
+      "This memory buffer is not copied by the SDL_IOStream; the pointer you provide must remain valid until you close the stream.",
+      "If you need to write to a memory buffer, you should use SDL_IOFromMem() with a writable buffer of memory instead."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_IOFromMem",
+      "sdl/SDL_CloseIO",
+      "sdl/SDL_ReadIO",
+      "sdl/SDL_SeekIO",
+      "sdl/SDL_TellIO"
+    ],
+    "tags": [
+      "sdl",
+      "io",
+      "ownership-transfer",
+      "allocates",
+      "thread-safe",
+      "lifetime-pair"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_IOFromDynamicMem",
+    "since": "SDL3",
+    "summary": "Use this function to create an SDL_IOStream that is backed by dynamically allocated memory.",
+    "params": [],
+    "returns": {
+      "desc": "a pointer to a new SDL_IOStream structure or NULL on failure; call SDL_GetError() for more information.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "a pointer to a new SDL_IOStream structure or NULL on failure; call SDL_GetError() for more information.",
+        "free_with": "sdl/SDL_CloseIO"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Use this function to create an SDL_IOStream that is backed by dynamically allocated memory. This supports the following properties to provide access to the memory and control over allocations: - SDL_PROP_IOSTREAM_DYNAMIC_MEMORY_POINTER: a pointer to the internal memory of the stream. This can be set to NULL to transfer ownership of the memory to the application, which should free the memory with SDL_free(). If this is done, the next operation on the stream must be SDL_CloseIO(). - SDL_PROP_IOSTREAM_DYNAMIC_CHUNKSIZE_NUMBER: memory will be allocated in multiples of this size, defaulting to 1024.",
+    "pitfalls": [
+      "This can be set to NULL to transfer ownership of the memory to the application, which should free the memory with SDL_free().",
+      "If this is done, the next operation on the stream must be SDL_CloseIO()."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_CloseIO",
+      "sdl/SDL_ReadIO",
+      "sdl/SDL_SeekIO",
+      "sdl/SDL_TellIO",
+      "sdl/SDL_WriteIO"
+    ],
+    "tags": [
+      "sdl",
+      "io",
+      "ownership-transfer",
+      "allocates",
+      "thread-safe",
+      "lifetime-pair"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_IOFromFile",
+    "since": "SDL3",
+    "summary": "Use this function to create a new SDL_IOStream structure for reading from and/or writing to a named file.",
+    "params": [
+      {
+        "name": "file",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a UTF-8 string representing the filename to open."
+      },
+      {
+        "name": "mode",
+        "dir": "in",
+        "nullable": null,
+        "desc": "an ASCII string representing the mode to be used for opening the file."
+      }
+    ],
+    "returns": {
+      "desc": "a pointer to the SDL_IOStream structure that is created or NULL on failure; call SDL_GetError() for more information.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "a pointer to the SDL_IOStream structure that is created or NULL on failure; call SDL_GetError() for more information.",
+        "free_with": "sdl/SDL_CloseIO"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Use this function to create a new SDL_IOStream structure for reading from and/or writing to a named file. The mode string is treated roughly the same as in a call to the C library's fopen(), even if SDL doesn't happen to use fopen() behind the scenes. Available mode strings: - \"r\": Open a file for reading. The file must exist. - \"w\": Create an empty file for writing. If a file with the same name already exists its content is erased and the file is treated as a new empty file. - \"a\": Append to a file. Writing operations append data at the end of the file. The file is created if it does not exist. - \"r+\": Open a file for update both reading and writing. The file must exist. - \"w+\": Create an empty file for both reading and writing. If a file with the same name already exists its content is erased and the file is treated as a new empty file. - \"a+\": Open a file for reading and appending. All writing operations are performed at the end of the file, protecting the previous content to be overwritten. You can reposition (fseek, rewind) the internal pointer to anywhere in the file for reading, but writing operations will move it back to the end of file. The file is created if it does not exist. **NOTE**: In order to open a file as a binary file, a \"b\" character has to be included in the mode string. This additional \"b\" character can either be appended at the end of the string (thus making the following compound modes: \"rb\", \"wb\", \"ab\", \"r+b\", \"w+b\", \"a+b\") or be inserted between the letter and the \"+\" sign for the mixed modes (\"rb+\", \"wb+\", \"ab+\"). Additional characters may follow the sequence, although they should have no effect. For example, \"t\" is sometimes appended to make explicit the file is a text file. This function supports Unicode filenames, but they must be encoded in UTF-8 format, regardless of the underlying operating system. In Android, SDL_IOFromFile() can be used to open content:// URIs. As a fallback, SDL_IOFromFile() will transparently open a matching filename in the app's assets. Closing the SDL_IOStream will close SDL's internal file handle. The following properties may be set at creation time by SDL: - SDL_PROP_IOSTREAM_WINDOWS_HANDLE_POINTER: a pointer, that can be cast to a win32 HANDLE, that this SDL_IOStream is using to access the filesystem. If the program isn't running on Windows, or SDL used some other method to access the filesystem, this property will not be set. - SDL_PROP_IOSTREAM_STDIO_FILE_POINTER: a pointer, that can be cast to a stdio FILE *, that this SDL_IOStream is using to access the filesystem. If SDL used some other method to access the filesystem, this property will not be set. PLEASE NOTE that if SDL is using a different C runtime than your app, trying to use this pointer will almost certainly result in a crash! This is mostly a problem on Windows; make sure you build SDL and your app with the same compiler and settings to avoid it. - SDL_PROP_IOSTREAM_FILE_DESCRIPTOR_NUMBER: a file descriptor that this SDL_IOStream is using to access the filesystem. - SDL_PROP_IOSTREAM_ANDROID_AASSET_POINTER: a pointer, that can be cast to an Android NDK AAsset *, that this SDL_IOStream is using to access the filesystem. If SDL used some other method to access the filesystem, this property will not be set.",
+    "pitfalls": [
+      "The file must exist.",
+      "Additional characters may follow the sequence, although they should have no effect.",
+      "This function supports Unicode filenames, but they must be encoded in UTF-8 format, regardless of the underlying operating system."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_CloseIO",
+      "sdl/SDL_FlushIO",
+      "sdl/SDL_ReadIO",
+      "sdl/SDL_SeekIO",
+      "sdl/SDL_TellIO",
+      "sdl/SDL_WriteIO"
+    ],
+    "tags": [
+      "sdl",
+      "io",
+      "ownership-transfer",
+      "allocates",
+      "not-thread-safe",
+      "lifetime-pair"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_IOFromMem",
+    "since": "SDL3",
+    "summary": "Use this function to prepare a read-write memory buffer for use with SDL_IOStream.",
+    "params": [
+      {
+        "name": "mem",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer to a buffer to feed an SDL_IOStream stream."
+      },
+      {
+        "name": "size",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the buffer size, in bytes."
+      }
+    ],
+    "returns": {
+      "desc": "a pointer to a new SDL_IOStream structure or NULL on failure; call SDL_GetError() for more information.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "a pointer to a new SDL_IOStream structure or NULL on failure; call SDL_GetError() for more information.",
+        "free_with": "sdl/SDL_CloseIO"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Use this function to prepare a read-write memory buffer for use with SDL_IOStream. This function sets up an SDL_IOStream struct based on a memory area of a certain size, for both read and write access. This memory buffer is not copied by the SDL_IOStream; the pointer you provide must remain valid until you close the stream. Closing the stream will not free the original buffer. If you need to make sure the SDL_IOStream never writes to the memory buffer, you should use SDL_IOFromConstMem() with a read-only buffer of memory instead. The following properties will be set at creation time by SDL: - SDL_PROP_IOSTREAM_MEMORY_POINTER: this will be the mem parameter that was passed to this function. - SDL_PROP_IOSTREAM_MEMORY_SIZE_NUMBER: this will be the size parameter that was passed to this function.",
+    "pitfalls": [
+      "This memory buffer is not copied by the SDL_IOStream; the pointer you provide must remain valid until you close the stream.",
+      "If you need to make sure the SDL_IOStream never writes to the memory buffer, you should use SDL_IOFromConstMem() with a read-only buffer of memory instead."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_IOFromConstMem",
+      "sdl/SDL_CloseIO",
+      "sdl/SDL_FlushIO",
+      "sdl/SDL_ReadIO",
+      "sdl/SDL_SeekIO",
+      "sdl/SDL_TellIO",
+      "sdl/SDL_WriteIO"
+    ],
+    "tags": [
+      "sdl",
+      "io",
+      "ownership-transfer",
+      "allocates",
+      "thread-safe",
+      "lifetime-pair"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_IOprintf",
+    "since": "SDL3",
+    "summary": "Print to an SDL_IOStream data stream.",
+    "params": [
+      {
+        "name": "context",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer to an SDL_IOStream structure."
+      },
+      {
+        "name": "fmt",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a printf() style format string."
+      }
+    ],
+    "returns": {
+      "desc": "the number of bytes written or 0 on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Print to an SDL_IOStream data stream. This function does formatted printing to the stream. any.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_IOvprintf",
+      "sdl/SDL_WriteIO"
+    ],
+    "tags": [
+      "sdl",
+      "io",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_IOvprintf",
+    "since": "SDL3",
+    "summary": "Print to an SDL_IOStream data stream.",
+    "params": [
+      {
+        "name": "context",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer to an SDL_IOStream structure."
+      },
+      {
+        "name": "fmt",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a printf() style format string."
+      },
+      {
+        "name": "ap",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a variable argument list."
+      }
+    ],
+    "returns": {
+      "desc": "the number of bytes written or 0 on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Print to an SDL_IOStream data stream. This function does formatted printing to the stream.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_IOprintf",
+      "sdl/SDL_WriteIO"
+    ],
+    "tags": [
+      "sdl",
+      "io",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_LoadFile",
+    "since": "SDL3",
+    "summary": "Load all the data from a file path.",
+    "params": [
+      {
+        "name": "file",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the path to read all available data from."
+      },
+      {
+        "name": "datasize",
+        "dir": "in",
+        "nullable": false,
+        "desc": "if not NULL, will store the number of bytes read."
+      }
+    ],
+    "returns": {
+      "desc": "the data or NULL on failure; call SDL_GetError() for more information.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "the data or NULL on failure; call SDL_GetError() for more information.",
+        "free_with": "sdl/SDL_free"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Load all the data from a file path. The data is allocated with a zero byte at the end (null terminated) for convenience. This extra byte is not included in the value reported via datasize. The data should be freed with SDL_free().",
+    "pitfalls": [
+      "The data should be freed with SDL_free()."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_LoadFile_IO",
+      "sdl/SDL_SaveFile",
+      "sdl/SDL_free"
+    ],
+    "tags": [
+      "sdl",
+      "io",
+      "ownership-transfer",
+      "allocates",
+      "not-thread-safe",
+      "lifetime-pair"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_LoadFile_IO",
+    "since": "SDL3",
+    "summary": "Load all the data from an SDL data stream.",
+    "params": [
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_IOStream to read all available data from."
+      },
+      {
+        "name": "datasize",
+        "dir": "out",
+        "nullable": true,
+        "desc": "a pointer filled in with the number of bytes read, may be NULL."
+      },
+      {
+        "name": "closeio",
+        "dir": "in",
+        "nullable": false,
+        "desc": "if true, calls SDL_CloseIO() on src before returning, even in the case of an error."
+      }
+    ],
+    "returns": {
+      "desc": "the data or NULL on failure; call SDL_GetError() for more information.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "the data or NULL on failure; call SDL_GetError() for more information.",
+        "free_with": "sdl/SDL_CloseIO"
+      },
+      "frees": false,
+      "mutates": [
+        "datasize"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Load all the data from an SDL data stream. The data is allocated with a zero byte at the end (null terminated) for convenience. This extra byte is not included in the value reported via datasize. The data should be freed with SDL_free().",
+    "pitfalls": [
+      "The data should be freed with SDL_free()."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_LoadFile",
+      "sdl/SDL_SaveFile_IO",
+      "sdl/SDL_CloseIO"
+    ],
+    "tags": [
+      "sdl",
+      "io",
+      "ownership-transfer",
+      "allocates",
+      "mutates-input",
+      "out-param",
+      "not-thread-safe",
+      "lifetime-pair"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_OpenIO",
+    "since": "SDL3",
+    "summary": "Create a custom SDL_IOStream.",
+    "params": [
+      {
+        "name": "iface",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the interface that implements this SDL_IOStream, initialized using SDL_INIT_INTERFACE()."
+      },
+      {
+        "name": "userdata",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the pointer that will be passed to the interface functions."
+      }
+    ],
+    "returns": {
+      "desc": "a pointer to the allocated memory on success or NULL on failure; call SDL_GetError() for more information.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "a pointer to the allocated memory on success or NULL on failure; call SDL_GetError() for more information.",
+        "free_with": "sdl/SDL_CloseIO"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Create a custom SDL_IOStream. Applications do not need to use this function unless they are providing their own SDL_IOStream implementation. If you just need an SDL_IOStream to read/write a common data source, you should use the built-in implementations in SDL, like SDL_IOFromFile() or SDL_IOFromMem(), etc. This function makes a copy of iface and the caller does not need to keep it around after this call.",
+    "pitfalls": [
+      "Applications do not need to use this function unless they are providing their own SDL_IOStream implementation.",
+      "If you just need an SDL_IOStream to read/write a common data source, you should use the built-in implementations in SDL, like SDL_IOFromFile() or SDL_IOFromMem(), etc."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_CloseIO",
+      "sdl/SDL_IOFromConstMem",
+      "sdl/SDL_IOFromFile",
+      "sdl/SDL_IOFromMem"
+    ],
+    "tags": [
+      "sdl",
+      "io",
+      "ownership-transfer",
+      "allocates",
+      "thread-safe",
+      "lifetime-pair"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_ReadIO",
+    "since": "SDL3",
+    "summary": "Read from a data source.",
+    "params": [
+      {
+        "name": "context",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer to an SDL_IOStream structure."
+      },
+      {
+        "name": "ptr",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer to a buffer to read data into."
+      },
+      {
+        "name": "size",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the number of bytes to read from the data source."
+      }
+    ],
+    "returns": {
+      "desc": "the number of bytes read, or 0 on end of file or other failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Read from a data source. This function reads up size bytes from the data source to the area pointed at by ptr. This function may read less bytes than requested. This function will return zero when the data stream is completely read, and SDL_GetIOStatus() will return SDL_IO_STATUS_EOF. If zero is returned and the stream is not at EOF, SDL_GetIOStatus() will return a different error value and SDL_GetError() will offer a human-readable message.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_WriteIO",
+      "sdl/SDL_GetIOStatus"
+    ],
+    "tags": [
+      "sdl",
+      "io",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_ReadS16BE",
+    "since": "SDL3",
+    "summary": "Use this function to read 16 bits of big-endian data from an SDL_IOStream and return in native format.",
+    "params": [
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the stream from which to read data."
+      },
+      {
+        "name": "value",
+        "dir": "out",
+        "nullable": null,
+        "desc": "a pointer filled in with the data read."
+      }
+    ],
+    "returns": {
+      "desc": "true on successful write or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "value"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Use this function to read 16 bits of big-endian data from an SDL_IOStream and return in native format. SDL byteswaps the data only if necessary, so the data returned will be in the native byte order. This function will return false when the data stream is completely read, and SDL_GetIOStatus() will return SDL_IO_STATUS_EOF. If false is returned and the stream is not at EOF, SDL_GetIOStatus() will return a different error value and SDL_GetError() will offer a human-readable message.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "io",
+      "mutates-input",
+      "out-param",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_ReadS16LE",
+    "since": "SDL3",
+    "summary": "Use this function to read 16 bits of little-endian data from an SDL_IOStream and return in native format.",
+    "params": [
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the stream from which to read data."
+      },
+      {
+        "name": "value",
+        "dir": "out",
+        "nullable": null,
+        "desc": "a pointer filled in with the data read."
+      }
+    ],
+    "returns": {
+      "desc": "true on successful write or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "value"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Use this function to read 16 bits of little-endian data from an SDL_IOStream and return in native format. SDL byteswaps the data only if necessary, so the data returned will be in the native byte order. This function will return false when the data stream is completely read, and SDL_GetIOStatus() will return SDL_IO_STATUS_EOF. If false is returned and the stream is not at EOF, SDL_GetIOStatus() will return a different error value and SDL_GetError() will offer a human-readable message.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "io",
+      "mutates-input",
+      "out-param",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_ReadS32BE",
+    "since": "SDL3",
+    "summary": "Use this function to read 32 bits of big-endian data from an SDL_IOStream and return in native format.",
+    "params": [
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the stream from which to read data."
+      },
+      {
+        "name": "value",
+        "dir": "out",
+        "nullable": null,
+        "desc": "a pointer filled in with the data read."
+      }
+    ],
+    "returns": {
+      "desc": "true on successful write or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "value"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Use this function to read 32 bits of big-endian data from an SDL_IOStream and return in native format. SDL byteswaps the data only if necessary, so the data returned will be in the native byte order. This function will return false when the data stream is completely read, and SDL_GetIOStatus() will return SDL_IO_STATUS_EOF. If false is returned and the stream is not at EOF, SDL_GetIOStatus() will return a different error value and SDL_GetError() will offer a human-readable message.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "io",
+      "mutates-input",
+      "out-param",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_ReadS32LE",
+    "since": "SDL3",
+    "summary": "Use this function to read 32 bits of little-endian data from an SDL_IOStream and return in native format.",
+    "params": [
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the stream from which to read data."
+      },
+      {
+        "name": "value",
+        "dir": "out",
+        "nullable": null,
+        "desc": "a pointer filled in with the data read."
+      }
+    ],
+    "returns": {
+      "desc": "true on successful write or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "value"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Use this function to read 32 bits of little-endian data from an SDL_IOStream and return in native format. SDL byteswaps the data only if necessary, so the data returned will be in the native byte order. This function will return false when the data stream is completely read, and SDL_GetIOStatus() will return SDL_IO_STATUS_EOF. If false is returned and the stream is not at EOF, SDL_GetIOStatus() will return a different error value and SDL_GetError() will offer a human-readable message.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "io",
+      "mutates-input",
+      "out-param",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_ReadS64BE",
+    "since": "SDL3",
+    "summary": "Use this function to read 64 bits of big-endian data from an SDL_IOStream and return in native format.",
+    "params": [
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the stream from which to read data."
+      },
+      {
+        "name": "value",
+        "dir": "out",
+        "nullable": null,
+        "desc": "a pointer filled in with the data read."
+      }
+    ],
+    "returns": {
+      "desc": "true on successful write or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "value"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Use this function to read 64 bits of big-endian data from an SDL_IOStream and return in native format. SDL byteswaps the data only if necessary, so the data returned will be in the native byte order. This function will return false when the data stream is completely read, and SDL_GetIOStatus() will return SDL_IO_STATUS_EOF. If false is returned and the stream is not at EOF, SDL_GetIOStatus() will return a different error value and SDL_GetError() will offer a human-readable message.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "io",
+      "mutates-input",
+      "out-param",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_ReadS64LE",
+    "since": "SDL3",
+    "summary": "Use this function to read 64 bits of little-endian data from an SDL_IOStream and return in native format.",
+    "params": [
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the stream from which to read data."
+      },
+      {
+        "name": "value",
+        "dir": "out",
+        "nullable": null,
+        "desc": "a pointer filled in with the data read."
+      }
+    ],
+    "returns": {
+      "desc": "true on successful write or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "value"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Use this function to read 64 bits of little-endian data from an SDL_IOStream and return in native format. SDL byteswaps the data only if necessary, so the data returned will be in the native byte order. This function will return false when the data stream is completely read, and SDL_GetIOStatus() will return SDL_IO_STATUS_EOF. If false is returned and the stream is not at EOF, SDL_GetIOStatus() will return a different error value and SDL_GetError() will offer a human-readable message.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "io",
+      "mutates-input",
+      "out-param",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_ReadS8",
+    "since": "SDL3",
+    "summary": "Use this function to read a signed byte from an SDL_IOStream.",
+    "params": [
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_IOStream to read from."
+      },
+      {
+        "name": "value",
+        "dir": "out",
+        "nullable": null,
+        "desc": "a pointer filled in with the data read."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "value"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Use this function to read a signed byte from an SDL_IOStream. This function will return false when the data stream is completely read, and SDL_GetIOStatus() will return SDL_IO_STATUS_EOF. If false is returned and the stream is not at EOF, SDL_GetIOStatus() will return a different error value and SDL_GetError() will offer a human-readable message.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "io",
+      "mutates-input",
+      "out-param",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_ReadU16BE",
+    "since": "SDL3",
+    "summary": "Use this function to read 16 bits of big-endian data from an SDL_IOStream and return in native format.",
+    "params": [
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the stream from which to read data."
+      },
+      {
+        "name": "value",
+        "dir": "out",
+        "nullable": null,
+        "desc": "a pointer filled in with the data read."
+      }
+    ],
+    "returns": {
+      "desc": "true on successful write or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "value"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Use this function to read 16 bits of big-endian data from an SDL_IOStream and return in native format. SDL byteswaps the data only if necessary, so the data returned will be in the native byte order. This function will return false when the data stream is completely read, and SDL_GetIOStatus() will return SDL_IO_STATUS_EOF. If false is returned and the stream is not at EOF, SDL_GetIOStatus() will return a different error value and SDL_GetError() will offer a human-readable message.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "io",
+      "mutates-input",
+      "out-param",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_ReadU16LE",
+    "since": "SDL3",
+    "summary": "Use this function to read 16 bits of little-endian data from an SDL_IOStream and return in native format.",
+    "params": [
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the stream from which to read data."
+      },
+      {
+        "name": "value",
+        "dir": "out",
+        "nullable": null,
+        "desc": "a pointer filled in with the data read."
+      }
+    ],
+    "returns": {
+      "desc": "true on successful write or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "value"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Use this function to read 16 bits of little-endian data from an SDL_IOStream and return in native format. SDL byteswaps the data only if necessary, so the data returned will be in the native byte order. This function will return false when the data stream is completely read, and SDL_GetIOStatus() will return SDL_IO_STATUS_EOF. If false is returned and the stream is not at EOF, SDL_GetIOStatus() will return a different error value and SDL_GetError() will offer a human-readable message.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "io",
+      "mutates-input",
+      "out-param",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_ReadU32BE",
+    "since": "SDL3",
+    "summary": "Use this function to read 32 bits of big-endian data from an SDL_IOStream and return in native format.",
+    "params": [
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the stream from which to read data."
+      },
+      {
+        "name": "value",
+        "dir": "out",
+        "nullable": null,
+        "desc": "a pointer filled in with the data read."
+      }
+    ],
+    "returns": {
+      "desc": "true on successful write or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "value"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Use this function to read 32 bits of big-endian data from an SDL_IOStream and return in native format. SDL byteswaps the data only if necessary, so the data returned will be in the native byte order. This function will return false when the data stream is completely read, and SDL_GetIOStatus() will return SDL_IO_STATUS_EOF. If false is returned and the stream is not at EOF, SDL_GetIOStatus() will return a different error value and SDL_GetError() will offer a human-readable message.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "io",
+      "mutates-input",
+      "out-param",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_ReadU32LE",
+    "since": "SDL3",
+    "summary": "Use this function to read 32 bits of little-endian data from an SDL_IOStream and return in native format.",
+    "params": [
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the stream from which to read data."
+      },
+      {
+        "name": "value",
+        "dir": "out",
+        "nullable": null,
+        "desc": "a pointer filled in with the data read."
+      }
+    ],
+    "returns": {
+      "desc": "true on successful write or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "value"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Use this function to read 32 bits of little-endian data from an SDL_IOStream and return in native format. SDL byteswaps the data only if necessary, so the data returned will be in the native byte order. This function will return false when the data stream is completely read, and SDL_GetIOStatus() will return SDL_IO_STATUS_EOF. If false is returned and the stream is not at EOF, SDL_GetIOStatus() will return a different error value and SDL_GetError() will offer a human-readable message.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "io",
+      "mutates-input",
+      "out-param",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_ReadU64BE",
+    "since": "SDL3",
+    "summary": "Use this function to read 64 bits of big-endian data from an SDL_IOStream and return in native format.",
+    "params": [
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the stream from which to read data."
+      },
+      {
+        "name": "value",
+        "dir": "out",
+        "nullable": null,
+        "desc": "a pointer filled in with the data read."
+      }
+    ],
+    "returns": {
+      "desc": "true on successful write or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "value"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Use this function to read 64 bits of big-endian data from an SDL_IOStream and return in native format. SDL byteswaps the data only if necessary, so the data returned will be in the native byte order. This function will return false when the data stream is completely read, and SDL_GetIOStatus() will return SDL_IO_STATUS_EOF. If false is returned and the stream is not at EOF, SDL_GetIOStatus() will return a different error value and SDL_GetError() will offer a human-readable message.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "io",
+      "mutates-input",
+      "out-param",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_ReadU64LE",
+    "since": "SDL3",
+    "summary": "Use this function to read 64 bits of little-endian data from an SDL_IOStream and return in native format.",
+    "params": [
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the stream from which to read data."
+      },
+      {
+        "name": "value",
+        "dir": "out",
+        "nullable": null,
+        "desc": "a pointer filled in with the data read."
+      }
+    ],
+    "returns": {
+      "desc": "true on successful write or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "value"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Use this function to read 64 bits of little-endian data from an SDL_IOStream and return in native format. SDL byteswaps the data only if necessary, so the data returned will be in the native byte order. This function will return false when the data stream is completely read, and SDL_GetIOStatus() will return SDL_IO_STATUS_EOF. If false is returned and the stream is not at EOF, SDL_GetIOStatus() will return a different error value and SDL_GetError() will offer a human-readable message.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "io",
+      "mutates-input",
+      "out-param",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_ReadU8",
+    "since": "SDL3",
+    "summary": "Use this function to read a byte from an SDL_IOStream.",
+    "params": [
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_IOStream to read from."
+      },
+      {
+        "name": "value",
+        "dir": "out",
+        "nullable": null,
+        "desc": "a pointer filled in with the data read."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure or EOF; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "value"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Use this function to read a byte from an SDL_IOStream. This function will return false when the data stream is completely read, and SDL_GetIOStatus() will return SDL_IO_STATUS_EOF. If false is returned and the stream is not at EOF, SDL_GetIOStatus() will return a different error value and SDL_GetError() will offer a human-readable message.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "io",
+      "mutates-input",
+      "out-param",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_SaveFile",
+    "since": "SDL3",
+    "summary": "Save all the data into a file path.",
+    "params": [
+      {
+        "name": "file",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the path to write all available data into."
+      },
+      {
+        "name": "data",
+        "dir": "in",
+        "nullable": true,
+        "desc": "the data to be written. If datasize is 0, may be NULL or a invalid pointer."
+      },
+      {
+        "name": "datasize",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the number of bytes to be written."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Save all the data into a file path.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_SaveFile_IO",
+      "sdl/SDL_LoadFile"
+    ],
+    "tags": [
+      "sdl",
+      "io",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_SaveFile_IO",
+    "since": "SDL3",
+    "summary": "Save all the data into an SDL data stream.",
+    "params": [
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_IOStream to write all data to."
+      },
+      {
+        "name": "data",
+        "dir": "in",
+        "nullable": true,
+        "desc": "the data to be written. If datasize is 0, may be NULL or a invalid pointer."
+      },
+      {
+        "name": "datasize",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the number of bytes to be written."
+      },
+      {
+        "name": "closeio",
+        "dir": "in",
+        "nullable": false,
+        "desc": "if true, calls SDL_CloseIO() on src before returning, even in the case of an error."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Save all the data into an SDL data stream.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_SaveFile",
+      "sdl/SDL_LoadFile_IO"
+    ],
+    "tags": [
+      "sdl",
+      "io",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_SeekIO",
+    "since": "SDL3",
+    "summary": "Seek within an SDL_IOStream data stream.",
+    "params": [
+      {
+        "name": "context",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer to an SDL_IOStream structure."
+      },
+      {
+        "name": "offset",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an offset in bytes, relative to whence location; can be negative."
+      },
+      {
+        "name": "whence",
+        "dir": "in",
+        "nullable": false,
+        "desc": "any of SDL_IO_SEEK_SET, SDL_IO_SEEK_CUR, SDL_IO_SEEK_END."
+      }
+    ],
+    "returns": {
+      "desc": "the final offset in the data stream after the seek or -1 on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Seek within an SDL_IOStream data stream. This function seeks to byte offset, relative to whence. whence may be any of the following values: - SDL_IO_SEEK_SET: seek from the beginning of data - SDL_IO_SEEK_CUR: seek relative to current read point - SDL_IO_SEEK_END: seek relative to the end of data If this stream can not seek, it will return -1.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_TellIO"
+    ],
+    "tags": [
+      "sdl",
+      "io",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_TellIO",
+    "since": "SDL3",
+    "summary": "Determine the current read/write offset in an SDL_IOStream data stream.",
+    "params": [
+      {
+        "name": "context",
+        "dir": "in",
+        "nullable": null,
+        "desc": "an SDL_IOStream data stream object from which to get the current offset."
+      }
+    ],
+    "returns": {
+      "desc": "the current offset in the stream, or -1 if the information can not be determined.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Determine the current read/write offset in an SDL_IOStream data stream. SDL_TellIO is actually a wrapper function that calls the SDL_IOStream's seek method, with an offset of 0 bytes from SDL_IO_SEEK_CUR, to simplify application development.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_SeekIO"
+    ],
+    "tags": [
+      "sdl",
+      "io",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_WriteIO",
+    "since": "SDL3",
+    "summary": "Write to an SDL_IOStream data stream.",
+    "params": [
+      {
+        "name": "context",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer to an SDL_IOStream structure."
+      },
+      {
+        "name": "ptr",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer to a buffer containing data to write."
+      },
+      {
+        "name": "size",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the number of bytes to write."
+      }
+    ],
+    "returns": {
+      "desc": "the number of bytes written, which will be less than size on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Write to an SDL_IOStream data stream. This function writes exactly size bytes from the area pointed at by ptr to the stream. If this fails for any reason, it'll return less than size to demonstrate how far the write progressed. On success, it returns size. On error, this function still attempts to write as much as possible, so it might return a positive value less than the requested write size. The caller can use SDL_GetIOStatus() to determine if the problem is recoverable, such as a non-blocking write that can simply be retried later, or a fatal error.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_IOprintf",
+      "sdl/SDL_ReadIO",
+      "sdl/SDL_SeekIO",
+      "sdl/SDL_FlushIO",
+      "sdl/SDL_GetIOStatus"
+    ],
+    "tags": [
+      "sdl",
+      "io",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_WriteS16BE",
+    "since": "SDL3",
+    "summary": "Use this function to write 16 bits in native format to an SDL_IOStream as big-endian data.",
+    "params": [
+      {
+        "name": "dst",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the stream to which data will be written."
+      },
+      {
+        "name": "value",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the data to be written, in native format."
+      }
+    ],
+    "returns": {
+      "desc": "true on successful write or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Use this function to write 16 bits in native format to an SDL_IOStream as big-endian data. SDL byteswaps the data only if necessary, so the application always specifies native format, and the data written will be in big-endian format.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "io",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_WriteS16LE",
+    "since": "SDL3",
+    "summary": "Use this function to write 16 bits in native format to an SDL_IOStream as little-endian data.",
+    "params": [
+      {
+        "name": "dst",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the stream to which data will be written."
+      },
+      {
+        "name": "value",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the data to be written, in native format."
+      }
+    ],
+    "returns": {
+      "desc": "true on successful write or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Use this function to write 16 bits in native format to an SDL_IOStream as little-endian data. SDL byteswaps the data only if necessary, so the application always specifies native format, and the data written will be in little-endian format.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "io",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_WriteS32BE",
+    "since": "SDL3",
+    "summary": "Use this function to write 32 bits in native format to an SDL_IOStream as big-endian data.",
+    "params": [
+      {
+        "name": "dst",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the stream to which data will be written."
+      },
+      {
+        "name": "value",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the data to be written, in native format."
+      }
+    ],
+    "returns": {
+      "desc": "true on successful write or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Use this function to write 32 bits in native format to an SDL_IOStream as big-endian data. SDL byteswaps the data only if necessary, so the application always specifies native format, and the data written will be in big-endian format.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "io",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_WriteS32LE",
+    "since": "SDL3",
+    "summary": "Use this function to write 32 bits in native format to an SDL_IOStream as little-endian data.",
+    "params": [
+      {
+        "name": "dst",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the stream to which data will be written."
+      },
+      {
+        "name": "value",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the data to be written, in native format."
+      }
+    ],
+    "returns": {
+      "desc": "true on successful write or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Use this function to write 32 bits in native format to an SDL_IOStream as little-endian data. SDL byteswaps the data only if necessary, so the application always specifies native format, and the data written will be in little-endian format.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "io",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_WriteS64BE",
+    "since": "SDL3",
+    "summary": "Use this function to write 64 bits in native format to an SDL_IOStream as big-endian data.",
+    "params": [
+      {
+        "name": "dst",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the stream to which data will be written."
+      },
+      {
+        "name": "value",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the data to be written, in native format."
+      }
+    ],
+    "returns": {
+      "desc": "true on successful write or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Use this function to write 64 bits in native format to an SDL_IOStream as big-endian data. SDL byteswaps the data only if necessary, so the application always specifies native format, and the data written will be in big-endian format.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "io",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_WriteS64LE",
+    "since": "SDL3",
+    "summary": "Use this function to write 64 bits in native format to an SDL_IOStream as little-endian data.",
+    "params": [
+      {
+        "name": "dst",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the stream to which data will be written."
+      },
+      {
+        "name": "value",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the data to be written, in native format."
+      }
+    ],
+    "returns": {
+      "desc": "true on successful write or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Use this function to write 64 bits in native format to an SDL_IOStream as little-endian data. SDL byteswaps the data only if necessary, so the application always specifies native format, and the data written will be in little-endian format.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "io",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_WriteS8",
+    "since": "SDL3",
+    "summary": "Use this function to write a signed byte to an SDL_IOStream.",
+    "params": [
+      {
+        "name": "dst",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_IOStream to write to."
+      },
+      {
+        "name": "value",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the byte value to write."
+      }
+    ],
+    "returns": {
+      "desc": "true on successful write or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Use this function to write a signed byte to an SDL_IOStream.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "io",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_WriteU16BE",
+    "since": "SDL3",
+    "summary": "Use this function to write 16 bits in native format to an SDL_IOStream as big-endian data.",
+    "params": [
+      {
+        "name": "dst",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the stream to which data will be written."
+      },
+      {
+        "name": "value",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the data to be written, in native format."
+      }
+    ],
+    "returns": {
+      "desc": "true on successful write or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Use this function to write 16 bits in native format to an SDL_IOStream as big-endian data. SDL byteswaps the data only if necessary, so the application always specifies native format, and the data written will be in big-endian format.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "io",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_WriteU16LE",
+    "since": "SDL3",
+    "summary": "Use this function to write 16 bits in native format to an SDL_IOStream as little-endian data.",
+    "params": [
+      {
+        "name": "dst",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the stream to which data will be written."
+      },
+      {
+        "name": "value",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the data to be written, in native format."
+      }
+    ],
+    "returns": {
+      "desc": "true on successful write or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Use this function to write 16 bits in native format to an SDL_IOStream as little-endian data. SDL byteswaps the data only if necessary, so the application always specifies native format, and the data written will be in little-endian format.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "io",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_WriteU32BE",
+    "since": "SDL3",
+    "summary": "Use this function to write 32 bits in native format to an SDL_IOStream as big-endian data.",
+    "params": [
+      {
+        "name": "dst",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the stream to which data will be written."
+      },
+      {
+        "name": "value",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the data to be written, in native format."
+      }
+    ],
+    "returns": {
+      "desc": "true on successful write or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Use this function to write 32 bits in native format to an SDL_IOStream as big-endian data. SDL byteswaps the data only if necessary, so the application always specifies native format, and the data written will be in big-endian format.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "io",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_WriteU32LE",
+    "since": "SDL3",
+    "summary": "Use this function to write 32 bits in native format to an SDL_IOStream as little-endian data.",
+    "params": [
+      {
+        "name": "dst",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the stream to which data will be written."
+      },
+      {
+        "name": "value",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the data to be written, in native format."
+      }
+    ],
+    "returns": {
+      "desc": "true on successful write or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Use this function to write 32 bits in native format to an SDL_IOStream as little-endian data. SDL byteswaps the data only if necessary, so the application always specifies native format, and the data written will be in little-endian format.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "io",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_WriteU64BE",
+    "since": "SDL3",
+    "summary": "Use this function to write 64 bits in native format to an SDL_IOStream as big-endian data.",
+    "params": [
+      {
+        "name": "dst",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the stream to which data will be written."
+      },
+      {
+        "name": "value",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the data to be written, in native format."
+      }
+    ],
+    "returns": {
+      "desc": "true on successful write or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Use this function to write 64 bits in native format to an SDL_IOStream as big-endian data. SDL byteswaps the data only if necessary, so the application always specifies native format, and the data written will be in big-endian format.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "io",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_WriteU64LE",
+    "since": "SDL3",
+    "summary": "Use this function to write 64 bits in native format to an SDL_IOStream as little-endian data.",
+    "params": [
+      {
+        "name": "dst",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the stream to which data will be written."
+      },
+      {
+        "name": "value",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the data to be written, in native format."
+      }
+    ],
+    "returns": {
+      "desc": "true on successful write or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Use this function to write 64 bits in native format to an SDL_IOStream as little-endian data. SDL byteswaps the data only if necessary, so the application always specifies native format, and the data written will be in little-endian format.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "io",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_WriteU8",
+    "since": "SDL3",
+    "summary": "Use this function to write a byte to an SDL_IOStream.",
+    "params": [
+      {
+        "name": "dst",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_IOStream to write to."
+      },
+      {
+        "name": "value",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the byte value to write."
+      }
+    ],
+    "returns": {
+      "desc": "true on successful write or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Use this function to write a byte to an SDL_IOStream.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "io",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  }
+]

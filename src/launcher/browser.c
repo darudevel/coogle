@@ -253,18 +253,42 @@ static wchar_t *assoc_browser_command(void) {
     return NULL;
 }
 
+/* Chromium's browser launch command on Windows is
+ *   "...\msedge.exe" --single-argument %1
+ * Chromium treats the raw command-line tail after --single-argument as the
+ * URL, so surrounding %1 with quotes would pass the quote characters through
+ * as part of the URL ("file:///..." -> http://"file///... ERR_INVALID_URL).
+ * Our URLs are percent-encoded and contain no whitespace/quotes, so they can
+ * be substituted raw for that switch. */
+static bool has_switch_ci(const wchar_t *cmd, const wchar_t *sw) {
+    size_t sl = wcslen(sw);
+    for (const wchar_t *p = cmd; *p; p++) {
+        bool eq = true;
+        for (size_t k = 0; k < sl; k++) {
+            wchar_t a = p[k], b = sw[k];
+            if (a >= L'A' && a <= L'Z') a = (wchar_t)(a - L'A' + L'a');
+            if (b >= L'A' && b <= L'Z') b = (wchar_t)(b - L'A' + L'a');
+            if (a != b) { eq = false; break; }
+        }
+        if (eq) return true;
+    }
+    return false;
+}
+
 /* Substitute %1 / %L (case-insensitive) with url, quoting it unless the
- * placeholder already sits inside double quotes. If there is no placeholder,
- * append a quoted url. */
+ * placeholder already sits inside double quotes OR the command uses
+ * Chromium's --single-argument switch. If there is no placeholder, append
+ * the URL. */
 static wchar_t *browser_command_for_url(const wchar_t *cmd, const wchar_t *url) {
     WBuf out = {0};
     bool in_quotes = false;
     bool replaced = false;
+    bool raw_single = has_switch_ci(cmd, L"--single-argument");
     for (size_t i = 0; cmd[i];) {
         wchar_t c = cmd[i];
         if (c == L'%' && cmd[i + 1] &&
             (cmd[i + 1] == L'1' || cmd[i + 1] == L'L' || cmd[i + 1] == L'l')) {
-            if (in_quotes) {
+            if (in_quotes || raw_single) {
                 wb_puts(&out, url);
             } else {
                 wb_putc(&out, L'"');
@@ -281,9 +305,9 @@ static wchar_t *browser_command_for_url(const wchar_t *cmd, const wchar_t *url) 
     }
     if (!replaced) {
         wb_putc(&out, L' ');
-        wb_putc(&out, L'"');
+        if (!raw_single) wb_putc(&out, L'"');
         wb_puts(&out, url);
-        wb_putc(&out, L'"');
+        if (!raw_single) wb_putc(&out, L'"');
     }
     return out.d;
 }

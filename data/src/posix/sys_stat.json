@@ -1,0 +1,1190 @@
+[
+  {
+    "id": "posix/stat",
+    "since": "POSIX.1-2008",
+    "summary": "Retrieves metadata about a file, following symbolic links.",
+    "params": [
+      {
+        "name": "path",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pathname of the file or directory to query."
+      },
+      {
+        "name": "buf",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the populated struct stat (type/mode, inode, owner, size, device, timestamps)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EACCES, EFAULT, ELOOP, ENAMETOOLONG, ENOENT, ENOMEM, ENOTDIR, EOVERFLOW."
+    },
+    "errno": [
+      "EACCES",
+      "EFAULT",
+      "ELOOP",
+      "ENAMETOOLONG",
+      "ENOENT",
+      "ENOMEM",
+      "ENOTDIR",
+      "EOVERFLOW"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "buf"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Direct syscall wrapper around the kernel stat/fstatat-family call (musl: SYS_stat/SYS_newfstatat with AT_FDCWD; glibc: stat converts to fstatat with flags 0). The kernel resolves the path (following the final symlink), fills struct stat with metadata from the inode, and returns it; on 32-bit systems large files can trigger EOVERFLOW unless _FILE_OFFSET_BITS=64 is used.",
+    "pitfalls": [
+      "Returns metadata as of the call; files can change/be removed immediately (TOCTOU)",
+      "Follows symlinks; use lstat for the link itself",
+      "Large files/inodes may require 64-bit off_t (_FILE_OFFSET_BITS=64)",
+      "Use fstat if you already have an open descriptor to avoid path re-resolution"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/lstat",
+      "posix/fstat",
+      "posix/fstatat"
+    ],
+    "tags": [
+      "posix",
+      "file",
+      "filesystem",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/fstat",
+    "since": "POSIX.1-2008",
+    "summary": "Retrieves metadata about an open file descriptor.",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "File descriptor of the open file, directory or socket to query."
+      },
+      {
+        "name": "buf",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives struct stat for the object referenced by fd."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF, EFAULT, EIO, ENOMEM, EOVERFLOW."
+    },
+    "errno": [
+      "EBADF",
+      "EFAULT",
+      "EIO",
+      "ENOMEM",
+      "EOVERFLOW"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "buf"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Issues fstat (musl: fstatat(fd, \"\", buf, AT_EMPTY_PATH) on Linux or SYS_fstat depending arch; glibc: __fxstat). The kernel looks up the file description referenced by fd and fills struct stat; no path traversal occurs, so symlinks/renames cannot redirect it.",
+    "pitfalls": [
+      "fd must be a valid open descriptor; any file type descriptor may work, and Linux also supports AT_EMPTY_PATH-style fstat on O_PATH descriptors.",
+      "Metadata can change concurrently",
+      "EOVERFLOW on 32-bit inode/size fields without 64-bit types"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/stat",
+      "posix/lstat",
+      "posix/fstatat"
+    ],
+    "tags": [
+      "posix",
+      "file",
+      "filesystem",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/lstat",
+    "since": "POSIX.1-2008",
+    "summary": "Retrieves metadata about a path without following a final symbolic link.",
+    "params": [
+      {
+        "name": "path",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pathname to query."
+      },
+      {
+        "name": "buf",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives struct stat describing the symlink itself if the final component is a symlink."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EACCES, EFAULT, ELOOP, ENAMETOOLONG, ENOENT, ENOMEM, ENOTDIR, EOVERFLOW."
+    },
+    "errno": [
+      "EACCES",
+      "EFAULT",
+      "ELOOP",
+      "ENAMETOOLONG",
+      "ENOENT",
+      "ENOMEM",
+      "ENOTDIR",
+      "EOVERFLOW"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "buf"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Same as stat but with AT_SYMLINK_NOFOLLOW (musl SYS_lstat / fstatat with AT_SYMLINK_NOFOLLOW). Intermediate directory symlinks are still followed; only the final component is not dereferenced, so S_ISLNK(st_mode) lets callers detect links.",
+    "pitfalls": [
+      "Only the final component is not followed; earlier path components are resolved normally",
+      "To read a symlink target use readlink in a loop",
+      "Security checks based on lstat/stat can race (TOCTOU)"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/stat",
+      "posix/fstatat"
+    ],
+    "tags": [
+      "posix",
+      "file",
+      "filesystem",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/fstatat",
+    "since": "POSIX.1-2008",
+    "summary": "Retrieves metadata for a path relative to a directory file descriptor, with flags.",
+    "params": [
+      {
+        "name": "dirfd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Directory file descriptor (open directory) or AT_FDCWD for paths relative to the current directory."
+      },
+      {
+        "name": "path",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pathname relative to dirfd (or absolute, in which case dirfd is ignored); may be empty with AT_EMPTY_PATH on Linux."
+      },
+      {
+        "name": "buf",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the populated struct stat."
+      },
+      {
+        "name": "flags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Flags: 0, AT_SYMLINK_NOFOLLOW (do not follow final symlink), AT_EMPTY_PATH (Linux: operate on dirfd itself), AT_NO_AUTOMOUNT (Linux)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF, EFAULT, EINVAL, ELOOP, ENAMETOOLONG, ENOENT, ENOTDIR, EOVERFLOW."
+    },
+    "errno": [
+      "EBADF",
+      "EFAULT",
+      "EINVAL",
+      "ELOOP",
+      "ENAMETOOLONG",
+      "ENOENT",
+      "ENOTDIR",
+      "EOVERFLOW"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "buf"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "The native *at syscall (newfstatat/fstatat64 on Linux); resolves path relative to dirfd if not absolute, applies AT_SYMLINK_NOFOLLOW/AT_EMPTY_PATH, and fills struct stat. It avoids races from changing current directory and is the basis for stat/fstat/lstat in musl.",
+    "pitfalls": [
+      "AT_EMPTY_PATH and AT_NO_AUTOMOUNT are Linux extensions, not POSIX",
+      "If path is absolute, dirfd is ignored",
+      "AT_SYMLINK_NOFOLLOW applies only to the final component",
+      "Use openat-style relative paths to avoid directory races"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/stat",
+      "posix/fstat",
+      "posix/lstat"
+    ],
+    "tags": [
+      "posix",
+      "file",
+      "filesystem",
+      "out-param",
+      "platform"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/chmod",
+    "since": "POSIX.1-2008",
+    "summary": "Changes the permission bits of a file or directory.",
+    "params": [
+      {
+        "name": "path",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pathname of the file/directory whose mode is changed."
+      },
+      {
+        "name": "mode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New permission bits (e.g. 0644, 0755) plus optional set-user-ID/set-group-ID/sticky bits; modified by S_ISUID etc. Only 07777 bits are applied."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EACCES, EFAULT, EIO, ELOOP, ENAMETOOLONG, ENOENT, ENOTDIR, EPERM, EROFS."
+    },
+    "errno": [
+      "EACCES",
+      "EFAULT",
+      "EIO",
+      "ELOOP",
+      "ENAMETOOLONG",
+      "ENOENT",
+      "ENOTDIR",
+      "EPERM",
+      "EROFS"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Syscall wrapper (fchmodat(AT_FDCWD, path, mode, 0) on Linux via chmod or fchmodat). The kernel resolves the path, checks that the caller owns the file (or has CAP_FOWNER) and clears set-ID bits when non-root/groups change as required by POSIX, then updates the inode mode.",
+    "pitfalls": [
+      "On Linux, chmod on a symbolic link follows it (modifies target); usefchmodat2/lchmod-like handling not portable",
+      "Setting setuid/setgid may be silently cleared on exec/write or require privileges",
+      "File systems may not support all permission bits/mount options",
+      "ACLs may be affected (mask recalculation)"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/fchmod",
+      "posix/fchmodat",
+      "posix/stat"
+    ],
+    "tags": [
+      "posix",
+      "file",
+      "filesystem"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/fchmod",
+    "since": "POSIX.1-2008",
+    "summary": "Changes the permission bits of an open file descriptor.",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Open file descriptor for the file to modify."
+      },
+      {
+        "name": "mode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New mode bits (permissions and setuid/setgid/sticky)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF, EINVAL, EIO, EPERM, EROFS."
+    },
+    "errno": [
+      "EBADF",
+      "EINVAL",
+      "EIO",
+      "EPERM",
+      "EROFS"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls the fchmod system call on an already-open descriptor; avoids path races and works on files opened without path access (e.g. O_TMPFILE/O_PATH restrictions vary). The kernel verifies ownership/privileges and updates the inode mode.",
+    "pitfalls": [
+      "fd should refer to a regular file or directory; some special files may return EINVAL/ENOTSUP.",
+      "Write permission is not required; ownership or CAP_FOWNER suffices, but fd must be open.",
+      "setuid/setgid behavior is filesystem/privilege dependent"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/chmod",
+      "posix/fchmodat"
+    ],
+    "tags": [
+      "posix",
+      "file",
+      "filesystem"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/fchmodat",
+    "since": "POSIX.1-2008",
+    "summary": "Changes the permission bits of a file relative to a directory descriptor.",
+    "params": [
+      {
+        "name": "dirfd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Directory file descriptor or AT_FDCWD."
+      },
+      {
+        "name": "path",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pathname relative to dirfd (or absolute)."
+      },
+      {
+        "name": "mode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New permission/mode bits."
+      },
+      {
+        "name": "flags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Flags: 0 (follow symlink) or AT_SYMLINK_NOFOLLOW (may fail with EOPNOTSUPP on Linux)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EACCES, EBADF, EFAULT, EINVAL, EIO, ELOOP, ENAMETOOLONG, ENOENT, ENOTDIR, EOPNOTSUPP, EPERM, EROFS."
+    },
+    "errno": [
+      "EACCES",
+      "EBADF",
+      "EFAULT",
+      "EINVAL",
+      "EIO",
+      "ELOOP",
+      "ENAMETOOLONG",
+      "ENOENT",
+      "ENOTDIR",
+      "EOPNOTSUPP",
+      "EPERM",
+      "EROFS"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Implemented as fchmodat syscall (or on Linux musl via fchmodat with flags; older kernels lack flags support so AT_SYMLINK_NOFOLLOW returns EOPNOTSUPP). Resolves path relative to dirfd, then applies mode to the target/link as requested.",
+    "pitfalls": [
+      "AT_SYMLINK_NOFOLLOW is not supported by Linux fchmodat (returns EOPNOTSUPP); there is no portable lchmod",
+      "dirfd is ignored for absolute paths",
+      "Permission/setgid semantics match chmod"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/chmod",
+      "posix/fchmod"
+    ],
+    "tags": [
+      "posix",
+      "file",
+      "filesystem",
+      "platform"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/umask",
+    "since": "POSIX.1-2008",
+    "summary": "Sets the process file-creation mask and returns the previous mask.",
+    "params": [
+      {
+        "name": "mask",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New mask bits (commonly permission bits like 022, 077; only 0777/07777 bits matter)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the previous file-creation mask (mode_t); this function cannot fail.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls the umask syscall, which atomically updates the process-wide file mode creation mask in the kernel and returns the old value. File/directory creation APIs (open/mkdir/mkfifo/mknod) clear mask bits from requested permissions.",
+    "pitfalls": [
+      "Process-wide state (shared by all threads); calling umask to query it changes it temporarily—use umask(0) then restore, with synchronization",
+      "The mask is inherited across fork and exec and affects subsequent file creation calls process-wide.",
+      "Mask only clears bits; doesn't grant permissions"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/mkdir",
+      "posix/open"
+    ],
+    "tags": [
+      "posix",
+      "file",
+      "filesystem",
+      "process"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/mkdir",
+    "since": "POSIX.1-2008",
+    "summary": "Creates a new directory with the specified permissions.",
+    "params": [
+      {
+        "name": "path",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path of the directory to create (final component must not exist)."
+      },
+      {
+        "name": "mode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Requested permission bits for the new directory, modified by the process umask and defaults."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EACCES, EEXIST, EMLINK, ENAMETOOLONG, ENOENT, ENOSPC, ENOTDIR, EPERM, EROFS."
+    },
+    "errno": [
+      "EACCES",
+      "EEXIST",
+      "EMLINK",
+      "ENAMETOOLONG",
+      "ENOENT",
+      "ENOSPC",
+      "ENOTDIR",
+      "EPERM",
+      "EROFS"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Syscall mkdir/mkdirat(AT_FDCWD, path, mode). The kernel creates one directory entry in the parent directory, allocates a new inode/directory, sets permissions to mode & ~umask (plus S_ISVTX/ACL handling), and fails if the parent lacks write/search permission or the path exists.",
+    "pitfalls": [
+      "Does not create missing parent directories (use mkdir -p loop or mkdirat recursively)",
+      "mode is filtered by umask and may be affected by default ACLs",
+      "EEXIST if the target exists (even as a file/symlink)",
+      "Path length/component limits ENAMETOOLONG"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/mkdirat",
+      "posix/rmdir",
+      "posix/umask"
+    ],
+    "tags": [
+      "posix",
+      "file",
+      "filesystem",
+      "path"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/mkfifo",
+    "since": "POSIX.1-2008",
+    "summary": "Creates a named pipe (FIFO) special file.",
+    "params": [
+      {
+        "name": "path",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pathname of the FIFO to create."
+      },
+      {
+        "name": "mode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Requested permissions for the FIFO, filtered by umask."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EACCES, EEXIST, ENAMETOOLONG, ENOENT, ENOSPC, ENOTDIR, EPERM, EROFS."
+    },
+    "errno": [
+      "EACCES",
+      "EEXIST",
+      "ENAMETOOLONG",
+      "ENOENT",
+      "ENOSPC",
+      "ENOTDIR",
+      "EPERM",
+      "EROFS"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls mknodat(AT_FDCWD, path, S_IFIFO | (mode & 07777), 0) internally on Linux/musl or the mkfifo syscall; the kernel creates a special FIFO inode in the filesystem. Opening it blocks until a reader/writer matches unless O_NONBLOCK.",
+    "pitfalls": [
+      "Kind of file (FIFO) needs filesystem support; EPERM on filesystems that disallow special files",
+      "mode is modified by umask",
+      "Does not open the FIFO; use open(O_NONBLOCK) or O_RDWR to avoid blocking",
+      "The FIFO persists until unlinked; it stores no data once all descriptors are closed."
+    ],
+    "example": "",
+    "see_also": [
+      "posix/mkfifoat",
+      "posix/mknod",
+      "posix/umask"
+    ],
+    "tags": [
+      "posix",
+      "file",
+      "filesystem",
+      "ipc"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/mkdirat",
+    "since": "POSIX.1-2008",
+    "summary": "Creates a directory relative to a directory file descriptor.",
+    "params": [
+      {
+        "name": "dirfd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Directory file descriptor or AT_FDCWD."
+      },
+      {
+        "name": "path",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Relative directory path to create."
+      },
+      {
+        "name": "mode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Requested permission bits, filtered by umask."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EACCES, EBADF, EEXIST, EMLINK, ENAMETOOLONG, ENOENT, ENOSPC, ENOTDIR, EPERM, EROFS."
+    },
+    "errno": [
+      "EACCES",
+      "EBADF",
+      "EEXIST",
+      "EMLINK",
+      "ENAMETOOLONG",
+      "ENOENT",
+      "ENOSPC",
+      "ENOTDIR",
+      "EPERM",
+      "EROFS"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls mkdirat syscall; resolves path relative to dirfd (ignored if path is absolute) and creates one directory with mode & ~umask.",
+    "pitfalls": [
+      "dirfd must be a directory opened with O_DIRECTORY/search permission or AT_FDCWD",
+      "Does not create parents",
+      "Relative paths with \"..\" can escape dirfd",
+      "AT_* flags not applicable here"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/mkdir",
+      "posix/mkfifoat"
+    ],
+    "tags": [
+      "posix",
+      "file",
+      "filesystem",
+      "path"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/mkfifoat",
+    "since": "POSIX.1-2008",
+    "summary": "Creates a FIFO special file relative to a directory file descriptor.",
+    "params": [
+      {
+        "name": "dirfd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Directory file descriptor or AT_FDCWD."
+      },
+      {
+        "name": "path",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Relative pathname of the FIFO to create."
+      },
+      {
+        "name": "mode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Requested permissions for the FIFO, filtered by umask."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EACCES, EBADF, EEXIST, ENAMETOOLONG, ENOENT, ENOSPC, ENOTDIR, EPERM, EROFS."
+    },
+    "errno": [
+      "EACCES",
+      "EBADF",
+      "EEXIST",
+      "ENAMETOOLONG",
+      "ENOENT",
+      "ENOSPC",
+      "ENOTDIR",
+      "EPERM",
+      "EROFS"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Implemented via mknodat(dirfd, path, S_IFIFO | (mode & 07777), 0) (musl) or the mkfifoat syscall/kernel path. Creates a FIFO inode relative to dirfd.",
+    "pitfalls": [
+      "Some filesystems disallow FIFOs (EPERM/EINVAL)",
+      "mode filtered by umask",
+      "No O_NONBLOCK/open performed here"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/mkfifo",
+      "posix/mknodat"
+    ],
+    "tags": [
+      "posix",
+      "file",
+      "filesystem",
+      "ipc"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/mknod",
+    "since": "POSIX.1-2008",
+    "summary": "Creates a filesystem node (regular file, FIFO, socket or device special file).",
+    "params": [
+      {
+        "name": "path",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pathname of the node to create."
+      },
+      {
+        "name": "mode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "File type bits (S_IFREG, S_IFIFO, S_IFCHR, S_IFBLK, S_IFSOCK) OR-ed with permission bits; filtered by umask."
+      },
+      {
+        "name": "dev",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Device number for S_IFCHR/S_IFBLK (constructed with makedev); ignored/0 for other types."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EACCES, EEXIST, EINVAL, ENAMETOOLONG, ENOENT, ENOSPC, ENOTDIR, EPERM, EROFS."
+    },
+    "errno": [
+      "EACCES",
+      "EEXIST",
+      "EINVAL",
+      "ENAMETOOLONG",
+      "ENOENT",
+      "ENOSPC",
+      "ENOTDIR",
+      "EPERM",
+      "EROFS"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": []
+    },
+    "implementation": "Calls mknodat(AT_FDCWD, path, mode, dev) on Linux/musl (mknod syscall on some systems). For device nodes the kernel validates privileges (CAP_MKNOD on Linux) and device number; regular/FIFO/socket nodes require appropriate filesystem support and type bits.",
+    "pitfalls": [
+      "Creating device nodes requires privileges (EPERM) and can be a security risk",
+      "Type bits must be set appropriately; POSIX restricts mknod to FIFO/regular for portable programs",
+      "Device number encoding differs across architectures (makedev/major/minor handle it)",
+      "Filesystems like FAT may not support special nodes (EPERM/EINVAL)"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/mknodat",
+      "posix/mkfifo"
+    ],
+    "tags": [
+      "posix",
+      "file",
+      "filesystem",
+      "dangerous"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/mknodat",
+    "since": "POSIX.1-2008",
+    "summary": "Creates a filesystem node relative to a directory file descriptor.",
+    "params": [
+      {
+        "name": "dirfd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Directory file descriptor or AT_FDCWD."
+      },
+      {
+        "name": "path",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Relative pathname of the node to create."
+      },
+      {
+        "name": "mode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "File type and permission bits (filtered by umask)."
+      },
+      {
+        "name": "dev",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Device number for character/block device nodes; ignored otherwise."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EACCES, EBADF, EEXIST, EINVAL, ENAMETOOLONG, ENOENT, ENOSPC, ENOTDIR, EPERM, EROFS."
+    },
+    "errno": [
+      "EACCES",
+      "EBADF",
+      "EEXIST",
+      "EINVAL",
+      "ENAMETOOLONG",
+      "ENOENT",
+      "ENOSPC",
+      "ENOTDIR",
+      "EPERM",
+      "EROFS"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": []
+    },
+    "implementation": "Calls the mknodat syscall to create a node in the directory referenced by dirfd; device/privilege checks as for mknod.",
+    "pitfalls": [
+      "dirfd/relative path resolution semantics",
+      "Device nodes require privilege",
+      "Type bits required like mknod"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/mknod",
+      "posix/mkfifoat"
+    ],
+    "tags": [
+      "posix",
+      "file",
+      "filesystem",
+      "dangerous"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/futimens",
+    "since": "POSIX.1-2008",
+    "summary": "Sets the access and modification timestamps of an open file with nanosecond precision.",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "File descriptor of the file whose timestamps are updated."
+      },
+      {
+        "name": "times",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional array of two struct timespec (access then modification); NULL sets both to current time. Special tv_nsec values UTIME_NOW and UTIME_OMIT set now or leave unchanged."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EACCES, EBADF, EINVAL, ENOENT, ENOSYS, ENOTDIR, EPERM, EROFS."
+    },
+    "errno": [
+      "EACCES",
+      "EBADF",
+      "EINVAL",
+      "ENOENT",
+      "ENOSYS",
+      "ENOTDIR",
+      "EPERM",
+      "EROFS"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls the utimensat(fd, NULL, times, 0) syscall on Linux (glibc similarly) or futimens implementation. The kernel validates tv_nsec range [0,999999999] or UTIME_NOW/UTIME_OMIT, checks ownership/write permission or explicit time permission, and updates inode timestamps with filesystem-granularity precision.",
+    "pitfalls": [
+      "times must have tv_nsec either UTIME_NOW, UTIME_OMIT or 0..999999999, else EINVAL",
+      "Explicit timestamps require ownership or CAP_FOWNER; setting both to now requires write permission or ownership",
+      "Filesystem timestamp granularity may be coarser than nanoseconds (FAT 2s/date-only)",
+      "NULL times behaves like utimensat with NULL (set to now)"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/utimensat",
+      "posix/stat",
+      "posix/utime"
+    ],
+    "tags": [
+      "posix",
+      "file",
+      "time",
+      "filesystem"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/utimensat",
+    "since": "POSIX.1-2008",
+    "summary": "Sets nanosecond-precision access and modification timestamps for a path relative to a directory descriptor.",
+    "params": [
+      {
+        "name": "dirfd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Directory file descriptor or AT_FDCWD."
+      },
+      {
+        "name": "path",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Pathname relative to dirfd; may be NULL on Linux to operate on dirfd itself (like futimens)."
+      },
+      {
+        "name": "times",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional array of two timespec values (access, modification); NULL sets both to current time. Use UTIME_NOW/UTIME_OMIT for partial updates."
+      },
+      {
+        "name": "flags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Flags: 0 (follow final symlink) or AT_SYMLINK_NOFOLLOW (operate on symlink itself, where supported)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on success; -1 on error with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EACCES, EBADF, EFAULT, EINVAL, ELOOP, ENAMETOOLONG, ENOENT, ENOTDIR, EOPNOTSUPP, EPERM, EROFS."
+    },
+    "errno": [
+      "EACCES",
+      "EBADF",
+      "EFAULT",
+      "EINVAL",
+      "ELOOP",
+      "ENAMETOOLONG",
+      "ENOENT",
+      "ENOTDIR",
+      "EOPNOTSUPP",
+      "EPERM",
+      "EROFS"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls the utimensat syscall, resolving path relative to dirfd and applying times to the target inode (or symlink with AT_SYMLINK_NOFOLLOW); when path is NULL Linux operates on dirfd like futimens. tv_nsec must be UTIME_NOW/UTIME_OMIT or 0..999999999.",
+    "pitfalls": [
+      "path NULL behavior described for futimens-like operation is Linux/implementation-specific; portably use futimens for fds",
+      "AT_SYMLINK_NOFOLLOW may fail with EOPNOTSUPP on filesystems without symlink timestamp support",
+      "tv_nsec validation errors return EINVAL",
+      "Time updates require ownership or appropriate write permission"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/futimens",
+      "posix/utimes",
+      "posix/stat"
+    ],
+    "tags": [
+      "posix",
+      "file",
+      "time",
+      "filesystem"
+    ],
+    "reviewed": true
+  }
+]

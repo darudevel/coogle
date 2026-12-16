@@ -1,0 +1,777 @@
+[
+  {
+    "id": "win32/GetSystemTime",
+    "since": "Win32",
+    "summary": "Retrieves the current UTC system time as a SYSTEMTIME structure.",
+    "params": [
+      {
+        "name": "lpSystemTime",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the current date/time in UTC (year, month, day, hour, minute, second, milliseconds, weekday)."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return a value; lpSystemTime is filled with UTC time.",
+      "ownership": "none",
+      "on_error": "No error return; the system clock can be adjusted by the user or NTP between calls."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpSystemTime"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Reads the system time from KUSER_SHARED_DATA (SystemTime) or calls NtQuerySystemTime and converts it to SYSTEMTIME fields in UTC, with millisecond granularity.",
+    "pitfalls": [
+      "Not monotonic; NTP/user clock adjustments can jump forwards or backwards",
+      "Millisecond resolution; for timing use QueryPerformanceCounter",
+      "Convert to local time with GetLocalTime or timezone APIs"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetLocalTime",
+      "win32/GetSystemTimeAsFileTime",
+      "win32/SystemTimeToFileTime"
+    ],
+    "tags": [
+      "windows",
+      "time",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetSystemTimeAsFileTime",
+    "since": "Win32",
+    "summary": "Retrieves the current UTC system time as a 64-bit FILETIME.",
+    "params": [
+      {
+        "name": "lpSystemTimeAsFileTime",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the current UTC time as a FILETIME (100 ns intervals since 1601-01-01)."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return a value; the FILETIME is written.",
+      "ownership": "none",
+      "on_error": "No error return."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpSystemTimeAsFileTime"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Reads the system time (typically from KUSER_SHARED_DATA) and returns a 64-bit FILETIME value; optimized for timestamping compared with GetSystemTime plus conversion.",
+    "pitfalls": [
+      "System time can jump due to clock adjustments; not a monotonic timer",
+      "Resolution is around the system timer tick (often ~15.6 ms), not 100 ns despite the unit",
+      "For durations use QueryPerformanceCounter or GetTickCount64"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetSystemTime",
+      "win32/FileTimeToSystemTime"
+    ],
+    "tags": [
+      "windows",
+      "time",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetLocalTime",
+    "since": "Win32",
+    "summary": "Retrieves the current local time (with daylight-saving adjustment) as a SYSTEMTIME structure.",
+    "params": [
+      {
+        "name": "lpSystemTime",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the current local date/time."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return a value; lpSystemTime is filled with local time.",
+      "ownership": "none",
+      "on_error": "No error return."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpSystemTime"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Reads UTC system time and converts it using the current time zone and daylight-saving rules (dynamic DST) for the local system.",
+    "pitfalls": [
+      "Local time can jump backwards/forwards around DST transitions or timezone changes",
+      "Passed SYSTEMTIME values can be ambiguous or invalid during DST transitions; store timestamps in UTC",
+      "Not suitable for elapsed time measurement"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetSystemTime",
+      "win32/SystemTimeToFileTime"
+    ],
+    "tags": [
+      "windows",
+      "time",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetTickCount",
+    "since": "Win32",
+    "summary": "Returns the number of milliseconds since the system started, as a 32-bit value.",
+    "params": [],
+    "returns": {
+      "desc": "Returns the tick count in milliseconds since system boot (wraps to 0 after about 49.7 days).",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Reads the low 32 bits of the system uptime tick counter (KUSER_SHARED_DATA.TickCount), which advances at the system timer tick rate (typically 10-16 ms granularity).",
+    "pitfalls": [
+      "Wraps every 49.7 days; use unsigned subtraction for deltas and prefer GetTickCount64 for long intervals",
+      "Low resolution (~10-16 ms); not suitable for microbenchmarks or precise timeouts",
+      "Uptime behavior across sleep/hibernate varies by Windows version"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetTickCount64",
+      "win32/QueryPerformanceCounter",
+      "win32/Sleep"
+    ],
+    "tags": [
+      "windows",
+      "time"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetTickCount64",
+    "since": "Win32",
+    "summary": "Returns the number of milliseconds since the system started, as a 64-bit value.",
+    "params": [],
+    "returns": {
+      "desc": "Returns the 64-bit tick count in milliseconds since system boot (does not wrap for practical purposes).",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Reads the 64-bit uptime tick counter maintained by the kernel (KUSER_SHARED_DATA.TickCountQuad on x64/ARM64); avoids the 49.7-day wrap of GetTickCount.",
+    "pitfalls": [
+      "Resolution is still limited by the system timer tick (roughly 10-16 ms)",
+      "Not a wall-clock time; changes with sleep/hibernate behavior per Windows version"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetTickCount",
+      "win32/QueryPerformanceCounter"
+    ],
+    "tags": [
+      "windows",
+      "time"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetSystemInfo",
+    "since": "Win32",
+    "summary": "Retrieves information about the current system (processor architecture, page size, CPU count, memory limits).",
+    "params": [
+      {
+        "name": "lpSystemInfo",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives a SYSTEM_INFO structure describing processor architecture, page size, allocation granularity, active processor mask/count, processor type/level and memory sizes."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return a value; lpSystemInfo is filled.",
+      "ownership": "none",
+      "on_error": "No error return."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpSystemInfo"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Returns system information from the PEB/kernel shared data as seen by the calling process; in a 32-bit (WOW64) process it reports the emulated x86 environment and limits, not the native machine.",
+    "pitfalls": [
+      "dwNumberOfProcessors may be capped by process affinity or job limits",
+      "dwAllocationGranularity (64 KB) is required for VirtualAlloc/MapViewOfFile offsets",
+      "For native machine info from WOW64 use GetNativeSystemInfo",
+      "Fields like dwActiveProcessorMask are ULONG_PTR-sized; do not truncate on 64-bit"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetNativeSystemInfo",
+      "win32/IsWow64Process"
+    ],
+    "tags": [
+      "windows",
+      "platform",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetNativeSystemInfo",
+    "since": "Win32",
+    "summary": "Retrieves system information for the native processor architecture, even in a WOW64 process.",
+    "params": [
+      {
+        "name": "lpSystemInfo",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the native SYSTEM_INFO structure."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return a value; lpSystemInfo is filled.",
+      "ownership": "none",
+      "on_error": "No error return."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpSystemInfo"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtQuerySystemInformation(SystemBasicInformation) to obtain the native machine architecture, page size, allocation granularity, active processor count/mask and memory limits, bypassing WOW64 emulation.",
+    "pitfalls": [
+      "In a 32-bit process on 64-bit Windows, fields are still 32-bit-sized",
+      "The user-mode address space limits are for native processes, not the current WOW64 process",
+      "Prefer this over GetSystemInfo when detecting the machine"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetSystemInfo",
+      "win32/IsWow64Process"
+    ],
+    "tags": [
+      "windows",
+      "platform",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetVersionExW",
+    "since": "Win32",
+    "summary": "Retrieves the Windows operating system version into an OSVERSIONINFOW structure.",
+    "params": [
+      {
+        "name": "lpVersionInformation",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Pointer to an OSVERSIONINFOEXW/OSVERSIONINFOW structure; set dwOSVersionInfoSize before calling."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError() (ERROR_INSUFFICIENT_BUFFER for wrong size, ERROR_INVALID_PARAMETER)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpVersionInformation"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": true,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Reads the version from the process PEB and compatibility manifest/GUID shims; without a manifest Windows 8.1+ reports 6.2 (Windows 8). With an OSVERSIONINFOEXW structure and size it fills service pack, suite mask and platform fields.",
+    "pitfalls": [
+      "Deprecated; behavior depends on application manifest and compatibility shims, so it can lie about the real OS",
+      "Requires dwOSVersionInfoSize = sizeof(OSVERSIONINFOEXW) or sizeof(OSVERSIONINFOW)",
+      "Use version helper APIs or feature detection (e.g. GetProcAddress) instead",
+      "Not reliable for security decisions"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetVersionExA",
+      "win32/GetVersion"
+    ],
+    "tags": [
+      "windows",
+      "platform",
+      "deprecated",
+      "out-param",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetVersionExA",
+    "since": "Win32",
+    "summary": "Retrieves the Windows operating system version into an ANSI OSVERSIONINFO structure.",
+    "params": [
+      {
+        "name": "lpVersionInformation",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Pointer to OSVERSIONINFOEXA/OSVERSIONINFOA; dwOSVersionInfoSize must be set."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError()."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpVersionInformation"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": true,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "ANSI counterpart of GetVersionExW; fills the ANSI structure (including CSDVersion string) using the PEB version and manifest shims.",
+    "pitfalls": [
+      "Deprecated and manifest-dependent",
+      "Prefer GetVersionExW or feature detection",
+      "CSDVersion may be empty on modern Windows"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetVersionExW"
+    ],
+    "tags": [
+      "windows",
+      "platform",
+      "deprecated",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetVersion",
+    "since": "Win32",
+    "summary": "Returns the Windows version as a packed 32-bit value and platform identifier.",
+    "params": [],
+    "returns": {
+      "desc": "Returns a DWORD with low-order byte major version, next byte minor version and high word build number (for Windows NT-based systems).",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": true,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Reads the version fields from the process PEB (OSMajorVersion/OSMinorVersion/OSBuildNumber) and encodes them with the platform flag; values are affected by the application manifest on Windows 8.1+.",
+    "pitfalls": [
+      "Deprecated and unreliable on Windows 8.1+ without manifest (reports 6.2)",
+      "Layout of the DWORD is awkward; use GetVersionExW or feature detection instead",
+      "Values can be shimmed by compatibility settings"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetVersionExW"
+    ],
+    "tags": [
+      "windows",
+      "platform",
+      "deprecated"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetWindowsDirectoryA",
+    "since": "Win32",
+    "summary": "Retrieves the path of the Windows system directory as ANSI.",
+    "params": [
+      {
+        "name": "lpBuffer",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Buffer receiving the NUL-terminated Windows directory path."
+      },
+      {
+        "name": "uSize",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of lpBuffer in characters (bytes for the A variant)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the length of the path in characters excluding the NUL terminator on success. If the buffer is too small, returns the required size plus one (for the NUL).",
+      "ownership": "none",
+      "on_error": "Returns 0 on failure; call GetLastError(). Too-small buffer returns required size including NUL."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpBuffer"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Reads the Windows directory path (typically the Windows installation folder, usually C:\\Windows) from the process environment/kernel shared data and copies it into lpBuffer.",
+    "pitfalls": [
+      "The directory may be on a drive other than the system drive",
+      "Return value for a too-small buffer is the required size plus one including NUL",
+      "Do not assume C:\\Windows; use this API"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetWindowsDirectoryW",
+      "win32/GetSystemDirectoryW"
+    ],
+    "tags": [
+      "windows",
+      "path",
+      "file",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetWindowsDirectoryW",
+    "since": "Win32",
+    "summary": "Retrieves the path of the Windows system directory as UTF-16.",
+    "params": [
+      {
+        "name": "lpBuffer",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Buffer receiving the NUL-terminated Windows directory path."
+      },
+      {
+        "name": "uSize",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of lpBuffer in characters (bytes for the A variant)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the length of the path in characters excluding the NUL terminator on success. If the buffer is too small, returns the required size plus one (for the NUL).",
+      "ownership": "none",
+      "on_error": "Returns 0 on failure; call GetLastError(). Too-small buffer returns required size including NUL."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpBuffer"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Reads the Windows directory path (typically the Windows installation folder, usually C:\\Windows) from the process environment/kernel shared data and copies it into lpBuffer.",
+    "pitfalls": [
+      "The directory may be on a drive other than the system drive",
+      "Return value for a too-small buffer is the required size plus one including NUL",
+      "Do not assume C:\\Windows; use this API"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetWindowsDirectoryA",
+      "win32/GetSystemDirectoryW"
+    ],
+    "tags": [
+      "windows",
+      "path",
+      "file",
+      "out-param",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetSystemDirectoryA",
+    "since": "Win32",
+    "summary": "Retrieves the path of the Windows system (System32) directory as ANSI.",
+    "params": [
+      {
+        "name": "lpBuffer",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Buffer receiving the NUL-terminated system directory path."
+      },
+      {
+        "name": "uSize",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of lpBuffer in characters (bytes for the A variant)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the length of the path in characters excluding the NUL terminator on success. If the buffer is too small, returns the required size plus one (for the NUL).",
+      "ownership": "none",
+      "on_error": "Returns 0 on failure; call GetLastError()."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpBuffer"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Returns the Windows system directory (System32 for 64-bit contexts, or the redirected system directory for WOW64 processes) and copies it into lpBuffer.",
+    "pitfalls": [
+      "Do not assume the Windows directory path or drive letter",
+      "WOW64 processes may be redirected to SysWOW64 by the file-system redirector",
+      "Return value for a too-small buffer includes the extra NUL slot"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetSystemDirectoryW",
+      "win32/GetWindowsDirectoryW"
+    ],
+    "tags": [
+      "windows",
+      "path",
+      "file",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetSystemDirectoryW",
+    "since": "Win32",
+    "summary": "Retrieves the path of the Windows system (System32) directory as UTF-16.",
+    "params": [
+      {
+        "name": "lpBuffer",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Buffer receiving the NUL-terminated system directory path."
+      },
+      {
+        "name": "uSize",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of lpBuffer in characters (bytes for the A variant)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the length of the path in characters excluding the NUL terminator on success. If the buffer is too small, returns the required size plus one (for the NUL).",
+      "ownership": "none",
+      "on_error": "Returns 0 on failure; call GetLastError()."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpBuffer"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Returns the Windows system directory (System32 for 64-bit contexts, or the redirected system directory for WOW64 processes) and copies it into lpBuffer.",
+    "pitfalls": [
+      "Do not assume the Windows directory path or drive letter",
+      "WOW64 processes may be redirected to SysWOW64 by the file-system redirector",
+      "Return value for a too-small buffer includes the extra NUL slot"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetSystemDirectoryA",
+      "win32/GetWindowsDirectoryW"
+    ],
+    "tags": [
+      "windows",
+      "path",
+      "file",
+      "out-param",
+      "unicode"
+    ],
+    "reviewed": true
+  }
+]

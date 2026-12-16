@@ -1,0 +1,2242 @@
+[
+  {
+    "id": "win32/RegCloseKey",
+    "since": "Win32",
+    "summary": "Closes a handle to an open registry key.",
+    "params": [
+      {
+        "name": "hKey",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to an open registry key (from RegOpenKeyEx/RegCreateKeyEx) to close."
+      }
+    ],
+    "returns": {
+      "desc": "Returns ERROR_SUCCESS (0) on success, or a nonzero Win32 error code.",
+      "ownership": "none",
+      "on_error": "Returns a Win32 error code (ERROR_SUCCESS on success); no last-error is set."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Releases the registry key handle in the kernel configuration manager (NtClose on the key object), decrementing its reference count; any cached data associated with the handle is released.",
+    "pitfalls": [
+      "Every opened/created key handle should be closed to avoid leaks",
+      "Do not close predefined root keys (HKEY_LOCAL_MACHINE etc.) though closing them returns success/no-op? avoid",
+      "Do not use the handle after closing; concurrent use is undefined"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/RegOpenKeyExW",
+      "win32/RegCreateKeyExW",
+      "win32/RegOpenKeyExA",
+      "win32/RegCreateKeyExA"
+    ],
+    "tags": [
+      "windows",
+      "registry",
+      "handle",
+      "frees"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/RegCreateKeyA",
+    "since": "Win32",
+    "summary": "Creates or opens a registry subkey using ANSI code-page text (legacy API).",
+    "params": [
+      {
+        "name": "hKey",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to an open key or a predefined root key."
+      },
+      {
+        "name": "lpSubKey",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Name/path of the subkey to create or open (ANSI code-page)."
+      },
+      {
+        "name": "phkResult",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives a handle to the created or opened key; must be closed with RegCloseKey."
+      }
+    ],
+    "returns": {
+      "desc": "Returns ERROR_SUCCESS on success; otherwise a Win32 error code. phkResult receives the opened key handle.",
+      "ownership": "owned",
+      "on_error": "Returns a Win32 error code (ERROR_SUCCESS on success); no last-error is set."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "registry key handle",
+        "free_with": "win32/RegCloseKey"
+      },
+      "frees": false,
+      "mutates": [
+        "phkResult"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Builds an object attributes structure for the subkey and calls NtCreateKey with no access mask checks (legacy behavior); creates missing intermediate? no, creates the final key and opens if it exists.",
+    "pitfalls": [
+      "Legacy API; use RegCreateKeyExW with explicit security, options and access rights",
+      "It requests KEY_ALL_ACCESS? and may fail under restricted tokens; use Ex for least privilege",
+      "Always close phkResult with RegCloseKey",
+      "Registry redirection (WOW64) affects 32-bit vs 64-bit views depending process/key flags"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/RegCreateKeyExA",
+      "win32/RegOpenKeyExA",
+      "win32/RegCloseKey"
+    ],
+    "tags": [
+      "windows",
+      "registry",
+      "handle",
+      "allocates",
+      "ownership-transfer",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/RegCreateKeyW",
+    "since": "Win32",
+    "summary": "Creates or opens a registry subkey using UTF-16 (wide) text (legacy API).",
+    "params": [
+      {
+        "name": "hKey",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to an open key or a predefined root key."
+      },
+      {
+        "name": "lpSubKey",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Name/path of the subkey to create or open (UTF-16 (wide))."
+      },
+      {
+        "name": "phkResult",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives a handle to the created or opened key; must be closed with RegCloseKey."
+      }
+    ],
+    "returns": {
+      "desc": "Returns ERROR_SUCCESS on success; otherwise a Win32 error code. phkResult receives the opened key handle.",
+      "ownership": "owned",
+      "on_error": "Returns a Win32 error code (ERROR_SUCCESS on success); no last-error is set."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "registry key handle",
+        "free_with": "win32/RegCloseKey"
+      },
+      "frees": false,
+      "mutates": [
+        "phkResult"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Builds an object attributes structure for the subkey and calls NtCreateKey with no access mask checks (legacy behavior); creates missing intermediate? no, creates the final key and opens if it exists.",
+    "pitfalls": [
+      "Legacy API; use RegCreateKeyExW with explicit security, options and access rights",
+      "It requests KEY_ALL_ACCESS? and may fail under restricted tokens; use Ex for least privilege",
+      "Always close phkResult with RegCloseKey",
+      "Registry redirection (WOW64) affects 32-bit vs 64-bit views depending process/key flags"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/RegCreateKeyExW",
+      "win32/RegOpenKeyExW",
+      "win32/RegCloseKey"
+    ],
+    "tags": [
+      "windows",
+      "registry",
+      "handle",
+      "allocates",
+      "ownership-transfer",
+      "out-param",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/RegCreateKeyExA",
+    "since": "Win32",
+    "summary": "Creates or opens a registry key with explicit options, access rights and disposition using ANSI code-page text.",
+    "params": [
+      {
+        "name": "hKey",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to an open key or a predefined root key (HKEY_LOCAL_MACHINE, HKEY_CURRENT_USER, ...)."
+      },
+      {
+        "name": "lpSubKey",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Name/path of the subkey to create or open (ANSI code-page); relative to hKey."
+      },
+      {
+        "name": "Reserved",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Reserved; must be 0."
+      },
+      {
+        "name": "lpClass",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional class string for the key (ANSI code-page); can be NULL."
+      },
+      {
+        "name": "dwOptions",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Key options: REG_OPTION_NON_VOLATILE (0), REG_OPTION_VOLATILE, REG_OPTION_CREATE_LINK, REG_OPTION_BACKUP_RESTORE, plus 32/64-bit view flags."
+      },
+      {
+        "name": "samDesired",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Access mask for the new key handle, e.g. KEY_READ, KEY_WRITE, KEY_QUERY_VALUE, KEY_SET_VALUE, KEY_ALL_ACCESS."
+      },
+      {
+        "name": "lpSecurityAttributes",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional SECURITY_ATTRIBUTES with security descriptor and inheritance; NULL uses default DACL."
+      },
+      {
+        "name": "phkResult",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives a handle to the created or opened key."
+      },
+      {
+        "name": "lpdwDisposition",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional pointer receiving REG_CREATED_NEW_KEY or REG_OPENED_EXISTING_KEY."
+      }
+    ],
+    "returns": {
+      "desc": "Returns ERROR_SUCCESS on success; phkResult receives the key handle and lpdwDisposition reports whether it was created or opened.",
+      "ownership": "owned",
+      "on_error": "Returns a Win32 error code (ERROR_SUCCESS on success); no last-error is set."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "registry key handle",
+        "free_with": "win32/RegCloseKey"
+      },
+      "frees": false,
+      "mutates": [
+        "phkResult",
+        "lpdwDisposition"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtCreateKey with OBJECT_ATTRIBUTES (subkey relative to hKey), class name, options, access mask and security descriptor; the configuration manager either creates the key or opens the existing key and returns REG_CREATED_NEW_KEY/REG_OPENED_EXISTING_KEY.",
+    "pitfalls": [
+      "Set samDesired to only the rights needed; KEY_ALL_ACCESS can fail under least privilege",
+      "Reserved must be 0; class pointer optional",
+      "Always close phkResult with RegCloseKey",
+      "Registry views (32/64-bit) and WOW64 redirection apply; use KEY_WOW64_64KEY/32KEY flags when necessary",
+      "Non-admin callers cannot create keys under HKLM"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/RegCreateKeyA",
+      "win32/RegOpenKeyExA",
+      "win32/RegCloseKey",
+      "win32/RegQueryValueExA",
+      "win32/RegSetValueExA"
+    ],
+    "tags": [
+      "windows",
+      "registry",
+      "handle",
+      "allocates",
+      "ownership-transfer",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/RegCreateKeyExW",
+    "since": "Win32",
+    "summary": "Creates or opens a registry key with explicit options, access rights and disposition using UTF-16 (wide) text.",
+    "params": [
+      {
+        "name": "hKey",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to an open key or a predefined root key (HKEY_LOCAL_MACHINE, HKEY_CURRENT_USER, ...)."
+      },
+      {
+        "name": "lpSubKey",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Name/path of the subkey to create or open (UTF-16 (wide)); relative to hKey."
+      },
+      {
+        "name": "Reserved",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Reserved; must be 0."
+      },
+      {
+        "name": "lpClass",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional class string for the key (UTF-16 (wide)); can be NULL."
+      },
+      {
+        "name": "dwOptions",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Key options: REG_OPTION_NON_VOLATILE (0), REG_OPTION_VOLATILE, REG_OPTION_CREATE_LINK, REG_OPTION_BACKUP_RESTORE, plus 32/64-bit view flags."
+      },
+      {
+        "name": "samDesired",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Access mask for the new key handle, e.g. KEY_READ, KEY_WRITE, KEY_QUERY_VALUE, KEY_SET_VALUE, KEY_ALL_ACCESS."
+      },
+      {
+        "name": "lpSecurityAttributes",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional SECURITY_ATTRIBUTES with security descriptor and inheritance; NULL uses default DACL."
+      },
+      {
+        "name": "phkResult",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives a handle to the created or opened key."
+      },
+      {
+        "name": "lpdwDisposition",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional pointer receiving REG_CREATED_NEW_KEY or REG_OPENED_EXISTING_KEY."
+      }
+    ],
+    "returns": {
+      "desc": "Returns ERROR_SUCCESS on success; phkResult receives the key handle and lpdwDisposition reports whether it was created or opened.",
+      "ownership": "owned",
+      "on_error": "Returns a Win32 error code (ERROR_SUCCESS on success); no last-error is set."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "registry key handle",
+        "free_with": "win32/RegCloseKey"
+      },
+      "frees": false,
+      "mutates": [
+        "phkResult",
+        "lpdwDisposition"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtCreateKey with OBJECT_ATTRIBUTES (subkey relative to hKey), class name, options, access mask and security descriptor; the configuration manager either creates the key or opens the existing key and returns REG_CREATED_NEW_KEY/REG_OPENED_EXISTING_KEY.",
+    "pitfalls": [
+      "Set samDesired to only the rights needed; KEY_ALL_ACCESS can fail under least privilege",
+      "Reserved must be 0; class pointer optional",
+      "Always close phkResult with RegCloseKey",
+      "Registry views (32/64-bit) and WOW64 redirection apply; use KEY_WOW64_64KEY/32KEY flags when necessary",
+      "Non-admin callers cannot create keys under HKLM"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/RegCreateKeyW",
+      "win32/RegOpenKeyExW",
+      "win32/RegCloseKey",
+      "win32/RegQueryValueExW",
+      "win32/RegSetValueExW"
+    ],
+    "tags": [
+      "windows",
+      "registry",
+      "handle",
+      "allocates",
+      "ownership-transfer",
+      "out-param",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/RegOpenKeyA",
+    "since": "Win32",
+    "summary": "Opens an existing registry subkey using ANSI code-page text (legacy API).",
+    "params": [
+      {
+        "name": "hKey",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to an open key or a predefined root key."
+      },
+      {
+        "name": "lpSubKey",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Name/path of the subkey to open (ANSI code-page)."
+      },
+      {
+        "name": "phkResult",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives a handle to the opened key."
+      }
+    ],
+    "returns": {
+      "desc": "Returns ERROR_SUCCESS on success; otherwise a Win32 error code. phkResult receives the opened key handle.",
+      "ownership": "owned",
+      "on_error": "Returns a Win32 error code (ERROR_SUCCESS on success); no last-error is set."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "registry key handle",
+        "free_with": "win32/RegCloseKey"
+      },
+      "frees": false,
+      "mutates": [
+        "phkResult"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Opens the subkey relative to hKey with NtOpenKey using KEY_READ access (legacy RegOpenKey requests read access); the key must already exist.",
+    "pitfalls": [
+      "Legacy API; RegOpenKeyExW allows specifying access rights and options",
+      "Always close phkResult with RegCloseKey",
+      "Registry view/redirection applies on 64-bit Windows"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/RegOpenKeyExA",
+      "win32/RegCreateKeyExA",
+      "win32/RegCloseKey"
+    ],
+    "tags": [
+      "windows",
+      "registry",
+      "handle",
+      "allocates",
+      "ownership-transfer",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/RegOpenKeyW",
+    "since": "Win32",
+    "summary": "Opens an existing registry subkey using UTF-16 (wide) text (legacy API).",
+    "params": [
+      {
+        "name": "hKey",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to an open key or a predefined root key."
+      },
+      {
+        "name": "lpSubKey",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Name/path of the subkey to open (UTF-16 (wide))."
+      },
+      {
+        "name": "phkResult",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives a handle to the opened key."
+      }
+    ],
+    "returns": {
+      "desc": "Returns ERROR_SUCCESS on success; otherwise a Win32 error code. phkResult receives the opened key handle.",
+      "ownership": "owned",
+      "on_error": "Returns a Win32 error code (ERROR_SUCCESS on success); no last-error is set."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "registry key handle",
+        "free_with": "win32/RegCloseKey"
+      },
+      "frees": false,
+      "mutates": [
+        "phkResult"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Opens the subkey relative to hKey with NtOpenKey using KEY_READ access (legacy RegOpenKey requests read access); the key must already exist.",
+    "pitfalls": [
+      "Legacy API; RegOpenKeyExW allows specifying access rights and options",
+      "Always close phkResult with RegCloseKey",
+      "Registry view/redirection applies on 64-bit Windows"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/RegOpenKeyExW",
+      "win32/RegCreateKeyExW",
+      "win32/RegCloseKey"
+    ],
+    "tags": [
+      "windows",
+      "registry",
+      "handle",
+      "allocates",
+      "ownership-transfer",
+      "out-param",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/RegOpenKeyExA",
+    "since": "Win32",
+    "summary": "Opens an existing registry key with explicit access rights using ANSI code-page text.",
+    "params": [
+      {
+        "name": "hKey",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to an open key or a predefined root key."
+      },
+      {
+        "name": "lpSubKey",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Name/path of the subkey to open (ANSI code-page), or NULL/empty to open hKey itself with new access rights."
+      },
+      {
+        "name": "ulOptions",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Options: 0 or REG_OPTION_OPEN_LINK; plus 32/64-bit view flags are in samDesired."
+      },
+      {
+        "name": "samDesired",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Access mask: KEY_READ, KEY_WRITE, KEY_QUERY_VALUE, KEY_SET_VALUE, KEY_ENUMERATE_SUB_KEYS, KEY_NOTIFY, KEY_ALL_ACCESS, plus KEY_WOW64_32KEY/64KEY."
+      },
+      {
+        "name": "phkResult",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives a handle to the opened key."
+      }
+    ],
+    "returns": {
+      "desc": "Returns ERROR_SUCCESS on success; otherwise a Win32 error code (ERROR_FILE_NOT_FOUND if the subkey does not exist).",
+      "ownership": "owned",
+      "on_error": "Returns a Win32 error code (ERROR_SUCCESS on success); no last-error is set."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "registry key handle",
+        "free_with": "win32/RegCloseKey"
+      },
+      "frees": false,
+      "mutates": [
+        "phkResult"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtOpenKey with an OBJECT_ATTRIBUTES pointing to hKey\\lpSubKey and the requested access mask; the configuration manager looks up the key in the hive namespace and checks the key's security descriptor.",
+    "pitfalls": [
+      "Always close phkResult with RegCloseKey",
+      "Request only needed access; opening with KEY_ALL_ACCESS under restricted tokens may fail",
+      "Handle registry redirector/WOW64 views with KEY_WOW64_* flags",
+      "A NULL/empty subkey opens the passed key itself with the new access"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/RegOpenKeyA",
+      "win32/RegCreateKeyExA",
+      "win32/RegCloseKey",
+      "win32/RegQueryValueExA"
+    ],
+    "tags": [
+      "windows",
+      "registry",
+      "handle",
+      "allocates",
+      "ownership-transfer",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/RegOpenKeyExW",
+    "since": "Win32",
+    "summary": "Opens an existing registry key with explicit access rights using UTF-16 (wide) text.",
+    "params": [
+      {
+        "name": "hKey",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to an open key or a predefined root key."
+      },
+      {
+        "name": "lpSubKey",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Name/path of the subkey to open (UTF-16 (wide)), or NULL/empty to open hKey itself with new access rights."
+      },
+      {
+        "name": "ulOptions",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Options: 0 or REG_OPTION_OPEN_LINK; plus 32/64-bit view flags are in samDesired."
+      },
+      {
+        "name": "samDesired",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Access mask: KEY_READ, KEY_WRITE, KEY_QUERY_VALUE, KEY_SET_VALUE, KEY_ENUMERATE_SUB_KEYS, KEY_NOTIFY, KEY_ALL_ACCESS, plus KEY_WOW64_32KEY/64KEY."
+      },
+      {
+        "name": "phkResult",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives a handle to the opened key."
+      }
+    ],
+    "returns": {
+      "desc": "Returns ERROR_SUCCESS on success; otherwise a Win32 error code (ERROR_FILE_NOT_FOUND if the subkey does not exist).",
+      "ownership": "owned",
+      "on_error": "Returns a Win32 error code (ERROR_SUCCESS on success); no last-error is set."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "registry key handle",
+        "free_with": "win32/RegCloseKey"
+      },
+      "frees": false,
+      "mutates": [
+        "phkResult"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtOpenKey with an OBJECT_ATTRIBUTES pointing to hKey\\lpSubKey and the requested access mask; the configuration manager looks up the key in the hive namespace and checks the key's security descriptor.",
+    "pitfalls": [
+      "Always close phkResult with RegCloseKey",
+      "Request only needed access; opening with KEY_ALL_ACCESS under restricted tokens may fail",
+      "Handle registry redirector/WOW64 views with KEY_WOW64_* flags",
+      "A NULL/empty subkey opens the passed key itself with the new access"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/RegOpenKeyW",
+      "win32/RegCreateKeyExW",
+      "win32/RegCloseKey",
+      "win32/RegQueryValueExW"
+    ],
+    "tags": [
+      "windows",
+      "registry",
+      "handle",
+      "allocates",
+      "ownership-transfer",
+      "out-param",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/RegDeleteKeyA",
+    "since": "Win32",
+    "summary": "Deletes a registry subkey using ANSI code-page text.",
+    "params": [
+      {
+        "name": "hKey",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to an open key or predefined root key."
+      },
+      {
+        "name": "lpSubKey",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Name/path of the subkey to delete (ANSI code-page); cannot be NULL."
+      }
+    ],
+    "returns": {
+      "desc": "Returns ERROR_SUCCESS on success; otherwise a Win32 error code.",
+      "ownership": "none",
+      "on_error": "Returns a Win32 error code (ERROR_SUCCESS on success); no last-error is set."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtDeleteKey for the named subkey relative to hKey; the subkey must exist and must have no remaining subkeys (delete children first or use RegDeleteTree, which is not in this stub set).",
+    "pitfalls": [
+      "Cannot delete a key that still has subkeys (use RegDeleteTree or delete children first)",
+      "Requires DELETE access on the parent/key",
+      "Deleting a key does not immediately free its hive storage until commit/flush",
+      "WOW64 redirection selects the view"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/RegDeleteValueA",
+      "win32/RegCreateKeyExA"
+    ],
+    "tags": [
+      "windows",
+      "registry",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/RegDeleteKeyW",
+    "since": "Win32",
+    "summary": "Deletes a registry subkey using UTF-16 (wide) text.",
+    "params": [
+      {
+        "name": "hKey",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to an open key or predefined root key."
+      },
+      {
+        "name": "lpSubKey",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Name/path of the subkey to delete (UTF-16 (wide)); cannot be NULL."
+      }
+    ],
+    "returns": {
+      "desc": "Returns ERROR_SUCCESS on success; otherwise a Win32 error code.",
+      "ownership": "none",
+      "on_error": "Returns a Win32 error code (ERROR_SUCCESS on success); no last-error is set."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtDeleteKey for the named subkey relative to hKey; the subkey must exist and must have no remaining subkeys (delete children first or use RegDeleteTree, which is not in this stub set).",
+    "pitfalls": [
+      "Cannot delete a key that still has subkeys (use RegDeleteTree or delete children first)",
+      "Requires DELETE access on the parent/key",
+      "Deleting a key does not immediately free its hive storage until commit/flush",
+      "WOW64 redirection selects the view"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/RegDeleteValueW",
+      "win32/RegCreateKeyExW"
+    ],
+    "tags": [
+      "windows",
+      "registry",
+      "out-param",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/RegDeleteValueA",
+    "since": "Win32",
+    "summary": "Deletes a named value from a registry key using ANSI code-page text.",
+    "params": [
+      {
+        "name": "hKey",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to an open registry key (KEY_SET_VALUE access)."
+      },
+      {
+        "name": "lpValueName",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Name of the value to delete (ANSI code-page); NULL or empty string deletes the default value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns ERROR_SUCCESS on success; otherwise a Win32 error code (ERROR_FILE_NOT_FOUND if the value does not exist).",
+      "ownership": "none",
+      "on_error": "Returns a Win32 error code (ERROR_SUCCESS on success); no last-error is set."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtDeleteValueKey on the key handle for the named value entry; removes the value name/type/data from the key.",
+    "pitfalls": [
+      "Value name is case-insensitive; NULL/empty targets the unnamed default value",
+      "Requires KEY_SET_VALUE access on hKey",
+      "Deleting a missing value returns ERROR_FILE_NOT_FOUND"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/RegSetValueExA",
+      "win32/RegQueryValueExA",
+      "win32/RegDeleteKeyA"
+    ],
+    "tags": [
+      "windows",
+      "registry",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/RegDeleteValueW",
+    "since": "Win32",
+    "summary": "Deletes a named value from a registry key using UTF-16 (wide) text.",
+    "params": [
+      {
+        "name": "hKey",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to an open registry key (KEY_SET_VALUE access)."
+      },
+      {
+        "name": "lpValueName",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Name of the value to delete (UTF-16 (wide)); NULL or empty string deletes the default value."
+      }
+    ],
+    "returns": {
+      "desc": "Returns ERROR_SUCCESS on success; otherwise a Win32 error code (ERROR_FILE_NOT_FOUND if the value does not exist).",
+      "ownership": "none",
+      "on_error": "Returns a Win32 error code (ERROR_SUCCESS on success); no last-error is set."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtDeleteValueKey on the key handle for the named value entry; removes the value name/type/data from the key.",
+    "pitfalls": [
+      "Value name is case-insensitive; NULL/empty targets the unnamed default value",
+      "Requires KEY_SET_VALUE access on hKey",
+      "Deleting a missing value returns ERROR_FILE_NOT_FOUND"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/RegSetValueExW",
+      "win32/RegQueryValueExW",
+      "win32/RegDeleteKeyW"
+    ],
+    "tags": [
+      "windows",
+      "registry",
+      "out-param",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/RegQueryValueExA",
+    "since": "Win32",
+    "summary": "Retrieves the type and data of a named registry value using ANSI code-page text.",
+    "params": [
+      {
+        "name": "hKey",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to an open registry key (KEY_QUERY_VALUE access)."
+      },
+      {
+        "name": "lpValueName",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Name of the value to query (ANSI code-page); NULL or empty string queries the default value."
+      },
+      {
+        "name": "lpReserved",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Reserved; must be NULL."
+      },
+      {
+        "name": "lpType",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional pointer receiving the value type (REG_SZ, REG_DWORD, REG_BINARY, REG_MULTI_SZ, ...); may be NULL."
+      },
+      {
+        "name": "lpData",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional buffer receiving the value data; may be NULL to query required size."
+      },
+      {
+        "name": "lpcbData",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "Pointer to buffer size in bytes; on success receives bytes written, on ERROR_MORE_DATA receives required size; required when lpData is non-NULL."
+      }
+    ],
+    "returns": {
+      "desc": "Returns ERROR_SUCCESS on success; ERROR_MORE_DATA if lpData is too small; otherwise a Win32 error code.",
+      "ownership": "none",
+      "on_error": "Returns a Win32 error code (ERROR_SUCCESS on success); no last-error is set."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpType",
+        "lpData",
+        "lpcbData"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtQueryValueKey (KeyValuePartialInformation or FullInformation) on hKey for the named value; copies type and data into the caller buffer, returning ERROR_MORE_DATA with the required size when the buffer is too small.",
+    "pitfalls": [
+      "Always initialize lpcbData to the buffer size before calling; on ERROR_MORE_DATA reallocate using the updated size",
+      "REG_SZ/REG_MULTI_SZ sizes are in bytes including NUL terminators (UTF-16 for W, bytes for A)",
+      "Registry values are untrusted input; validate type/size/length before using strings",
+      "WOW64 redirection affects which view is queried"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/RegQueryValueExW",
+      "win32/RegSetValueExA",
+      "win32/RegGetValueA",
+      "win32/RegDeleteValueA"
+    ],
+    "tags": [
+      "windows",
+      "registry",
+      "out-param",
+      "bounds-checked"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/RegQueryValueExW",
+    "since": "Win32",
+    "summary": "Retrieves the type and data of a named registry value using UTF-16 (wide) text.",
+    "params": [
+      {
+        "name": "hKey",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to an open registry key (KEY_QUERY_VALUE access)."
+      },
+      {
+        "name": "lpValueName",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Name of the value to query (UTF-16 (wide)); NULL or empty string queries the default value."
+      },
+      {
+        "name": "lpReserved",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Reserved; must be NULL."
+      },
+      {
+        "name": "lpType",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional pointer receiving the value type (REG_SZ, REG_DWORD, REG_BINARY, REG_MULTI_SZ, ...); may be NULL."
+      },
+      {
+        "name": "lpData",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional buffer receiving the value data; may be NULL to query required size."
+      },
+      {
+        "name": "lpcbData",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "Pointer to buffer size in bytes; on success receives bytes written, on ERROR_MORE_DATA receives required size; required when lpData is non-NULL."
+      }
+    ],
+    "returns": {
+      "desc": "Returns ERROR_SUCCESS on success; ERROR_MORE_DATA if lpData is too small; otherwise a Win32 error code.",
+      "ownership": "none",
+      "on_error": "Returns a Win32 error code (ERROR_SUCCESS on success); no last-error is set."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpType",
+        "lpData",
+        "lpcbData"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtQueryValueKey (KeyValuePartialInformation or FullInformation) on hKey for the named value; copies type and data into the caller buffer, returning ERROR_MORE_DATA with the required size when the buffer is too small.",
+    "pitfalls": [
+      "Always initialize lpcbData to the buffer size before calling; on ERROR_MORE_DATA reallocate using the updated size",
+      "REG_SZ/REG_MULTI_SZ sizes are in bytes including NUL terminators (UTF-16 for W, bytes for A)",
+      "Registry values are untrusted input; validate type/size/length before using strings",
+      "WOW64 redirection affects which view is queried"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/RegQueryValueExA",
+      "win32/RegSetValueExW",
+      "win32/RegGetValueW",
+      "win32/RegDeleteValueW"
+    ],
+    "tags": [
+      "windows",
+      "registry",
+      "out-param",
+      "bounds-checked",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/RegSetValueExA",
+    "since": "Win32",
+    "summary": "Sets the data and type of a named registry value using ANSI code-page text.",
+    "params": [
+      {
+        "name": "hKey",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to an open key with KEY_SET_VALUE access."
+      },
+      {
+        "name": "lpValueName",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Name of the value to set (ANSI code-page); NULL or empty string sets the default value."
+      },
+      {
+        "name": "Reserved",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Reserved; must be 0."
+      },
+      {
+        "name": "dwType",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Value type: REG_SZ, REG_EXPAND_SZ, REG_BINARY, REG_DWORD, REG_QWORD, REG_MULTI_SZ, etc."
+      },
+      {
+        "name": "lpData",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Pointer to the data bytes to store; may be NULL when cbData is 0."
+      },
+      {
+        "name": "cbData",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of the data in bytes (for strings include terminators)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns ERROR_SUCCESS on success; otherwise a Win32 error code.",
+      "ownership": "none",
+      "on_error": "Returns a Win32 error code (ERROR_SUCCESS on success); no last-error is set."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtSetValueKey on hKey with the value name, type and data; creates the value if it does not exist or replaces its type/data if it does.",
+    "pitfalls": [
+      "String sizes must include NUL terminator bytes and match the string type (A strings are ANSI, W strings UTF-16LE)",
+      "REG_DWORD must point to a 4-byte value, REG_QWORD 8 bytes",
+      "Requires KEY_SET_VALUE access; non-admin cannot write HKLM",
+      "Large values may fail or be stored in big-data segments transparently"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/RegSetValueExW",
+      "win32/RegQueryValueExA",
+      "win32/RegDeleteValueA"
+    ],
+    "tags": [
+      "windows",
+      "registry",
+      "bounds-checked"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/RegSetValueExW",
+    "since": "Win32",
+    "summary": "Sets the data and type of a named registry value using UTF-16 (wide) text.",
+    "params": [
+      {
+        "name": "hKey",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to an open key with KEY_SET_VALUE access."
+      },
+      {
+        "name": "lpValueName",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Name of the value to set (UTF-16 (wide)); NULL or empty string sets the default value."
+      },
+      {
+        "name": "Reserved",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Reserved; must be 0."
+      },
+      {
+        "name": "dwType",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Value type: REG_SZ, REG_EXPAND_SZ, REG_BINARY, REG_DWORD, REG_QWORD, REG_MULTI_SZ, etc."
+      },
+      {
+        "name": "lpData",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Pointer to the data bytes to store; may be NULL when cbData is 0."
+      },
+      {
+        "name": "cbData",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of the data in bytes (for strings include terminators)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns ERROR_SUCCESS on success; otherwise a Win32 error code.",
+      "ownership": "none",
+      "on_error": "Returns a Win32 error code (ERROR_SUCCESS on success); no last-error is set."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtSetValueKey on hKey with the value name, type and data; creates the value if it does not exist or replaces its type/data if it does.",
+    "pitfalls": [
+      "String sizes must include NUL terminator bytes and match the string type (A strings are ANSI, W strings UTF-16LE)",
+      "REG_DWORD must point to a 4-byte value, REG_QWORD 8 bytes",
+      "Requires KEY_SET_VALUE access; non-admin cannot write HKLM",
+      "Large values may fail or be stored in big-data segments transparently"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/RegSetValueExA",
+      "win32/RegQueryValueExW",
+      "win32/RegDeleteValueW"
+    ],
+    "tags": [
+      "windows",
+      "registry",
+      "bounds-checked",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/RegEnumKeyExA",
+    "since": "Win32",
+    "summary": "Enumerates the subkeys of a registry key by index using ANSI code-page text.",
+    "params": [
+      {
+        "name": "hKey",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to an open key with KEY_ENUMERATE_SUB_KEYS access."
+      },
+      {
+        "name": "dwIndex",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Index of the subkey to retrieve (0-based; increment until ERROR_NO_MORE_ITEMS)."
+      },
+      {
+        "name": "lpName",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Buffer receiving the subkey name (ANSI code-page)."
+      },
+      {
+        "name": "lpcchName",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "On input, size of lpName in characters; on output, number of characters copied excluding NUL."
+      },
+      {
+        "name": "lpReserved",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Reserved; must be NULL."
+      },
+      {
+        "name": "lpClass",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional buffer receiving the key class string; may be NULL."
+      },
+      {
+        "name": "lpcchClass",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "On input, size of lpClass in characters; on output, class string length; ignored if lpClass is NULL."
+      },
+      {
+        "name": "lpftLastWriteTime",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional FILETIME receiving the last write time of the subkey."
+      }
+    ],
+    "returns": {
+      "desc": "Returns ERROR_SUCCESS on success; ERROR_NO_MORE_ITEMS when dwIndex is beyond the last subkey; ERROR_MORE_DATA if the name/class buffer is too small (sizes updated).",
+      "ownership": "none",
+      "on_error": "Returns a Win32 error code (ERROR_SUCCESS on success); no last-error is set."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpName",
+        "lpcchName",
+        "lpClass",
+        "lpcchClass",
+        "lpftLastWriteTime"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtEnumerateKey on hKey for dwIndex to fetch the subkey's key information (name, class, last write time); copies the name/class into the buffers and reports lengths.",
+    "pitfalls": [
+      "Key names are not guaranteed sorted; enumeration order can change if keys are added/deleted between calls",
+      "lpcchName on input includes space for the NUL if you want termination; returned length excludes NUL and may not NUL-terminate if buffer exactly filled",
+      "ERROR_MORE_DATA requires retrying with larger buffer or handling",
+      "Re-enumerate from 0 after modifying keys"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/RegEnumKeyExW",
+      "win32/RegQueryInfoKeyA",
+      "win32/RegEnumValueA",
+      "win32/RegOpenKeyExA"
+    ],
+    "tags": [
+      "windows",
+      "registry",
+      "out-param",
+      "bounds-checked"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/RegEnumKeyExW",
+    "since": "Win32",
+    "summary": "Enumerates the subkeys of a registry key by index using UTF-16 (wide) text.",
+    "params": [
+      {
+        "name": "hKey",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to an open key with KEY_ENUMERATE_SUB_KEYS access."
+      },
+      {
+        "name": "dwIndex",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Index of the subkey to retrieve (0-based; increment until ERROR_NO_MORE_ITEMS)."
+      },
+      {
+        "name": "lpName",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Buffer receiving the subkey name (UTF-16 (wide))."
+      },
+      {
+        "name": "lpcchName",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "On input, size of lpName in characters; on output, number of characters copied excluding NUL."
+      },
+      {
+        "name": "lpReserved",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Reserved; must be NULL."
+      },
+      {
+        "name": "lpClass",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional buffer receiving the key class string; may be NULL."
+      },
+      {
+        "name": "lpcchClass",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "On input, size of lpClass in characters; on output, class string length; ignored if lpClass is NULL."
+      },
+      {
+        "name": "lpftLastWriteTime",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional FILETIME receiving the last write time of the subkey."
+      }
+    ],
+    "returns": {
+      "desc": "Returns ERROR_SUCCESS on success; ERROR_NO_MORE_ITEMS when dwIndex is beyond the last subkey; ERROR_MORE_DATA if the name/class buffer is too small (sizes updated).",
+      "ownership": "none",
+      "on_error": "Returns a Win32 error code (ERROR_SUCCESS on success); no last-error is set."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpName",
+        "lpcchName",
+        "lpClass",
+        "lpcchClass",
+        "lpftLastWriteTime"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtEnumerateKey on hKey for dwIndex to fetch the subkey's key information (name, class, last write time); copies the name/class into the buffers and reports lengths.",
+    "pitfalls": [
+      "Key names are not guaranteed sorted; enumeration order can change if keys are added/deleted between calls",
+      "lpcchName on input includes space for the NUL if you want termination; returned length excludes NUL and may not NUL-terminate if buffer exactly filled",
+      "ERROR_MORE_DATA requires retrying with larger buffer or handling",
+      "Re-enumerate from 0 after modifying keys"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/RegEnumKeyExA",
+      "win32/RegQueryInfoKeyW",
+      "win32/RegEnumValueW",
+      "win32/RegOpenKeyExW"
+    ],
+    "tags": [
+      "windows",
+      "registry",
+      "out-param",
+      "bounds-checked",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/RegEnumValueA",
+    "since": "Win32",
+    "summary": "Enumerates the values of a registry key by index using ANSI code-page text.",
+    "params": [
+      {
+        "name": "hKey",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to an open key with KEY_QUERY_VALUE (or KEY_ENUMERATE_SUB_KEYS? actually KEY_QUERY_VALUE) access."
+      },
+      {
+        "name": "dwIndex",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Index of the value to retrieve (0-based)."
+      },
+      {
+        "name": "lpValueName",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional buffer receiving the value name (ANSI code-page); may be NULL if lpcchValueName is NULL?"
+      },
+      {
+        "name": "lpcchValueName",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "On input, size of lpValueName in characters; on output, name length excluding NUL; may be NULL if lpValueName is NULL."
+      },
+      {
+        "name": "lpReserved",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Reserved; must be NULL."
+      },
+      {
+        "name": "lpType",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional pointer receiving the value type."
+      },
+      {
+        "name": "lpData",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional buffer receiving the value data; may be NULL to query size/type only."
+      },
+      {
+        "name": "lpcbData",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "On input, size of lpData in bytes; on output, data size or required size if ERROR_MORE_DATA; may be NULL if lpData is NULL."
+      }
+    ],
+    "returns": {
+      "desc": "Returns ERROR_SUCCESS on success; ERROR_NO_MORE_ITEMS at end; ERROR_MORE_DATA if the name or data buffer is too small; otherwise a Win32 error code.",
+      "ownership": "none",
+      "on_error": "Returns a Win32 error code (ERROR_SUCCESS on success); no last-error is set."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpValueName",
+        "lpcchValueName",
+        "lpType",
+        "lpData",
+        "lpcbData"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtEnumerateValueKey on hKey at dwIndex (KeyValueBasicInformation then KeyValuePartialInformation) to obtain the value name, type, data size and data; copies into the supplied buffers.",
+    "pitfalls": [
+      "Value order is not necessarily stable/sorted",
+      "Buffer sizes: name in characters excluding NUL, data in bytes; on ERROR_MORE_DATA the updated sizes give required lengths",
+      "lpData/lpValueName can be NULL to query sizes/types (with size pointers still provided)",
+      "Validate type/length of untrusted registry data"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/RegEnumValueW",
+      "win32/RegQueryValueExA",
+      "win32/RegQueryInfoKeyA",
+      "win32/RegEnumKeyExA"
+    ],
+    "tags": [
+      "windows",
+      "registry",
+      "out-param",
+      "bounds-checked"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/RegEnumValueW",
+    "since": "Win32",
+    "summary": "Enumerates the values of a registry key by index using UTF-16 (wide) text.",
+    "params": [
+      {
+        "name": "hKey",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to an open key with KEY_QUERY_VALUE (or KEY_ENUMERATE_SUB_KEYS? actually KEY_QUERY_VALUE) access."
+      },
+      {
+        "name": "dwIndex",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Index of the value to retrieve (0-based)."
+      },
+      {
+        "name": "lpValueName",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional buffer receiving the value name (UTF-16 (wide)); may be NULL if lpcchValueName is NULL?"
+      },
+      {
+        "name": "lpcchValueName",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "On input, size of lpValueName in characters; on output, name length excluding NUL; may be NULL if lpValueName is NULL."
+      },
+      {
+        "name": "lpReserved",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Reserved; must be NULL."
+      },
+      {
+        "name": "lpType",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional pointer receiving the value type."
+      },
+      {
+        "name": "lpData",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional buffer receiving the value data; may be NULL to query size/type only."
+      },
+      {
+        "name": "lpcbData",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "On input, size of lpData in bytes; on output, data size or required size if ERROR_MORE_DATA; may be NULL if lpData is NULL."
+      }
+    ],
+    "returns": {
+      "desc": "Returns ERROR_SUCCESS on success; ERROR_NO_MORE_ITEMS at end; ERROR_MORE_DATA if the name or data buffer is too small; otherwise a Win32 error code.",
+      "ownership": "none",
+      "on_error": "Returns a Win32 error code (ERROR_SUCCESS on success); no last-error is set."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpValueName",
+        "lpcchValueName",
+        "lpType",
+        "lpData",
+        "lpcbData"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtEnumerateValueKey on hKey at dwIndex (KeyValueBasicInformation then KeyValuePartialInformation) to obtain the value name, type, data size and data; copies into the supplied buffers.",
+    "pitfalls": [
+      "Value order is not necessarily stable/sorted",
+      "Buffer sizes: name in characters excluding NUL, data in bytes; on ERROR_MORE_DATA the updated sizes give required lengths",
+      "lpData/lpValueName can be NULL to query sizes/types (with size pointers still provided)",
+      "Validate type/length of untrusted registry data"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/RegEnumValueA",
+      "win32/RegQueryValueExW",
+      "win32/RegQueryInfoKeyW",
+      "win32/RegEnumKeyExW"
+    ],
+    "tags": [
+      "windows",
+      "registry",
+      "out-param",
+      "bounds-checked",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/RegQueryInfoKeyA",
+    "since": "Win32",
+    "summary": "Retrieves information (counts, max lengths, security descriptor, last write time) about a registry key using ANSI code-page text.",
+    "params": [
+      {
+        "name": "hKey",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to an open key with KEY_QUERY_VALUE access."
+      },
+      {
+        "name": "lpClass",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional buffer receiving the key class string (ANSI code-page)."
+      },
+      {
+        "name": "lpcchClass",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "On input, size of lpClass in characters; on output, class length (excluding NUL)."
+      },
+      {
+        "name": "lpReserved",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Reserved; must be NULL."
+      },
+      {
+        "name": "lpcSubKeys",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional pointer receiving the number of subkeys."
+      },
+      {
+        "name": "lpcbMaxSubKeyLen",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional pointer receiving the longest subkey name length in characters."
+      },
+      {
+        "name": "lpcbMaxClassLen",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional pointer receiving the longest class string length in characters."
+      },
+      {
+        "name": "lpcValues",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional pointer receiving the number of values."
+      },
+      {
+        "name": "lpcbMaxValueNameLen",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional pointer receiving the longest value name length in characters."
+      },
+      {
+        "name": "lpcbMaxValueLen",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional pointer receiving the longest value data length in bytes."
+      },
+      {
+        "name": "lpcbSecurityDescriptor",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional pointer receiving the size in bytes of the key's security descriptor."
+      },
+      {
+        "name": "lpftLastWriteTime",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional FILETIME receiving the last write time of the key."
+      }
+    ],
+    "returns": {
+      "desc": "Returns ERROR_SUCCESS on success; ERROR_MORE_DATA if lpClass is too small; otherwise a Win32 error code.",
+      "ownership": "none",
+      "on_error": "Returns a Win32 error code (ERROR_SUCCESS on success); no last-error is set."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpClass",
+        "lpcchClass",
+        "lpcSubKeys",
+        "lpcbMaxSubKeyLen",
+        "lpcbMaxClassLen",
+        "lpcValues",
+        "lpcbMaxValueNameLen",
+        "lpcbMaxValueLen",
+        "lpcbSecurityDescriptor",
+        "lpftLastWriteTime"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtQueryKey(KeyFullInformation/KeyCachedInformation) on hKey and copies out class name, counts of subkeys/values, maximum name/data lengths, security descriptor size and last write time; all output pointers are optional.",
+    "pitfalls": [
+      "Max lengths are in characters (names) and bytes (value data); allocate +1 for NUL termination when enumerating names",
+      "All pointer parameters except lpcchClass/lpClass pairing may be NULL",
+      "Key contents can change after query; treat values as hints",
+      "Registry view/WOW64 affects the queried key"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/RegQueryInfoKeyW",
+      "win32/RegEnumKeyExA",
+      "win32/RegEnumValueA"
+    ],
+    "tags": [
+      "windows",
+      "registry",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/RegQueryInfoKeyW",
+    "since": "Win32",
+    "summary": "Retrieves information (counts, max lengths, security descriptor, last write time) about a registry key using UTF-16 (wide) text.",
+    "params": [
+      {
+        "name": "hKey",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to an open key with KEY_QUERY_VALUE access."
+      },
+      {
+        "name": "lpClass",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional buffer receiving the key class string (UTF-16 (wide))."
+      },
+      {
+        "name": "lpcchClass",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "On input, size of lpClass in characters; on output, class length (excluding NUL)."
+      },
+      {
+        "name": "lpReserved",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Reserved; must be NULL."
+      },
+      {
+        "name": "lpcSubKeys",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional pointer receiving the number of subkeys."
+      },
+      {
+        "name": "lpcbMaxSubKeyLen",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional pointer receiving the longest subkey name length in characters."
+      },
+      {
+        "name": "lpcbMaxClassLen",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional pointer receiving the longest class string length in characters."
+      },
+      {
+        "name": "lpcValues",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional pointer receiving the number of values."
+      },
+      {
+        "name": "lpcbMaxValueNameLen",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional pointer receiving the longest value name length in characters."
+      },
+      {
+        "name": "lpcbMaxValueLen",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional pointer receiving the longest value data length in bytes."
+      },
+      {
+        "name": "lpcbSecurityDescriptor",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional pointer receiving the size in bytes of the key's security descriptor."
+      },
+      {
+        "name": "lpftLastWriteTime",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional FILETIME receiving the last write time of the key."
+      }
+    ],
+    "returns": {
+      "desc": "Returns ERROR_SUCCESS on success; ERROR_MORE_DATA if lpClass is too small; otherwise a Win32 error code.",
+      "ownership": "none",
+      "on_error": "Returns a Win32 error code (ERROR_SUCCESS on success); no last-error is set."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpClass",
+        "lpcchClass",
+        "lpcSubKeys",
+        "lpcbMaxSubKeyLen",
+        "lpcbMaxClassLen",
+        "lpcValues",
+        "lpcbMaxValueNameLen",
+        "lpcbMaxValueLen",
+        "lpcbSecurityDescriptor",
+        "lpftLastWriteTime"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls NtQueryKey(KeyFullInformation/KeyCachedInformation) on hKey and copies out class name, counts of subkeys/values, maximum name/data lengths, security descriptor size and last write time; all output pointers are optional.",
+    "pitfalls": [
+      "Max lengths are in characters (names) and bytes (value data); allocate +1 for NUL termination when enumerating names",
+      "All pointer parameters except lpcchClass/lpClass pairing may be NULL",
+      "Key contents can change after query; treat values as hints",
+      "Registry view/WOW64 affects the queried key"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/RegQueryInfoKeyA",
+      "win32/RegEnumKeyExW",
+      "win32/RegEnumValueW"
+    ],
+    "tags": [
+      "windows",
+      "registry",
+      "out-param",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/RegGetValueA",
+    "since": "Win32",
+    "summary": "Retrieves a registry value with optional type restrictions and environment expansion using ANSI code-page text.",
+    "params": [
+      {
+        "name": "hkey",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to an open key or predefined root key."
+      },
+      {
+        "name": "lpSubKey",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional subkey path (ANSI code-page) relative to hkey; NULL reads lpValue from hkey directly."
+      },
+      {
+        "name": "lpValue",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional value name (ANSI code-page); NULL or empty string reads the default value."
+      },
+      {
+        "name": "dwFlags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Flags restricting acceptable types (RRF_RT_*), RRF_NOEXPAND, RRF_ZEROONFAILURE; 0 accepts any type and expands strings."
+      },
+      {
+        "name": "pdwType",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional pointer receiving the value type."
+      },
+      {
+        "name": "pvData",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional buffer receiving the value data; NULL queries required size/type."
+      },
+      {
+        "name": "pcbData",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "On input, size of pvData in bytes; on output, bytes used/required; may be NULL if pvData is NULL?"
+      }
+    ],
+    "returns": {
+      "desc": "Returns ERROR_SUCCESS on success; ERROR_MORE_DATA if the buffer is too small (pcbData receives required size); ERROR_UNSUPPORTED_TYPE if the type does not match RRF_RT_* flags; otherwise a Win32 error code.",
+      "ownership": "none",
+      "on_error": "Returns a Win32 error code (ERROR_SUCCESS on success); no last-error is set."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "pdwType",
+        "pvData",
+        "pcbData"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Internally opens the subkey if given, queries the value via NtQueryValueKey, checks its type against the RRF_RT_* filter (AND/OR semantics) and optionally expands REG_EXPAND_SZ/%VAR% strings unless RRF_NOEXPAND is set; then copies/validates data into pvData.",
+    "pitfalls": [
+      "RRF_RT_ANY/RRF_RT_REG_SZ etc. can restrict types; REG_NONE without type flag fails if restricted",
+      "When expansion is enabled, environment variables can change data length; query size carefully (first call with pvData NULL then retry on ERROR_MORE_DATA)",
+      "REG_SZ sizing is bytes including the NUL terminator; for W it is UTF-16LE bytes",
+      "pcbData is required when pvData is used; zero pvData with RRF_ZEROONFAILURE on failure"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/RegGetValueW",
+      "win32/RegQueryValueExA",
+      "win32/RegOpenKeyExA"
+    ],
+    "tags": [
+      "windows",
+      "registry",
+      "out-param",
+      "bounds-checked"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/RegGetValueW",
+    "since": "Win32",
+    "summary": "Retrieves a registry value with optional type restrictions and environment expansion using UTF-16 (wide) text.",
+    "params": [
+      {
+        "name": "hkey",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to an open key or predefined root key."
+      },
+      {
+        "name": "lpSubKey",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional subkey path (UTF-16 (wide)) relative to hkey; NULL reads lpValue from hkey directly."
+      },
+      {
+        "name": "lpValue",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional value name (UTF-16 (wide)); NULL or empty string reads the default value."
+      },
+      {
+        "name": "dwFlags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Flags restricting acceptable types (RRF_RT_*), RRF_NOEXPAND, RRF_ZEROONFAILURE; 0 accepts any type and expands strings."
+      },
+      {
+        "name": "pdwType",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional pointer receiving the value type."
+      },
+      {
+        "name": "pvData",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional buffer receiving the value data; NULL queries required size/type."
+      },
+      {
+        "name": "pcbData",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "On input, size of pvData in bytes; on output, bytes used/required; may be NULL if pvData is NULL?"
+      }
+    ],
+    "returns": {
+      "desc": "Returns ERROR_SUCCESS on success; ERROR_MORE_DATA if the buffer is too small (pcbData receives required size); ERROR_UNSUPPORTED_TYPE if the type does not match RRF_RT_* flags; otherwise a Win32 error code.",
+      "ownership": "none",
+      "on_error": "Returns a Win32 error code (ERROR_SUCCESS on success); no last-error is set."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "pdwType",
+        "pvData",
+        "pcbData"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Internally opens the subkey if given, queries the value via NtQueryValueKey, checks its type against the RRF_RT_* filter (AND/OR semantics) and optionally expands REG_EXPAND_SZ/%VAR% strings unless RRF_NOEXPAND is set; then copies/validates data into pvData.",
+    "pitfalls": [
+      "RRF_RT_ANY/RRF_RT_REG_SZ etc. can restrict types; REG_NONE without type flag fails if restricted",
+      "When expansion is enabled, environment variables can change data length; query size carefully (first call with pvData NULL then retry on ERROR_MORE_DATA)",
+      "REG_SZ sizing is bytes including the NUL terminator; for W it is UTF-16LE bytes",
+      "pcbData is required when pvData is used; zero pvData with RRF_ZEROONFAILURE on failure"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/RegGetValueA",
+      "win32/RegQueryValueExW",
+      "win32/RegOpenKeyExW"
+    ],
+    "tags": [
+      "windows",
+      "registry",
+      "out-param",
+      "bounds-checked",
+      "unicode"
+    ],
+    "reviewed": true
+  }
+]

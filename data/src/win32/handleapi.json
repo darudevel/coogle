@@ -32,7 +32,11 @@
       "bounds_checked": false,
       "deprecated": false,
       "dangerous": false,
-      "alternatives": ["posix/close", "win32/FindClose", "win32/RegCloseKey"]
+      "alternatives": [
+        "posix/close",
+        "win32/FindClose",
+        "win32/RegCloseKey"
+      ]
     },
     "implementation": "Calls ntdll!NtClose through kernelbase, which looks up the handle in the process handle table, drops the handle entry and decrements the referenced object's pointer count. When the count reaches zero the object manager runs the object type's delete procedure (for a file, closing the file object; for a process/thread, releasing the reference; etc.). Handles are process-local and may be inherited only if created inheritable. Closing a handle does not necessarily destroy the underlying object if other handles or kernel references (such as open handles in other processes) still refer to it.",
     "pitfalls": [
@@ -44,8 +48,121 @@
       "Check the return value when debugging; do not call GetLastError after successful cleanup calls that may reset it"
     ],
     "example": "HANDLE h = CreateFileW(L\"data.txt\", GENERIC_READ, FILE_SHARE_READ, NULL,\n                       OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);\nif (h != INVALID_HANDLE_VALUE) {\n    /* use h with ReadFile ... */\n    CloseHandle(h);\n}",
-    "see_also": ["win32/CreateFileW", "win32/CreateFileA", "win32/ReadFile", "win32/WriteFile", "win32/GetLastError", "win32/FindClose", "win32/RegCloseKey"],
-    "tags": ["windows", "handle", "frees", "io", "lifetime-pair"],
-    "reviewed": false
+    "see_also": [
+      "win32/CreateFileW",
+      "win32/CreateFileA",
+      "win32/ReadFile",
+      "win32/WriteFile",
+      "win32/GetLastError",
+      "win32/FindClose",
+      "win32/RegCloseKey"
+    ],
+    "tags": [
+      "windows",
+      "handle",
+      "frees",
+      "io",
+      "lifetime-pair"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/DuplicateHandle",
+    "since": "Win32",
+    "summary": "Duplicates a handle from one process into another process (or the same process) with new access rights.",
+    "params": [
+      {
+        "name": "hSourceProcessHandle",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the process containing the source handle (PROCESS_DUP_HANDLE access); use GetCurrentProcess() for the current process."
+      },
+      {
+        "name": "hSourceHandle",
+        "dir": "in",
+        "nullable": false,
+        "desc": "The handle to duplicate; must be valid in the source process."
+      },
+      {
+        "name": "hTargetProcessHandle",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the target process that receives the duplicate; may equal the source process."
+      },
+      {
+        "name": "lpTargetHandle",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the newly created handle in the target process."
+      },
+      {
+        "name": "dwDesiredAccess",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Requested access rights for the new handle, or 0 when DUPLICATE_SAME_ACCESS is set."
+      },
+      {
+        "name": "bInheritHandle",
+        "dir": "in",
+        "nullable": false,
+        "desc": "TRUE if the new handle should be inheritable by child processes."
+      },
+      {
+        "name": "dwOptions",
+        "dir": "in",
+        "nullable": false,
+        "desc": "DUPLICATE_CLOSE_SOURCE and/or DUPLICATE_SAME_ACCESS."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; lpTargetHandle receives the duplicated handle. Returns FALSE on failure.",
+      "ownership": "owned",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "duplicated kernel handle in the target process",
+        "free_with": "win32/CloseHandle"
+      },
+      "frees": false,
+      "mutates": [
+        "lpTargetHandle"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Looks up the source handle in the source process handle table, checks the desired access against the object type, copies or creates a new handle-table entry in the target process and writes its value to lpTargetHandle. Handles to pseudo-objects (pseudo process/thread handles) cannot be duplicated.",
+    "pitfalls": [
+      "The returned handle is owned by the target process (call CloseHandle there)",
+      "Pseudo handles from GetCurrentProcess/GetCurrentThread cannot be duplicated",
+      "DUPLICATE_CLOSE_SOURCE closes the source handle even if the duplication later fails for some object types",
+      "Access rights must be a subset of the original granted access unless the caller has sufficient privilege"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/CloseHandle",
+      "win32/GetCurrentProcess",
+      "win32/OpenProcess"
+    ],
+    "tags": [
+      "windows",
+      "handle",
+      "process",
+      "allocates",
+      "ownership-transfer",
+      "out-param"
+    ],
+    "reviewed": true
   }
 ]

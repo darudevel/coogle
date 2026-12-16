@@ -1,0 +1,301 @@
+[
+  {
+    "id": "sdl/SDL_GetAssertionHandler",
+    "since": "SDL3",
+    "summary": "Get the current assertion handler.",
+    "params": [
+      {
+        "name": "puserdata",
+        "dir": "out",
+        "nullable": null,
+        "desc": "pointer which is filled with the \"userdata\" pointer that was passed to SDL_SetAssertionHandler()."
+      }
+    ],
+    "returns": {
+      "desc": "the SDL_AssertionHandler that is called when an assert triggers.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "puserdata"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the current assertion handler. This returns the function pointer that is called when an assertion is triggered. This is either the value last passed to SDL_SetAssertionHandler(), or if no application-specified function is set, is equivalent to calling SDL_GetDefaultAssertionHandler(). The parameter puserdata is a pointer to a void*, which will store the \"userdata\" pointer that was passed to SDL_SetAssertionHandler(). This value will always be NULL for the default handler. If you don't care about this data, it is safe to pass a NULL pointer to this function to ignore it.",
+    "pitfalls": [
+      "If you don't care about this data, it is safe to pass a NULL pointer to this function to ignore it."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_SetAssertionHandler"
+    ],
+    "tags": [
+      "sdl",
+      "error-handling",
+      "mutates-input",
+      "out-param",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_GetAssertionReport",
+    "since": "SDL3",
+    "summary": "Get a list of all assertion failures.",
+    "params": [],
+    "returns": {
+      "desc": "a list of all failed assertions or NULL if the list is empty. This memory should not be modified or freed by the application. This pointer remains valid until the next call to SDL_Quit() or SDL_ResetAssertionReport().",
+      "ownership": "static",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "SDL internal static storage",
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Returns a pointer to the linked list of assertions that have fired since the last call to SDL_ResetAssertionReport() (or since the program started). Each node holds condition, function, filename, line number, trigger count and always-ignore fields, plus a next pointer. The list is owned by SDL and is cleared by SDL_ResetAssertionReport().",
+    "pitfalls": [
+      "The returned list is internal to SDL; do not free or modify its nodes.",
+      "Call SDL_ResetAssertionReport() to clear the list between checks."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_ResetAssertionReport"
+    ],
+    "tags": [
+      "sdl",
+      "error-handling",
+      "static-buffer",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_GetDefaultAssertionHandler",
+    "since": "SDL3",
+    "summary": "Get the default assertion handler.",
+    "params": [],
+    "returns": {
+      "desc": "the default SDL_AssertionHandler that is called when an assert triggers.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the default assertion handler. This returns the function pointer that is called by default when an assertion is triggered. This is an internal function provided by SDL, that is used for assertions when SDL_SetAssertionHandler() hasn't been used to provide a different function.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetAssertionHandler"
+    ],
+    "tags": [
+      "sdl",
+      "error-handling",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_ReportAssertion",
+    "since": "SDL3",
+    "summary": "Never call this directly.",
+    "params": [
+      {
+        "name": "data",
+        "dir": "in",
+        "nullable": null,
+        "desc": "assert data structure."
+      },
+      {
+        "name": "func",
+        "dir": "in",
+        "nullable": false,
+        "desc": "function name."
+      },
+      {
+        "name": "file",
+        "dir": "in",
+        "nullable": false,
+        "desc": "file name."
+      },
+      {
+        "name": "line",
+        "dir": "in",
+        "nullable": false,
+        "desc": "line number."
+      }
+    ],
+    "returns": {
+      "desc": "assert state.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Never call this directly. Use the SDL_assert macros instead.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "error-handling",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_ResetAssertionReport",
+    "since": "SDL3",
+    "summary": "Clear the list of all assertion failures.",
+    "params": [],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Clear the list of all assertion failures. This function will clear the list of all assertions triggered up to that point. Immediately following this call, SDL_GetAssertionReport will return no items. In addition, any previously-triggered assertions will be reset to a trigger_count of zero, and their always_ignore state will be false.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetAssertionReport"
+    ],
+    "tags": [
+      "sdl",
+      "error-handling",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_SetAssertionHandler",
+    "since": "SDL3",
+    "summary": "Set an application-defined assertion handler.",
+    "params": [
+      {
+        "name": "handler",
+        "dir": "in",
+        "nullable": true,
+        "desc": "the SDL_AssertionHandler function to call when an assertion fails or NULL for the default handler."
+      },
+      {
+        "name": "userdata",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer that is passed to handler."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set an application-defined assertion handler. This function allows an application to show its own assertion UI and/or force the response to an assertion failure. If the application doesn't provide this, SDL will try to do the right thing, popping up a system-specific GUI dialog, and probably minimizing any fullscreen windows. This callback may fire from any thread, but it runs wrapped in a mutex, so it will only fire from one thread at a time. This callback is NOT reset to SDL's internal handler upon SDL_Quit()!",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetAssertionHandler"
+    ],
+    "tags": [
+      "sdl",
+      "error-handling",
+      "thread-safe"
+    ],
+    "reviewed": false
+  }
+]

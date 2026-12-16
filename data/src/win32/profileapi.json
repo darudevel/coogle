@@ -1,0 +1,111 @@
+[
+  {
+    "id": "win32/QueryPerformanceCounter",
+    "since": "Win32",
+    "summary": "Reads the current value of the high-resolution performance counter.",
+    "params": [
+      {
+        "name": "lpPerformanceCount",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the current performance counter value in ticks."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure (rare on modern Windows).",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError(). On Windows XP and later this function should always succeed."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpPerformanceCount"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Reads the system performance counter (HPET/ACPI PM timer/TSC synthesized by the kernel) through a shared user-mode page or KUSER_SHARED_DATA; values are monotonic and high-resolution.",
+    "pitfalls": [
+      "Frequency differs per machine; divide the tick delta by QueryPerformanceFrequency to get seconds",
+      "Not guaranteed monotonic across CPU/sleep/hibernate in all hardware cases; use GetTickCount64 for long intervals",
+      "Counter wraps only after centuries"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/QueryPerformanceFrequency",
+      "win32/GetTickCount64"
+    ],
+    "tags": [
+      "windows",
+      "time",
+      "pure"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/QueryPerformanceFrequency",
+    "since": "Win32",
+    "summary": "Retrieves the frequency of the high-resolution performance counter in counts per second.",
+    "params": [
+      {
+        "name": "lpFrequency",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the counter frequency in ticks per second."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE on failure (hardware does not support a high-resolution counter).",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError()."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpFrequency"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Returns the constant frequency used by QueryPerformanceCounter (typically 10 MHz on modern Windows, derived from CPU/HPET capabilities); the value is fixed for the boot session.",
+    "pitfalls": [
+      "The frequency is not guaranteed to be exactly 10 MHz or stable across machines",
+      "Divide by this value to convert performance counter ticks to seconds",
+      "Can fail on very old hardware but essentially never on Windows 7+"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/QueryPerformanceCounter"
+    ],
+    "tags": [
+      "windows",
+      "time",
+      "pure"
+    ],
+    "reviewed": true
+  }
+]

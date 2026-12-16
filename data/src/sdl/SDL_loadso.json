@@ -1,0 +1,162 @@
+[
+  {
+    "id": "sdl/SDL_LoadFunction",
+    "since": "SDL3",
+    "summary": "Look up the address of the named function in a shared object.",
+    "params": [
+      {
+        "name": "handle",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a valid shared object handle returned by SDL_LoadObject()."
+      },
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the name of the function to look up."
+      }
+    ],
+    "returns": {
+      "desc": "a pointer to the function or NULL on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Look up the address of the named function in a shared object. This function pointer is no longer valid after calling SDL_UnloadObject(). This function can only look up C function names. Other languages may have name mangling and intrinsic language support that varies from compiler to compiler. Make sure you declare your function pointers with the same calling convention as the actual library function. Your code will crash mysteriously if you do not do this. If the requested function doesn't exist, NULL is returned.",
+    "pitfalls": [
+      "Your code will crash mysteriously if you do not do this."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_LoadObject"
+    ],
+    "tags": [
+      "sdl",
+      "dll",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_LoadObject",
+    "since": "SDL3",
+    "summary": "Dynamically load a shared object.",
+    "params": [
+      {
+        "name": "sofile",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a system-dependent name of the object file."
+      }
+    ],
+    "returns": {
+      "desc": "an opaque pointer to the object handle or NULL on failure; call SDL_GetError() for more information.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "an opaque pointer to the object handle or NULL on failure; call SDL_GetError() for more information.",
+        "free_with": "sdl/SDL_UnloadObject"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Dynamically load a shared object.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_LoadFunction",
+      "sdl/SDL_UnloadObject"
+    ],
+    "tags": [
+      "sdl",
+      "dll",
+      "ownership-transfer",
+      "allocates",
+      "thread-safe",
+      "lifetime-pair"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_UnloadObject",
+    "since": "SDL3",
+    "summary": "Unload a shared object from memory.",
+    "params": [
+      {
+        "name": "handle",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a valid shared object handle returned by SDL_LoadObject()."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Unload a shared object from memory. Note that any pointers from this object looked up through SDL_LoadFunction() will no longer be valid.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_LoadObject"
+    ],
+    "tags": [
+      "sdl",
+      "dll",
+      "frees",
+      "thread-safe"
+    ],
+    "reviewed": false
+  }
+]

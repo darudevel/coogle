@@ -37,8 +37,206 @@
       "May return an empty string when no error was set; SDL_GetError itself does not indicate failure"
     ],
     "example": "if (!SDL_Init(SDL_INIT_VIDEO)) {\n    fprintf(stderr, \"SDL_Init failed: %s\\n\", SDL_GetError());\n    return 1;\n}",
-    "see_also": ["sdl/SDL_SetError", "sdl/SDL_ClearError", "sdl/SDL_Init", "sdl/SDL_CreateRenderer", "sdl/SDL_CreateWindow"],
-    "tags": ["sdl", "error-handling", "static-buffer", "thread-safe"],
+    "see_also": [
+      "sdl/SDL_SetError",
+      "sdl/SDL_ClearError",
+      "sdl/SDL_Init",
+      "sdl/SDL_CreateRenderer",
+      "sdl/SDL_CreateWindow"
+    ],
+    "tags": [
+      "sdl",
+      "error-handling",
+      "static-buffer",
+      "thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "sdl/SDL_ClearError",
+    "since": "SDL3",
+    "summary": "Clear any previous error message for this thread.",
+    "params": [],
+    "returns": {
+      "desc": "true.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Clear any previous error message for this thread.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetError",
+      "sdl/SDL_SetError"
+    ],
+    "tags": [
+      "sdl",
+      "error-handling",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_OutOfMemory",
+    "since": "SDL3",
+    "summary": "Set an error indicating that memory allocation failed.",
+    "params": [],
+    "returns": {
+      "desc": "false.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set an error indicating that memory allocation failed. This function does not do any memory allocation.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "error-handling",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_SetError",
+    "since": "SDL3",
+    "summary": "Set the SDL error message for the current thread.",
+    "params": [
+      {
+        "name": "fmt",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a printf()-style message format string."
+      }
+    ],
+    "returns": {
+      "desc": "false.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set the SDL error message for the current thread. Calling this function will replace any previous error message that was set. This function always returns false, since SDL frequently uses false to signify a failing result, leading to this idiom: c if (error_code) { return SDL_SetError(\"This operation has failed: %d\", error_code); } any.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_ClearError",
+      "sdl/SDL_GetError",
+      "sdl/SDL_SetErrorV"
+    ],
+    "tags": [
+      "sdl",
+      "error-handling",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_SetErrorV",
+    "since": "SDL3",
+    "summary": "Set the SDL error message for the current thread.",
+    "params": [
+      {
+        "name": "fmt",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a printf()-style message format string."
+      },
+      {
+        "name": "ap",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a variable argument list."
+      }
+    ],
+    "returns": {
+      "desc": "false.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set the SDL error message for the current thread. Calling this function will replace any previous error message that was set.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_ClearError",
+      "sdl/SDL_GetError",
+      "sdl/SDL_SetError"
+    ],
+    "tags": [
+      "sdl",
+      "error-handling",
+      "thread-safe"
+    ],
     "reviewed": false
   }
 ]

@@ -28,14 +28,20 @@
       "ownership": "none",
       "on_error": "Returns -1 at end-of-file before any byte is read (check feof) or on error (check ferror; errno may be ENOMEM if growing the buffer failed or an I/O error from the stream)."
     },
-    "errno": ["ENOMEM", "EIO"],
+    "errno": [
+      "ENOMEM",
+      "EIO"
+    ],
     "memory": {
       "allocates": {
         "what": "line buffer stored in *lineptr, allocated or grown with malloc/realloc",
         "free_with": "libc/free"
       },
       "frees": false,
-      "mutates": ["lineptr", "n"],
+      "mutates": [
+        "lineptr",
+        "n"
+      ],
       "hidden_state": "stream buffer, file position and error/EOF flags",
       "returns_ptr_into": null,
       "pair": null
@@ -47,7 +53,10 @@
       "bounds_checked": true,
       "deprecated": false,
       "dangerous": false,
-      "alternatives": ["libc/fgets", "libc/fread"]
+      "alternatives": [
+        "libc/fgets",
+        "libc/fread"
+      ]
     },
     "implementation": "Implemented by glibc and musl as getdelim(lineptr, n, '\\n', stream): locks the stream and reads characters until the delimiter or EOF, using memchr to scan buffered chunks, and grows *lineptr with realloc (often doubling capacity) when the current line does not fit. The newline is kept in the buffer and a terminating NUL is appended; embedded NUL bytes in the input are preserved and the return value gives the true byte count. The buffer is not freed when -1 is returned, so a successfully allocated buffer still needs free() after the loop. getline was a GNU extension before POSIX.1-2008 standardized it; Microsoft UCRT lacks a POSIX getline (MinGW/winpthreads or custom code provide it).",
     "pitfalls": [
@@ -60,8 +69,1589 @@
       "Not async-signal-safe and locks the stream while reading"
     ],
     "example": "char *line = NULL;\nsize_t cap = 0;\nssize_t len;\nwhile ((len = getline(&line, &cap, stdin)) != -1)\n    fwrite(line, 1, (size_t)len, stdout);\nfree(line);",
-    "see_also": ["libc/fgets", "libc/fread", "libc/free", "libc/realloc", "libc/ferror", "libc/feof"],
-    "tags": ["io", "input", "posix", "allocates", "ownership-transfer", "mutates-input", "errno"],
-    "reviewed": false
+    "see_also": [
+      "libc/fgets",
+      "libc/fread",
+      "libc/free",
+      "libc/realloc",
+      "libc/ferror",
+      "libc/feof"
+    ],
+    "tags": [
+      "io",
+      "input",
+      "posix",
+      "allocates",
+      "ownership-transfer",
+      "mutates-input",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/getchar_unlocked",
+    "since": "POSIX.1-2001",
+    "summary": "Reads the next character from standard input without locking the stream.",
+    "params": [],
+    "returns": {
+      "desc": "The next byte read from stdin as an unsigned char converted to int, or EOF on end-of-file or error.",
+      "ownership": "none",
+      "on_error": "Returns EOF on end-of-file or error; check feof(stdin)/ferror(stdin)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stdin stream buffer, orientation and error/EOF flags",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/getchar",
+        "posix/flockfile"
+      ]
+    },
+    "implementation": "Equivalent to getc_unlocked(stdin): reads the next character through the stdio buffer using an unsafe, non-locking fast path, refilling the buffer via the underlying read when empty. It does not acquire the stream lock, so the caller must already hold the stream lock via flockfile(stdin) or guarantee single-threaded access. On glibc/musl it is a macro/function accessing FILE internals directly.",
+    "pitfalls": [
+      "Not thread-safe unless the caller holds the stdin lock with flockfile(stdin)/funlockfile or no other thread touches stdin",
+      "Never mix with threads calling getchar/scanf/fread on stdin concurrently",
+      "Return type is int so EOF is distinguishable; don't store in char",
+      "Still not async-signal-safe and cannot be used in signal handlers",
+      "Mixing byte-wide stdio with wide stdio on stdin without orientation handling is invalid"
+    ],
+    "example": "flockfile(stdin);\nint c;\nwhile ((c = getchar_unlocked()) != EOF)\n    putchar_unlocked(c);\nfunlockfile(stdin);",
+    "see_also": [
+      "libc/getchar",
+      "posix/flockfile",
+      "posix/funlockfile",
+      "posix/putchar_unlocked",
+      "posix/getc_unlocked"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "input",
+      "not-thread-safe",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/fmemopen",
+    "since": "POSIX.1-2008",
+    "summary": "Creates a stdio stream whose input/output operates on a fixed memory buffer.",
+    "params": [
+      {
+        "name": "buf",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "Memory buffer of size bytes to use, or NULL to let the library allocate a zero-initialized buffer."
+      },
+      {
+        "name": "size",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of buffer in bytes."
+      },
+      {
+        "name": "mode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Stream open mode string containing r/w/a and optional +/b, controlling read/write/append/truncate behavior."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the created FILE stream, or NULL on error.",
+      "ownership": "owned",
+      "on_error": "Returns NULL and sets errno = EINVAL (invalid mode) or ENOMEM (allocation failure)."
+    },
+    "errno": [
+      "EINVAL",
+      "ENOMEM"
+    ],
+    "memory": {
+      "allocates": {
+        "what": "FILE stream and, when buf is NULL, a malloc'ed memory buffer",
+        "free_with": "libc/fclose"
+      },
+      "frees": false,
+      "mutates": [
+        "buf"
+      ],
+      "hidden_state": "memory stream buffer pointer, size, position and open mode",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/open_memstream",
+        "libc/tmpfile",
+        "libc/fopen"
+      ]
+    },
+    "implementation": "Creates a FILE stream backed by buf[0..size-1] instead of a file descriptor (fmemopen(3)); reads/writes operate on buffer with position, append and NUL quirks depending on mode. With buf NULL, library allocates a size-byte zeroed buffer and frees it at fclose. Null bytes and EOF semantics differ for read vs append modes (POSIX specifies nuanced size/first-NUL handling); fseek/freopen/fflush work within buffer, fileno fails EBADF.",
+    "pitfalls": [
+      "Mode-specific NUL-byte/EOF semantics are subtle (append starts at first NUL, \"r\" allows full size, \"w\" truncates)",
+      "Buffer contents after writes/fclose may not be NUL-terminated unless room/seek; use open_memstream for growing NUL-terminated string",
+      "fileno(f) returns -1/EBADF; cannot use with fd operations",
+      "When buf provided, caller must keep it alive until fclose",
+      "Not available in old libcs/Windows MSVC? MinGW/musl support",
+      "fclose frees stream (and allocated buffer if buf NULL), not caller buffer"
+    ],
+    "example": "char buf[64];\nFILE *f = fmemopen(buf, sizeof buf, \"w+\");\nif (!f) return 1;\nfputs(\"hello\", f);\nlong len = ftell(f);\nrewind(f);\nfclose(f);",
+    "see_also": [
+      "posix/open_memstream",
+      "libc/fopen",
+      "libc/fclose",
+      "libc/fflush",
+      "libc/fseek"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "memory",
+      "allocates",
+      "ownership-transfer",
+      "lifetime-pair",
+      "mutates-input",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/open_memstream",
+    "since": "POSIX.1-2008",
+    "summary": "Opens a dynamic memory stream that grows a heap buffer as data is written.",
+    "params": [
+      {
+        "name": "bufp",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Pointer to char* updated on flush/close to point to the NUL-terminated buffer (allocated by library)."
+      },
+      {
+        "name": "sizep",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Pointer to size_t updated on flush/close to length of buffer contents excluding NUL."
+      }
+    ],
+    "returns": {
+      "desc": "New output memory stream, or NULL on error.",
+      "ownership": "owned",
+      "on_error": "Returns NULL and sets errno = ENOMEM or EINVAL on failure."
+    },
+    "errno": [
+      "EINVAL",
+      "ENOMEM"
+    ],
+    "memory": {
+      "allocates": {
+        "what": "FILE stream plus dynamically realloc'ed output buffer exposed via *bufp (caller must free(*bufp) after fclose())",
+        "free_with": "libc/fclose"
+      },
+      "frees": false,
+      "mutates": [
+        "bufp",
+        "sizep"
+      ],
+      "hidden_state": "memory stream write buffer/pointer/capacity",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/fmemopen",
+        "libc/tmpfile",
+        "libc/fopen"
+      ]
+    },
+    "implementation": "Creates a write-only output stream backed by an automatically growing malloc/realloc buffer (open_memstream(3)). Writes append at current position; flushing or fclose updates *bufp to current buffer and *sizep to byte length excluding trailing NUL; NUL terminator added on flush/close. Seeking may truncate/overwrite within buffer; initial buffer size 0; buffer remains valid until next flush/write/close.",
+    "pitfalls": [
+      "Stream is output-only in POSIX (writing only; reading from open_memstream stream not required/defined)",
+      "Buffer pointer/size only guaranteed updated after fflush/fclose; don't use *bufp while writing",
+      "After fclose, free(*bufp) yourself; fclose frees stream but not returned buffer",
+      "Check errors via ferror/fflush return",
+      "Reallocation invalidates earlier *bufp values",
+      "Not in older Windows MSVC; avail on POSIX/musl/glibc"
+    ],
+    "example": "char *buf = NULL; size_t len = 0;\nFILE *f = open_memstream(&buf, &len);\nif (!f) return 1;\nfprintf(f, \"value=%d\", 42);\nfclose(f);\nprintf(\"%zu bytes: %s\\n\", len, buf);\nfree(buf);",
+    "see_also": [
+      "posix/fmemopen",
+      "libc/fclose",
+      "libc/fflush",
+      "libc/fprintf",
+      "libc/free"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "memory",
+      "allocates",
+      "ownership-transfer",
+      "lifetime-pair",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/fdopen",
+    "since": "POSIX.1-2001",
+    "summary": "Associates a stdio stream with an existing open file descriptor.",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Open file descriptor to wrap; its access mode must be compatible with mode."
+      },
+      {
+        "name": "mode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Stdio mode string \"r\", \"w\", \"a\", optionally \"+\" and \"b\"; must match descriptor access flags (O_RDONLY/O_WRONLY/O_RDWR etc.)."
+      }
+    ],
+    "returns": {
+      "desc": "New FILE stream on success, or NULL on error.",
+      "ownership": "owned",
+      "on_error": "Returns NULL and sets errno: EBADF (invalid fd), EINVAL (mode incompatible or malformed), ENOMEM. On failure fd remains open and caller owns it."
+    },
+    "errno": [
+      "EBADF",
+      "EINVAL",
+      "ENOMEM"
+    ],
+    "memory": {
+      "allocates": {
+        "what": "FILE stream and stdio buffer wrapping the existing descriptor",
+        "free_with": "libc/fclose"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stream buffer, position/flags and ownership of fd",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/fopen",
+        "posix/fileno",
+        "libc/freopen"
+      ]
+    },
+    "implementation": "Allocates and initializes a FILE object around open descriptor fd (fdopen(3)); validates that requested mode permissions align with descriptor's O_ACCMODE (compatible, not conflicting). On success fclose will close fd; append mode seeks to end before writes. Optionally sets close-on-exec? no. Does not duplicate fd.",
+    "pitfalls": [
+      "Mode must be compatible with descriptor access flags; mismatch EINVAL/failure",
+      "On success fclose closes fd—don't close it separately or double-close",
+      "On failure fd remains open; caller must close it if not reusing",
+      "Do not mix raw read/write on fd with stdio buffering without synchronization",
+      "\"a\" mode with O_APPEND semantics; \"w\" does not truncate existing fd",
+      "Not portable to Windows if fd is Winsock/non-CRT handle"
+    ],
+    "example": "int fd = open(\"data.txt\", O_RDONLY);\nif (fd >= 0) {\n    FILE *f = fdopen(fd, \"r\");\n    if (!f) close(fd);\n    else { /* fgets/fread ... */ fclose(f); }\n}",
+    "see_also": [
+      "libc/fopen",
+      "libc/fclose",
+      "posix/fileno",
+      "posix/open",
+      "posix/fseeko"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "file",
+      "allocates",
+      "ownership-transfer",
+      "lifetime-pair",
+      "handle",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/popen",
+    "since": "POSIX.1-2001",
+    "summary": "Starts a shell command and connects its standard input or output to a pipe stream.",
+    "params": [
+      {
+        "name": "command",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Shell command string passed to /bin/sh -c (or cmd.exe /c on Windows); must be trusted sanitized input."
+      },
+      {
+        "name": "type",
+        "dir": "in",
+        "nullable": false,
+        "desc": "\"r\" to read command output, \"w\" to write command input; implementations may support \"e\" for close-on-exec flag."
+      }
+    ],
+    "returns": {
+      "desc": "New FILE stream connected to the child's stdout/stdin, or NULL on error.",
+      "ownership": "owned",
+      "on_error": "Returns NULL and sets errno: EMFILE, EINVAL (bad type), ENOMEM, EAGAIN/ENOMEM for fork failure, ECHILD?"
+    },
+    "errno": [
+      "EAGAIN",
+      "ECHILD",
+      "EINVAL",
+      "EMFILE",
+      "ENOMEM"
+    ],
+    "memory": {
+      "allocates": {
+        "what": "pipe descriptors, forked child process and FILE stream",
+        "free_with": "posix/pclose"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "child process state tracked per stream/global popen list",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": [
+        "posix/pclose",
+        "posix/pipe",
+        "posix/fork",
+        "posix/posix_spawn"
+      ]
+    },
+    "implementation": "Creates a pipe, forks, dup2's the appropriate end to child's stdout (mode \"r\") or stdin (mode \"w\"), closes other ends, execs /bin/sh -c command, and wraps parent's end in FILE* (popen(3)). Parent child tracking table enforces proper pclose/wait; on Linux glibc/musl block SIGCHLD? Internal child list global (non-thread-safe pre-posix_spawn implementations).",
+    "pitfalls": [
+      "Command-injection vulnerability: never embed untrusted input in command string; sanitize/quote or use posix_spawn/fork+execve",
+      "Must close with pclose(stream) not fclose, or child zombie/leak/wrong wait; fclose on popen stream may leak/zombie",
+      "Mode \"w\" needs fflush/fclose before child sees EOF",
+      "Only one direction; shell syntax/OS differs (Windows uses cmd.exe)",
+      "Not thread-safe/reentrant; handles SIGCHLD/errno? check errno details",
+      "Pipe deadlock if writing lots without reading in \"w\" or not draining \"r\""
+    ],
+    "example": "FILE *p = popen(\"ls -l\", \"r\");\nif (!p) { perror(\"popen\"); return 1; }\nchar buf[256];\nwhile (fgets(buf, sizeof buf, p)) fputs(buf, stdout);\nint rc = pclose(p);",
+    "see_also": [
+      "posix/pclose",
+      "posix/pipe",
+      "posix/fork",
+      "posix/posix_spawn",
+      "libc/system"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "io",
+      "allocates",
+      "ownership-transfer",
+      "lifetime-pair",
+      "dangerous",
+      "vuln-prone",
+      "not-thread-safe",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/pclose",
+    "since": "POSIX.1-2001",
+    "summary": "Closes a pipe created by popen and waits for the child process to finish.",
+    "params": [
+      {
+        "name": "stream",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Stream returned by popen."
+      }
+    ],
+    "returns": {
+      "desc": "Termination status of the command (wait status like system(); decode with WIFEXITED/WEXITSTATUS), or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: ECHILD (no child/not a popen stream? EINVAL), EINTR, EFAULT?; if stream not from popen behavior undefined/EINVAL."
+    },
+    "errno": [
+      "ECHILD",
+      "EINTR",
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [
+        "stream"
+      ],
+      "hidden_state": "child process wait state and popen bookkeeping",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/waitpid",
+        "libc/fclose",
+        "libc/system"
+      ]
+    },
+    "implementation": "Closes the pipe end associated with stream (flushing pending buffered output first if writing), waits for the child command to terminate (handling EINTR), frees the FILE stream and popen bookkeeping, and returns the wait status (or -1 with errno ECHILD if stream not associated/wait failed).",
+    "pitfalls": [
+      "Use pclose not fclose for popen streams; fclose leaves child unreaped/zombie",
+      "Return is wait status (not exit code directly); use WIFEXITED/WEXITSTATUS on POSIX",
+      "Blocking wait can hang if child doesn't exit (e.g., writing side never closed, deadlock)",
+      "Check -1/errno; ECHILD if child already reaped by SIGCHLD handler",
+      "Not thread-safe regarding popen global child list",
+      "Stream invalid after pclose"
+    ],
+    "example": "FILE *p = popen(\"echo hi\", \"r\");\nif (p) {\n    char line[64];\n    if (fgets(line, sizeof line, p)) fputs(line, stdout);\n    int status = pclose(p);\n    if (status == -1) perror(\"pclose\");\n}",
+    "see_also": [
+      "posix/popen",
+      "posix/waitpid",
+      "libc/fclose",
+      "libc/system"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "frees",
+      "lifetime-pair",
+      "blocking",
+      "errno",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/fileno",
+    "since": "POSIX.1-2001",
+    "summary": "Returns the integer file descriptor underlying a stdio stream.",
+    "params": [
+      {
+        "name": "stream",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Open FILE stream."
+      }
+    ],
+    "returns": {
+      "desc": "File descriptor number associated with stream, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 if stream has no valid descriptor (memory stream etc.) or error; errno may be EBADF/EINVAL."
+    },
+    "errno": [
+      "EBADF",
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stream's associated file descriptor",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/dirfd",
+        "posix/fdopen"
+      ]
+    },
+    "implementation": "Returns the descriptor stored inside the FILE object (fileno(3)); descriptor is owned by the stream and closed by fclose. For memory streams (fmemopen/open_memstream) returns -1 EBADF (no OS fd). Ensures stream buffer? no; caller must coordinate mixing raw syscalls with stdio buffering (flush/seek).",
+    "pitfalls": [
+      "Do not close/dup2 the returned fd behind the stream's back; fclose will still use/close it",
+      "Mixing read/write on descriptor with buffered stdio requires fflush/fseek synchronization",
+      "Memory streams have no descriptor -> -1/EBADF",
+      "Descriptor may be invalid after fclose",
+      "On Windows file descriptor vs OS HANDLE distinction"
+    ],
+    "example": "FILE *f = fopen(\"data.txt\", \"w\");\nif (f) {\n    int fd = fileno(f);\n    if (fd >= 0) fsync(fd);\n    fclose(f);\n}",
+    "see_also": [
+      "posix/fdopen",
+      "libc/fopen",
+      "libc/fclose",
+      "libc/fflush",
+      "posix/fsync"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "file",
+      "handle",
+      "hidden-state",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/fseeko",
+    "since": "POSIX.1-2001",
+    "summary": "Sets the file position of a stream using an off_t offset.",
+    "params": [
+      {
+        "name": "stream",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Open seekable stream."
+      },
+      {
+        "name": "offset",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Offset in bytes (or ftello cookie for text streams) relative to whence."
+      },
+      {
+        "name": "whence",
+        "dir": "in",
+        "nullable": false,
+        "desc": "SEEK_SET, SEEK_CUR or SEEK_END."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF, EINVAL, ESPIPE, EOVERFLOW; clears EOF indicator on success."
+    },
+    "errno": [
+      "EBADF",
+      "EINVAL",
+      "EOVERFLOW",
+      "ESPIPE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stream buffer, file position and EOF/error flags",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/fseek",
+        "posix/ftello",
+        "libc/fsetpos"
+      ]
+    },
+    "implementation": "64-bit/off_t version of fseek (fseeko(3)): flushes/discards stream buffers, clears EOF, handles ungetc discard, and lseeks underlying descriptor to offset. Allows files >2 GiB on 32-bit systems when off_t is 64-bit (_FILE_OFFSET_BITS=64 / _LARGEFILE64_SOURCE). Returns 0 or -1 with errno. On Windows/MinGW off_t may be 32-bit unless _FILE_OFFSET_BITS=64.",
+    "pitfalls": [
+      "On 32-bit build off_t may still be 32-bit unless feature macros enabled",
+      "Text-mode stream offset rules on Windows (use ftello cookie with SEEK_SET)",
+      "ESPIPE on pipes/terminals",
+      "Clears EOF and discards ungetc pushback",
+      "Follow with fflush/seek when switching update stream mode",
+      "Does not return error code style of fseek? POSIX 0/-1 with errno vs C fseek nonzero"
+    ],
+    "example": "if (fseeko(f, (off_t)1024, SEEK_SET) != 0)\n    perror(\"fseeko\");",
+    "see_also": [
+      "posix/ftello",
+      "libc/fseek",
+      "libc/ftell",
+      "libc/fsetpos",
+      "libc/clearerr"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "file",
+      "hidden-state",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/ftello",
+    "since": "POSIX.1-2001",
+    "summary": "Returns the current file position of a stream as an off_t value.",
+    "params": [
+      {
+        "name": "stream",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Open stream."
+      }
+    ],
+    "returns": {
+      "desc": "Current file position as off_t, or (off_t)-1 on error.",
+      "ownership": "none",
+      "on_error": "Returns (off_t)-1 and sets errno: EBADF, ESPIPE, EOVERFLOW, EIO."
+    },
+    "errno": [
+      "EBADF",
+      "EIO",
+      "EOVERFLOW",
+      "ESPIPE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stream buffer and file position",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/ftell",
+        "posix/fseeko",
+        "libc/fgetpos"
+      ]
+    },
+    "implementation": "off_t version of ftell (ftello(3)): computes logical stream position from underlying descriptor offset and buffered bytes; supports large files when off_t is 64-bit. Text streams return cookie valid only for fseeko SEEK_SET.",
+    "pitfalls": [
+      "Requires 64-bit off_t feature macros on 32-bit builds; else EOVERFLOW for large files",
+      "-1 can be error; set errno=0 to distinguish? (positions nonnegative)",
+      "Text mode cookies on Windows not raw byte offsets",
+      "ESPIPE on non-seekable streams",
+      "Buffer state affects result"
+    ],
+    "example": "off_t pos = ftello(f);\nif (pos == (off_t)-1) perror(\"ftello\");",
+    "see_also": [
+      "posix/fseeko",
+      "libc/ftell",
+      "libc/fseek",
+      "libc/fgetpos"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "file",
+      "hidden-state",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/dprintf",
+    "since": "POSIX.1-2001",
+    "summary": "Formats and writes output directly to a file descriptor.",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "File descriptor to write formatted output to."
+      },
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "printf-style format string followed by matching variadic arguments."
+      }
+    ],
+    "returns": {
+      "desc": "Number of bytes written on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF, EINVAL, ENOMEM, EIO, EPIPE (with SIGPIPE possible)."
+    },
+    "errno": [
+      "EBADF",
+      "EINVAL",
+      "EIO",
+      "ENOMEM",
+      "EPIPE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "locale formatting state; no FILE stream buffering",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/vdprintf",
+        "libc/fprintf",
+        "posix/write",
+        "libc/snprintf"
+      ]
+    },
+    "implementation": "Formats arguments (via printf engine) and writes the result directly to fd without stdio buffering; glibc uses open_memstream/vasprintf or stack buffer, musl uses temp buffer; returns total bytes written or -1 if format/write error (may have partially written). Concurrency: writes from dprintf may interleave with other writes to fd if not atomic; no stream lock held across caller.",
+    "pitfalls": [
+      "Never use untrusted input as format string",
+      "May perform multiple write() calls for large outputs; not atomic",
+      "Partial writes/error handling: returns -1 but output may be partial",
+      "Not buffered like fprintf; pairs with write()",
+      "SIGPIPE if fd is pipe/socket closed",
+      "Format/type mismatches undefined behavior"
+    ],
+    "example": "dprintf(STDOUT_FILENO, \"count=%d\\n\", 3);",
+    "see_also": [
+      "posix/vdprintf",
+      "libc/fprintf",
+      "libc/snprintf",
+      "posix/write"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "output",
+      "formatting",
+      "errno",
+      "vuln-prone"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/vdprintf",
+    "since": "POSIX.1-2001",
+    "summary": "Formats and writes output to a file descriptor using a va_list.",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "File descriptor to write to."
+      },
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "printf-style format string."
+      },
+      {
+        "name": "ap",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "va_list initialized with va_start/va_copy containing format arguments."
+      }
+    ],
+    "returns": {
+      "desc": "Number of bytes written on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno (EBADF, EINVAL, EIO, ENOMEM); ap becomes indeterminate and must be finalized with va_end."
+    },
+    "errno": [
+      "EBADF",
+      "EINVAL",
+      "EIO",
+      "ENOMEM"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "locale formatting state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/dprintf",
+        "libc/vfprintf",
+        "libc/vsnprintf"
+      ]
+    },
+    "implementation": "va_list version of dprintf: formats through printf engine and writes to fd without stdio buffering. ap is consumed/indeterminate after call; use va_copy to reuse.",
+    "pitfalls": [
+      "ap consumed; call va_end and va_copy for reuse",
+      "Untrusted format strings dangerous",
+      "Potential partial writes with -1 return",
+      "Not tied to FILE stream locking"
+    ],
+    "example": "void logfd(int fd, const char *fmt, ...) {\n    va_list ap;\n    va_start(ap, fmt);\n    vdprintf(fd, fmt, ap);\n    va_end(ap);\n}",
+    "see_also": [
+      "posix/dprintf",
+      "libc/vfprintf",
+      "posix/write",
+      "libc/vsnprintf"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "output",
+      "formatting",
+      "errno",
+      "vuln-prone"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/flockfile",
+    "since": "POSIX.1-2001",
+    "summary": "Acquires the internal lock of a stdio stream for the calling thread.",
+    "params": [
+      {
+        "name": "stream",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Open FILE stream to lock."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "stream"
+      ],
+      "hidden_state": "stream lock owner and recursion count",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/ftrylockfile",
+        "posix/funlockfile"
+      ]
+    },
+    "implementation": "Acquires the stream's recursive mutex without releasing it (flockfile(3)); repeated calls by same thread increment count and must be matched by funlockfile calls. Other threads calling locked stdio operations block. Used to group multiple unlocked I/O calls atomically.",
+    "pitfalls": [
+      "Must call funlockfile once per flockfile (same thread) to release; deadlocks other threads otherwise",
+      "Not async-signal-safe; do not call from signal handler",
+      "Lock order between multiple streams can deadlock if threads lock in different orders",
+      "Recursive ownership: unlocking in different thread undefined",
+      "Holding stream lock while doing slow I/O blocks all operations on that stream"
+    ],
+    "example": "flockfile(stdout);\nfputs(\"a\", stdout);\nfputs(\"b\\n\", stdout);\nfunlockfile(stdout);",
+    "see_also": [
+      "posix/funlockfile",
+      "posix/ftrylockfile",
+      "posix/getc_unlocked",
+      "posix/putc_unlocked",
+      "libc/fgetc"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "synchronization",
+      "thread-safe",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/ftrylockfile",
+    "since": "POSIX.1-2001",
+    "summary": "Attempts to acquire the internal lock of a stdio stream without blocking.",
+    "params": [
+      {
+        "name": "stream",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Open FILE stream to try locking."
+      }
+    ],
+    "returns": {
+      "desc": "0 if the lock was acquired, or a non-zero value if the stream is already locked by another thread.",
+      "ownership": "none",
+      "on_error": "Returns non-zero if lock unavailable (not necessarily...); no errno requirements."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "stream"
+      ],
+      "hidden_state": "stream lock owner/state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/flockfile",
+        "posix/funlockfile"
+      ]
+    },
+    "implementation": "Nonblocking version of flockfile (ftrylockfile(3)): checks/acquires stream lock and returns 0 on success (caller must funlockfile), non-zero if held elsewhere (POSIX does not specify errno). glibc/musl implement with recursive mutex trylock.",
+    "pitfalls": [
+      "Returns 0 only when lock acquired; non-zero busy/error, do not unlock unless 0",
+      "If same thread already holds lock (recursive), may succeed and increment count",
+      "No errno reliability",
+      "Not async-signal-safe",
+      "Must pair success with funlockfile"
+    ],
+    "example": "if (ftrylockfile(stdout) == 0) {\n    fputs(\"locked\\n\", stdout);\n    funlockfile(stdout);\n}",
+    "see_also": [
+      "posix/flockfile",
+      "posix/funlockfile",
+      "posix/getc_unlocked"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "synchronization",
+      "thread-safe",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/funlockfile",
+    "since": "POSIX.1-2001",
+    "summary": "Releases the stdio stream lock acquired by flockfile or ftrylockfile.",
+    "params": [
+      {
+        "name": "stream",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "FILE stream whose lock is owned by the calling thread."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "stream"
+      ],
+      "hidden_state": "stream lock recursion count/owner",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/flockfile",
+        "posix/ftrylockfile",
+        "posix/getc_unlocked"
+      ]
+    },
+    "implementation": "Decrements the recursive stream lock count acquired by flockfile/ftrylockfile in the calling thread; wakes waiters when count reaches zero (funlockfile(3)). Must be called same number of times/thread as lock acquisitions.",
+    "pitfalls": [
+      "Unlocking a stream not locked by calling thread is undefined behavior",
+      "Extra funlockfile corrupts lock state",
+      "No error return; misuse undetected",
+      "Not async-signal-safe"
+    ],
+    "example": "flockfile(f);\n/* ... */\nfunlockfile(f);",
+    "see_also": [
+      "posix/flockfile",
+      "posix/ftrylockfile",
+      "posix/putc_unlocked",
+      "posix/getc_unlocked"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "synchronization",
+      "thread-safe",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/getc_unlocked",
+    "since": "POSIX.1-2001",
+    "summary": "Reads the next character from a stream without locking.",
+    "params": [
+      {
+        "name": "stream",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Input stream; caller must already hold its lock or be single-threaded."
+      }
+    ],
+    "returns": {
+      "desc": "Next byte as unsigned char promoted to int, or EOF on end-of-file/error.",
+      "ownership": "none",
+      "on_error": "Returns EOF on EOF or error; check feof/ferror."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stream buffer, position and EOF/error flags",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/getc",
+        "libc/fgetc",
+        "posix/getc_unlocked"
+      ]
+    },
+    "implementation": "Nonlocking fast path version of getc (getc_unlocked(3), often a macro reading FILE buffer directly). Caller must ensure exclusive access via flockfile(stream) or single-threaded usage; reads next byte or EOF, may refill buffer using underlying stream read without acquiring lock.",
+    "pitfalls": [
+      "Data race if stream used by another thread without holding lock",
+      "Macro may evaluate stream multiple times",
+      "Must not be used in async-signal-safe context? still not signal-safe due hidden state/refill",
+      "EOF ambiguous; check feof/ferror",
+      "Pair with flockfile for multi-call atomic sequences"
+    ],
+    "example": "flockfile(f);\nint c;\nwhile ((c = getc_unlocked(f)) != EOF) putc_unlocked(c, stdout);\nfunlockfile(f);",
+    "see_also": [
+      "libc/getc",
+      "libc/fgetc",
+      "posix/flockfile",
+      "posix/funlockfile",
+      "posix/putc_unlocked"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "input",
+      "not-thread-safe",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/putc_unlocked",
+    "since": "POSIX.1-2001",
+    "summary": "Writes one character to a stream without locking.",
+    "params": [
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Character to write, converted to unsigned char."
+      },
+      {
+        "name": "stream",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Output stream; caller must hold its lock or be single-threaded."
+      }
+    ],
+    "returns": {
+      "desc": "Written character as unsigned char promoted to int, or EOF on error.",
+      "ownership": "none",
+      "on_error": "Returns EOF on write error; stream error flag set."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stream buffer, position and error flag",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/putc",
+        "libc/fputc",
+        "posix/putchar_unlocked"
+      ]
+    },
+    "implementation": "Nonlocking putc (putc_unlocked(3), possibly macro): writes byte into stream buffer/flushes without acquiring stream lock. Caller must lock stream via flockfile or guarantee single-threaded access.",
+    "pitfalls": [
+      "Data race without stream lock in multithreaded program",
+      "Returns EOF on error; buffered errors may surface at fflush/fclose",
+      "Macro may evaluate arguments more than once",
+      "Not async-signal-safe",
+      "Windows text-mode translation still applies"
+    ],
+    "example": "flockfile(f);\nputc_unlocked('x', f);\nfunlockfile(f);",
+    "see_also": [
+      "libc/putc",
+      "libc/fputc",
+      "posix/putchar_unlocked",
+      "posix/flockfile",
+      "posix/funlockfile"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "output",
+      "not-thread-safe",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/putchar_unlocked",
+    "since": "POSIX.1-2001",
+    "summary": "Writes one character to standard output without locking.",
+    "params": [
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Character to write, converted to unsigned char."
+      }
+    ],
+    "returns": {
+      "desc": "Written character as unsigned char promoted to int, or EOF on error.",
+      "ownership": "none",
+      "on_error": "Returns EOF on write error; check ferror(stdout)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stdout stream buffer and error flag",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/putchar",
+        "posix/putc_unlocked",
+        "libc/fputc"
+      ]
+    },
+    "implementation": "Nonlocking putchar equivalent (putchar_unlocked(3), macro/function writing to stdout without acquiring its lock). Caller must hold stdout lock via flockfile(stdout) or be single-threaded.",
+    "pitfalls": [
+      "Data race on stdout if other threads use stdio without lock",
+      "EOF return on error; buffering may delay errors",
+      "Macro side-effect evaluation caveat",
+      "Not async-signal-safe; use write() in signal handlers"
+    ],
+    "example": "flockfile(stdout);\nwhile (*p) putchar_unlocked(*p++);\nfunlockfile(stdout);",
+    "see_also": [
+      "libc/putchar",
+      "posix/putc_unlocked",
+      "posix/getchar_unlocked",
+      "posix/flockfile",
+      "posix/funlockfile"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "output",
+      "not-thread-safe",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/getdelim",
+    "since": "POSIX.1-2008",
+    "summary": "Reads a delimited line from a stream into an automatically resized buffer.",
+    "params": [
+      {
+        "name": "lineptr",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to char* buffer pointer; *lineptr NULL with *n 0 lets it allocate; updated to allocated buffer."
+      },
+      {
+        "name": "n",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to buffer capacity; updated with allocated size."
+      },
+      {
+        "name": "delim",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Delimiter byte value (converted to unsigned char), included in returned line length."
+      },
+      {
+        "name": "stream",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Input stream."
+      }
+    ],
+    "returns": {
+      "desc": "Number of bytes read including the delimiter if found (excluding terminating NUL), or -1 on EOF before any byte or error.",
+      "ownership": "none",
+      "on_error": "Returns -1 at EOF or error; check feof/ferror; errno may be ENOMEM/EIO. *lineptr retains allocated buffer needing free()."
+    },
+    "errno": [
+      "ENOMEM",
+      "EIO"
+    ],
+    "memory": {
+      "allocates": {
+        "what": "line buffer stored in *lineptr, allocated/grown with malloc/realloc",
+        "free_with": "libc/free"
+      },
+      "frees": false,
+      "mutates": [
+        "lineptr",
+        "n"
+      ],
+      "hidden_state": "stream buffer, orientation, position and error/EOF flags",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/getline",
+        "libc/fgets",
+        "libc/fread"
+      ]
+    },
+    "implementation": "Core implementation behind getline (getdelim(3)): reads bytes from stream, growing *lineptr with realloc as needed until delimiter byte or EOF; appends NUL terminator; returns byte count including delimiter. Handles embedded NUL bytes; locks stream. Delimiter can be any byte 0-255.",
+    "pitfalls": [
+      "Initialize *lineptr=NULL and *n=0; free(*lineptr) after loop",
+      "Buffer keeps trailing delimiter; length count includes embedded NUL bytes",
+      "If stream ends without delimiter, returns partial line then -1 next call",
+      "On realloc failure returns -1; buffer/state handling—free old buffer still",
+      "Mixing byte/wide orientation rules apply",
+      "delim is int compared as unsigned char"
+    ],
+    "example": "char *line = NULL; size_t cap = 0; ssize_t len;\nwhile ((len = getdelim(&line, &cap, '\\n', stdin)) != -1)\n    fwrite(line, 1, (size_t)len, stdout);\nfree(line);",
+    "see_also": [
+      "posix/getline",
+      "libc/fgets",
+      "libc/fread",
+      "libc/free",
+      "libc/realloc",
+      "libc/feof"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "input",
+      "allocates",
+      "ownership-transfer",
+      "bounds-checked",
+      "mutates-input",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/renameat",
+    "since": "POSIX.1-2008",
+    "summary": "Renames a file or directory with paths relative to directory file descriptors.",
+    "params": [
+      {
+        "name": "olddirfd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Directory fd for oldpath, or AT_FDCWD."
+      },
+      {
+        "name": "oldpath",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Existing path (relative to olddirfd if relative)."
+      },
+      {
+        "name": "newdirfd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Directory fd for newpath, or AT_FDCWD."
+      },
+      {
+        "name": "newpath",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New path (relative to newdirfd if relative)."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EACCES, EBUSY, EBADF, EEXIST, EINVAL, EISDIR, EMLINK? ENAMETOOLONG, ENOENT, ENOTDIR, ENOTEMPTY, EPERM? EROFS, EXDEV."
+    },
+    "errno": [
+      "EACCES",
+      "EBADF",
+      "EBUSY",
+      "EEXIST",
+      "EINVAL",
+      "EISDIR",
+      "ENAMETOOLONG",
+      "ENOENT",
+      "ENOTDIR",
+      "ENOTEMPTY",
+      "EROFS",
+      "EXDEV"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "filesystem directory entries",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/rename",
+        "posix/linkat",
+        "posix/unlinkat"
+      ]
+    },
+    "implementation": "renameat(2): atomically renames oldpath (relative to olddirfd) to newpath (relative to newdirfd) within same filesystem; replaces existing file target atomically per POSIX (directories/empty dir rules apply). Avoids current-directory races with dirfd-based code.",
+    "pitfalls": [
+      "Cross-filesystem rename EXDEV",
+      "Windows POSIX layers may emulate with MoveFileEx or fail if target exists depending libc/CRT",
+      "AT_FDCWD refers process cwd",
+      "Existing target replacement rules differ for directories/non-empty",
+      "Old/new names relative to respective dirfds; absolute paths ignore dirfd"
+    ],
+    "example": "if (renameat(AT_FDCWD, \"old.txt\", AT_FDCWD, \"new.txt\") != 0)\n    perror(\"renameat\");",
+    "see_also": [
+      "libc/rename",
+      "posix/openat",
+      "posix/unlinkat",
+      "posix/linkat"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "file",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/ctermid",
+    "since": "POSIX.1-2001",
+    "summary": "Returns the pathname string of the controlling terminal for the process.",
+    "params": [
+      {
+        "name": "s",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Buffer of at least L_ctermid bytes receiving the terminal pathname, or NULL to use static storage."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to NUL-terminated pathname of controlling terminal (s if provided, otherwise internal static string), or NULL/empty on error? POSIX returns s.",
+      "ownership": "static",
+      "on_error": "POSIX specifies no error return; if s can't be filled behavior/traditional returns... returns pointer; portable code treats \"/dev/tty\" fallback?"
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "s"
+      ],
+      "hidden_state": "static internal terminal pathname buffer when s is NULL",
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/ttyname",
+        "posix/ttyname_r"
+      ]
+    },
+    "implementation": "Returns the conventional pathname of the controlling terminal, typically \"/dev/tty\", into s (buffer size L_ctermid) or a static string if s == NULL. Does not inspect actual tty; does not verify controlling terminal exists. glibc/musl implementations typically copy \"/dev/tty\".",
+    "pitfalls": [
+      "Returning \"/dev/tty\" does not mean process has a controlling terminal; opening it may fail ENXIO/ENODEV",
+      "With s NULL returns pointer to static buffer—not thread-safe",
+      "Buffer must be at least L_ctermid bytes",
+      "No error code/errno reliably; POSIX says always returns s",
+      "Not same as ttyname(fd); use ttyname for actual device path"
+    ],
+    "example": "char path[L_ctermid];\nif (ctermid(path)) puts(path);",
+    "see_also": [
+      "posix/ttyname",
+      "posix/ttyname_r",
+      "posix/isatty",
+      "posix/open"
+    ],
+    "tags": [
+      "posix",
+      "console",
+      "static-buffer",
+      "hidden-state",
+      "not-thread-safe",
+      "mutates-input"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/tempnam",
+    "since": "POSIX.1-2001",
+    "summary": "Generates an allocated temporary filename in a specified directory.",
+    "params": [
+      {
+        "name": "dir",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Directory to place temporary file, or NULL to use TMPDIR environment, P_tmpdir, or /tmp."
+      },
+      {
+        "name": "prefix",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Prefix string for filename (e.g. \"tmp\"); may be truncated to fit NAME_MAX; implementation uses process id/random characters."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to a heap-allocated NUL-terminated pathname that did not exist at call time, or NULL on error.",
+      "ownership": "owned",
+      "on_error": "Returns NULL and sets errno (ENOMEM, EINVAL?); must free() returned string."
+    },
+    "errno": [
+      "EINVAL",
+      "ENOMEM"
+    ],
+    "memory": {
+      "allocates": {
+        "what": "heap-allocated temporary filename string",
+        "free_with": "libc/free"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "temporary name generation state, TMPDIR and P_tmpdir lookup",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": [
+        "posix/mkstemp",
+        "posix/mkdtemp",
+        "libc/tmpfile"
+      ]
+    },
+    "implementation": "Builds a candidate pathname from dir (or TMPDIR/P_tmpdir/default), prefix, process id and random/counter suffix, checks that the path does not currently exist (access/stat) and returns a malloc'ed copy (tempnam(3)). Does not create the file; race window until caller creates with O_EXCL. Uses global state/random for uniqueness, not guaranteed thread-safe.",
+    "pitfalls": [
+      "TOCTOU race: file can be created/symlink planted between tempnam and open; never use for security-sensitive temp files—use mkstemp/tmpfile",
+      "Caller must free() returned pathname",
+      "Not thread-safe/reentrant (global pseudo-random state, getenv)",
+      "Respects TMPDIR environment with security implications",
+      "Prefix length/dir validation differs across implementations",
+      "Does not create file; name may collide after call"
+    ],
+    "example": "char *name = tempnam(\"/tmp\", \"app\");\nif (name) { printf(\"%s\\n\", name); free(name); }",
+    "see_also": [
+      "posix/mkstemp",
+      "posix/mkdtemp",
+      "libc/tmpfile",
+      "libc/remove",
+      "libc/free"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "file",
+      "allocates",
+      "ownership-transfer",
+      "lifetime-pair",
+      "dangerous",
+      "vuln-prone",
+      "race",
+      "not-thread-safe",
+      "errno"
+    ],
+    "reviewed": true
   }
 ]

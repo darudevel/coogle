@@ -1,0 +1,161 @@
+[
+  {
+    "id": "posix/ftw",
+    "since": "POSIX.1-2001",
+    "summary": "Recursively walks a directory tree, calling a callback for each entry.",
+    "params": [
+      {
+        "name": "path",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Starting pathname (file or directory) for the traversal."
+      },
+      {
+        "name": "fn",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Callback int (*)(const char *fpath, const struct stat *sb, int typeflag) invoked for each entry; nonzero return stops traversal."
+      },
+      {
+        "name": "nopenfd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of simultaneously open file descriptors ftw may use (must be >=1; limits recursion depth if lower than tree depth)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 when the entire tree has been traversed; if the callback returns nonzero the walk stops and ftw returns that value; on traversal error returns -1 with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno on traversal errors; the callback can inspect errno during its call. A nonzero callback return aborts the walk and is propagated by most implementations."
+    },
+    "errno": [
+      "EACCES",
+      "EINTR",
+      "ELOOP",
+      "ENAMETOOLONG",
+      "ENOENT",
+      "ENOMEM",
+      "ENOTDIR"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Walks path recursively, stat'ing entries and opening directories as needed (using at most nopenfd descriptors, re-opening parents when depth exceeds limit). Calls fn with fpath (path-prefixed), struct stat* and typeflag FTW_F (file), FTW_D (dir), FTW_DNR (unreadable dir), FTW_NS (stat failed), FTW_SL (symlink; ftw follows symlinks, so FTW_SL mainly dangling links), FTW_DP, FTW_SLN (nftw). ftw follows symlinks and traverses depth-first pre-order.",
+    "pitfalls": [
+      "ftw follows symbolic links and can loop on symlink cycles or cross filesystems (use nftw with FTW_PHYS/FTW_MOUNT)",
+      "Callback runs synchronously with stack/state of traversal; avoid modifying the tree or calling non-reentrant functions unexpectedly",
+      "If tree is deeper than nopenfd, implementation reopens directories (may fail on removed dirs)",
+      "Stat failures are delivered to the callback with typeflag FTW_NS and errno set; handle it accordingly.",
+      "Race conditions if tree changes during walk"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/nftw"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "path",
+      "callback",
+      "blocking"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/nftw",
+    "since": "POSIX.1-2001",
+    "summary": "Recursively walks a directory tree with options for symlinks, mount points, depth-first order and callback details.",
+    "params": [
+      {
+        "name": "path",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Starting pathname for traversal."
+      },
+      {
+        "name": "fn",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Callback int (*)(const char *fpath, const struct stat *sb, int typeflag, struct FTW *ftwbuf) called per entry; ftwbuf contains base/last component offset and depth; nonzero return stops walk."
+      },
+      {
+        "name": "nopenfd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum simultaneous open file descriptors (>=1); limits concurrency/depth handling."
+      },
+      {
+        "name": "flags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Flags: FTW_PHYS (do not follow symlinks), FTW_MOUNT (stay in same filesystem), FTW_DEPTH (post-order report directories), FTW_CHDIR (chdir into dirs before reading, affects relative fpath)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns 0 on complete traversal, -1 on error (errno set); a nonzero callback return stops the walk and may be returned.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno on errors; callback can inspect errno; callback nonzero aborts traversal and its value may be returned (implementation behavior)."
+    },
+    "errno": [
+      "EACCES",
+      "EINTR",
+      "ELOOP",
+      "ENAMETOOLONG",
+      "ENOENT",
+      "ENOMEM",
+      "ENOTDIR"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "POSIX.1-2008 nftw (new ftw) traverses the tree depth-first with explicit control: FTW_PHYS prevents following symlinks, FTW_MOUNT avoids crossing st_dev boundaries, FTW_DEPTH uses post-order so directories are reported after contents, FTW_CHDIR changes working directory into traversed dirs. Type flags include FTW_SL/FTW_SLN (symlink/dangling), FTW_DP (post-order dir), FTW_DNR, FTW_NS. Uses file descriptor cache bounded by nopenfd.",
+    "pitfalls": [
+      "Without FTW_PHYS it follows symlinks and can loop/cross filesystems; without FTW_MOUNT it traverses mounted filesystems",
+      "FTW_CHDIR changes process working directory (dangerous in multithreaded programs and relative paths)",
+      "FTW_DEPTH reports children before parent directories",
+      "Removing files/directories during callback is possible with FTW_DEPTH but be careful with traversal state",
+      "nftw may not be available on minimal embedded libcs; errno handling in callbacks"
+    ],
+    "example": "",
+    "see_also": [
+      "posix/ftw"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "path",
+      "callback",
+      "blocking",
+      "platform"
+    ],
+    "reviewed": true
+  }
+]

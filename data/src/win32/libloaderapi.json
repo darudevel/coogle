@@ -35,7 +35,10 @@
       "bounds_checked": false,
       "deprecated": false,
       "dangerous": false,
-      "alternatives": ["win32/GetProcAddress", "win32/FreeLibrary"]
+      "alternatives": [
+        "win32/GetProcAddress",
+        "win32/FreeLibrary"
+      ]
     },
     "implementation": "kernelbase!LoadLibraryW calls ntdll!LdrLoadDll under the loader lock. LdrLoadDll resolves the name through the DLL search order (application directory, system32, Windows directory, current directory, PATH, depending on SafeDllSearchMode and any configured DLL directories), checks whether the module is already loaded and if so increments its reference count, otherwise maps the PE image sections, resolves imports, applies base relocations, initializes TLS, calls TLS callbacks and DllMain(DLL_PROCESS_ATTACH), and registers the module in the PEB loader list. Loading a module can recursively load its dependencies. Use LoadLibraryExW with explicit search flags (or SetDefaultDllDirectories) to avoid search-order hijacking.",
     "pitfalls": [
@@ -48,9 +51,20 @@
       "LoadLibraryA converts the name from the ANSI code page and can fail or mangle Unicode paths; prefer the W version"
     ],
     "example": "HMODULE mod = LoadLibraryW(L\"user32.dll\");\nif (!mod) {\n    DWORD err = GetLastError();\n    return 1;\n}\nFARPROC fn = GetProcAddress(mod, \"MessageBoxW\");\n/* use fn ... */\nFreeLibrary(mod);",
-    "see_also": ["win32/GetProcAddress", "win32/FreeLibrary", "win32/GetLastError"],
-    "tags": ["windows", "dll", "handle", "allocates", "ownership-transfer", "lifetime-pair"],
-    "reviewed": false
+    "see_also": [
+      "win32/GetProcAddress",
+      "win32/FreeLibrary",
+      "win32/GetLastError"
+    ],
+    "tags": [
+      "windows",
+      "dll",
+      "handle",
+      "allocates",
+      "ownership-transfer",
+      "lifetime-pair"
+    ],
+    "reviewed": true
   },
   {
     "id": "win32/GetProcAddress",
@@ -91,7 +105,10 @@
       "bounds_checked": false,
       "deprecated": false,
       "dangerous": false,
-      "alternatives": ["win32/LoadLibraryW", "win32/FreeLibrary"]
+      "alternatives": [
+        "win32/LoadLibraryW",
+        "win32/FreeLibrary"
+      ]
     },
     "implementation": "Walks the module's PE export directory in memory: binary-searches the sorted AddressOfNames table for a matching name (names are case-sensitive) and indexes AddressOfNameOrdinals to find the function RVA, or uses the ordinal directly when lpProcName is an ordinal. If the export is a forwarder string (\"DLL.Func\"), the loader loads the target DLL and resolves the forwarded export recursively. The returned address points into the mapped image (code or data) and remains valid only while the module stays loaded. GetProcAddress does not trigger any initialization beyond forwarder DLL loading.",
     "pitfalls": [
@@ -104,9 +121,19 @@
       "Not every DLL function is exported; some are only available via headers/import libs or are delay-loaded"
     ],
     "example": "HMODULE mod = LoadLibraryW(L\"user32.dll\");\nif (mod) {\n    FARPROC fp = GetProcAddress(mod, \"MessageBoxW\");\n    if (fp) {\n        int (WINAPI *msgbox)(HWND, LPCWSTR, LPCWSTR, UINT) =\n            (int (WINAPI *)(HWND, LPCWSTR, LPCWSTR, UINT))fp;\n        msgbox(NULL, L\"Hi\", L\"Title\", MB_OK);\n    }\n    FreeLibrary(mod);\n}",
-    "see_also": ["win32/LoadLibraryW", "win32/FreeLibrary", "win32/GetLastError", "win32/MessageBoxW"],
-    "tags": ["windows", "dll", "handle", "error-handling"],
-    "reviewed": false
+    "see_also": [
+      "win32/LoadLibraryW",
+      "win32/FreeLibrary",
+      "win32/GetLastError",
+      "win32/MessageBoxW"
+    ],
+    "tags": [
+      "windows",
+      "dll",
+      "handle",
+      "error-handling"
+    ],
+    "reviewed": true
   },
   {
     "id": "win32/FreeLibrary",
@@ -141,7 +168,10 @@
       "bounds_checked": false,
       "deprecated": false,
       "dangerous": false,
-      "alternatives": ["win32/LoadLibraryW", "win32/GetProcAddress"]
+      "alternatives": [
+        "win32/LoadLibraryW",
+        "win32/GetProcAddress"
+      ]
     },
     "implementation": "kernelbase!FreeLibrary calls ntdll!LdrUnloadDll under the loader lock, decrementing the module's load reference count. If the count is still above zero (for example another LoadLibrary or a forwarder reference exists), the module remains mapped and only the count changes. When the count reaches zero, the loader calls the DLL's DllMain(DLL_PROCESS_DETACH), runs TLS callbacks/destructors, unmaps the image sections and removes it from the process module list. The loader does not unload the primary executable or modules pinned by KnownDLLs/process references.",
     "pitfalls": [
@@ -154,8 +184,712 @@
       "Use FreeLibraryAndExitThread when a thread running inside a DLL wants to unload the DLL and exit safely"
     ],
     "example": "HMODULE mod = LoadLibraryW(L\"user32.dll\");\nif (mod) {\n    /* use GetProcAddress and the exported functions ... */\n    FreeLibrary(mod);\n    mod = NULL;\n}",
-    "see_also": ["win32/LoadLibraryW", "win32/GetProcAddress", "win32/GetLastError"],
-    "tags": ["windows", "dll", "frees", "handle", "lifetime-pair"],
-    "reviewed": false
+    "see_also": [
+      "win32/LoadLibraryW",
+      "win32/GetProcAddress",
+      "win32/GetLastError"
+    ],
+    "tags": [
+      "windows",
+      "dll",
+      "frees",
+      "handle",
+      "lifetime-pair"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/LoadLibraryExW",
+    "since": "Win32",
+    "summary": "Loads a DLL or executable module with extended flags and returns a module handle.",
+    "params": [
+      {
+        "name": "lpLibFileName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path or name of the module (wide/UTF-16 string); without a path the standard DLL search order is used."
+      },
+      {
+        "name": "hFile",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Reserved file handle for LOAD_LIBRARY_AS_DATAFILE_* style loads; normally NULL."
+      },
+      {
+        "name": "dwFlags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Load flags such as LOAD_WITH_ALTERED_SEARCH_PATH, LOAD_LIBRARY_AS_DATAFILE, LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR, DONT_RESOLVE_DLL_REFERENCES."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a handle to the loaded module, or NULL on failure.",
+      "ownership": "owned",
+      "on_error": "Returns NULL and sets the last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "loaded module reference (DLL mapping, reference count and initialization)",
+        "free_with": "win32/FreeLibrary"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Resolves the module name through the loader search order (application directory, system directories, PATH and optionally DLL directories), maps the PE image or data file into memory, records a reference in the loader module list and, unless DONT_RESOLVE_DLL_REFERENCES, runs DllMain with DLL_PROCESS_ATTACH.",
+    "pitfalls": [
+      "Every successful load increments the reference count; call FreeLibrary for each handle",
+      "Search-order and DLL planting attacks; use LOAD_LIBRARY_SEARCH_* flags with absolute paths for untrusted DLL names",
+      "DllMain runs while the loader lock is held; never call LoadLibrary or wait on threads inside DllMain"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/LoadLibraryExA",
+      "win32/LoadLibraryW",
+      "win32/FreeLibrary",
+      "win32/GetProcAddress",
+      "win32/GetModuleHandleW"
+    ],
+    "tags": [
+      "windows",
+      "dll",
+      "handle",
+      "allocates",
+      "ownership-transfer",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/LoadLibraryExA",
+    "since": "Win32",
+    "summary": "Loads a DLL or executable module using an ANSI name with extended flags.",
+    "params": [
+      {
+        "name": "lpLibFileName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path or name of the module (ANSI string)."
+      },
+      {
+        "name": "hFile",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Reserved file handle; normally NULL."
+      },
+      {
+        "name": "dwFlags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Load flags such as LOAD_WITH_ALTERED_SEARCH_PATH, LOAD_LIBRARY_AS_DATAFILE, DONT_RESOLVE_DLL_REFERENCES."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a module handle, or NULL on failure.",
+      "ownership": "owned",
+      "on_error": "Returns NULL and sets the last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "loaded module reference (DLL mapping and reference count)",
+        "free_with": "win32/FreeLibrary"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Converts the ANSI library name to UTF-16 and forwards to LoadLibraryExW, which searches, maps and initializes the PE module.",
+    "pitfalls": [
+      "Use LoadLibraryExW for Unicode paths",
+      "Pair every handle with FreeLibrary",
+      "Avoid loading libraries from untrusted directories due to DLL search-order hijacking"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/LoadLibraryExW",
+      "win32/FreeLibrary"
+    ],
+    "tags": [
+      "windows",
+      "dll",
+      "handle",
+      "allocates",
+      "ownership-transfer"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/LoadLibraryA",
+    "since": "Win32",
+    "summary": "Loads a DLL or executable module using an ANSI name and returns a module handle.",
+    "params": [
+      {
+        "name": "lpLibFileName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path or name of the module (ANSI string); without a path the standard DLL search order applies."
+      }
+    ],
+    "returns": {
+      "desc": "Returns a handle to the loaded module, or NULL on failure.",
+      "ownership": "owned",
+      "on_error": "Returns NULL and sets the last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "loaded module reference (DLL mapping and reference count)",
+        "free_with": "win32/FreeLibrary"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Converts the ANSI module name to UTF-16 and calls LoadLibraryW/LoadLibraryExW with flags 0; the loader searches for the DLL, maps it and runs DllMain(DLL_PROCESS_ATTACH).",
+    "pitfalls": [
+      "Use LoadLibraryW for Unicode paths",
+      "FreeLibrary is required for every successful call",
+      "DLL search-order hijacking risk applies"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/LoadLibraryW",
+      "win32/LoadLibraryExA",
+      "win32/FreeLibrary"
+    ],
+    "tags": [
+      "windows",
+      "dll",
+      "handle",
+      "allocates",
+      "ownership-transfer"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetModuleHandleExW",
+    "since": "Win32",
+    "summary": "Retrieves a module handle by name or address and optionally increments its reference count.",
+    "params": [
+      {
+        "name": "dwFlags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "GET_MODULE_HANDLE_EX_FLAG_PIN, UNCHANGED_REFCOUNT, FROM_ADDRESS or FROM_ATTRIBUTE."
+      },
+      {
+        "name": "lpModuleName",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Module name/path (wide string), an address when FROM_ADDRESS is set, or NULL for the main executable (without FROM_ADDRESS)."
+      },
+      {
+        "name": "phModule",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the HMODULE of the module."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success and writes the module handle to phModule; FALSE if the module is not loaded or on error.",
+      "ownership": "borrowed",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "phModule"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Resolves the requested module via the loader module database (name lookup, containing module of an address, or module whose attribute matches) and writes its HMODULE. Unless GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT is set, the module reference count is incremented; PIN keeps it loaded permanently.",
+    "pitfalls": [
+      "Without UNCHANGED_REFCOUNT the call increments the refcount and should be balanced with FreeLibrary (PIN permanently leaks the module by design)",
+      "The returned handle is borrowed; do not FreeLibrary it when using UNCHANGED_REFCOUNT",
+      "FROM_ATTRIBUTE names identify modules by their .dll attribute rather than path"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetModuleHandleExA",
+      "win32/GetModuleHandleW",
+      "win32/FreeLibrary"
+    ],
+    "tags": [
+      "windows",
+      "dll",
+      "handle",
+      "out-param",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetModuleHandleExA",
+    "since": "Win32",
+    "summary": "Retrieves a module handle by ANSI name or address with optional reference-count control.",
+    "params": [
+      {
+        "name": "dwFlags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "GET_MODULE_HANDLE_EX_FLAG_PIN, UNCHANGED_REFCOUNT, FROM_ADDRESS or FROM_ATTRIBUTE."
+      },
+      {
+        "name": "lpModuleName",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Module name (ANSI string or address when FROM_ADDRESS) or NULL for the executable."
+      },
+      {
+        "name": "phModule",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the module handle."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE if the module is not loaded.",
+      "ownership": "borrowed",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "phModule"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Converts the ANSI name to UTF-16 (or passes the address unchanged) and calls GetModuleHandleExW to resolve the module and adjust its reference count.",
+    "pitfalls": [
+      "Balance incremented refcounts with FreeLibrary; UNCHANGED_REFCOUNT leaves it alone",
+      "Does not load a module that is not already loaded"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetModuleHandleExW"
+    ],
+    "tags": [
+      "windows",
+      "dll",
+      "handle",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetModuleHandleW",
+    "since": "Win32",
+    "summary": "Returns the handle of an already loaded module by UTF-16 name, or the main executable when the name is NULL.",
+    "params": [
+      {
+        "name": "lpModuleName",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Module name/path (wide string), or NULL to get the HMODULE of the current executable."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the HMODULE of the loaded module, or NULL if it is not loaded or on error.",
+      "ownership": "borrowed",
+      "on_error": "Returns NULL; call GetLastError() to distinguish ERROR_MOD_NOT_FOUND from other failures."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Queries the loader module list for a module whose base name/path matches lpModuleName (case-insensitive). It does not load the module and does not increment its reference count; passing NULL returns the main executable image base.",
+    "pitfalls": [
+      "The returned handle is borrowed and must not be passed to FreeLibrary",
+      "Only modules already loaded in the process are found",
+      "Name matching rules between paths and base names can be subtle; use GetModuleHandleExW with UNCHANGED_REFCOUNT for explicit reference control"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetModuleHandleA",
+      "win32/GetModuleHandleExW",
+      "win32/GetModuleFileNameW",
+      "win32/LoadLibraryW"
+    ],
+    "tags": [
+      "windows",
+      "dll",
+      "handle",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetModuleHandleA",
+    "since": "Win32",
+    "summary": "Returns the handle of an already loaded module by ANSI name, or the main executable when the name is NULL.",
+    "params": [
+      {
+        "name": "lpModuleName",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Module name/path (ANSI string), or NULL for the current executable."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the module handle, or NULL if the module is not loaded.",
+      "ownership": "borrowed",
+      "on_error": "Returns NULL; call GetLastError()."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Converts the ANSI module name to UTF-16 and delegates to GetModuleHandleW, which searches the loader module list without loading anything.",
+    "pitfalls": [
+      "The handle is borrowed; do not FreeLibrary it",
+      "Use GetModuleHandleW for Unicode names"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetModuleHandleW"
+    ],
+    "tags": [
+      "windows",
+      "dll",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetModuleFileNameW",
+    "since": "Win32",
+    "summary": "Retrieves the full UTF-16 path of the executable file for a module or the current process.",
+    "params": [
+      {
+        "name": "hModule",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Handle to the module, or NULL for the executable file of the current process."
+      },
+      {
+        "name": "lpFilename",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Buffer that receives the NUL-terminated full path."
+      },
+      {
+        "name": "nSize",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of lpFilename in characters."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the number of characters copied to lpFilename, excluding the NUL terminator. Returns 0 on failure and returns nSize on truncation (with ERROR_INSUFFICIENT_BUFFER on modern Windows).",
+      "ownership": "none",
+      "on_error": "Returns 0 on failure or nSize when the buffer is too small; call GetLastError() for ERROR_INSUFFICIENT_BUFFER and other errors."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpFilename"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Looks up the module in the loader module list and returns its full mapped file path (via NtQueryVirtualMemory or the loader section name), copying at most nSize characters and NUL-terminating on success. hModule may be NULL or the base address of a loaded module.",
+    "pitfalls": [
+      "Check the return value against nSize and 0; truncation returns nSize and may not be NUL-terminated on older Windows",
+      "Paths can exceed MAX_PATH; provide a large buffer",
+      "For FILE_FLAG_DELETE_ON_CLOSE or moved files the path may be stale or prefixed"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetModuleFileNameA",
+      "win32/GetModuleHandleW"
+    ],
+    "tags": [
+      "windows",
+      "dll",
+      "path",
+      "out-param",
+      "unicode"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/GetModuleFileNameA",
+    "since": "Win32",
+    "summary": "Retrieves the full ANSI path of the executable file for a module or the current process.",
+    "params": [
+      {
+        "name": "hModule",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Handle to the module, or NULL for the current process executable."
+      },
+      {
+        "name": "lpFilename",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Buffer that receives the NUL-terminated ANSI path."
+      },
+      {
+        "name": "nSize",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of lpFilename in bytes."
+      }
+    ],
+    "returns": {
+      "desc": "Returns the number of characters copied, excluding NUL; returns 0 on failure and nSize on truncation.",
+      "ownership": "none",
+      "on_error": "Returns 0 or nSize; call GetLastError()."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpFilename"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls the wide GetModuleFileName implementation and converts the resulting path to the system ANSI code page.",
+    "pitfalls": [
+      "Non-ASCII paths can be corrupted; prefer GetModuleFileNameW",
+      "Truncation returns nSize rather than the required length"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetModuleFileNameW"
+    ],
+    "tags": [
+      "windows",
+      "dll",
+      "path",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/FreeLibraryAndExitThread",
+    "since": "Win32",
+    "summary": "Frees a DLL module and then terminates the calling thread.",
+    "params": [
+      {
+        "name": "hLibModule",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the DLL whose reference count is decremented."
+      },
+      {
+        "name": "dwExitCode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Exit code for the terminating thread."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return to the caller; the calling thread exits with dwExitCode.",
+      "ownership": "none",
+      "on_error": "No return value; invalid handles can crash or corrupt loader state."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": []
+    },
+    "implementation": "Atomically calls FreeLibrary (decrementing the module reference count, potentially unloading the DLL) and ExitThread from inside the module so it does not execute code from an unloaded image afterwards.",
+    "pitfalls": [
+      "Never call from code belonging to another DLL that is about to be unloaded",
+      "The function never returns; cleanup code after it will not run",
+      "The handle must be a valid module reference held by the calling thread"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/FreeLibrary",
+      "win32/ExitThread"
+    ],
+    "tags": [
+      "windows",
+      "dll",
+      "thread",
+      "frees",
+      "dangerous"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/DisableThreadLibraryCalls",
+    "since": "Win32",
+    "summary": "Disables DLL_THREAD_ATTACH and DLL_THREAD_DETACH notifications for a loaded DLL.",
+    "params": [
+      {
+        "name": "hLibModule",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the DLL instance (from DllMain hModule or LoadLibrary)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE if thread notifications were disabled; FALSE on failure.",
+      "ownership": "none",
+      "on_error": "Returns FALSE (0) and sets the thread last-error code; call GetLastError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Marks the DLL entry in the loader module database so subsequent thread creation/exit does not call the DLL's DllMain with DLL_THREAD_ATTACH/DLL_THREAD_DETACH, while process attach/detach notifications still occur.",
+    "pitfalls": [
+      "Only call if the DLL truly needs no per-thread notifications; enabling later is not supported",
+      "Must be called with a valid DLL module handle, typically from DllMain",
+      "Does not prevent explicit TLS callbacks"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetModuleHandleExW"
+    ],
+    "tags": [
+      "windows",
+      "dll",
+      "thread"
+    ],
+    "reviewed": true
   }
 ]

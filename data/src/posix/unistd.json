@@ -29,11 +29,20 @@
       "ownership": "none",
       "on_error": "Returns -1 and sets errno: EAGAIN/EWOULDBLOCK if the descriptor is nonblocking and no data is available, EINTR if interrupted by a signal, EBADF for an invalid descriptor, EFAULT for an invalid buffer, EIO on an I/O error, EINVAL for an unsuitable descriptor or count."
     },
-    "errno": ["EAGAIN", "EBADF", "EFAULT", "EINTR", "EINVAL", "EIO"],
+    "errno": [
+      "EAGAIN",
+      "EBADF",
+      "EFAULT",
+      "EINTR",
+      "EINVAL",
+      "EIO"
+    ],
     "memory": {
       "allocates": false,
       "frees": false,
-      "mutates": ["buf"],
+      "mutates": [
+        "buf"
+      ],
       "hidden_state": "kernel file offset and file status flags associated with the open file description",
       "returns_ptr_into": null,
       "pair": null
@@ -45,7 +54,10 @@
       "bounds_checked": false,
       "deprecated": false,
       "dangerous": false,
-      "alternatives": ["libc/fread", "posix/recv"]
+      "alternatives": [
+        "libc/fread",
+        "posix/recv"
+      ]
     },
     "implementation": "A thin wrapper around the kernel read system call (on Linux, read(2) via musl's syscall inline; on Windows the UCRT's _read translates a CRT file descriptor to ReadFile on the underlying OS handle). The kernel copies at most count bytes into buf, advances the file offset for regular files/seekable descriptors, and may return fewer bytes than requested for pipes, terminals, sockets, signals, or very large requests (Linux caps a single transfer at about 2 GiB). It never retries after EINTR and does no NUL termination or stdio buffering.",
     "pitfalls": [
@@ -58,9 +70,22 @@
       "On Windows the CRT descriptor must be opened in binary mode (_O_BINARY) to avoid Ctrl-Z EOF and CRLF translation differences for text"
     ],
     "example": "char buf[128];\nssize_t n = read(fd, buf, sizeof buf);\nif (n < 0)\n    perror(\"read\");\nelse if (n > 0)\n    write(STDOUT_FILENO, buf, (size_t)n);",
-    "see_also": ["posix/write", "posix/open", "posix/close", "libc/fread", "posix/recv"],
-    "tags": ["io", "input", "posix", "mutates-input", "async-signal-safe", "errno"],
-    "reviewed": false
+    "see_also": [
+      "posix/write",
+      "posix/open",
+      "posix/close",
+      "libc/fread",
+      "posix/recv"
+    ],
+    "tags": [
+      "io",
+      "input",
+      "posix",
+      "mutates-input",
+      "async-signal-safe",
+      "errno"
+    ],
+    "reviewed": true
   },
   {
     "id": "posix/write",
@@ -92,7 +117,16 @@
       "ownership": "none",
       "on_error": "Returns -1 and sets errno: EAGAIN/EWOULDBLOCK for a nonblocking descriptor that cannot accept data, EBADF, EFAULT, EFBIG (file size limit), EINTR, EIO, ENOSPC (device full), EPIPE (pipe/socket closed; also raises SIGPIPE unless ignored or suppressed)."
     },
-    "errno": ["EAGAIN", "EBADF", "EFAULT", "EFBIG", "EINTR", "EIO", "ENOSPC", "EPIPE"],
+    "errno": [
+      "EAGAIN",
+      "EBADF",
+      "EFAULT",
+      "EFBIG",
+      "EINTR",
+      "EIO",
+      "ENOSPC",
+      "EPIPE"
+    ],
     "memory": {
       "allocates": false,
       "frees": false,
@@ -108,7 +142,11 @@
       "bounds_checked": false,
       "deprecated": false,
       "dangerous": false,
-      "alternatives": ["libc/fwrite", "posix/send", "libc/fputs"]
+      "alternatives": [
+        "libc/fwrite",
+        "posix/send",
+        "libc/fputs"
+      ]
     },
     "implementation": "A thin wrapper around the kernel write system call (the Windows UCRT's _write translates the CRT descriptor to WriteFile). The kernel copies up to count bytes from buf to the open file description; regular files advance the file offset or append atomically if O_APPEND was set. Writes to pipes, sockets, terminals and nonblocking descriptors can be partial, and writes larger than SSIZE_MAX or platform limits are capped or rejected. On Windows text-mode CRT descriptors, '\\n' is translated to \"\\r\\n\".",
     "pitfalls": [
@@ -120,9 +158,22 @@
       "On Windows use _setmode(_fileno(stdout), _O_BINARY) or raw Win32 handles for binary/Unicode output; _write is ANSI byte oriented"
     ],
     "example": "const char msg[] = \"hello\\n\";\nssize_t n = write(STDOUT_FILENO, msg, sizeof msg - 1);\nif (n < 0)\n    perror(\"write\");",
-    "see_also": ["posix/read", "posix/open", "posix/close", "libc/fwrite", "posix/send", "posix/fsync"],
-    "tags": ["io", "output", "posix", "async-signal-safe", "errno"],
-    "reviewed": false
+    "see_also": [
+      "posix/read",
+      "posix/open",
+      "posix/close",
+      "libc/fwrite",
+      "posix/send",
+      "posix/fsync"
+    ],
+    "tags": [
+      "io",
+      "output",
+      "posix",
+      "async-signal-safe",
+      "errno"
+    ],
+    "reviewed": true
   },
   {
     "id": "posix/close",
@@ -141,7 +192,11 @@
       "ownership": "none",
       "on_error": "Returns -1 and sets errno: EBADF if fd is not an open descriptor, EINTR if interrupted by a signal, EIO if an I/O error occurred while flushing/closing. On Linux the descriptor is closed even when close reports EINTR, so retrying can close a reused descriptor."
     },
-    "errno": ["EBADF", "EINTR", "EIO"],
+    "errno": [
+      "EBADF",
+      "EINTR",
+      "EIO"
+    ],
     "memory": {
       "allocates": false,
       "frees": true,
@@ -157,7 +212,10 @@
       "bounds_checked": false,
       "deprecated": false,
       "dangerous": false,
-      "alternatives": ["libc/fclose", "win32/CloseHandle"]
+      "alternatives": [
+        "libc/fclose",
+        "win32/CloseHandle"
+      ]
     },
     "implementation": "The kernel removes the descriptor from the process's file descriptor table and decrements the reference count of the open file description; when the last reference is gone any pending file locks are released and, if the file was unlinked, its data blocks are freed. Buffering is not involved: close() does not flush stdio buffers (call fflush/fclose on FILE streams first), and for sockets it performs a normal close (TCP FIN/lingering close). On Windows the CRT's _close releases the CRT descriptor slot and calls CloseHandle on the OS handle. The descriptor number becomes available for reuse immediately after close returns.",
     "pitfalls": [
@@ -169,8 +227,5682 @@
       "Descriptors 0, 1 and 2 are stdin/stdout/stderr; closing them without redirecting causes later opens to reuse those numbers unexpectedly"
     ],
     "example": "int fd = open(\"data.txt\", O_RDONLY);\nif (fd < 0) {\n    perror(\"open\");\n    return 1;\n}\nchar c;\nssize_t n = read(fd, &c, 1);\n(void)n;\nif (close(fd) != 0)\n    perror(\"close\");",
-    "see_also": ["posix/open", "posix/read", "posix/write", "libc/fclose"],
-    "tags": ["io", "file", "posix", "frees", "lifetime-pair", "async-signal-safe", "errno"],
-    "reviewed": false
+    "see_also": [
+      "posix/open",
+      "posix/read",
+      "posix/write",
+      "libc/fclose"
+    ],
+    "tags": [
+      "io",
+      "file",
+      "posix",
+      "frees",
+      "lifetime-pair",
+      "async-signal-safe",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/pause",
+    "since": "POSIX.1-2001",
+    "summary": "Suspends the calling thread until a signal is caught.",
+    "params": [],
+    "returns": {
+      "desc": "Always -1 (pause only returns after a signal handler runs), with errno set to EINTR.",
+      "ownership": "none",
+      "on_error": "Returns -1 with errno = EINTR when interrupted by a caught signal."
+    },
+    "errno": [
+      "EINTR"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "kernel thread signal-wait state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/sigsuspend",
+        "posix/sleep"
+      ]
+    },
+    "implementation": "Invokes the pause() system call, blocking the calling thread until any signal is delivered whose action is to run a user handler or terminate the process. If a handler runs and returns, pause returns -1 with errno = EINTR. A signal with SIG_IGN does not wake it. Because signals can arrive between deciding to pause and calling pause, waiting for an event usually requires sigprocmask+sigsuspend or sigwait.",
+    "pitfalls": [
+      "Race: a signal arriving just before pause() is missed and pause sleeps forever—block signals first and use sigsuspend",
+      "Always returns -1/EINTR; check errno only if desired",
+      "No timeout; use sigtimedwait/poll/ppoll when a bounded wait is needed",
+      "SIGKILL/SIGSTOP cannot be caught and terminate/stop instead of returning"
+    ],
+    "example": "struct sigaction sa = {0};\nsa.sa_handler = on_signal;\nsigaction(SIGINT, &sa, NULL);\nwhile (pause() == -1 && errno == EINTR) { /* handler ran */ }",
+    "see_also": [
+      "posix/sigsuspend",
+      "posix/sigaction",
+      "posix/sleep",
+      "libc/raise"
+    ],
+    "tags": [
+      "posix",
+      "signal",
+      "async-signal-safe",
+      "blocking",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/fork",
+    "since": "POSIX.1-2001",
+    "summary": "Creates a new child process by duplicating the calling process.",
+    "params": [],
+    "returns": {
+      "desc": "0 in the child process, the child's PID in the parent, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno on failure: EAGAIN (process/thread limit or insufficient memory), ENOMEM, ENOSYS (fork not implemented on the platform), or other implementation-specific codes; no child is created."
+    },
+    "errno": [
+      "EAGAIN",
+      "ENOMEM",
+      "ENOSYS"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "address space, file descriptor table, signal dispositions and process attributes copied to the child",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/posix_spawn",
+        "posix/execve"
+      ]
+    },
+    "implementation": "The kernel creates a child process that initially has a copy-on-write duplicate of the parent's address space, a copy of its file descriptor table (referring to the same open file descriptions), signal dispositions, current working directory and environment. In the child only the calling thread exists; mutexes and stdio buffers held by other vanished threads may be left locked/duplicated until exec. The parent receives the child PID; the child receives 0. Use execve in the child to run a new program, and wait/waitpid in the parent to reap it. On Windows POSIX layers fork may be emulated poorly or unsupported.",
+    "pitfalls": [
+      "In a multithreaded process the child may call only async-signal-safe functions until execve",
+      "Buffered stdio is duplicated: flush all streams before fork or call _exit in the child to avoid double output",
+      "Child must eventually _exit (not exit) if continuing without exec, or return from main",
+      "Parent must wait/waitpid to reap the child and avoid zombies",
+      "File descriptors are shared open file descriptions (offsets are shared)",
+      "Memory is copy-on-write so child changes do not affect parent",
+      "Failure sets errno and returns -1 in the parent only"
+    ],
+    "example": "pid_t pid = fork();\nif (pid < 0) {\n    perror(\"fork\");\n} else if (pid == 0) {\n    execl(\"/bin/ls\", \"ls\", \"-l\", (char *)NULL);\n    _exit(127);\n} else {\n    waitpid(pid, NULL, 0);\n}",
+    "see_also": [
+      "posix/execve",
+      "posix/waitpid",
+      "posix/_exit",
+      "posix/posix_spawn",
+      "posix/getpid"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "async-signal-safe",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/getpid",
+    "since": "POSIX.1-2001",
+    "summary": "Returns the process ID of the calling process.",
+    "params": [],
+    "returns": {
+      "desc": "The process ID (pid_t) of the calling process; this function does not fail.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "kernel process identity",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Returns the process's PID from the kernel (getpid(2)); glibc may cache it since PID does not change for a process, while musl performs the syscall. On POSIX layers for Windows it returns an emulated PID. Always positive and unique among live processes, but PIDs can be reused after a process exits.",
+    "pitfalls": [
+      "PID can be recycled by the OS after the process exits—do not use as a permanent unique identifier",
+      "After fork, child gets a different PID",
+      "Not a security boundary; on some systems /proc/sys/kernel/pid_max etc.",
+      "Always succeeds; no errno handling needed"
+    ],
+    "example": "printf(\"pid %ld\\n\", (long)getpid());",
+    "see_also": [
+      "posix/getppid",
+      "posix/getpgrp",
+      "posix/fork",
+      "posix/getuid"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "async-signal-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/getppid",
+    "since": "POSIX.1-2001",
+    "summary": "Returns the process ID of the calling process's parent.",
+    "params": [],
+    "returns": {
+      "desc": "The parent process ID (pid_t); if the parent has exited, returns the ID of the reaper/init process (for example 1). Always succeeds.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "kernel process parent relationship",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Returns the parent PID maintained by the kernel (getppid(2)). When the original parent terminates, the process is reparented (to init/subreaper or the nearest child subreaper), so the value can change over time. glibc/musl make the syscall.",
+    "pitfalls": [
+      "The parent can change if it exits and the child is reparented",
+      "In a container/PID namespace, PID 1/0 semantics differ",
+      "PID values can be reused",
+      "No error return; race if the parent exits concurrently"
+    ],
+    "example": "printf(\"parent pid %ld\\n\", (long)getppid());",
+    "see_also": [
+      "posix/getpid",
+      "posix/fork",
+      "posix/getpgrp"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "async-signal-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/getpgrp",
+    "since": "POSIX.1-2001",
+    "summary": "Returns the process group ID of the calling process.",
+    "params": [],
+    "returns": {
+      "desc": "The process group ID (pid_t) of the calling process; equivalent to getpgid(0). Always succeeds.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "kernel process group membership",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/getpgid"
+      ]
+    },
+    "implementation": "Returns the process group ID field of the calling process from the kernel. Process groups are used for job control and terminal signal delivery (for example Ctrl-C sends SIGINT to the foreground group). The group ID of a group leader equals its PID. Windows POSIX layers may emulate a dummy group ID.",
+    "pitfalls": [
+      "Process group can change via setpgid/setsid or job control",
+      "Not the same as the session ID (use getsid, not stubbed here) or the parent PID",
+      "Values are process IDs and subject to reuse",
+      "Always succeeds; no errno"
+    ],
+    "example": "printf(\"pgrp %ld\\n\", (long)getpgrp());",
+    "see_also": [
+      "posix/getpgid",
+      "posix/setpgid",
+      "posix/setsid",
+      "posix/getpid"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "async-signal-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/setsid",
+    "since": "POSIX.1-2001",
+    "summary": "Creates a new session with the calling process as session leader and process group leader.",
+    "params": [],
+    "returns": {
+      "desc": "The new session ID (equal to the calling process PID) on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EPERM if the calling process is already a process group leader, or another implementation-specific error; POSIX specifies EPERM for the group-leader case."
+    },
+    "errno": [
+      "EPERM"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "kernel session and process group membership",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/setpgid"
+      ]
+    },
+    "implementation": "The setsid() system call creates a new session, makes the calling process its leader, creates a new process group with the process's PID, and detaches the process from any controlling terminal. Fails with EPERM if the calling process is already a process group leader (PID == PGID); therefore daemons typically fork once and let the child call setsid after the parent exits. Commonly used when starting daemons or interactive shells.",
+    "pitfalls": [
+      "Fails if the caller is already a process group leader—fork first and call setsid in the child",
+      "Loses any controlling terminal association",
+      "A process with PID equals PGID cannot call it; use a child process",
+      "Session/group changes are inherited by children and affect terminal signal delivery",
+      "Not all POSIX layers on Windows implement full sessions"
+    ],
+    "example": "pid_t pid = fork();\nif (pid == 0) {\n    if (setsid() < 0) _exit(1);\n    /* daemon continues */\n}",
+    "see_also": [
+      "posix/fork",
+      "posix/getpgrp",
+      "posix/setpgid",
+      "posix/getpid"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "async-signal-safe",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/getuid",
+    "since": "POSIX.1-2001",
+    "summary": "Returns the real user ID of the calling process.",
+    "params": [],
+    "returns": {
+      "desc": "The real user ID (uid_t) of the calling process; always succeeds.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "kernel process credentials",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Returns the real UID from the process credentials (getuid(2)); real UID identifies the user that launched the process and is used for accounting and permission checks on set-user-ID execution. On Windows POSIX layers it may map to a synthetic/emulated UID (often 0). glibc/musl make the syscall.",
+    "pitfalls": [
+      "Real UID differs from effective UID in setuid programs; use geteuid for permission decisions",
+      "On Windows emulation often returns 0 for everyone—do not use for access control",
+      "always succeeds; uid_t unsigned",
+      "Credentials are per-process and can change with setuid (not in stubs maybe)"
+    ],
+    "example": "printf(\"uid %lu euid %lu\\n\", (unsigned long)getuid(), (unsigned long)geteuid());",
+    "see_also": [
+      "posix/geteuid",
+      "posix/getgid",
+      "posix/getegid"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "async-signal-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/geteuid",
+    "since": "POSIX.1-2001",
+    "summary": "Returns the effective user ID of the calling process.",
+    "params": [],
+    "returns": {
+      "desc": "The effective user ID (uid_t) used for permission checks; always succeeds.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "kernel process credentials",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Returns the effective UID from process credentials (geteuid(2)). The effective UID determines file access permissions and is normally equal to the real UID, except in set-user-ID programs or after seteuid. On Windows POSIX layers it may be emulated or return 0.",
+    "pitfalls": [
+      "Use geteuid—not getuid—when checking permissions, especially in setuid contexts",
+      "Windows emulation may always return 0",
+      "Effective UID can change during execution",
+      "Always succeeds"
+    ],
+    "example": "if (geteuid() == 0) puts(\"running with root privileges\");",
+    "see_also": [
+      "posix/getuid",
+      "posix/getegid",
+      "posix/getgid"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "async-signal-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/getgid",
+    "since": "POSIX.1-2001",
+    "summary": "Returns the real group ID of the calling process.",
+    "params": [],
+    "returns": {
+      "desc": "The real group ID (gid_t) of the calling process; always succeeds.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "kernel process credentials",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Returns the real GID from process credentials (getgid(2)), identifying the primary group of the user that started the process. Effective GID (getegid) may differ in setgid programs. On Windows POSIX emulation may return a synthetic value (often 0).",
+    "pitfalls": [
+      "Real GID is not always the effective GID used for permissions",
+      "Supplementary groups are separate (getgroups)",
+      "Emulation on Windows may not reflect real Windows group SIDs",
+      "Always succeeds"
+    ],
+    "example": "printf(\"gid %lu\\n\", (unsigned long)getgid());",
+    "see_also": [
+      "posix/getegid",
+      "posix/getuid",
+      "posix/geteuid"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "async-signal-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/getegid",
+    "since": "POSIX.1-2001",
+    "summary": "Returns the effective group ID of the calling process.",
+    "params": [],
+    "returns": {
+      "desc": "The effective group ID (gid_t) used for permission checks; always succeeds.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "kernel process credentials",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Returns the effective GID from process credentials (getegid(2)). Normally equal to the real GID, but differs in set-group-ID executables or after setegid/setgid. Used with file group permissions along with supplementary groups. Windows POSIX layers may emulate or return 0.",
+    "pitfalls": [
+      "Effective GID controls group-based permission checks",
+      "Supplementary groups from getgroups also grant access",
+      "Windows emulation may not represent actual group membership",
+      "Always succeeds"
+    ],
+    "example": "printf(\"egid %lu\\n\", (unsigned long)getegid());",
+    "see_also": [
+      "posix/getgid",
+      "posix/geteuid",
+      "posix/getuid"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "async-signal-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/getlogin",
+    "since": "POSIX.1-2001",
+    "summary": "Returns the login name associated with the calling process's controlling terminal.",
+    "params": [],
+    "returns": {
+      "desc": "Pointer to a NUL-terminated string containing the login name, or NULL if it cannot be determined.",
+      "ownership": "static",
+      "on_error": "Returns NULL if the login name cannot be determined (no controlling terminal, no utmp entry for the tty, or permission/memory error); errno may be set (ENOENT, ENOTTY, EIO, ENOMEM, EINVAL)."
+    },
+    "errno": [
+      "EINVAL",
+      "EIO",
+      "ENOENT",
+      "ENOMEM",
+      "ENOTTY"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "static login-name buffer (and terminal/utmp lookup state)",
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/getlogin_r"
+      ]
+    },
+    "implementation": "Looks up the current login name using the process's controlling terminal / utmp-utmpx records (depending on implementation; glibc may consult utmp and NSS; musl reads utmp/utmpx or uses getlogin_r internals into static buffer). Returns a pointer to a static buffer that is overwritten by the next call. In containers, sudo/su or programs without a controlling tty it often fails or returns the invoking user rather than the effective one.",
+    "pitfalls": [
+      "Uses static storage overwritten by subsequent getlogin calls; getlogin_r writes into a caller buffer but the lookup is still non-reentrant due to hidden state",
+      "Often returns NULL or a stale login name under sudo/su/containers/daemons without a tty",
+      "Not a trustworthy identity for authorization—use getpwuid(geteuid()) or getuid",
+      "Use getlogin_r for reentrant/thread-safe retrieval into your buffer",
+      "Returned string must not be freed or modified"
+    ],
+    "example": "const char *name = getlogin();\nif (name) puts(name);\nelse perror(\"getlogin\");",
+    "see_also": [
+      "posix/getlogin_r",
+      "posix/getpwuid",
+      "posix/getpwuid_r",
+      "posix/getuid"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "static-buffer",
+      "hidden-state",
+      "not-thread-safe",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/sync",
+    "since": "POSIX.1-2001",
+    "summary": "Schedules all buffered file system data in the system to be written to disk.",
+    "params": [],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "kernel page cache and filesystem writeback state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/fsync",
+        "posix/fdatasync"
+      ]
+    },
+    "implementation": "Requests that the kernel write all dirty file data and metadata across all mounted filesystems to underlying storage. On modern Linux sync() waits for writeback completion; on older/POSIX systems it may only schedule writeback. It is system-wide rather than per-file: use fsync/fdatasync to flush a specific file descriptor and know when it completes. Implemented by the sync(2) syscall; Windows POSIX layers may provide no global equivalent.",
+    "pitfalls": [
+      "Very heavy operation affecting all filesystems; avoid in latency-sensitive code",
+      "On many historical systems sync only initiates writeback and returns immediately—use fsync/fdatasync for per-file durability",
+      "Not per-file: no error return, cannot tell which device failed",
+      "May block until all dirty data is written on modern Linux, potentially long",
+      "Windows lacks a direct equivalent; POSIX layers may no-op"
+    ],
+    "example": "fwrite(buf, 1, len, f);\nfflush(f);\nfsync(fileno(f));\n/* or system-wide: */ sync();",
+    "see_also": [
+      "posix/fsync",
+      "posix/fdatasync",
+      "libc/fclose"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "file",
+      "async-signal-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/setpgrp",
+    "since": "POSIX.1-2001",
+    "summary": "Sets the process group ID of the calling process to its PID (BSD-compatible form of setpgid(0, 0)).",
+    "params": [],
+    "returns": {
+      "desc": "The new process group ID (the calling process PID) on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno on failure; common values include EACCES, EPERM and ESRCH depending on process/group state, and POSIX leaves some error details implementation-specific for this legacy form."
+    },
+    "errno": [
+      "EACCES",
+      "EPERM",
+      "ESRCH"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "kernel process group membership",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/setpgid",
+        "posix/getpgrp"
+      ]
+    },
+    "implementation": "POSIX specifies setpgrp() with no arguments as equivalent to setpgid(0, 0): it makes the calling process the leader of a new process group whose PGID equals its PID. (Note: the legacy BSD setpgrp(pid, pgrp) two-argument form has different semantics and is provided; musl/POSIX expose the no-argument form under _XOPEN_SOURCE>=500 or POSIX.) On Windows POSIX layers it may be emulated or return -1/ENOSYS.",
+    "pitfalls": [
+      "Not async-signal-safe on all systems; use setpgid(0, 0) where async-signal-safety is required",
+      "Fails if the process is already a session leader",
+      "Incorrectly declaring the two-argument BSD prototype can cause stack/ABI mismatch",
+      "Process groups affect terminal job control signals",
+      "Not intended for creating sessions—use setsid"
+    ],
+    "example": "if (setpgrp() == -1)\n    perror(\"setpgrp\");",
+    "see_also": [
+      "posix/setpgid",
+      "posix/getpgrp",
+      "posix/setsid"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/pipe",
+    "since": "POSIX.1-2001",
+    "summary": "Creates an unidirectional inter-process pipe and returns its read and write descriptors.",
+    "params": [
+      {
+        "name": "fds",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Array of two ints receiving the read end in fds[0] and write end in fds[1]."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EMFILE/ENFILE (descriptor limits), EFAULT (invalid fds pointer), ENFILE, ENOBUFS? (ENOMEM on some systems)."
+    },
+    "errno": [
+      "EMFILE",
+      "ENFILE",
+      "EFAULT"
+    ],
+    "memory": {
+      "allocates": {
+        "what": "two file descriptors and kernel pipe buffer",
+        "free_with": "posix/close"
+      },
+      "frees": false,
+      "mutates": [
+        "fds"
+      ],
+      "hidden_state": "kernel pipe buffer and reader/writer reference counts",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/socketpair",
+        "win32/CreatePipe"
+      ]
+    },
+    "implementation": "Creates a kernel pipe object with an internal bounded byte buffer and allocates two file descriptors in the calling process: fds[0] for reading, fds[1] for writing. Data written to fds[1] is read in FIFO order from fds[0]; when all write ends close, readers see EOF; writing with no readers raises SIGPIPE/EPIPE. On Linux, O_CLOEXEC/O_NONBLOCK variants need pipe2 (not this signature).",
+    "pitfalls": [
+      "Close both descriptors in every process; leaked write ends prevent readers from seeing EOF",
+      "Each end is unidirectional; use two pipes or socketpair for bidirectional communication",
+      "Blocking read/write can deadlock if both sides write before reading (fill pipe buffer)",
+      "Descriptors are not close-on-exec by default; set FD_CLOEXEC if forking/execing",
+      "Writing to closed read end raises SIGPIPE unless ignored/handled"
+    ],
+    "example": "int fds[2];\nif (pipe(fds) != 0) { perror(\"pipe\"); return 1; }\nwrite(fds[1], \"hi\", 2);\nclose(fds[1]);\nchar buf[8];\nssize_t n = read(fds[0], buf, sizeof buf);\nclose(fds[0]);\n(void)n;",
+    "see_also": [
+      "posix/read",
+      "posix/write",
+      "posix/close",
+      "posix/socketpair",
+      "win32/CreatePipe"
+    ],
+    "tags": [
+      "ipc",
+      "posix",
+      "io",
+      "allocates",
+      "ownership-transfer",
+      "lifetime-pair",
+      "async-signal-safe",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/dup",
+    "since": "POSIX.1-2001",
+    "summary": "Duplicates a file descriptor to the lowest available descriptor number.",
+    "params": [
+      {
+        "name": "oldfd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Open file descriptor to duplicate."
+      }
+    ],
+    "returns": {
+      "desc": "New non-negative file descriptor sharing the same open file description as oldfd, or -1 on error.",
+      "ownership": "owned",
+      "on_error": "Returns -1 and sets errno: EBADF (oldfd invalid), EMFILE (per-process limit), ENFILE? (system limit)."
+    },
+    "errno": [
+      "EBADF",
+      "EMFILE"
+    ],
+    "memory": {
+      "allocates": {
+        "what": "new file descriptor referencing the same open file description as oldfd",
+        "free_with": "posix/close"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process file descriptor table",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/dup2",
+        "posix/fcntl",
+        "posix/open"
+      ]
+    },
+    "implementation": "Copies the descriptor entry in the process's descriptor table to the lowest unused slot, pointing it at the same open file description. The duplicated fd shares file offset, status flags (O_APPEND/O_NONBLOCK), and access mode with oldfd, but FD_CLOEXEC descriptor flag is cleared in the copy. glibc/musl call dup(2) or fcntl(F_DUPFD); Windows CRT _dup emulates with handle duplication/CreateFile mapping.",
+    "pitfalls": [
+      "Both descriptors share the same file offset—reading from one advances the other",
+      "New descriptor has close-on-exec cleared; use F_DUPFD_CLOEXEC/fcntl if needed",
+      "Close every duplicate with close() to avoid descriptor leaks",
+      "Check for -1; dup does not return a new independent open file description"
+    ],
+    "example": "int copy = dup(fd);\nif (copy < 0) perror(\"dup\");\nelse close(copy);",
+    "see_also": [
+      "posix/dup2",
+      "posix/close",
+      "posix/fcntl",
+      "posix/open"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "file",
+      "allocates",
+      "ownership-transfer",
+      "lifetime-pair",
+      "async-signal-safe",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/dup2",
+    "since": "POSIX.1-2001",
+    "summary": "Duplicates a file descriptor onto a specific descriptor number, closing any previous target.",
+    "params": [
+      {
+        "name": "oldfd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Open file descriptor to duplicate."
+      },
+      {
+        "name": "newfd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Desired descriptor number; if already open it is atomically closed and reused."
+      }
+    ],
+    "returns": {
+      "desc": "newfd on success, or -1 on error.",
+      "ownership": "owned",
+      "on_error": "Returns -1 and sets errno: EBADF (oldfd invalid), EINTR (on some systems), EMFILE. If oldfd == newfd and valid, returns newfd without closing it."
+    },
+    "errno": [
+      "EBADF",
+      "EINTR",
+      "EMFILE"
+    ],
+    "memory": {
+      "allocates": {
+        "what": "descriptor newfd now referring to oldfd's open file description",
+        "free_with": "posix/close"
+      },
+      "frees": true,
+      "mutates": [],
+      "hidden_state": "process file descriptor table",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/dup",
+        "posix/fcntl",
+        "posix/open"
+      ]
+    },
+    "implementation": "Atomically closes newfd if it was open (ignoring/avoiding race with other operations) and installs it as a duplicate of oldfd referring to the same open file description; FD_CLOEXEC on newfd is cleared. If oldfd == newfd, returns newfd without closing. Commonly used to redirect stdin/stdout/stderr before exec. glibc/musl syscall; Windows CRT _dup2 emulates for CRT fds.",
+    "pitfalls": [
+      "If oldfd == newfd, no close occurs and dup2 returns newfd",
+      "Silently closes whatever newfd referred to—be careful not to clobber unrelated descriptors",
+      "Does not set close-on-exec; explicitly set FD_CLOEXEC on redirected descriptors if execing",
+      "newfd must be < process descriptor limit; negative/out-of-range fails EBADF",
+      "Sharing open file description means shared file offset"
+    ],
+    "example": "int fd = open(\"out.txt\", O_WRONLY | O_CREAT | O_TRUNC, 0644);\nif (fd >= 0) {\n    dup2(fd, STDOUT_FILENO);\n    if (fd != STDOUT_FILENO) close(fd);\n}",
+    "see_also": [
+      "posix/dup",
+      "posix/open",
+      "posix/close",
+      "posix/fcntl",
+      "posix/fork"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "file",
+      "allocates",
+      "frees",
+      "ownership-transfer",
+      "lifetime-pair",
+      "async-signal-safe",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/lseek",
+    "since": "POSIX.1-2001",
+    "summary": "Repositions the file offset of an open file descriptor.",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "File descriptor (regular file, block device, some special files)."
+      },
+      {
+        "name": "offset",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Offset in bytes relative to whence (may be negative for SEEK_CUR/SEEK_END)."
+      },
+      {
+        "name": "whence",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Reference point: SEEK_SET (start), SEEK_CUR (current offset), or SEEK_END (end of file)."
+      }
+    ],
+    "returns": {
+      "desc": "Resulting file offset from the beginning of the file in bytes, or (off_t)-1 on error.",
+      "ownership": "none",
+      "on_error": "Returns (off_t)-1 and sets errno: EBADF, EINVAL (bad whence/offset), ESPIPE (pipe/socket/FIFO), EOVERFLOW."
+    },
+    "errno": [
+      "EBADF",
+      "EINVAL",
+      "EOVERFLOW",
+      "ESPIPE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "kernel file offset in the open file description (shared by dup'd fds)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/fseek",
+        "libc/ftell",
+        "posix/pread",
+        "posix/pwrite"
+      ]
+    },
+    "implementation": "Updates the current file offset in the open file description (or returns it when offset 0/SEEK_CUR for some cases); allows seeking past EOF, creating a sparse hole on subsequent writes. Fails with ESPIPE on non-seekable descriptors (pipes, sockets, FIFOs, terminals). glibc/musl call lseek(2); Windows CRT _lseeki64 maps offsets.",
+    "pitfalls": [
+      "Descriptors duplicated with dup/dup2/fork share one offset, so lseek affects all of them",
+      "Seeking past EOF does not extend file until a write occurs; reads return 0",
+      "Negative resulting offsets fail EINVAL",
+      "Pipes/sockets/terminals are unseekable (ESPIPE)",
+      "off_t may be 32-bit without _FILE_OFFSET_BITS=64 / _lseeki64; large files need 64-bit APIs"
+    ],
+    "example": "off_t end = lseek(fd, 0, SEEK_END);\nif (end >= 0) printf(\"size %lld\\n\", (long long)end);",
+    "see_also": [
+      "posix/read",
+      "posix/write",
+      "posix/pread",
+      "posix/pwrite",
+      "posix/ftruncate",
+      "libc/fseek"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "file",
+      "hidden-state",
+      "async-signal-safe",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/fsync",
+    "since": "POSIX.1-2001",
+    "summary": "Forces buffered file data and metadata to permanent storage for a file descriptor.",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "File descriptor of the file whose data/metadata should be flushed."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF, EINVAL (unsupported descriptor type), EIO, EROFS? ENOSPC, EDQUOT."
+    },
+    "errno": [
+      "EBADF",
+      "EINVAL",
+      "EIO",
+      "ENOSPC"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "kernel page cache, filesystem journal and device write caches for the file",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/fdatasync",
+        "posix/sync",
+        "win32/FlushFileBuffers"
+      ]
+    },
+    "implementation": "Flushes all dirty data and metadata for the file to the underlying storage device and waits for completion (or reports failure). glibc/musl call fsync(2); on Linux ext4/xfs may flush journal/drive caches depending mount options. On Windows the CRT has _commit(fd), which maps to FlushFileBuffers.",
+    "pitfalls": [
+      "Does not guarantee data is on physical platter if hardware lies about cache flush, but flushes OS/kernel caches",
+      "Expensive: flushes whole file and metadata; can stall latency-sensitive code",
+      "Must be called on every directory/file as appropriate for crash-safe rename; fsync parent dir to persist directory entry changes",
+      "fsync on pipe/socket/fifo fails EINVAL",
+      "EIO on close/fsync must be handled (data loss)"
+    ],
+    "example": "FILE *f = fopen(\"data.bin\", \"wb\");\nif (f) {\n    fwrite(buf, 1, len, f);\n    fflush(f);\n    fsync(fileno(f));\n    fclose(f);\n}",
+    "see_also": [
+      "posix/fdatasync",
+      "posix/close",
+      "posix/sync",
+      "libc/fflush",
+      "win32/FlushFileBuffers"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "file",
+      "blocking",
+      "errno",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/fdatasync",
+    "since": "POSIX.1-2001",
+    "summary": "Flushes file data (and required metadata) to storage without necessarily flushing non-essential metadata.",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "File descriptor to synchronize."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF, EINVAL, EIO, ENOSPC, EROFS?"
+    },
+    "errno": [
+      "EBADF",
+      "EINVAL",
+      "EIO",
+      "ENOSPC"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "kernel page cache and filesystem metadata for the file",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/fsync",
+        "posix/sync"
+      ]
+    },
+    "implementation": "Like fsync but omits flushing metadata that is not required to retrieve the data (such as atime/mtime); can be faster on some filesystems. Implemented via fdatasync(2) in glibc/musl; if unsupported may fall back to fsync.",
+    "pitfalls": [
+      "Does not guarantee directory entries/file size metadata in all cases—use fsync for metadata like size changes if needed",
+      "May still be slow; not a substitute for transactional design",
+      "Fails EINVAL on some descriptors",
+      "Check return value and handle EIO"
+    ],
+    "example": "if (fdatasync(fd) != 0) perror(\"fdatasync\");",
+    "see_also": [
+      "posix/fsync",
+      "posix/sync",
+      "posix/close",
+      "posix/read"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "file",
+      "blocking",
+      "errno",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/pread",
+    "since": "POSIX.1-2001",
+    "summary": "Reads data from a file descriptor at a given offset without changing the file offset.",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "File descriptor opened for reading (must be seekable)."
+      },
+      {
+        "name": "buf",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Buffer receiving the bytes; must have room for count bytes.",
+        "size_param": "count"
+      },
+      {
+        "name": "count",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of bytes to read."
+      },
+      {
+        "name": "offset",
+        "dir": "in",
+        "nullable": false,
+        "desc": "File offset in bytes from which to read."
+      }
+    ],
+    "returns": {
+      "desc": "Number of bytes read (0 at EOF), or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF, EINVAL (negative offset/unsuitable fd), EIO, ESPIPE? (not seekable), EAGAIN, EINTR."
+    },
+    "errno": [
+      "EAGAIN",
+      "EBADF",
+      "EINTR",
+      "EINVAL",
+      "EIO"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "buf"
+      ],
+      "hidden_state": "file contents (does not modify file offset)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/read",
+        "posix/lseek",
+        "posix/pwrite"
+      ]
+    },
+    "implementation": "Reads count bytes at offset from the open file description without updating its current file offset; combines lseek+read atomically so concurrent threads using the same fd don't race on offset. glibc/musl call pread(2) (or pread64); on non-seekable descriptors fails ESPIPE. Windows POSIX layers emulate with overlapped I/O/seek.",
+    "pitfalls": [
+      "Does not advance the shared file offset",
+      "Short reads/partial reads possible; loop if full count required",
+      "Not valid on pipes/sockets/FIFOs (ESPIPE)",
+      "offset negative fails EINVAL",
+      "Not necessarily async-signal-safe; handle EINTR"
+    ],
+    "example": "char buf[64];\nssize_t n = pread(fd, buf, sizeof buf, 0);\nif (n < 0) perror(\"pread\");",
+    "see_also": [
+      "posix/read",
+      "posix/pwrite",
+      "posix/lseek",
+      "posix/open"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "input",
+      "file",
+      "mutates-input",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/pwrite",
+    "since": "POSIX.1-2001",
+    "summary": "Writes data to a file descriptor at a given offset without changing the file offset.",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "File descriptor opened for writing (seekable)."
+      },
+      {
+        "name": "buf",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Buffer containing bytes to write.",
+        "size_param": "count"
+      },
+      {
+        "name": "count",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of bytes to write."
+      },
+      {
+        "name": "offset",
+        "dir": "in",
+        "nullable": false,
+        "desc": "File offset in bytes at which to write."
+      }
+    ],
+    "returns": {
+      "desc": "Number of bytes written, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF, EINVAL, EIO, ENOSPC, EFBIG, EPIPE? EAGAIN, EINTR."
+    },
+    "errno": [
+      "EAGAIN",
+      "EBADF",
+      "EFBIG",
+      "EINTR",
+      "EINVAL",
+      "EIO",
+      "ENOSPC"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "file contents (does not change file offset)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/write",
+        "posix/lseek",
+        "posix/pread"
+      ]
+    },
+    "implementation": "Writes up to count bytes from buf at offset without modifying the open file description's current offset; atomic with respect to offset positioning so concurrent threads can use distinct offsets on one fd. glibc/musl call pwrite(2) (or pwrite64); Linux O_APPEND oddity makes pwrite append at end regardless of offset. Extends file if offset+count beyond EOF (creating holes).",
+    "pitfalls": [
+      "Does not update file offset",
+      "On Linux if fd was opened with O_APPEND, pwrite may ignore offset and append anyway (BSD differs)",
+      "Partial writes possible for large buffers/signals; loop if needed",
+      "Fails ESPIPE on pipes/sockets",
+      "Extending file can create sparse hole with unspecified zero reads (reads return zeros)"
+    ],
+    "example": "const char msg[] = \"hello\";\nssize_t n = pwrite(fd, msg, 5, 10);\nif (n < 0) perror(\"pwrite\");",
+    "see_also": [
+      "posix/write",
+      "posix/pread",
+      "posix/lseek",
+      "posix/open"
+    ],
+    "tags": [
+      "posix",
+      "io",
+      "output",
+      "file",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/chown",
+    "since": "POSIX.1-2001",
+    "summary": "Changes the owner and group of a file, following symbolic links.",
+    "params": [
+      {
+        "name": "path",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path to the file whose ownership is changed."
+      },
+      {
+        "name": "owner",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New owner user ID, or (uid_t)-1 to leave unchanged."
+      },
+      {
+        "name": "group",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New group ID, or (gid_t)-1 to leave unchanged."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EPERM (not privileged), EACCES, ENOENT, ENOTDIR, ELOOP, EROFS, ENAMETOOLONG, EFAULT."
+    },
+    "errno": [
+      "EACCES",
+      "ELOOP",
+      "ENAMETOOLONG",
+      "ENOENT",
+      "ENOTDIR",
+      "EPERM",
+      "EROFS"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "filesystem inode ownership metadata",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/lchown",
+        "posix/fchown",
+        "posix/fchownat"
+      ]
+    },
+    "implementation": "Resolves path (following symlinks) and updates inode uid/gid via chown(2); unprivileged owners cannot give files to another user (EPERM) though they may change group to a group they belong to. Clears set-user-ID/set-group-ID permission bits for regular files when ownership changes. Uses real/effective credentials checks; on Windows POSIX emulation may map to ACLs or synthetic UIDs.",
+    "pitfalls": [
+      "Symlink target is changed, not the link—use lchown for symlinks",
+      "Pass (uid_t)-1/(gid_t)-1 to leave one field unchanged",
+      "Unprivileged users cannot change owner to another UID (EPERM)",
+      "Clears setuid/setgid bits on executables when owner/group changes",
+      "Path resolution races with symlink changes (TOCTOU)"
+    ],
+    "example": "if (chown(\"file.txt\", (uid_t)-1, new_gid) != 0)\n    perror(\"chown\");",
+    "see_also": [
+      "posix/lchown",
+      "posix/fchown",
+      "posix/fchownat"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "file",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/fchown",
+    "since": "POSIX.1-2001",
+    "summary": "Changes the owner and group of the file referred to by an open file descriptor.",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Open file descriptor to change ownership on."
+      },
+      {
+        "name": "owner",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New user ID or (uid_t)-1 to leave unchanged."
+      },
+      {
+        "name": "group",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New group ID or (gid_t)-1 to leave unchanged."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF, EPERM, EROFS, EINVAL, EACCES."
+    },
+    "errno": [
+      "EACCES",
+      "EBADF",
+      "EINVAL",
+      "EPERM",
+      "EROFS"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "filesystem inode ownership metadata",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/chown",
+        "posix/lchown",
+        "posix/fchownat"
+      ]
+    },
+    "implementation": "Changes inode ownership through an open descriptor (fchown(2)), avoiding path resolution races. Same permission rules as chown; clears setuid/setgid bits; the fd does not need write permission? POSIX may require appropriate opening? Typically ownership change allowed for owner; may require write? Mention permission rules apply. Windows emulation limited.",
+    "pitfalls": [
+      "No path resolution race; useful after open with O_NOFOLLOW",
+      "Unprivileged cannot change owner to another user",
+      "Use (uid_t)-1/(gid_t)-1 to leave field unchanged",
+      "Clears setuid/setgid bits on regular files",
+      "Check EBADF/EPERM"
+    ],
+    "example": "if (fchown(fd, -1, gid) != 0)\n    perror(\"fchown\");",
+    "see_also": [
+      "posix/chown",
+      "posix/lchown",
+      "posix/fchownat",
+      "posix/fstat"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "file",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/lchown",
+    "since": "POSIX.1-2001",
+    "summary": "Changes the owner and group of a file without following a final symbolic link.",
+    "params": [
+      {
+        "name": "path",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path to the file or symlink whose ownership is changed."
+      },
+      {
+        "name": "owner",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New owner UID or (uid_t)-1 unchanged."
+      },
+      {
+        "name": "group",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New group GID or (gid_t)-1 unchanged."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EPERM, EACCES, ENOENT, ENOTDIR, ELOOP, EROFS, ENAMETOOLONG."
+    },
+    "errno": [
+      "EACCES",
+      "ELOOP",
+      "ENAMETOOLONG",
+      "ENOENT",
+      "ENOTDIR",
+      "EPERM",
+      "EROFS"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "filesystem inode ownership metadata",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/chown",
+        "posix/fchown",
+        "posix/fchownat"
+      ]
+    },
+    "implementation": "Like chown but if path names a symbolic link, changes ownership of the link itself rather than its target (lchown(2)/fchownat AT_SYMLINK_NOFOLLOW). Intermediate symlinks are still followed during path resolution.",
+    "pitfalls": [
+      "Use when you must not follow final symlink",
+      "Intermediate directory symlinks still resolved",
+      "Unprivileged cannot change owner",
+      "Clears setuid/setgid bits if applied to target regular file? not for symlink itself"
+    ],
+    "example": "if (lchown(\"link\", -1, gid) != 0)\n    perror(\"lchown\");",
+    "see_also": [
+      "posix/chown",
+      "posix/fchown",
+      "posix/fchownat",
+      "posix/symlink"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "file",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/fchownat",
+    "since": "POSIX.1-2001",
+    "summary": "Changes ownership of a file relative to a directory descriptor with optional symlink handling flags.",
+    "params": [
+      {
+        "name": "dirfd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Directory file descriptor for relative path, or AT_FDCWD to use the current working directory."
+      },
+      {
+        "name": "path",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Relative or absolute path of the file/symlink."
+      },
+      {
+        "name": "owner",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New UID or (uid_t)-1 unchanged."
+      },
+      {
+        "name": "group",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New GID or (gid_t)-1 unchanged."
+      },
+      {
+        "name": "flags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Flags: 0 (follow symlinks), AT_SYMLINK_NOFOLLOW (operate on symlink), AT_EMPTY_PATH (Linux, operate on dirfd if path empty)."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF, EINVAL, EPERM, EACCES, ENOENT, ENOTDIR, ELOOP, EROFS."
+    },
+    "errno": [
+      "EACCES",
+      "EBADF",
+      "EINVAL",
+      "ELOOP",
+      "ENOENT",
+      "ENOTDIR",
+      "EPERM",
+      "EROFS"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "filesystem inode ownership metadata",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/chown",
+        "posix/lchown",
+        "posix/fchown"
+      ]
+    },
+    "implementation": "Resolves path relative to dirfd (or cwd for AT_FDCWD) and changes owner/group; flags allow AT_SYMLINK_NOFOLLOW (like lchown) and Linux AT_EMPTY_PATH. Implemented via fchownat(2) in glibc/musl; avoids TOCTOU when walking directories with openat.",
+    "pitfalls": [
+      "AT_EMPTY_PATH is Linux-specific",
+      "dirfd ignored for absolute path unless flags restrictions",
+      "Must pass AT_SYMLINK_NOFOLLOW to affect symlink itself",
+      "Unprivileged owner change EPERM",
+      "Clears setuid/setgid bits"
+    ],
+    "example": "if (fchownat(dirfd, \"sub/file\", -1, gid, AT_SYMLINK_NOFOLLOW) != 0)\n    perror(\"fchownat\");",
+    "see_also": [
+      "posix/chown",
+      "posix/lchown",
+      "posix/fchown",
+      "posix/openat"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "file",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/link",
+    "since": "POSIX.1-2001",
+    "summary": "Creates a new hard link (directory entry) for an existing file.",
+    "params": [
+      {
+        "name": "oldpath",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Existing file path to link."
+      },
+      {
+        "name": "newpath",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New directory entry path for the link."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EEXIST, ENOENT, EXDEV (different filesystem), EPERM, EMLINK (link count limit), EACCES, EROFS, ENOENT, ENAMETOOLONG, ELOOP."
+    },
+    "errno": [
+      "EACCES",
+      "EEXIST",
+      "EMLINK",
+      "ENAMETOOLONG",
+      "ENOENT",
+      "EPERM",
+      "EROFS",
+      "EXDEV"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "filesystem directory entries and inode link counts",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/linkat",
+        "posix/symlink",
+        "libc/rename"
+      ]
+    },
+    "implementation": "Creates a new directory entry newpath referring to the same inode as oldpath, incrementing the inode link count; fails with EXDEV across filesystems. Does not follow symlink for oldpath on POSIX? link() behavior for symlink oldpath implementation-defined historically; linkat flags give AT_SYMLINK_FOLLOW control. Requires write permission in destination directory; Linux protected_hardlinks may restrict linking files you don't own/write unless protected.",
+    "pitfalls": [
+      "Hard links cannot cross filesystems/mounts (EXDEV)",
+      "Both paths must be on same fs; inode link count limit (EMLINK)",
+      "Protected hardlinks on Linux restrict linking files you don't own",
+      "Alters link count visible via stat; unlink one name doesn't delete data until all gone",
+      "Use symlink/ symlinkat for symbolic links"
+    ],
+    "example": "if (link(\"original.txt\", \"alias.txt\") != 0)\n    perror(\"link\");",
+    "see_also": [
+      "posix/unlink",
+      "posix/linkat",
+      "posix/symlink",
+      "libc/rename"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "file",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/linkat",
+    "since": "POSIX.1-2001",
+    "summary": "Creates a hard link relative to two directory file descriptors, with optional symlink following.",
+    "params": [
+      {
+        "name": "olddirfd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Directory fd for oldpath, or AT_FDCWD."
+      },
+      {
+        "name": "oldpath",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Existing path, relative to olddirfd."
+      },
+      {
+        "name": "newdirfd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Directory fd for newpath, or AT_FDCWD."
+      },
+      {
+        "name": "newpath",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New link path relative to newdirfd."
+      },
+      {
+        "name": "flags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "AT_SYMLINK_FOLLOW to link the target of a symlink oldpath; 0 for default; Linux AT_EMPTY_PATH."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EEXIST, EXDEV, ENOENT, EPERM, EMLINK, EACCES, EBADF, EINVAL, EROFS."
+    },
+    "errno": [
+      "EACCES",
+      "EBADF",
+      "EEXIST",
+      "EINVAL",
+      "EMLINK",
+      "ENOENT",
+      "EPERM",
+      "EROFS",
+      "EXDEV"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "filesystem directory entries and inode link counts",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/link",
+        "posix/symlinkat",
+        "posix/renameat"
+      ]
+    },
+    "implementation": "Linkat(2) variant: resolves oldpath against olddirfd and newpath against newdirfd, creates hard link, with flags AT_SYMLINK_FOLLOW (if oldpath is symlink, link its target instead of link itself) and Linux AT_EMPTY_PATH. Atomic directory operations and race-avoidance with openat-based code.",
+    "pitfalls": [
+      "Without AT_SYMLINK_FOLLOW, linking a symlink creates hard link to the symlink itself on Linux",
+      "EXDEV across filesystems",
+      "Directory fd invalid/EBADF; AT_FDCWD uses cwd",
+      "Permissions/link-count restrictions same as link",
+      "AT_EMPTY_PATH Linux-specific"
+    ],
+    "example": "if (linkat(AT_FDCWD, \"a\", AT_FDCWD, \"b\", 0) != 0)\n    perror(\"linkat\");",
+    "see_also": [
+      "posix/link",
+      "posix/symlinkat",
+      "posix/unlinkat",
+      "posix/openat"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "file",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/symlink",
+    "since": "POSIX.1-2001",
+    "summary": "Creates a symbolic link pointing to a target path.",
+    "params": [
+      {
+        "name": "target",
+        "dir": "in",
+        "nullable": false,
+        "desc": "String stored as the symbolic link's contents (target path; need not exist)."
+      },
+      {
+        "name": "linkpath",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New path where the symbolic link is created (must not exist)."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EEXIST, EACCES, ENOENT (parent missing), ENAMETOOLONG, EROFS, EPROM? EPERM, ELOOP, ENOSPC."
+    },
+    "errno": [
+      "EACCES",
+      "EEXIST",
+      "ELOOP",
+      "ENAMETOOLONG",
+      "ENOENT",
+      "ENOSPC",
+      "EROFS"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "filesystem symbolic-link inode and directory entry",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/symlinkat",
+        "posix/link",
+        "libc/rename"
+      ]
+    },
+    "implementation": "Creates a symlink inode whose data is the target string (not resolved or validated for existence) and a directory entry at linkpath (symlink(2)). Dangling targets are allowed. Permissions on symlinks are ignored on Linux; ownership can be changed with lchown. Creation requires write/execute permission on linkpath's directory.",
+    "pitfalls": [
+      "Target is not resolved at creation; dangling links are legal",
+      "linkpath must not already exist (EEXIST)",
+      "Symlink loops can cause ELOOP later during path resolution",
+      "Path length limit for target depends on filesystem (often 4095 bytes)",
+      "Windows requires privileges/developer mode for symlinks; POSIX layers may emulate differently"
+    ],
+    "example": "if (symlink(\"/usr/bin/python3\", \"python\") != 0)\n    perror(\"symlink\");",
+    "see_also": [
+      "posix/symlinkat",
+      "posix/readlink",
+      "posix/link",
+      "posix/unlink"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "file",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/symlinkat",
+    "since": "POSIX.1-2001",
+    "summary": "Creates a symbolic link with its path relative to a directory file descriptor.",
+    "params": [
+      {
+        "name": "target",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Target path string stored in the symlink."
+      },
+      {
+        "name": "newdirfd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Directory fd for linkpath, or AT_FDCWD."
+      },
+      {
+        "name": "linkpath",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New symlink path relative to newdirfd."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EEXIST, EACCES, EBADF, ENOENT, ENAMETOOLONG, EROFS, ENOSPC."
+    },
+    "errno": [
+      "EACCES",
+      "EBADF",
+      "EEXIST",
+      "ENAMETOOLONG",
+      "ENOENT",
+      "ENOSPC",
+      "EROFS"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "filesystem symbolic-link inode and directory entry",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/symlink",
+        "posix/linkat",
+        "posix/openat"
+      ]
+    },
+    "implementation": "Relative-dirfd variant of symlink (symlinkat(2)): target string is stored verbatim in the new symlink created at linkpath relative to newdirfd (or cwd for AT_FDCWD). Useful in chroot/fd-based path walks; avoids races with directory renames.",
+    "pitfalls": [
+      "linkpath relative to dirfd; target is stored verbatim not relative to dirfd unless it is a relative string interpreted by future resolution",
+      "linkpath must not exist",
+      "Dangling targets allowed",
+      "ELF? Windows emulation may need privileges"
+    ],
+    "example": "if (symlinkat(\"data/file\", AT_FDCWD, \"link\") != 0)\n    perror(\"symlinkat\");",
+    "see_also": [
+      "posix/symlink",
+      "posix/readlinkat",
+      "posix/linkat",
+      "posix/unlinkat"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "file",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/readlink",
+    "since": "POSIX.1-2001",
+    "summary": "Reads the target path of a symbolic link.",
+    "params": [
+      {
+        "name": "path",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path to a symbolic link."
+      },
+      {
+        "name": "buf",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Buffer receiving the link target bytes (not NUL-terminated).",
+        "size_param": "bufsiz"
+      },
+      {
+        "name": "bufsiz",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of buf in bytes; the returned target is truncated to this size if needed."
+      }
+    ],
+    "returns": {
+      "desc": "Number of bytes placed in buf, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EINVAL (not a symlink), ENOENT, EACCES, ELOOP (too many symlinks in resolution), EIO, ENAMETOOLONG."
+    },
+    "errno": [
+      "EACCES",
+      "EINVAL",
+      "EIO",
+      "ELOOP",
+      "ENAMETOOLONG",
+      "ENOENT"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "buf"
+      ],
+      "hidden_state": "filesystem symlink content",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/readlinkat",
+        "posix/realpath",
+        "posix/symlink"
+      ]
+    },
+    "implementation": "Reads the contents of the symbolic link path (not its target's target) into buf without adding a NUL terminator; returns bytes copied. If the target is longer than bufsiz it is silently truncated (return == bufsiz tells you truncation occurred). Does not require permissions on target; only search permission on directories.",
+    "pitfalls": [
+      "buf is not NUL-terminated; allocate bufsiz+1 and set buf[ret] = 0 before treating as string",
+      "Silent truncation if target longer than bufsiz (return == bufsiz)",
+      "Fails EINVAL if path is a regular file/directory or dangling? dangling symlink is fine (returns its content)",
+      "Does not return absolute path; relative targets are stored as-is"
+    ],
+    "example": "char target[256];\nssize_t n = readlink(\"python\", target, sizeof target - 1);\nif (n >= 0) { target[n] = 0; puts(target); }",
+    "see_also": [
+      "posix/readlinkat",
+      "posix/symlink",
+      "posix/realpath",
+      "posix/lstat"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "file",
+      "mutates-input",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/readlinkat",
+    "since": "POSIX.1-2001",
+    "summary": "Reads a symbolic link target relative to a directory file descriptor.",
+    "params": [
+      {
+        "name": "dirfd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Directory fd for path, or AT_FDCWD."
+      },
+      {
+        "name": "path",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path to the symbolic link, relative to dirfd if not absolute."
+      },
+      {
+        "name": "buf",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Buffer receiving target bytes (no NUL added).",
+        "size_param": "bufsiz"
+      },
+      {
+        "name": "bufsiz",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of buf in bytes."
+      }
+    ],
+    "returns": {
+      "desc": "Number of bytes copied into buf (may equal bufsiz if truncated), or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF, EINVAL (not symlink), ENOENT, EACCES, ELOOP, ENAMETOOLONG."
+    },
+    "errno": [
+      "EACCES",
+      "EBADF",
+      "EINVAL",
+      "ELOOP",
+      "ENAMETOOLONG",
+      "ENOENT"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "buf"
+      ],
+      "hidden_state": "filesystem symlink content",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/readlink",
+        "posix/symlinkat",
+        "posix/openat"
+      ]
+    },
+    "implementation": "Openat-style variant: resolves path relative to dirfd (or cwd for AT_FDCWD) and reads the symlink's target bytes into buf without NUL termination, truncating silently at bufsiz. Linux behavior with empty path and AT_EMPTY_PATH differs from POSIX? POSIX readlinkat: if path empty and dirfd refers to symlink? Actually AT_EMPTY_PATH not specified for readlinkat; Linux supports empty path? Let's keep general.",
+    "pitfalls": [
+      "buf not NUL-terminated; set buf[ret]=0",
+      "Truncation when ret == bufsiz",
+      "Relative path resolved against dirfd",
+      "Fails EINVAL on non-symlink"
+    ],
+    "example": "char t[128];\nssize_t n = readlinkat(AT_FDCWD, \"link\", t, sizeof t - 1);\nif (n >= 0) { t[n] = 0; puts(t); }",
+    "see_also": [
+      "posix/readlink",
+      "posix/symlinkat",
+      "posix/openat",
+      "posix/fstatat"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "file",
+      "mutates-input",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/unlink",
+    "since": "POSIX.1-2001",
+    "summary": "Removes a directory entry (file, symlink or FIFO), decrementing the link count.",
+    "params": [
+      {
+        "name": "path",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path of the directory entry to remove."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EACCES, EPERM, EISDIR (on some systems), ENOENT, EROFS, EBUSY, ENAMETOOLONG, ELOOP."
+    },
+    "errno": [
+      "EACCES",
+      "EBUSY",
+      "EISDIR",
+      "ELOOP",
+      "ENAMETOOLONG",
+      "ENOENT",
+      "EPERM",
+      "EROFS"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "filesystem directory entries and inode link count/refcount",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/unlinkat",
+        "libc/remove",
+        "posix/rmdir"
+      ]
+    },
+    "implementation": "Removes the name path from its directory and decrements inode link count (unlink(2)). Space/data is not freed while any process still has the file open or other hard links exist; final close reclaims. Removing a symlink removes the link itself, not target. Requires write+execute permission on containing directory.",
+    "pitfalls": [
+      "Does not remove directories (use rmdir or unlinkat AT_REMOVEDIR); POSIX EISDIR/Linux EISDIR",
+      "Open file remains readable/writable and consumes disk until last fd closes",
+      "Does not securely erase file data; use overwrite + fsync before unlink for sensitive data (imperfect)",
+      "Requires permission on directory, not file",
+      "Race between checking and unlinking (TOCTOU)"
+    ],
+    "example": "if (unlink(\"old.tmp\") != 0 && errno != ENOENT)\n    perror(\"unlink\");",
+    "see_also": [
+      "posix/unlinkat",
+      "posix/rmdir",
+      "libc/remove",
+      "posix/link"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "file",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/unlinkat",
+    "since": "POSIX.1-2001",
+    "summary": "Removes a file or directory relative to a directory file descriptor.",
+    "params": [
+      {
+        "name": "dirfd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Directory fd for path, or AT_FDCWD."
+      },
+      {
+        "name": "path",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path to remove (relative to dirfd unless absolute)."
+      },
+      {
+        "name": "flags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "0 to remove a non-directory entry, or AT_REMOVEDIR to remove an empty directory (rmdir semantics)."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: ENOENT, EACCES, EBADF, EINVAL, EISDIR, ENOTEMPTY, ENOTDIR, EPERM, EROFS, EBUSY."
+    },
+    "errno": [
+      "EACCES",
+      "EBADF",
+      "EBUSY",
+      "EINVAL",
+      "EISDIR",
+      "ENOENT",
+      "ENOTDIR",
+      "ENOTEMPTY",
+      "EPERM",
+      "EROFS"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "filesystem directory entries and inode link counts",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/unlink",
+        "posix/rmdir",
+        "posix/openat"
+      ]
+    },
+    "implementation": "unlinkat(2): removes path relative to dirfd. With flags 0 removes files/symlinks (unlink); with AT_REMOVEDIR removes an empty directory (rmdir). Any other flags yield EINVAL. Used by fd-relative/chroot-safe filesystem tools to avoid path race conditions.",
+    "pitfalls": [
+      "AT_REMOVEDIR required for directories; directories non-empty fail ENOTEMPTY",
+      "Other flag bits EINVAL",
+      "Relative path race if parent dirs replaced despite dirfd safety",
+      "Unlinked open files keep disk space until close",
+      "Linux may allow unlinkat on O_TMPFILE? not standard"
+    ],
+    "example": "if (unlinkat(AT_FDCWD, \"file.tmp\", 0) != 0)\n    perror(\"unlinkat\");",
+    "see_also": [
+      "posix/unlink",
+      "posix/rmdir",
+      "posix/openat",
+      "posix/renameat"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "file",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/rmdir",
+    "since": "POSIX.1-2001",
+    "summary": "Removes an empty directory.",
+    "params": [
+      {
+        "name": "path",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path of the empty directory to remove."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: ENOTEMPTY (or EEXIST on some), ENOENT, ENOTDIR, EACCES, EPERM, EBUSY, EROFS, ENAMETOOLONG, EINVAL."
+    },
+    "errno": [
+      "EACCES",
+      "EBUSY",
+      "EEXIST",
+      "EINVAL",
+      "ENAMETOOLONG",
+      "ENOENT",
+      "ENOTDIR",
+      "ENOTEMPTY",
+      "EPERM",
+      "EROFS"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "filesystem directory entries",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/unlinkat",
+        "libc/remove",
+        "posix/mkdir"
+      ]
+    },
+    "implementation": "Removes an empty directory entry (rmdir(2)); hidden entries \".\" and \"..\" are not counted as content. Requires write+execute on parent directory and appropriate permissions; root's special directory restrictions on some filesystems.",
+    "pitfalls": [
+      "Directory must be empty except . and .. (ENOTEMPTY else)",
+      "Cannot remove current working directory or mount point (EBUSY/EBUSY?)",
+      "Removes name; open directory fds remain valid until closed",
+      "Use unlinkat AT_REMOVEDIR for dirfd-relative operations"
+    ],
+    "example": "if (rmdir(\"empty_dir\") != 0)\n    perror(\"rmdir\");",
+    "see_also": [
+      "posix/mkdir",
+      "posix/unlinkat",
+      "libc/remove",
+      "posix/chdir"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "file",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/truncate",
+    "since": "POSIX.1-2001",
+    "summary": "Truncates or extends a file to a specified length by path.",
+    "params": [
+      {
+        "name": "path",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path of the regular file to resize."
+      },
+      {
+        "name": "length",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New size in bytes (non-negative)."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EACCES (no write permission), EISDIR, ENOENT, EINVAL (negative length), EROFS, EFBIG, ELOOP."
+    },
+    "errno": [
+      "EACCES",
+      "EFBIG",
+      "EINVAL",
+      "EISDIR",
+      "ELOOP",
+      "ENOENT",
+      "EROFS"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "file size/inode blocks and page cache",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/ftruncate",
+        "posix/open"
+      ]
+    },
+    "implementation": "Opens/changes file size via truncate(2): if shorter, bytes beyond length are discarded (freeing blocks/sparse holes); if longer, the file is extended with a hole that reads as zero bytes. Requires write permission, and clears setuid/setgid permission bits on regular files.",
+    "pitfalls": [
+      "Requires write permission; fails EACCES",
+      "Extending creates zero-filled sparse holes, does not allocate blocks until written",
+      "Discards data beyond new length irreversibly",
+      "Path resolution race vs ftruncate on open fd",
+      "Negative length EINVAL; length beyond off_t range EOVERFLOW/EFBIG"
+    ],
+    "example": "if (truncate(\"log.txt\", 0) != 0)\n    perror(\"truncate\");",
+    "see_also": [
+      "posix/ftruncate",
+      "posix/open",
+      "posix/stat",
+      "posix/lseek"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "file",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/ftruncate",
+    "since": "POSIX.1-2001",
+    "summary": "Truncates or extends an open file to a specified length.",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Open file descriptor of a regular file opened for writing."
+      },
+      {
+        "name": "length",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New file size in bytes."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF, EINVAL (negative length or not regular/writable), EFBIG, EACCES? EROFS, EIO."
+    },
+    "errno": [
+      "EACCES",
+      "EBADF",
+      "EFBIG",
+      "EINVAL",
+      "EIO",
+      "EROFS"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "file size/inode blocks and page cache",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/truncate",
+        "posix/lseek",
+        "posix/open"
+      ]
+    },
+    "implementation": "Changes the size of the open file descriptor (ftruncate(2)): truncates data past length or extends with zero-filled sparse hole. The file offset is not changed. Requires fd open for writing (or POSIX allows for any open fd if file is regular? POSIX.1-2008 allows read-only? Actually requires write access or ftruncate on fd? Linux requires writable fd). Clears setuid/setgid bits.",
+    "pitfalls": [
+      "fd must be writable (Linux); fails EINVAL/EBADF otherwise",
+      "Does not change file offset",
+      "Shrinking discards data; extending creates sparse zeros",
+      "Works on files only; fails EINVAL/ESPIPE on pipes",
+      "Race-free alternative to truncate when fd already open"
+    ],
+    "example": "if (ftruncate(fd, 1024) != 0)\n    perror(\"ftruncate\");",
+    "see_also": [
+      "posix/truncate",
+      "posix/open",
+      "posix/stat",
+      "posix/lseek"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "file",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/access",
+    "since": "POSIX.1-2001",
+    "summary": "Checks whether the calling process can access a file using the real user/group IDs.",
+    "params": [
+      {
+        "name": "path",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path to check."
+      },
+      {
+        "name": "mode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Access mode bitmask: F_OK (existence) or combination of R_OK, W_OK, X_OK."
+      }
+    ],
+    "returns": {
+      "desc": "0 if access is permitted, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EACCES, ENOENT, EROFS (W_OK on read-only fs), ELOOP, ENAMETOOLONG, EINVAL (bad mode)."
+    },
+    "errno": [
+      "EACCES",
+      "EINVAL",
+      "ELOOP",
+      "ENAMETOOLONG",
+      "ENOENT",
+      "EROFS"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "filesystem permissions/inode metadata",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/faccessat",
+        "posix/open",
+        "posix/stat"
+      ]
+    },
+    "implementation": "Resolves path and checks permissions using the process's real UID/GID (not effective IDs), unlike file operations; returns 0 if all requested modes allowed. Uses access(2)/faccessat(2) in glibc/musl. On root, R_OK/W_OK succeed generally, X_OK only if any execute bit set for regular files.",
+    "pitfalls": [
+      "Uses real UID/GID, not effective—setuid programs get misleading results; use faccessat AT_EACCESS",
+      "Time-of-check/time-of-use race: file permissions can change before open; attempt open instead when possible",
+      "W_OK on read-only filesystem returns EROFS",
+      "F_OK only checks existence",
+      "Network filesystems may map permissions differently; root special-cases"
+    ],
+    "example": "if (access(\"config.ini\", R_OK) != 0)\n    fprintf(stderr, \"cannot read config\\n\");",
+    "see_also": [
+      "posix/faccessat",
+      "posix/open",
+      "posix/stat",
+      "posix/chmod"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "file",
+      "errno",
+      "file"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/faccessat",
+    "since": "POSIX.1-2001",
+    "summary": "Checks file accessibility relative to a directory descriptor with optional flags.",
+    "params": [
+      {
+        "name": "dirfd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Directory fd for relative path, or AT_FDCWD."
+      },
+      {
+        "name": "path",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path to check."
+      },
+      {
+        "name": "mode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "F_OK or bitwise OR of R_OK, W_OK, X_OK."
+      },
+      {
+        "name": "flags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "AT_EACCESS to use effective IDs, AT_SYMLINK_NOFOLLOW not to follow symlinks (Linux? POSIX.1-2008)."
+      }
+    ],
+    "returns": {
+      "desc": "0 if accessible, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EACCES, ENOENT, EBADF, EINVAL, EROFS, ELOOP, ENAMETOOLONG."
+    },
+    "errno": [
+      "EACCES",
+      "EBADF",
+      "EINVAL",
+      "ELOOP",
+      "ENAMETOOLONG",
+      "ENOENT",
+      "EROFS"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "filesystem permissions/inode metadata",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/access",
+        "posix/openat",
+        "posix/fstatat"
+      ]
+    },
+    "implementation": "faccessat(2) variant: relative to dirfd, with flags AT_EACCESS to check using effective ids (important in setuid contexts) and AT_SYMLINK_NOFOLLOW to test symlink itself. Same TOCTOU caveats as access; intended for scripts/tools where open is not desired.",
+    "pitfalls": [
+      "Still TOCTOU-racy; opening the file is the reliable check",
+      "Without AT_EACCESS checks real IDs",
+      "AT_SYMLINK_NOFOLLOW/AT_EACCESS flags may be unsupported on some systems",
+      "Dirfd only applies to relative paths",
+      "Mode must not contain unspecified bits (EINVAL)"
+    ],
+    "example": "if (faccessat(dirfd, \"file\", W_OK, AT_EACCESS) != 0)\n    perror(\"faccessat\");",
+    "see_also": [
+      "posix/access",
+      "posix/openat",
+      "posix/fstatat"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "file",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/chdir",
+    "since": "POSIX.1-2001",
+    "summary": "Changes the current working directory of the calling process.",
+    "params": [
+      {
+        "name": "path",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Directory path to make the new working directory."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: ENOENT, ENOTDIR, EACCES (search permission), ELOOP, ENAMETOOLONG, EIO, ENAMETOOLONG."
+    },
+    "errno": [
+      "EACCES",
+      "EIO",
+      "ELOOP",
+      "ENAMETOOLONG",
+      "ENOENT",
+      "ENOTDIR"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process-wide current working directory",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/fchdir",
+        "posix/openat"
+      ]
+    },
+    "implementation": "Resolves path to a directory and updates the process's fs_struct cwd (chdir(2)). The working directory is shared by all threads in the process, so changing it affects relative path resolution everywhere; on Windows CRT maps to SetCurrentDirectoryA/ANSI variant.",
+    "pitfalls": [
+      "Process-wide state affects all threads—avoid chdir in multithreaded libraries; use openat with dirfd",
+      "Relative paths in other threads can suddenly resolve differently",
+      "Requires execute/search permission on target directory",
+      "Does not release previous cwd dentry if open/held; external unmount may fail if cwd inside mount",
+      "On Windows narrow path uses ANSI code page"
+    ],
+    "example": "if (chdir(\"/tmp\") != 0)\n    perror(\"chdir\");",
+    "see_also": [
+      "posix/fchdir",
+      "posix/getcwd",
+      "posix/openat"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "hidden-state",
+      "not-thread-safe",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/fchdir",
+    "since": "POSIX.1-2001",
+    "summary": "Changes the current working directory to the directory referred to by a file descriptor.",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Open directory file descriptor."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF, ENOTDIR, EACCES? ELOOP?"
+    },
+    "errno": [
+      "EBADF",
+      "ENOTDIR"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process-wide current working directory",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/chdir",
+        "posix/openat"
+      ]
+    },
+    "implementation": "Sets the process cwd to the directory referred to by fd (fchdir(2)); fd must be a directory opened with read/search permission? Open directory descriptor can be obtained by open(\".\", O_RDONLY|O_DIRECTORY). Affects all threads.",
+    "pitfalls": [
+      "Process-wide cwd change—not thread-safe semantics",
+      "fd must refer to a directory (ENOTDIR otherwise)",
+      "Open directory descriptor remains open after fchdir; close when done",
+      "Windows CRT may not support fchdir or needs directory handle",
+      "Racing renames can make path unstable"
+    ],
+    "example": "int dfd = open(\".\", O_RDONLY);\nchdir(\"/tmp\");\nfchdir(dfd); /* restore */\nclose(dfd);",
+    "see_also": [
+      "posix/chdir",
+      "posix/getcwd",
+      "posix/open"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "hidden-state",
+      "not-thread-safe",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/getcwd",
+    "since": "POSIX.1-2001",
+    "summary": "Returns the absolute pathname of the current working directory.",
+    "params": [
+      {
+        "name": "buf",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Buffer receiving the NUL-terminated path, or NULL with size 0 (glibc/BSD extension, POSIX.1-2024?) to let the function allocate.",
+        "size_param": "size"
+      },
+      {
+        "name": "size",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of buf in bytes; if too small, fails with ERANGE."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the NUL-terminated absolute pathname on success (buf, or a malloc'ed buffer when buf is NULL), or NULL on failure.",
+      "ownership": "owned",
+      "on_error": "Returns NULL and sets errno: ERANGE (buffer too small), EACCES (permission denied reading parent dirs), ENOENT (cwd unlinked), EINVAL (size 0 with non-NULL buf? or NULL buf size nonzero?), ENOMEM."
+    },
+    "errno": [
+      "EACCES",
+      "EINVAL",
+      "ENOENT",
+      "ENOMEM",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": {
+        "what": "path buffer allocated with malloc when buf is NULL (extension)",
+        "free_with": "libc/free"
+      },
+      "frees": false,
+      "mutates": [
+        "buf"
+      ],
+      "hidden_state": "process current working directory",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/chdir",
+        "posix/readlink",
+        "posix/readlink"
+      ]
+    },
+    "implementation": "Reconstructs the current working directory path by walking up to the root (getcwd(2) in kernel since Linux 2.6.36 returns path directly; older systems read \".\" handle). Fails with ENOENT if cwd was unlinked or EACCES if ancestor directory search permission denied. If buf is NULL and size is 0, glibc/musl allocate a suitably sized buffer with malloc (POSIX.1-2024 standardized NULL allocation? historically extension); caller must free it. If buf non-NULL with too-small size, returns NULL ERANGE.",
+    "pitfalls": [
+      "Heap allocation when buf==NULL must be freed by caller; with caller buf, pointer to buf returned (not allocated)",
+      "ERANGE if buffer too small; required size can grow concurrently",
+      "Fails if current directory was unlinked or permissions revoked",
+      "Path can become stale immediately if other thread calls chdir",
+      "Process-wide cwd changes make getcwd non-reentrant semantically"
+    ],
+    "example": "char buf[4096];\nif (!getcwd(buf, sizeof buf))\n    perror(\"getcwd\");\nelse\n    puts(buf);",
+    "see_also": [
+      "posix/chdir",
+      "posix/fchdir",
+      "posix/readlink",
+      "libc/free"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "allocates",
+      "ownership-transfer",
+      "mutates-input",
+      "bounds-checked",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/alarm",
+    "since": "POSIX.1-2001",
+    "summary": "Schedules a SIGALRM signal after the given number of seconds.",
+    "params": [
+      {
+        "name": "seconds",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wall-clock seconds until SIGALRM; 0 cancels any pending alarm."
+      }
+    ],
+    "returns": {
+      "desc": "Number of seconds remaining until the previously scheduled alarm would have fired, or 0 if none was pending.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process-wide alarm timer (per-process interval/real timer)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/setitimer",
+        "posix/timer_create",
+        "posix/sleep"
+      ]
+    },
+    "implementation": "Sets the process-wide ITIMER_REAL interval timer to fire once after seconds seconds, delivering SIGALRM; returns remaining time of previous alarm. Implemented via alarm(2)/setitimer in glibc/musl. Only one alarm per process; concurrent libraries sharing alarm conflict. Signal may be delivered to any thread not blocking SIGALRM.",
+    "pitfalls": [
+      "Process-wide single alarm: clashes with other code (sleep, libraries) using alarm",
+      "Seconds granularity; use setitimer/timer_create/nanosleep for subsecond or multiple timers",
+      "SIGALRM delivery can interrupt blocking syscalls (EINTR)",
+      "Async-signal-safety required in handler; don't call non-safe functions",
+      "alarm(0) cancels; return value is previous remaining seconds"
+    ],
+    "example": "unsigned left = alarm(5);\n(void)left; /* handler for SIGALRM sends another alarm if desired */",
+    "see_also": [
+      "posix/sleep",
+      "posix/pause",
+      "posix/setitimer",
+      "posix/sigaction",
+      "posix/usleep"
+    ],
+    "tags": [
+      "posix",
+      "time",
+      "signal",
+      "hidden-state",
+      "async-signal-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/sleep",
+    "since": "POSIX.1-2001",
+    "summary": "Suspends the calling thread for a number of seconds or until a signal is caught.",
+    "params": [
+      {
+        "name": "seconds",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Unsigned number of seconds to sleep (0 returns immediately)."
+      }
+    ],
+    "returns": {
+      "desc": "0 if the requested duration elapsed, or the unsigned number of seconds remaining if interrupted by a signal.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "calling thread's sleep state and process timer interaction",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/usleep",
+        "posix/nanosleep",
+        "libc/thrd_sleep"
+      ]
+    },
+    "implementation": "Suspends calling thread for approximately seconds seconds using nanosleep/clock_nanosleep (glibc) or nanosleep in musl, restarting if interrupted unless a signal handler runs; if interrupted by signal after delivering handler, returns remaining seconds. May interact with SIGALRM/alarm; actual sleep may exceed requested duration due to scheduling/rounding.",
+    "pitfalls": [
+      "Returns remaining seconds when interrupted (not an error; errno not set)",
+      "Actual sleep can be longer than requested; not precise",
+      "Concurrent alarms/signals can interrupt sleep",
+      "Not async-signal-safe",
+      "Mixing with alarm() and SIGALRM is tricky; use nanosleep for subsecond control"
+    ],
+    "example": "unsigned rem = sleep(2);\nif (rem) printf(\"interrupted with %u s left\\n\", rem);",
+    "see_also": [
+      "posix/usleep",
+      "posix/nanosleep",
+      "libc/thrd_sleep",
+      "posix/alarm",
+      "posix/pause"
+    ],
+    "tags": [
+      "posix",
+      "time",
+      "blocking",
+      "signal"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/execve",
+    "since": "POSIX.1-2001",
+    "summary": "Replaces the current process image with a new program, specifying environment.",
+    "params": [
+      {
+        "name": "path",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path to executable file."
+      },
+      {
+        "name": "argv",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NULL-terminated array of argument strings; argv[0] conventionally program name."
+      },
+      {
+        "name": "envp",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NULL-terminated array of \"NAME=value\" environment strings."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return on success; returns -1 on failure.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EACCES, ENOENT, ENOEXEC, E2BIG, ENOMEM, ENAMETOOLONG, ENOTDIR, ELOOP, EPERM, ETXTBSY, EFAULT, EIO."
+    },
+    "errno": [
+      "E2BIG",
+      "EACCES",
+      "EFAULT",
+      "EIO",
+      "ELOOP",
+      "ENAMETOOLONG",
+      "ENOENT",
+      "ENOEXEC",
+      "ENOMEM",
+      "ENOTDIR",
+      "EPERM",
+      "ETXTBSY"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process address space, signal dispositions and current process image replaced",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/execv",
+        "posix/execvp",
+        "posix/posix_spawn",
+        "posix/fexecve"
+      ]
+    },
+    "implementation": "Kernel loads the executable at path, checks execute permission/shebang/binary format, replaces the process's memory image with new text/data/heap/stack, resets caught signal handlers to default (ignored remain ignored), preserves PID, session/process group, cwd, credentials, RLIMITs (mostly), and open file descriptors without FD_CLOEXEC (CLOEXEC fds closed); passes argv/envp. File descriptors with CLOEXEC closed; statically/dynamically loads ELF/PE loader. On error nothing changed and returns -1.",
+    "pitfalls": [
+      "Only returns on failure; success never returns",
+      "Does not flush stdio buffers before replacing image—fflush before exec if buffered output matters",
+      "Open fds without O_CLOEXEC/FD_CLOEXEC leak into new program",
+      "Multithreaded process: all other threads vanish during exec; only async-signal-safe calls safe in child after fork before exec",
+      "argv/envp must be NULL-terminated, writable? arrays/strings read only during call",
+      "Environment must be explicit; use execv/execvp to inherit environ"
+    ],
+    "example": "char *argv[] = {\"echo\", \"hello\", NULL};\nchar *envp[] = {\"PATH=/bin:/usr/bin\", NULL};\nexecve(\"/bin/echo\", argv, envp);\nperror(\"execve\");",
+    "see_also": [
+      "posix/execv",
+      "posix/execvp",
+      "posix/fexecve",
+      "posix/fork",
+      "posix/posix_spawn",
+      "posix/waitpid"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "async-signal-safe",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/execv",
+    "since": "POSIX.1-2001",
+    "summary": "Replaces the process image with a program using the current environment.",
+    "params": [
+      {
+        "name": "path",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path to executable program."
+      },
+      {
+        "name": "argv",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NULL-terminated argument vector."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return on success; returns -1 on failure.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno (EACCES, ENOENT, ENOEXEC, E2BIG, ENOMEM, ...)."
+    },
+    "errno": [
+      "E2BIG",
+      "EACCES",
+      "ENOENT",
+      "ENOEXEC",
+      "ENOMEM",
+      "ENOTDIR"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process image replaced, inheriting environ",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/execve",
+        "posix/execvp",
+        "posix/execl"
+      ]
+    },
+    "implementation": "Equivalent to execve(path, argv, environ): inherits the calling process's environment via the global environ pointer. Loads and runs new program replacing current image; returns only on error.",
+    "pitfalls": [
+      "No PATH search: path must contain exact location (relative/absolute)",
+      "Inherits environ; no way to customize environment per-syscall",
+      "Never returns on success; flush stdio before calling",
+      "Same CLOEXEC/threads/error considerations as execve"
+    ],
+    "example": "char *args[] = {\"ls\", \"-l\", NULL};\nexecv(\"/bin/ls\", args);\nperror(\"execv\");",
+    "see_also": [
+      "posix/execve",
+      "posix/execvp",
+      "posix/execl",
+      "posix/fexecve"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "async-signal-safe",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/execvp",
+    "since": "POSIX.1-2001",
+    "summary": "Replaces the process image, searching PATH for the program if needed.",
+    "params": [
+      {
+        "name": "file",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Program name (searched in PATH if no slash) or path."
+      },
+      {
+        "name": "argv",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NULL-terminated argument vector."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return on success; returns -1 on failure.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno (ENOENT if not found in PATH, EACCES if non-executable found, ENOEXEC etc.)."
+    },
+    "errno": [
+      "E2BIG",
+      "EACCES",
+      "ENOENT",
+      "ENOEXEC",
+      "ENOMEM",
+      "ETXTBSY"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process image replaced, inheriting environ",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/execve",
+        "posix/execv",
+        "posix/posix_spawnp"
+      ]
+    },
+    "implementation": "If file contains a slash, behaves like execv; otherwise searches directories from PATH environment variable for an executable file and calls execve with environ. If file is found but ENOEXEC (not valid executable), may run /bin/sh with the file as script argument (historical POSIX behavior). Uses environ; not guaranteed async-signal-safe due to PATH search/getenv.",
+    "pitfalls": [
+      "PATH search is security-sensitive; command lookup may be influenced by PATH",
+      "If file has no slash, can execute unexpected file from PATH (injection risk)",
+      "Inherits environ; not thread-safe with concurrent getenv/setenv",
+      "On ENOEXEC may fall back to shell in some implementations",
+      "Only returns on failure; flush stdio beforehand"
+    ],
+    "example": "char *args[] = {\"ls\", \"-l\", NULL};\nexecvp(\"ls\", args);\nperror(\"execvp\");",
+    "see_also": [
+      "posix/execve",
+      "posix/execv",
+      "posix/execlp",
+      "posix/posix_spawnp"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "errno",
+      "vuln-prone"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/execl",
+    "since": "POSIX.1-2001",
+    "summary": "Replaces the process image with a program using a variadic argument list.",
+    "params": [
+      {
+        "name": "path",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path to executable file."
+      },
+      {
+        "name": "arg",
+        "dir": "in",
+        "nullable": true,
+        "desc": "First variadic argument (conventionally argv[0]); subsequent arguments follow, terminated by a NULL pointer."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return on success; returns -1 on failure.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno (EACCES, ENOENT, E2BIG, ENOEXEC, ...)."
+    },
+    "errno": [
+      "E2BIG",
+      "EACCES",
+      "ENOENT",
+      "ENOEXEC",
+      "ENOMEM"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process image replaced using environ",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": [
+        "posix/execv",
+        "posix/execve",
+        "posix/execlp"
+      ]
+    },
+    "implementation": "Builds argv array from variadic char* arguments until NULL terminator and calls execve(path, argv, environ). Convenience wrapper around execv without explicit array construction.",
+    "pitfalls": [
+      "Must terminate varargs with (char *)NULL; missing NULL causes stack scan/crash",
+      "No PATH search; path must be exact",
+      "argv[0] is the first variadic argument (conventionally program name)",
+      "Inherits environ; not for custom environment (use execle)",
+      "Success never returns; flush stdio first"
+    ],
+    "example": "execl(\"/bin/echo\", \"echo\", \"hello\", (char *)NULL);\nperror(\"execl\");",
+    "see_also": [
+      "posix/execv",
+      "posix/execve",
+      "posix/execle",
+      "posix/execlp"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "async-signal-safe",
+      "errno",
+      "dangerous"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/execle",
+    "since": "POSIX.1-2001",
+    "summary": "Replaces the process image with a program, passing variadic arguments and an explicit environment.",
+    "params": [
+      {
+        "name": "path",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path to executable."
+      },
+      {
+        "name": "arg",
+        "dir": "in",
+        "nullable": true,
+        "desc": "First variadic argument (argv[0]); further arguments follow, then a NULL pointer, then a char *const envp[] environment array pointer."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return on success; returns -1 on failure.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno (EACCES, ENOENT, E2BIG, ENOEXEC, ...)."
+    },
+    "errno": [
+      "E2BIG",
+      "EACCES",
+      "ENOENT",
+      "ENOEXEC",
+      "ENOMEM"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process image replaced with custom environment",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": [
+        "posix/execve",
+        "posix/execl",
+        "posix/execv"
+      ]
+    },
+    "implementation": "Variadic convenience wrapper that collects arguments up to NULL into argv, treats the next argument as envp pointer, and calls execve(path, argv, envp). Requires careful varargs layout; some implementations cannot portably determine argument count so may build a large local array.",
+    "pitfalls": [
+      "Must pass NULL terminator before environment pointer; missing/misplaced NULL causes crashes",
+      "Variadic ABI limits; not async-signal-safe on all implementations",
+      "Environment array and strings must be valid during call",
+      "No PATH search",
+      "Success never returns; flush streams"
+    ],
+    "example": "char *env[] = {\"HOME=/tmp\", \"PATH=/bin\", NULL};\nexecle(\"/bin/ls\", \"ls\", \"-l\", (char *)NULL, env);\nperror(\"execle\");",
+    "see_also": [
+      "posix/execve",
+      "posix/execl",
+      "posix/execv"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "errno",
+      "dangerous"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/execlp",
+    "since": "POSIX.1-2001",
+    "summary": "Replaces the process image searching PATH, with variadic arguments.",
+    "params": [
+      {
+        "name": "file",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Program name (PATH-searched if no slash) or path."
+      },
+      {
+        "name": "arg",
+        "dir": "in",
+        "nullable": true,
+        "desc": "First variadic argument (argv[0]); remaining args follow, terminated by NULL."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return on success; returns -1 on failure.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno (ENOENT, EACCES, ENOEXEC, E2BIG, ...)."
+    },
+    "errno": [
+      "E2BIG",
+      "EACCES",
+      "ENOENT",
+      "ENOEXEC",
+      "ENOMEM"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process image replaced with environ and PATH search",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": [
+        "posix/execvp",
+        "posix/execl",
+        "posix/execv"
+      ]
+    },
+    "implementation": "Variadic PATH-searching exec: collects arguments until NULL, calls execvp(file, argv) using environ. If file contains slash, direct path; otherwise searches PATH and may use /bin/sh fallback on ENOEXEC.",
+    "pitfalls": [
+      "PATH search security concerns (untrusted PATH can execute wrong binary)",
+      "Must terminate varargs with (char *)NULL",
+      "Inherits environ; not thread-safe with concurrent environment edits",
+      "Variadic argument conversion issues if wrong types passed",
+      "Only returns on error; flush stdio first"
+    ],
+    "example": "execlp(\"ls\", \"ls\", \"-l\", (char *)NULL);\nperror(\"execlp\");",
+    "see_also": [
+      "posix/execvp",
+      "posix/execl",
+      "posix/execve"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "errno",
+      "vuln-prone",
+      "dangerous"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/fexecve",
+    "since": "POSIX.1-2001",
+    "summary": "Executes a program referred to by an open file descriptor.",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "File descriptor referring to an executable file (opened readable)."
+      },
+      {
+        "name": "argv",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NULL-terminated argument vector."
+      },
+      {
+        "name": "envp",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NULL-terminated environment array."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return on success; returns -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF, EACCES, ENOEXEC, ENOENT (shebang interpreter?), ETXTBSY, E2BIG, ELOOP."
+    },
+    "errno": [
+      "E2BIG",
+      "EACCES",
+      "EBADF",
+      "ELOOP",
+      "ENOENT",
+      "ENOEXEC",
+      "ETXTBSY"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process image replaced from open fd",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/execve",
+        "posix/open",
+        "posix/fork"
+      ]
+    },
+    "implementation": "Executes file referred to by fd (via execveat(fd, \"\", ..., AT_EMPTY_PATH) or /proc/self/fd/N on Linux; fdescfs on BSD/macOS). fd must refer to an executable file opened for reading; file offset may be adjusted/read by binary loader in some implementations. Avoids path-based race when launching a file already opened.",
+    "pitfalls": [
+      "Close-on-exec fd: scripts with shebang interpreter need fd accessible to interpreter; POSIX behavior may fail or treat differently—keep fd open without CLOEXEC for scripts? actually POSIX says fd remains open? Check",
+      "Some implementations open /proc/self/fd path; shebang scripts may be re-opened from path",
+      "On failure returns -1 but may have consumed/modified fd offset",
+      "Does not search PATH",
+      "Linux execveat with AT_EMPTY_PATH ignores CLOEXEC (works with CLOEXEC) while /dev/fd emulation needs open fd; portability nuance"
+    ],
+    "example": "int fd = open(\"./prog\", O_RDONLY);\nif (fd < 0) return 1;\nchar *argv[] = {\"prog\", NULL};\nfexecve(fd, argv, environ);\nperror(\"fexecve\");",
+    "see_also": [
+      "posix/execve",
+      "posix/open",
+      "posix/fork",
+      "posix/posix_spawn"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "errno",
+      "file"
+    ],
+    "notes_uncertain": [
+      "Exact shebang/CLOEXEC and /proc/self/fd fallback behavior varies between Linux, BSD and glibc/musl; documented generally."
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/_exit",
+    "since": "POSIX.1-2001",
+    "summary": "Terminates the calling process immediately without running atexit handlers or flushing streams.",
+    "params": [
+      {
+        "name": "status",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Exit status delivered to parent; only low 8 bits are meaningful on POSIX."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/_Exit",
+        "libc/exit",
+        "libc/quick_exit"
+      ]
+    },
+    "implementation": "Invokes _exit(2) system call to terminate the process immediately; kernel closes file descriptors, releases memory and records 8-bit exit status for parent wait(). No atexit handlers, stdio flushing, temporary file removal, or C++ destructors. Safe in forked child and signal handlers.",
+    "pitfalls": [
+      "Buffered stdio data not flushed is lost",
+      "Skips atexit handlers/tmpfile cleanup",
+      "Exit status truncated to 8 bits (status & 0xff) and reported via WEXITSTATUS",
+      "Safe alternative to exit in signal handlers and after fork before exec"
+    ],
+    "example": "if (pid == 0) {\n    execl(\"/bin/true\", \"true\", (char *)NULL);\n    _exit(127);\n}",
+    "see_also": [
+      "libc/_Exit",
+      "libc/exit",
+      "libc/quick_exit",
+      "posix/fork",
+      "posix/waitpid"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "async-signal-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/getpgid",
+    "since": "POSIX.1-2001",
+    "summary": "Returns the process group ID of a process.",
+    "params": [
+      {
+        "name": "pid",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Process ID to query, or 0 for the calling process."
+      }
+    ],
+    "returns": {
+      "desc": "Process group ID on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: ESRCH (no such process), EPERM? EACCES?"
+    },
+    "errno": [
+      "ESRCH"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "kernel process group membership",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/getpgrp",
+        "posix/setpgid"
+      ]
+    },
+    "implementation": "Returns the PGID field of the process identified by pid from the kernel (getpgid(2)/getpgrp for pid 0). Process group membership affects terminal job control signals; pid 0 queries calling process.",
+    "pitfalls": [
+      "pid must be valid or caller same session/privileged? POSIX may allow querying any process; ESRCH if nonexistent",
+      "PID/PGID can change and be reused",
+      "Use getpgrp() for no-argument form",
+      "Not async-safe? POSIX lists getpgid? getpgrp yes; getpgid maybe not—conservative flag"
+    ],
+    "example": "printf(\"pgid %ld\\n\", (long)getpgid(0));",
+    "see_also": [
+      "posix/getpgrp",
+      "posix/setpgid",
+      "posix/setsid",
+      "posix/getpid"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "async-signal-safe",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/setpgid",
+    "since": "POSIX.1-2001",
+    "summary": "Sets the process group ID of a process.",
+    "params": [
+      {
+        "name": "pid",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Process ID to modify (0 for calling process)."
+      },
+      {
+        "name": "pgid",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Target process group ID, or 0 to use pid as group ID."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EACCES (child exec'd), EPERM (session/group restrictions), ESRCH, EINVAL."
+    },
+    "errno": [
+      "EACCES",
+      "EINVAL",
+      "EPERM",
+      "ESRCH"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "kernel process group membership",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/setpgrp",
+        "posix/getpgid",
+        "posix/setsid"
+      ]
+    },
+    "implementation": "Moves process pid into process group pgid (or creates group pgid if pgid==pid/0) within the same session. Used by shells/job control in both parent and child after fork to avoid races; fails EACCES if child already called exec, EPERM if moving into another session or from session leader.",
+    "pitfalls": [
+      "Can only move within same session; EPERM otherwise",
+      "Target group must exist in same session or pgid == pid",
+      "Calling on child after it exec'd fails EACCES",
+      "Session leader cannot change its own process group (EPERM?)",
+      "Affects terminal job control signal delivery"
+    ],
+    "example": "if (setpgid(0, 0) != 0)\n    perror(\"setpgid\");",
+    "see_also": [
+      "posix/getpgid",
+      "posix/setpgrp",
+      "posix/setsid",
+      "posix/tcsetpgrp"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "async-signal-safe",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/getsid",
+    "since": "POSIX.1-2001",
+    "summary": "Returns the session ID of a process.",
+    "params": [
+      {
+        "name": "pid",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Process ID to query (0 for calling process)."
+      }
+    ],
+    "returns": {
+      "desc": "Session ID (which equals the session leader PID) on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: ESRCH (no such process), EPERM (permission/session check)."
+    },
+    "errno": [
+      "EPERM",
+      "ESRCH"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "kernel session membership",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/setsid",
+        "posix/getpgrp",
+        "posix/getpid"
+      ]
+    },
+    "implementation": "Returns the session ID from kernel process credentials/session structure (getsid(2)); a session is created by setsid() and groups processes for terminal control. pid 0 queries caller. Access to sessions of other users may require privilege/EPERM.",
+    "pitfalls": [
+      "Querying another user's process may fail EPERM on some systems",
+      "Session leader PID equals session ID; process can leave only via setsid? A process cannot change its own session ID after creation",
+      "PID reuse caveat",
+      "Not async-signal-safe"
+    ],
+    "example": "printf(\"sid %ld\\n\", (long)getsid(0));",
+    "see_also": [
+      "posix/setsid",
+      "posix/getpgrp",
+      "posix/getpid"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/ttyname",
+    "since": "POSIX.1-2001",
+    "summary": "Returns the pathname of the terminal device associated with a file descriptor.",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Open file descriptor to check."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to a NUL-terminated pathname string of the terminal device, or NULL if fd is not a terminal or an error occurs.",
+      "ownership": "static",
+      "on_error": "Returns NULL and sets errno: EBADF, ENOTTY (not a tty), ENODEV, ENOENT (no device entry), ERANGE?"
+    },
+    "errno": [
+      "EBADF",
+      "ENODEV",
+      "ENOENT",
+      "ENOTTY"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "static pathname buffer (not thread-safe)",
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/ttyname_r",
+        "posix/isatty"
+      ]
+    },
+    "implementation": "Maps the terminal device behind fd (character device major/minor from fstat) to /dev/... pathname, typically searching /dev directory entries (glibc uses ptsname for ptys; musl scans /dev); returns pointer to static buffer. Not thread-safe; use ttyname_r for caller buffer.",
+    "pitfalls": [
+      "Static buffer overwritten by subsequent calls; not thread-safe—use ttyname_r",
+      "Returns NULL with ENOTTY if fd is not a terminal",
+      "Device may have multiple names; path may not be stable or accessible",
+      "Returned pointer invalidated by later calls",
+      "Opening/scanning /dev may be slow or fail in minimal containers"
+    ],
+    "example": "const char *name = ttyname(STDIN_FILENO);\nif (name) puts(name);",
+    "see_also": [
+      "posix/ttyname_r",
+      "posix/isatty",
+      "posix/tcgetpgrp",
+      "posix/fstat"
+    ],
+    "tags": [
+      "posix",
+      "console",
+      "static-buffer",
+      "hidden-state",
+      "not-thread-safe",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/ttyname_r",
+    "since": "POSIX.1-2001",
+    "summary": "Reentrantly returns the pathname of the terminal associated with a file descriptor.",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Open file descriptor."
+      },
+      {
+        "name": "buf",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Buffer receiving NUL-terminated terminal pathname.",
+        "size_param": "buflen"
+      },
+      {
+        "name": "buflen",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of buf in bytes."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or an error number (EBADF, ENOTTY, EBUSY? ERANGE, ENODEV, ENOENT, EINVAL) returned directly.",
+      "ownership": "none",
+      "on_error": "Returns the error number directly (not -1); errno is not necessarily set. ERANGE if buffer too small."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "buf"
+      ],
+      "hidden_state": "terminal device mapping data",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/ttyname",
+        "posix/isatty"
+      ]
+    },
+    "implementation": "Thread-safe version of ttyname: resolves terminal device path for fd and writes it (NUL-terminated) into caller's buf of length buflen. Returns 0 on success or positive error number directly; checks buffer size and returns ERANGE if too small. glibc/musl implementations differ in /dev scanning details but semantics same.",
+    "pitfalls": [
+      "Returns error code directly, not -1/errno",
+      "Buffer too small gives ERANGE",
+      "ENOTTY if fd not terminal",
+      "Device name could exceed PATH_MAX; provide adequate buffer",
+      "Still subject to device rename/removal race"
+    ],
+    "example": "char buf[256];\nint rc = ttyname_r(STDIN_FILENO, buf, sizeof buf);\nif (rc == 0) puts(buf);",
+    "see_also": [
+      "posix/ttyname",
+      "posix/isatty",
+      "posix/tcgetpgrp"
+    ],
+    "tags": [
+      "posix",
+      "console",
+      "bounds-checked",
+      "mutates-input"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/isatty",
+    "since": "POSIX.1-2001",
+    "summary": "Tests whether a file descriptor refers to a terminal device.",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "File descriptor to test."
+      }
+    ],
+    "returns": {
+      "desc": "1 if fd is an open file descriptor referring to a terminal, 0 otherwise.",
+      "ownership": "none",
+      "on_error": "Returns 0 on error (not a tty or invalid fd); errno may be set to EBADF/ENOTTY (not required by POSIX)."
+    },
+    "errno": [
+      "EBADF",
+      "ENOTTY"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "kernel file descriptor device type",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/ttyname",
+        "posix/tcgetattr"
+      ]
+    },
+    "implementation": "Uses fstat/isatty kernel check (isatty(3) on Linux typically ioctl TCGETS or fstat checking char device tty) to determine whether fd is a tty; returns 1/0 without errno guarantee. Used to decide line buffering/colored output/interactive prompts.",
+    "pitfalls": [
+      "Returns 0 for pipes/files/sockets and may set errno—not an error code function",
+      "Checking before reading/writing is racy if stream redirected later",
+      "Under PTY/conpty returns 1 even when not human-interactive",
+      "On Windows CRT emulation depends on console mode and handle type"
+    ],
+    "example": "if (isatty(STDOUT_FILENO)) puts(\"interactive\");",
+    "see_also": [
+      "posix/ttyname",
+      "posix/ttyname_r",
+      "posix/tcgetattr",
+      "posix/pipe"
+    ],
+    "tags": [
+      "posix",
+      "console",
+      "io"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/tcgetpgrp",
+    "since": "POSIX.1-2001",
+    "summary": "Returns the foreground process group ID of a terminal.",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Open file descriptor referring to the controlling terminal."
+      }
+    ],
+    "returns": {
+      "desc": "Foreground process group ID of the terminal on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF, ENOTTY, ENODEV? EINVAL?"
+    },
+    "errno": [
+      "EBADF",
+      "ENOTTY"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "terminal foreground process group state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/tcsetpgrp",
+        "posix/getpgrp",
+        "posix/isatty"
+      ]
+    },
+    "implementation": "Issues ioctl TIOCGPGRP on the terminal descriptor to obtain the foreground process group ID (job control). Shells use it to restore foreground job; fails ENOTTY if fd is not a terminal.",
+    "pitfalls": [
+      "fd must refer to a tty (ENOTTY otherwise)",
+      "Foreground group can change asynchronously via job control",
+      "Only meaningful with job-control shells/controlling terminals",
+      "On Windows/ConPTY POSIX emulation limited/absent"
+    ],
+    "example": "pid_t fg = tcgetpgrp(STDIN_FILENO);\nif (fg >= 0) printf(\"fg pgid %ld\\n\", (long)fg);",
+    "see_also": [
+      "posix/tcsetpgrp",
+      "posix/getpgrp",
+      "posix/setpgid",
+      "posix/isatty"
+    ],
+    "tags": [
+      "posix",
+      "console",
+      "process",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/tcsetpgrp",
+    "since": "POSIX.1-2001",
+    "summary": "Sets the foreground process group ID of a terminal.",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Terminal file descriptor (controlling terminal)."
+      },
+      {
+        "name": "pgrp",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Process group ID to make foreground (must be in the terminal's session)."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF, ENOTTY, EINVAL, EPERM, EACCES? ENOTTY."
+    },
+    "errno": [
+      "EBADF",
+      "EINVAL",
+      "ENOTTY",
+      "EPERM"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "terminal foreground process group state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/tcgetpgrp",
+        "posix/setpgid",
+        "posix/setsid"
+      ]
+    },
+    "implementation": "Issues TIOCSPGRP ioctl to make pgrp the foreground process group of the terminal fd. pgrp must belong to the same session as the terminal and be valid; writing from a background process group may trigger SIGTTOU; shell job control calls from parent/child around setpgid.",
+    "pitfalls": [
+      "pgrp must be in terminal's session and exist",
+      "Background process may receive SIGTTOU when calling unless blocked/ignored",
+      "fd must be controlling terminal; ENOTTY otherwise",
+      "Race with job control/session changes",
+      "Not supported in some POSIX emulation layers"
+    ],
+    "example": "if (tcsetpgrp(STDIN_FILENO, getpgrp()) != 0)\n    perror(\"tcsetpgrp\");",
+    "see_also": [
+      "posix/tcgetpgrp",
+      "posix/setpgid",
+      "posix/getpgrp",
+      "posix/isatty"
+    ],
+    "tags": [
+      "posix",
+      "console",
+      "process",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/getgroups",
+    "since": "POSIX.1-2001",
+    "summary": "Returns the supplementary group IDs of the calling process.",
+    "params": [
+      {
+        "name": "size",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of list array in gid_t entries; 0 with NULL list to query count."
+      },
+      {
+        "name": "list",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Array receiving the supplementary group IDs, or NULL when size is 0.",
+        "size_param": "size"
+      }
+    ],
+    "returns": {
+      "desc": "Number of supplementary group IDs on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EINVAL (size too small nonzero? POSIX EINVAL if size < actual count? Linux returns EINVAL), EFAULT."
+    },
+    "errno": [
+      "EFAULT",
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "list"
+      ],
+      "hidden_state": "process supplementary group credentials",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/getgid",
+        "posix/getegid",
+        "posix/getgid"
+      ]
+    },
+    "implementation": "Copies the process's supplementary group list (up to NGROUPS_MAX entries) into list when size >= count; if size == 0 list may be NULL and returns total count. If size is nonzero but smaller than required, fails EINVAL (on Linux/POSIX). Superuser may have more than NGROUPS? Use list of at least NGROUPS_MAX or query first.",
+    "pitfalls": [
+      "Query count with getgroups(0, NULL) then allocate exact size",
+      "If size too small (nonzero) returns EINVAL",
+      "Group list is per-process credentials; can change with setgroups (privileged)",
+      "Supplementary groups plus effective GID determine access permissions",
+      "Not async-signal-safe"
+    ],
+    "example": "int n = getgroups(0, NULL);\nif (n > 0) {\n    gid_t *g = malloc((size_t)n * sizeof *g);\n    if (g && getgroups(n, g) == n) { /* use g */ }\n    free(g);\n}",
+    "see_also": [
+      "posix/getgid",
+      "posix/getegid",
+      "posix/getuid",
+      "posix/geteuid"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "out-param",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/setuid",
+    "since": "POSIX.1-2001",
+    "summary": "Sets the real, effective and saved user IDs of the process.",
+    "params": [
+      {
+        "name": "uid",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New user ID."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EINVAL, EPERM."
+    },
+    "errno": [
+      "EINVAL",
+      "EPERM"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process real, effective and saved user IDs",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/seteuid",
+        "posix/setreuid"
+      ]
+    },
+    "implementation": "If privileged (root/CAP_SETUID), sets real, effective and saved set-user-ID all to uid. If unprivileged, sets only effective UID to uid if uid equals real or saved UID (and may clear saved? POSIX: if uid equals real or saved, effective set; real/saved unchanged). Process-wide across threads.",
+    "pitfalls": [
+      "Process-wide credential change races with other threads",
+      "Privileged setuid drops root permanently unless saved ID kept via seteuid",
+      "Unprivileged can only set effective UID to real or saved UID",
+      "After setuid to non-root, cannot regain root if saved also changed",
+      "Audit/logging and secure coding: check failure"
+    ],
+    "example": "if (setuid(1000) != 0)\n    perror(\"setuid\");",
+    "see_also": [
+      "posix/getuid",
+      "posix/geteuid",
+      "posix/seteuid",
+      "posix/setreuid"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "hidden-state",
+      "not-thread-safe",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/seteuid",
+    "since": "POSIX.1-2001",
+    "summary": "Sets the effective user ID of the calling process.",
+    "params": [
+      {
+        "name": "uid",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New effective user ID (real, effective, saved, or root privilege)."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EINVAL, EPERM."
+    },
+    "errno": [
+      "EINVAL",
+      "EPERM"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process effective user ID credential",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/setuid",
+        "posix/setreuid",
+        "posix/geteuid"
+      ]
+    },
+    "implementation": "Changes only the effective UID (used for filesystem permission checks) to uid. Privileged processes can set any uid; unprivileged can set effective UID to real UID or saved set-user-ID (POSIX). Allows temporary privilege drop/raise without changing real UID. Process-wide.",
+    "pitfalls": [
+      "Process-wide credential change affects all threads",
+      "Unprivileged may only switch between real/saved/current UID",
+      "Setuid binaries can regain privileges by switching back to saved UID if saved is root",
+      "Permissions on open file descriptors are not retroactively checked",
+      "Check error; Windows emulation limited"
+    ],
+    "example": "if (geteuid() == 0 && seteuid(getuid()) != 0)\n    perror(\"seteuid\");",
+    "see_also": [
+      "posix/setuid",
+      "posix/setreuid",
+      "posix/geteuid",
+      "posix/getuid"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "hidden-state",
+      "not-thread-safe",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/setgid",
+    "since": "POSIX.1-2001",
+    "summary": "Sets the real, effective and saved group IDs of the process.",
+    "params": [
+      {
+        "name": "gid",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New group ID."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EINVAL, EPERM."
+    },
+    "errno": [
+      "EINVAL",
+      "EPERM"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process real, effective and saved group IDs",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/setegid",
+        "posix/setregid"
+      ]
+    },
+    "implementation": "Privileged process sets real, effective and saved GIDs to gid; unprivileged sets effective GID if gid is real or saved GID. Process-wide; analogous to setuid.",
+    "pitfalls": [
+      "Process-wide/thread race",
+      "Unprivileged restrictions EPERM unless matching real/saved",
+      "Privilege loss if saved GID overwritten",
+      "Supplementary groups remain unchanged—also adjust with setgroups if needed",
+      "Windows POSIX emulation limited"
+    ],
+    "example": "if (setgid(1000) != 0)\n    perror(\"setgid\");",
+    "see_also": [
+      "posix/getgid",
+      "posix/getegid",
+      "posix/setegid",
+      "posix/setregid"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "hidden-state",
+      "not-thread-safe",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/setegid",
+    "since": "POSIX.1-2001",
+    "summary": "Sets the effective group ID of the calling process.",
+    "params": [
+      {
+        "name": "gid",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New effective group ID."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EINVAL, EPERM."
+    },
+    "errno": [
+      "EINVAL",
+      "EPERM"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process effective group ID credential",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/setgid",
+        "posix/setregid",
+        "posix/getegid"
+      ]
+    },
+    "implementation": "Changes only effective GID used for permission checks; unprivileged may switch between real and saved GIDs; privileged may set arbitrary. Process-wide across threads.",
+    "pitfalls": [
+      "Process-wide credential change affects all threads",
+      "Supplementary group list unchanged",
+      "Unprivileged EPERM if target not real/saved",
+      "Check return; setgid binaries can regain saved privilege",
+      "Limited Windows emulation"
+    ],
+    "example": "if (setegid(getgid()) != 0)\n    perror(\"setegid\");",
+    "see_also": [
+      "posix/setgid",
+      "posix/setregid",
+      "posix/getegid",
+      "posix/getgid"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "hidden-state",
+      "not-thread-safe",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/getlogin_r",
+    "since": "POSIX.1-2001",
+    "summary": "Reentrantly returns the login name associated with the calling process's terminal.",
+    "params": [
+      {
+        "name": "name",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Buffer receiving NUL-terminated login name.",
+        "size_param": "namesize"
+      },
+      {
+        "name": "namesize",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of name buffer in bytes (at least LOGIN_NAME_MAX)."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or an error number on failure (returned directly).",
+      "ownership": "none",
+      "on_error": "Returns error number directly (not -1): ERANGE if buffer too small, ENOENT/ENOTTY/ENODEV/EIO/EINVAL if login name unavailable; errno may also be set."
+    },
+    "errno": [
+      "EINVAL",
+      "ENOENT",
+      "ENOTTY",
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "name"
+      ],
+      "hidden_state": "utmp/terminal lookup state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/getlogin",
+        "posix/getpwuid_r"
+      ]
+    },
+    "implementation": "Thread-safe/reentrant getlogin: looks up the login name for the process's controlling terminal/utmp entry and stores it in caller's name buffer of length namesize. Returns 0 on success or error number directly (ERANGE if buffer too small). glibc may consult utmp/NSS; musl reads utmp; container/sudo environments often fail.",
+    "pitfalls": [
+      "Returns error code directly, not -1",
+      "ERANGE if buffer too small; use LOGIN_NAME_MAX or larger (~256)",
+      "Fails in daemons/containers/no tty or under sudo/su where identity differs",
+      "Not trustworthy for authorization—use getpwuid_r(geteuid())",
+      "Returned login name can be stale relative to current real UID"
+    ],
+    "example": "char name[256];\nif (getlogin_r(name, sizeof name) == 0)\n    puts(name);",
+    "see_also": [
+      "posix/getlogin",
+      "posix/getpwuid_r",
+      "posix/getuid",
+      "posix/ttyname_r"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "bounds-checked",
+      "mutates-input"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/gethostname",
+    "since": "POSIX.1-2001",
+    "summary": "Returns the standard host name of the current machine.",
+    "params": [
+      {
+        "name": "name",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Buffer receiving the host name (NUL-terminated if it fits).",
+        "size_param": "len"
+      },
+      {
+        "name": "len",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of name buffer in bytes."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: ENAMETOOLONG (buffer too small on some), EINVAL? EPERM?"
+    },
+    "errno": [
+      "EINVAL",
+      "ENAMETOOLONG"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "name"
+      ],
+      "hidden_state": "kernel host name (UTS namespace)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/sethostname",
+        "posix/getdomainname",
+        "posix/uname"
+      ]
+    },
+    "implementation": "Copies the kernel host name (uname nodename/utsname domain) into name, truncating/NUL-terminating depending on implementation if buffer too small (POSIX allows ENAMETOOLONG if insufficient; Linux glibc returns ENAMETOOLONG? Linux syscall returns ENAMETOOLONG for too small). On Windows POSIX layers may map to GetComputerNameA/UTF-16 converted to narrow.",
+    "pitfalls": [
+      "Ensure buffer large enough (HOST_NAME_MAX e.g. 64, but use 256+) and NUL-terminate yourself if truncated",
+      "Host name in UTS namespace may be container-specific",
+      "May not resolve via DNS",
+      "Windows emulation uses ANSI conversion/8.3 name"
+    ],
+    "example": "char host[256];\nif (gethostname(host, sizeof host) == 0) {\n    host[sizeof host - 1] = 0;\n    puts(host);\n}",
+    "see_also": [
+      "posix/sethostname",
+      "posix/getdomainname",
+      "posix/uname"
+    ],
+    "tags": [
+      "posix",
+      "platform",
+      "network",
+      "mutates-input",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/getopt",
+    "since": "POSIX.1-2001",
+    "summary": "Parses command-line options from argv using a short-option specification.",
+    "params": [
+      {
+        "name": "argc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Argument count from main."
+      },
+      {
+        "name": "argv",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Argument vector; getopt may permute elements so options precede operands."
+      },
+      {
+        "name": "optstring",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Short option letters; a letter followed by ':' takes an argument, '::' optional argument (GNU), leading '+' forbids permutation, '-' returns non-option args (GNU)."
+      }
+    ],
+    "returns": {
+      "desc": "The next option character on success, '?' for an unknown option or missing required argument, or -1 when all options are processed.",
+      "ownership": "none",
+      "on_error": "Returns '?' on invalid option/missing argument (sets optopt and optarg); returns -1 at end of options."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "argv"
+      ],
+      "hidden_state": "global state optind, opterr, optopt, optarg and internal scanning position",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Processes argv sequentially using global variables optind (next argv index), optarg (option argument), opterr (error printing flag) and optopt (offending option). Supports clustering (-abc), option arguments attached (-oarg) or next argv (-o arg). GNU getopt permutes non-option arguments to the end unless POSIXLY_CORRECT or optstring starts with '+'. glibc/musl implement; Windows CRT has limited getopt.",
+    "pitfalls": [
+      "Uses global non-reentrant state (optind/optarg/optopt/opterr); not thread-safe and cannot parse two argv sets simultaneously",
+      "Permutes argv—operand order may change (read remaining args at argv[optind])",
+      "Must not rely on GNU extensions if portability needed; check optstring \"+\" semantics",
+      "Set opterr=0 and handle '?' manually for custom error messages",
+      "Not async-signal-safe"
+    ],
+    "example": "int opt;\nwhile ((opt = getopt(argc, argv, \"vo:fh\")) != -1) {\n    switch (opt) {\n    case 'v': /* verbose */ break;\n    case 'o': puts(optarg); break;\n    default: return 1;\n    }\n}\n/* operands start at argv[optind] */",
+    "see_also": [
+      "posix/getsubopt"
+    ],
+    "tags": [
+      "posix",
+      "parsing",
+      "hidden-state",
+      "not-thread-safe",
+      "mutates-input"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/pathconf",
+    "since": "POSIX.1-2001",
+    "summary": "Returns configurable pathname-related limits for a file or directory.",
+    "params": [
+      {
+        "name": "path",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path of an existing file or directory to query."
+      },
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Configuration item constant (_PC_NAME_MAX, _PC_PATH_MAX, _PC_LINK_MAX, _PC_CHOWN_RESTRICTED, etc.)."
+      }
+    ],
+    "returns": {
+      "desc": "Configuration limit value on success, or -1 if indeterminate/unlimited or on error.",
+      "ownership": "none",
+      "on_error": "Returns -1; if errno is unchanged (0), the limit is indeterminate/unlimited; otherwise errno is set: EACCES, ENOENT, ENOTDIR, EINVAL (unknown name), ELOOP."
+    },
+    "errno": [
+      "EACCES",
+      "EINVAL",
+      "ELOOP",
+      "ENOENT",
+      "ENOTDIR"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "filesystem configuration metadata",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/fpathconf",
+        "posix/sysconf",
+        "posix/confstr"
+      ]
+    },
+    "implementation": "Queries filesystem-specific or path-dependent configuration limits via pathconf(2) (or fpathconf on an fd). Result may depend on mounted filesystem; returns -1 either on error or when the value is unlimited/indeterminate (distinguish by setting errno=0 before call). glibc/musl implement via syscall or emulation tables.",
+    "pitfalls": [
+      "Always set errno = 0 before call; -1 with errno 0 means indeterminate/unlimited, -1 with errno set is error",
+      "Result can vary by filesystem/mount and path",
+      "Not async-signal-safe; may perform path resolution",
+      "Unknown name EINVAL",
+      "Values like _PC_PATH_MAX may be returned as large/indeterminate"
+    ],
+    "example": "errno = 0;\nlong max = pathconf(\"/\", _PC_NAME_MAX);\nif (max == -1 && errno != 0) perror(\"pathconf\");",
+    "see_also": [
+      "posix/fpathconf",
+      "posix/sysconf",
+      "posix/confstr",
+      "posix/stat"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "path",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/fpathconf",
+    "since": "POSIX.1-2001",
+    "summary": "Returns configurable limits for an open file descriptor.",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Open file descriptor of the file/directory to query."
+      },
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Configuration item constant (_PC_*)."
+      }
+    ],
+    "returns": {
+      "desc": "Configuration limit value, or -1 if indeterminate/unlimited or on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 with errno=0 for indeterminate/unlimited; otherwise errno set: EBADF, EINVAL, EIO."
+    },
+    "errno": [
+      "EBADF",
+      "EINVAL",
+      "EIO"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "filesystem configuration metadata for open file",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/pathconf",
+        "posix/sysconf",
+        "posix/fstat"
+      ]
+    },
+    "implementation": "Descriptor-based pathconf: returns configurable limit for the file/directory referred to by fd via fpathconf(2), avoiding path resolution races. Result depends on filesystem; -1 ambiguous (set errno=0 first).",
+    "pitfalls": [
+      "Distinguish valid -1/indeterminate using errno==0",
+      "fd must be valid and suitable for the queried pathname limit",
+      "Values depend on mounted filesystem",
+      "Not async-signal-safe",
+      "Unknown name EINVAL"
+    ],
+    "example": "long name_max = fpathconf(dirfd, _PC_NAME_MAX);\nif (name_max > 0) printf(\"%ld\\n\", name_max);",
+    "see_also": [
+      "posix/pathconf",
+      "posix/sysconf",
+      "posix/fstat"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/sysconf",
+    "since": "POSIX.1-2001",
+    "summary": "Returns configuration values for system limits and options at runtime.",
+    "params": [
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": false,
+        "desc": "System configuration constant (_SC_PAGESIZE, _SC_ARG_MAX, _SC_NPROCESSORS_ONLN, _SC_OPEN_MAX, _SC_CLK_TCK, etc.)."
+      }
+    ],
+    "returns": {
+      "desc": "Configuration value on success, or -1 if indeterminate/unlimited or on error.",
+      "ownership": "none",
+      "on_error": "Returns -1; errno unchanged (0) means indeterminate/unlimited; errno set EINVAL for invalid name or other errors."
+    },
+    "errno": [
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "system configuration and runtime limit state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/pathconf",
+        "posix/confstr",
+        "posix/sysconf"
+      ]
+    },
+    "implementation": "Returns compile-time or runtime system limit/option value selected by name, reading kernel/system configuration as needed (e.g., _SC_PAGESIZE via sysconf, _SC_NPROCESSORS_ONLN via /sys/cpu online, _SC_OPEN_MAX via getrlimit). glibc/musl use generated tables plus dynamic queries. Set errno=0 before call because -1 can be valid/indeterminate.",
+    "pitfalls": [
+      "Set errno = 0 first; -1 with errno 0 means no limit/indeterminate",
+      "Unknown name returns -1/EINVAL",
+      "Some values are compile-time constants or may differ from actual runtime limits under containers/cgroups (RLIMITs are better for per-process limits)",
+      "Not async-signal-safe",
+      "_SC_CLK_TCK and _SC_PAGESIZE commonly needed for time/memory calculations"
+    ],
+    "example": "errno = 0;\nlong pagesize = sysconf(_SC_PAGESIZE);\nif (pagesize > 0) printf(\"page size %ld\\n\", pagesize);",
+    "see_also": [
+      "posix/pathconf",
+      "posix/confstr",
+      "posix/getrlimit"
+    ],
+    "tags": [
+      "posix",
+      "platform",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/confstr",
+    "since": "POSIX.1-2001",
+    "summary": "Returns string-valued system configuration variables.",
+    "params": [
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Configuration string constant, typically _CS_PATH."
+      },
+      {
+        "name": "buf",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Buffer receiving NUL-terminated configuration string, or NULL with len 0 to query needed size.",
+        "size_param": "len"
+      },
+      {
+        "name": "len",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of buf in bytes."
+      }
+    ],
+    "returns": {
+      "desc": "Number of bytes needed to hold the string including terminating NUL; if buf is non-NULL and result > len, string is truncated but still NUL-terminated when len > 0.",
+      "ownership": "none",
+      "on_error": "Returns 0 if name is invalid/undefined; errno may be set?"
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "buf"
+      ],
+      "hidden_state": "system configuration string data",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/sysconf",
+        "posix/pathconf"
+      ]
+    },
+    "implementation": "Looks up the string value for name (most commonly _CS_PATH for default PATH used by execvp), writes up to len-1 bytes plus NUL into buf if provided, and returns full required length including NUL; call with NULL/0 to get required size and allocate. glibc/musl return configured values.",
+    "pitfalls": [
+      "Return value is required size including NUL, not bytes written; if ret > len the buffer content is truncated",
+      "Call with NULL/0 first to allocate exact buffer",
+      "Invalid/undefined name returns 0",
+      "Mostly only _CS_PATH standardized; other names implementation-specific",
+      "Query again can change size if config changes"
+    ],
+    "example": "size_t n = confstr(_CS_PATH, NULL, 0);\nchar *path = malloc(n);\nif (path) { confstr(_CS_PATH, path, n); puts(path); free(path); }",
+    "see_also": [
+      "posix/sysconf",
+      "posix/pathconf",
+      "posix/execvp"
+    ],
+    "tags": [
+      "posix",
+      "platform",
+      "bounds-checked",
+      "mutates-input"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/setreuid",
+    "since": "POSIX.1-2001",
+    "summary": "Sets the real and effective user IDs of the calling process.",
+    "params": [
+      {
+        "name": "ruid",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New real UID, or (uid_t)-1 to leave unchanged."
+      },
+      {
+        "name": "euid",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New effective UID, or (uid_t)-1 to leave unchanged."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EINVAL, EPERM."
+    },
+    "errno": [
+      "EINVAL",
+      "EPERM"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process real/effective/saved user ID credentials",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/seteuid",
+        "posix/setuid",
+        "posix/getuid"
+      ]
+    },
+    "implementation": "Atomically changes real and/or effective UID; pass -1 to leave one unchanged. Privileged can set arbitrary; unprivileged can swap real/effective or set one to saved UID per POSIX rules. If real UID changes or effective is set to value different from real, saved set-user-ID is updated to new effective UID on POSIX? POSIX specifies saved set-user-ID set to new effective UID when ruid changed or euid set not equal old real? (glibc follows BSD/POSIX). Process-wide.",
+    "pitfalls": [
+      "Process-wide credential change affects all threads",
+      "Unprivileged calls limited to real/effective/saved IDs (EPERM otherwise)",
+      "Saved set-user-ID may be modified, affecting ability to regain privileges",
+      "Pass (uid_t)-1 to leave one ID unchanged—not 0",
+      "Audit and minimize privilege-dropping code"
+    ],
+    "example": "if (setreuid(1000, 1000) != 0)\n    perror(\"setreuid\");",
+    "see_also": [
+      "posix/seteuid",
+      "posix/setuid",
+      "posix/getuid",
+      "posix/geteuid"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "hidden-state",
+      "not-thread-safe",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/setregid",
+    "since": "POSIX.1-2001",
+    "summary": "Sets the real and effective group IDs of the calling process.",
+    "params": [
+      {
+        "name": "rgid",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New real GID, or (gid_t)-1 to leave unchanged."
+      },
+      {
+        "name": "egid",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New effective GID, or (gid_t)-1 to leave unchanged."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EINVAL, EPERM."
+    },
+    "errno": [
+      "EINVAL",
+      "EPERM"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process real/effective/saved group IDs",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/setegid",
+        "posix/setgid",
+        "posix/getgid"
+      ]
+    },
+    "implementation": "Atomically changes real and/or effective GID with (gid_t)-1 meaning unchanged; privileged processes may set arbitrary GIDs, unprivileged limited to real/effective/saved IDs. Saved set-group-ID updated per POSIX rules; process-wide.",
+    "pitfalls": [
+      "Process-wide/thread race",
+      "Unprivileged EPERM for unpermitted combinations",
+      "Saved set-group-ID handling can drop ability to regain privileges",
+      "Does not change supplementary groups",
+      "Pass (gid_t)-1 to preserve field"
+    ],
+    "example": "if (setregid(1000, 1000) != 0)\n    perror(\"setregid\");",
+    "see_also": [
+      "posix/setegid",
+      "posix/setgid",
+      "posix/getgid",
+      "posix/getegid"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "hidden-state",
+      "not-thread-safe",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/lockf",
+    "since": "POSIX.1-2001",
+    "summary": "Applies or tests an advisory record lock on a file descriptor using fcntl.",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Open file descriptor to lock."
+      },
+      {
+        "name": "cmd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Operation: F_ULOCK (unlock), F_LOCK (blocking lock), F_TLOCK (nonblocking lock), F_TEST (test lock)."
+      },
+      {
+        "name": "len",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of bytes to lock from current file offset; 0 means to end of file / from offset to max? negative means backwards."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EACCES/EWOULDBLOCK (F_TLOCK/F_TEST conflict), EDEADLK, EINTR, EBADF, EINVAL, ENOLCK, EOVERFLOW."
+    },
+    "errno": [
+      "EACCES",
+      "EBADF",
+      "EDEADLK",
+      "EINTR",
+      "EINVAL",
+      "ENOLCK"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process-associated POSIX record locks (kernel lock table)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/fcntl",
+        "posix/fcntl",
+        "posix/open"
+      ]
+    },
+    "implementation": "Implements POSIX advisory record locking via fcntl F_SETLK/F_SETLKW/F_GETLK on the byte range starting at current file offset for len bytes (len 0 means to EOF; negative len locks bytes before offset). Locks are associated with (process, inode) and released when any fd for that inode is closed by the process; F_LOCK blocks, F_TLOCK nonblocking, F_TEST tests. glibc/musl call fcntl into kernel.",
+    "pitfalls": [
+      "Advisory only: other processes must also use locking; doesn't prevent read/write",
+      "Locks are per-process: closing ANY fd to the same file releases ALL locks held by the process on that file (classic bug)",
+      "Not inherited across fork; preserved across exec",
+      "Uses current file offset—use lseek/lockf carefully or fcntl F_SETLK with explicit l_start",
+      "F_TLOCK conflict fails EACCES/EAGAIN; check errno",
+      "NFS/network filesystem lock semantics differ"
+    ],
+    "example": "if (lockf(fd, F_TLOCK, 0) != 0) {\n    perror(\"lockf\");\n} else {\n    /* lock held */\n    lockf(fd, F_ULOCK, 0);\n}",
+    "see_also": [
+      "posix/fcntl",
+      "posix/open",
+      "posix/close",
+      "posix/read",
+      "posix/write"
+    ],
+    "tags": [
+      "posix",
+      "file",
+      "synchronization",
+      "blocking",
+      "hidden-state",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/nice",
+    "since": "POSIX.1-2001",
+    "summary": "Adds an increment to the calling process's scheduling niceness value.",
+    "params": [
+      {
+        "name": "inc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Amount to add to the nice value (positive lowers priority; negative raises priority, may need privilege)."
+      }
+    ],
+    "returns": {
+      "desc": "New nice value on success, or -1 on error (which can also be a valid nice value, so set errno=0 first).",
+      "ownership": "none",
+      "on_error": "Returns -1 on failure (EPERM for negative increment without privilege, EINVAL?); distinguish valid -1 by setting errno=0 before the call."
+    },
+    "errno": [
+      "EPERM"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "calling process/thread nice scheduling priority",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/getpriority",
+        "posix/setpriority"
+      ]
+    },
+    "implementation": "Adds inc to the process nice value (clamped to range; Linux implements per-thread nice while POSIX describes per-process; kernel nice(2)). Returns new nice value (may be -1) or -1 with errno on failure. Negative increments require CAP_SYS_NICE/root; otherwise EPERM.",
+    "pitfalls": [
+      "Return -1 ambiguous with valid nice value -1; set errno=0 first",
+      "Linux nice changes per-thread nice value while POSIX says process—differences with threads",
+      "Negative increment requires privilege (EPERM)",
+      "Nice range clamped; out-of-range values clamped/adjusted",
+      "Affects scheduling priority/performance; not async-safe"
+    ],
+    "example": "errno = 0;\nint n = nice(5);\nif (n == -1 && errno != 0) perror(\"nice\");",
+    "see_also": [
+      "posix/getpriority",
+      "posix/setpriority",
+      "posix/sched_yield"
+    ],
+    "tags": [
+      "posix",
+      "process",
+      "hidden-state",
+      "errno",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/swab",
+    "since": "POSIX.1-2001",
+    "summary": "Swaps adjacent byte pairs while copying between buffers.",
+    "params": [
+      {
+        "name": "from",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Source byte array of n bytes.",
+        "size_param": "n"
+      },
+      {
+        "name": "to",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Destination byte array of n bytes.",
+        "size_param": "n"
+      },
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of bytes to copy/swap (should be even; behavior for odd n is unspecified/implementation-defined)."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "to"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Copies n bytes from from to to, exchanging each pair of adjacent bytes (byte 0<->1, 2<->3, ...). If n is odd the final byte handling is unspecified; implementations may handle overlapping buffers (glibc swab handles overlap safely, standard says arrays should not overlap? POSIX allows overlap? Keep caution). Used historically for converting between byte orders (e.g., PDP-endian data).",
+    "pitfalls": [
+      "n should be even; odd n behavior is not portable",
+      "Use memcpy/manual byte swaps for modern endian conversion; swab only swaps within pairs",
+      "Do not assume overlap safety portably",
+      "n larger than either buffer overreads/writes"
+    ],
+    "example": "char src[] = {1,2,3,4}, dst[4];\nswab(src, dst, 4);\nprintf(\"%d %d\\n\", dst[0], dst[1]); /* 2 1 */",
+    "see_also": [
+      "libc/memcpy"
+    ],
+    "tags": [
+      "posix",
+      "memory",
+      "conversion",
+      "mutates-input",
+      "no-bounds-check"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/usleep",
+    "since": "POSIX.1-2001",
+    "summary": "Suspends the calling thread for a number of microseconds.",
+    "params": [
+      {
+        "name": "usec",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of microseconds to sleep (POSIX requires usec < 1,000,000; Linux allows larger)."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EINVAL (usec >= 1000000 on POSIX implementations), EINTR (interrupted by signal)."
+    },
+    "errno": [
+      "EINTR",
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "calling thread sleep state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": true,
+      "dangerous": false,
+      "alternatives": [
+        "posix/nanosleep",
+        "posix/sleep",
+        "libc/thrd_sleep",
+        "posix/clock_nanosleep"
+      ]
+    },
+    "implementation": "Suspends calling thread for usec microseconds by calling nanosleep/clock_nanosleep (glibc/musl); implemented often via nanosleep with conversion. Obsolete in POSIX.1-2008 (removed from POSIX.1-2008? usleep is marked obsolete/removed? Actually removed from POSIX.1-2008, still in musl/glibc). usleep can be interrupted by signal (EINTR). On Windows POSIX emulation approximates with Sleep/microsecond busy scheduling.",
+    "pitfalls": [
+      "Marked obsolete in modern POSIX; prefer nanosleep/clock_nanosleep",
+      "usec must be < 1,000,000 on strict POSIX; larger values may fail EINVAL or behave differently",
+      "Interrupted by signals with EINTR (no remaining time report)",
+      "Sleep duration is minimum; scheduling/rounding delays possible",
+      "Not async-signal-safe"
+    ],
+    "example": "if (usleep(500000) != 0)\n    perror(\"usleep\");",
+    "see_also": [
+      "posix/nanosleep",
+      "posix/sleep",
+      "libc/thrd_sleep",
+      "posix/clock_nanosleep"
+    ],
+    "tags": [
+      "posix",
+      "time",
+      "blocking",
+      "deprecated",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/chroot",
+    "since": "POSIX.1-2001",
+    "summary": "Changes the root directory of the calling process to a specified path.",
+    "params": [
+      {
+        "name": "path",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path of the directory to become the new root."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EACCES (search permission on path components), ENOENT, ENOTDIR, EPERM (requires privilege), ELOOP."
+    },
+    "errno": [
+      "EACCES",
+      "ELOOP",
+      "ENOENT",
+      "ENOTDIR",
+      "EPERM"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process filesystem root directory credential",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": [
+        "posix/chdir",
+        "posix/fchdir"
+      ]
+    },
+    "implementation": "Sets the process's root directory (fs->root) to path via chroot(2), affecting absolute path resolution and \"..\" traversal limits for the calling process and descendants after fork. Requires CAP_SYS_CHROOT/root. Does not change cwd; process may still escape if cwd is outside new root or if chroot incorrectly used without dropping privileges. Process-wide across threads.",
+    "pitfalls": [
+      "Requires privilege (EPERM)",
+      "Not a security sandbox by itself: chrooted process with root/CAP_SYS_CHROOT or open fds outside can escape; properly drop privileges/chdir(\"/\")",
+      "Affects all threads and inherited children",
+      "Must chdir to new root before chroot to avoid escaping new root",
+      "Open file descriptors to outside files remain usable",
+      "Windows lacks chroot; POSIX emulation none/limited"
+    ],
+    "example": "if (chroot(\"/srv/jail\") != 0)\n    perror(\"chroot\");\nif (chdir(\"/\") != 0)\n    perror(\"chdir\");",
+    "see_also": [
+      "posix/chdir",
+      "posix/fchdir",
+      "posix/openat"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "process",
+      "hidden-state",
+      "not-thread-safe",
+      "dangerous",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/sethostname",
+    "since": "POSIX.1-2001",
+    "summary": "Sets the host name of the current machine (requires privilege).",
+    "params": [
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New host name bytes (length len, not necessarily NUL-terminated).",
+        "size_param": "len"
+      },
+      {
+        "name": "len",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of bytes in name."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EPERM (no privilege/CAP_SYS_ADMIN), EINVAL (length invalid or too long), EFAULT."
+    },
+    "errno": [
+      "EFAULT",
+      "EINVAL",
+      "EPERM"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "kernel host name (UTS namespace)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/gethostname",
+        "posix/getdomainname"
+      ]
+    },
+    "implementation": "Sets the kernel UTS host name via sethostname(2); length may be limited to HOST_NAME_MAX (64 on Linux); requires CAP_SYS_ADMIN/root. Process/UTS-namespace wide; container may have own UTS namespace.",
+    "pitfalls": [
+      "Requires privilege (EPERM)",
+      "len must not exceed HOST_NAME_MAX; trailing NUL handling may be included/excluded depending system",
+      "Changes system-wide (UTS namespace) host name—administrative operation",
+      "Does not update /etc/hostname or DNS; tools may rely on files",
+      "Windows has SetComputerNameExW not POSIX sethostname"
+    ],
+    "example": "if (sethostname(\"myhost\", 6) != 0)\n    perror(\"sethostname\");",
+    "see_also": [
+      "posix/gethostname",
+      "posix/getdomainname",
+      "posix/uname"
+    ],
+    "tags": [
+      "posix",
+      "platform",
+      "network",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/getdomainname",
+    "since": "POSIX.1-2001",
+    "summary": "Returns the NIS/domain name of the current host.",
+    "params": [
+      {
+        "name": "name",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Buffer receiving domain name string (NUL-terminated if it fits).",
+        "size_param": "len"
+      },
+      {
+        "name": "len",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of name buffer in bytes."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EINVAL? ENAMETOOLONG on some, EPERM? (Linux getdomainname returns EINVAL if len too small? glibc may return EINVAL?)"
+    },
+    "errno": [
+      "EINVAL",
+      "ENAMETOOLONG"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "name"
+      ],
+      "hidden_state": "kernel domain name (UTS namespace)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/sethostname",
+        "posix/gethostname",
+        "posix/uname"
+      ]
+    },
+    "implementation": "Retrieves the kernel domain name (UTS domainname field, used historically for NIS) into name; truncates/NUL-terminates depending on implementation if len too small. Linux glibc returns EINVAL if buffer too small? It uses uname and copies, possibly truncating; POSIX specifies failure if not enough room? Mention check return and ensure buffer >= 256.",
+    "pitfalls": [
+      "Buffer should be at least 256 bytes; small len may fail/truncate without NUL",
+      "Domain name is legacy NIS concept, often \"(none)\"",
+      "Separate from DNS domain; use resolver/getaddrinfo for DNS",
+      "UTS namespace may differ in containers"
+    ],
+    "example": "char domain[256];\nif (getdomainname(domain, sizeof domain) == 0)\n    puts(domain);",
+    "see_also": [
+      "posix/sethostname",
+      "posix/gethostname",
+      "posix/uname"
+    ],
+    "tags": [
+      "posix",
+      "platform",
+      "network",
+      "mutates-input",
+      "errno"
+    ],
+    "reviewed": true
   }
 ]

@@ -60,7 +60,7 @@
       "string",
       "locale-dependent"
     ],
-    "reviewed": false
+    "reviewed": true
   },
   {
     "id": "libc/isdigit",
@@ -122,6 +122,700 @@
       "string",
       "locale-dependent"
     ],
-    "reviewed": false
+    "reviewed": true
+  },
+  {
+    "id": "libc/isalnum",
+    "since": "C89",
+    "summary": "Tests whether a character is alphanumeric (letter or digit) in the current locale.",
+    "params": [
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Character as unsigned char converted to int, or EOF."
+      }
+    ],
+    "returns": {
+      "desc": "A non-zero value if c is alphanumeric (letter or digit), or 0 otherwise (the non-zero value is unspecified, not necessarily 1).",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/isalpha",
+        "libc/isdigit"
+      ]
+    },
+    "implementation": "Indexes the C library's locale-dependent character classification table (or evaluates the classification macro) for c and tests the corresponding bit. In the \"C\" locale only ASCII characters are classified by the standard categories; other locales may add single-byte classifications. The value of c must be EOF or representable as unsigned char.",
+    "pitfalls": [
+      "Cast char to unsigned char: isalnum((unsigned char)ch); negative values other than EOF are undefined",
+      "Treat the result as a boolean; any non-zero int may be returned",
+      "Locale-dependent; call setlocale first if non-C classification is needed",
+      "Narrow ctype functions do not understand multi-byte UTF-8 characters; use iswctype on wide characters",
+      "This function never sets errno and does not depend on its value"
+    ],
+    "example": "const char *s = \"a1 !\";\nint n = 0;\nfor (; *s; s++) if (isalnum((unsigned char)*s)) n++;\nprintf(\"%d\\n\", n);",
+    "see_also": [
+      "libc/isalpha",
+      "libc/isdigit",
+      "libc/setlocale"
+    ],
+    "tags": [
+      "string",
+      "locale-dependent"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/isblank",
+    "since": "C99",
+    "summary": "Tests whether a character is blank (space or horizontal tab) in the current locale.",
+    "params": [
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Character as unsigned char converted to int, or EOF."
+      }
+    ],
+    "returns": {
+      "desc": "A non-zero value if c is blank (space or horizontal tab), or 0 otherwise (the non-zero value is unspecified, not necessarily 1).",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/isspace",
+        "libc/isgraph"
+      ]
+    },
+    "implementation": "Indexes the C library's locale-dependent character classification table (or evaluates the classification macro) for c and tests the corresponding bit. In the \"C\" locale only ASCII characters are classified by the standard categories; other locales may add single-byte classifications. The value of c must be EOF or representable as unsigned char.",
+    "pitfalls": [
+      "Cast char to unsigned char: isblank((unsigned char)ch); negative values other than EOF are undefined",
+      "Treat the result as a boolean; any non-zero int may be returned",
+      "Locale-dependent; call setlocale first if non-C classification is needed",
+      "Narrow ctype functions do not understand multi-byte UTF-8 characters; use iswctype on wide characters",
+      "This function never sets errno and does not depend on its value"
+    ],
+    "example": "const char *s = \"a1 !\";\nint n = 0;\nfor (; *s; s++) if (isblank((unsigned char)*s)) n++;\nprintf(\"%d\\n\", n);",
+    "see_also": [
+      "libc/isspace",
+      "libc/isgraph",
+      "libc/setlocale"
+    ],
+    "tags": [
+      "string",
+      "locale-dependent"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/iscntrl",
+    "since": "C89",
+    "summary": "Tests whether a character is control character in the current locale.",
+    "params": [
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Character as unsigned char converted to int, or EOF."
+      }
+    ],
+    "returns": {
+      "desc": "A non-zero value if c is control character, or 0 otherwise (the non-zero value is unspecified, not necessarily 1).",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/isprint",
+        "libc/isgraph"
+      ]
+    },
+    "implementation": "Indexes the C library's locale-dependent character classification table (or evaluates the classification macro) for c and tests the corresponding bit. In the \"C\" locale only ASCII characters are classified by the standard categories; other locales may add single-byte classifications. The value of c must be EOF or representable as unsigned char.",
+    "pitfalls": [
+      "Cast char to unsigned char: iscntrl((unsigned char)ch); negative values other than EOF are undefined",
+      "Treat the result as a boolean; any non-zero int may be returned",
+      "Locale-dependent; call setlocale first if non-C classification is needed",
+      "Narrow ctype functions do not understand multi-byte UTF-8 characters; use iswctype on wide characters",
+      "This function never sets errno and does not depend on its value"
+    ],
+    "example": "const char *s = \"a1 !\";\nint n = 0;\nfor (; *s; s++) if (iscntrl((unsigned char)*s)) n++;\nprintf(\"%d\\n\", n);",
+    "see_also": [
+      "libc/isprint",
+      "libc/isgraph",
+      "libc/setlocale"
+    ],
+    "tags": [
+      "string",
+      "locale-dependent"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/isgraph",
+    "since": "C89",
+    "summary": "Tests whether a character is graphical character (printable except space) in the current locale.",
+    "params": [
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Character as unsigned char converted to int, or EOF."
+      }
+    ],
+    "returns": {
+      "desc": "A non-zero value if c is graphical character (printable except space), or 0 otherwise (the non-zero value is unspecified, not necessarily 1).",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/isprint",
+        "libc/ispunct"
+      ]
+    },
+    "implementation": "Indexes the C library's locale-dependent character classification table (or evaluates the classification macro) for c and tests the corresponding bit. In the \"C\" locale only ASCII characters are classified by the standard categories; other locales may add single-byte classifications. The value of c must be EOF or representable as unsigned char.",
+    "pitfalls": [
+      "Cast char to unsigned char: isgraph((unsigned char)ch); negative values other than EOF are undefined",
+      "Treat the result as a boolean; any non-zero int may be returned",
+      "Locale-dependent; call setlocale first if non-C classification is needed",
+      "Narrow ctype functions do not understand multi-byte UTF-8 characters; use iswctype on wide characters",
+      "This function never sets errno and does not depend on its value"
+    ],
+    "example": "const char *s = \"a1 !\";\nint n = 0;\nfor (; *s; s++) if (isgraph((unsigned char)*s)) n++;\nprintf(\"%d\\n\", n);",
+    "see_also": [
+      "libc/isprint",
+      "libc/ispunct",
+      "libc/setlocale"
+    ],
+    "tags": [
+      "string",
+      "locale-dependent"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/islower",
+    "since": "C89",
+    "summary": "Tests whether a character is lower-case letter in the current locale.",
+    "params": [
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Character as unsigned char converted to int, or EOF."
+      }
+    ],
+    "returns": {
+      "desc": "A non-zero value if c is lower-case letter, or 0 otherwise (the non-zero value is unspecified, not necessarily 1).",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/isupper",
+        "libc/isalpha"
+      ]
+    },
+    "implementation": "Indexes the C library's locale-dependent character classification table (or evaluates the classification macro) for c and tests the corresponding bit. In the \"C\" locale only ASCII characters are classified by the standard categories; other locales may add single-byte classifications. The value of c must be EOF or representable as unsigned char.",
+    "pitfalls": [
+      "Cast char to unsigned char: islower((unsigned char)ch); negative values other than EOF are undefined",
+      "Treat the result as a boolean; any non-zero int may be returned",
+      "Locale-dependent; call setlocale first if non-C classification is needed",
+      "Narrow ctype functions do not understand multi-byte UTF-8 characters; use iswctype on wide characters",
+      "This function never sets errno and does not depend on its value"
+    ],
+    "example": "const char *s = \"a1 !\";\nint n = 0;\nfor (; *s; s++) if (islower((unsigned char)*s)) n++;\nprintf(\"%d\\n\", n);",
+    "see_also": [
+      "libc/isupper",
+      "libc/isalpha",
+      "libc/setlocale"
+    ],
+    "tags": [
+      "string",
+      "locale-dependent"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/isprint",
+    "since": "C89",
+    "summary": "Tests whether a character is printable character (including space) in the current locale.",
+    "params": [
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Character as unsigned char converted to int, or EOF."
+      }
+    ],
+    "returns": {
+      "desc": "A non-zero value if c is printable character (including space), or 0 otherwise (the non-zero value is unspecified, not necessarily 1).",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/isgraph",
+        "libc/iscntrl"
+      ]
+    },
+    "implementation": "Indexes the C library's locale-dependent character classification table (or evaluates the classification macro) for c and tests the corresponding bit. In the \"C\" locale only ASCII characters are classified by the standard categories; other locales may add single-byte classifications. The value of c must be EOF or representable as unsigned char.",
+    "pitfalls": [
+      "Cast char to unsigned char: isprint((unsigned char)ch); negative values other than EOF are undefined",
+      "Treat the result as a boolean; any non-zero int may be returned",
+      "Locale-dependent; call setlocale first if non-C classification is needed",
+      "Narrow ctype functions do not understand multi-byte UTF-8 characters; use iswctype on wide characters",
+      "This function never sets errno and does not depend on its value"
+    ],
+    "example": "const char *s = \"a1 !\";\nint n = 0;\nfor (; *s; s++) if (isprint((unsigned char)*s)) n++;\nprintf(\"%d\\n\", n);",
+    "see_also": [
+      "libc/isgraph",
+      "libc/iscntrl",
+      "libc/setlocale"
+    ],
+    "tags": [
+      "string",
+      "locale-dependent"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/ispunct",
+    "since": "C89",
+    "summary": "Tests whether a character is punctuation character (printable, not alphanumeric or space) in the current locale.",
+    "params": [
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Character as unsigned char converted to int, or EOF."
+      }
+    ],
+    "returns": {
+      "desc": "A non-zero value if c is punctuation character (printable, not alphanumeric or space), or 0 otherwise (the non-zero value is unspecified, not necessarily 1).",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/isgraph",
+        "libc/isalnum"
+      ]
+    },
+    "implementation": "Indexes the C library's locale-dependent character classification table (or evaluates the classification macro) for c and tests the corresponding bit. In the \"C\" locale only ASCII characters are classified by the standard categories; other locales may add single-byte classifications. The value of c must be EOF or representable as unsigned char.",
+    "pitfalls": [
+      "Cast char to unsigned char: ispunct((unsigned char)ch); negative values other than EOF are undefined",
+      "Treat the result as a boolean; any non-zero int may be returned",
+      "Locale-dependent; call setlocale first if non-C classification is needed",
+      "Narrow ctype functions do not understand multi-byte UTF-8 characters; use iswctype on wide characters",
+      "This function never sets errno and does not depend on its value"
+    ],
+    "example": "const char *s = \"a1 !\";\nint n = 0;\nfor (; *s; s++) if (ispunct((unsigned char)*s)) n++;\nprintf(\"%d\\n\", n);",
+    "see_also": [
+      "libc/isgraph",
+      "libc/isalnum",
+      "libc/setlocale"
+    ],
+    "tags": [
+      "string",
+      "locale-dependent"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/isspace",
+    "since": "C89",
+    "summary": "Tests whether a character is whitespace character (space, tab, newline, vertical tab, form feed, carriage return) in the current locale.",
+    "params": [
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Character as unsigned char converted to int, or EOF."
+      }
+    ],
+    "returns": {
+      "desc": "A non-zero value if c is whitespace character (space, tab, newline, vertical tab, form feed, carriage return), or 0 otherwise (the non-zero value is unspecified, not necessarily 1).",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/isblank",
+        "libc/isprint"
+      ]
+    },
+    "implementation": "Indexes the C library's locale-dependent character classification table (or evaluates the classification macro) for c and tests the corresponding bit. In the \"C\" locale only ASCII characters are classified by the standard categories; other locales may add single-byte classifications. The value of c must be EOF or representable as unsigned char.",
+    "pitfalls": [
+      "Cast char to unsigned char: isspace((unsigned char)ch); negative values other than EOF are undefined",
+      "Treat the result as a boolean; any non-zero int may be returned",
+      "Locale-dependent; call setlocale first if non-C classification is needed",
+      "Narrow ctype functions do not understand multi-byte UTF-8 characters; use iswctype on wide characters",
+      "This function never sets errno and does not depend on its value"
+    ],
+    "example": "const char *s = \"a1 !\";\nint n = 0;\nfor (; *s; s++) if (isspace((unsigned char)*s)) n++;\nprintf(\"%d\\n\", n);",
+    "see_also": [
+      "libc/isblank",
+      "libc/isprint",
+      "libc/setlocale"
+    ],
+    "tags": [
+      "string",
+      "locale-dependent"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/isupper",
+    "since": "C89",
+    "summary": "Tests whether a character is upper-case letter in the current locale.",
+    "params": [
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Character as unsigned char converted to int, or EOF."
+      }
+    ],
+    "returns": {
+      "desc": "A non-zero value if c is upper-case letter, or 0 otherwise (the non-zero value is unspecified, not necessarily 1).",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/islower",
+        "libc/isalpha"
+      ]
+    },
+    "implementation": "Indexes the C library's locale-dependent character classification table (or evaluates the classification macro) for c and tests the corresponding bit. In the \"C\" locale only ASCII characters are classified by the standard categories; other locales may add single-byte classifications. The value of c must be EOF or representable as unsigned char.",
+    "pitfalls": [
+      "Cast char to unsigned char: isupper((unsigned char)ch); negative values other than EOF are undefined",
+      "Treat the result as a boolean; any non-zero int may be returned",
+      "Locale-dependent; call setlocale first if non-C classification is needed",
+      "Narrow ctype functions do not understand multi-byte UTF-8 characters; use iswctype on wide characters",
+      "This function never sets errno and does not depend on its value"
+    ],
+    "example": "const char *s = \"a1 !\";\nint n = 0;\nfor (; *s; s++) if (isupper((unsigned char)*s)) n++;\nprintf(\"%d\\n\", n);",
+    "see_also": [
+      "libc/islower",
+      "libc/isalpha",
+      "libc/setlocale"
+    ],
+    "tags": [
+      "string",
+      "locale-dependent"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/isxdigit",
+    "since": "C89",
+    "summary": "Tests whether a character is hexadecimal digit (0-9, a-f, A-F) in the current locale.",
+    "params": [
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Character as unsigned char converted to int, or EOF."
+      }
+    ],
+    "returns": {
+      "desc": "A non-zero value if c is hexadecimal digit (0-9, a-f, A-F), or 0 otherwise (the non-zero value is unspecified, not necessarily 1).",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/isdigit",
+        "libc/isalnum"
+      ]
+    },
+    "implementation": "Indexes the C library's locale-dependent character classification table (or evaluates the classification macro) for c and tests the corresponding bit. In the \"C\" locale only ASCII characters are classified by the standard categories; other locales may add single-byte classifications. The value of c must be EOF or representable as unsigned char.",
+    "pitfalls": [
+      "Cast char to unsigned char: isxdigit((unsigned char)ch); negative values other than EOF are undefined",
+      "Treat the result as a boolean; any non-zero int may be returned",
+      "Locale-dependent; call setlocale first if non-C classification is needed",
+      "Narrow ctype functions do not understand multi-byte UTF-8 characters; use iswctype on wide characters",
+      "This function never sets errno and does not depend on its value"
+    ],
+    "example": "const char *s = \"a1 !\";\nint n = 0;\nfor (; *s; s++) if (isxdigit((unsigned char)*s)) n++;\nprintf(\"%d\\n\", n);",
+    "see_also": [
+      "libc/isdigit",
+      "libc/isalnum",
+      "libc/setlocale"
+    ],
+    "tags": [
+      "string",
+      "locale-dependent"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/tolower",
+    "since": "C89",
+    "summary": "Converts an upper-case letter to the corresponding lower-case letter in the current locale; other characters are returned unchanged.",
+    "params": [
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Character as unsigned char converted to int, or EOF."
+      }
+    ],
+    "returns": {
+      "desc": "The converted lower/upper-case character (as an int representable as unsigned char) or c unchanged if no conversion applies.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/toupper",
+        "libc/isupper"
+      ]
+    },
+    "implementation": "Looks up the character in the current locale's LC_CTYPE conversion table (or computes ASCII case conversion in the \"C\" locale) and returns the mapped character or c unchanged. The argument must be representable as unsigned char or EOF; negative char values other than EOF are undefined behavior.",
+    "pitfalls": [
+      "Cast char to unsigned char before calling: tolower((unsigned char)ch)",
+      "Returns int; assign to unsigned char/int, not plain char if EOF might be involved",
+      "Locale-dependent mapping outside the \"C\" locale; may map single bytes based on locale tables",
+      "Does not handle UTF-8 multibyte case folding; use towlower on wide chars for Unicode"
+    ],
+    "example": "char c = 'A';\nchar lower = (char)tolower((unsigned char)c);\nputchar(lower);",
+    "see_also": [
+      "libc/toupper",
+      "libc/isupper",
+      "libc/setlocale"
+    ],
+    "tags": [
+      "string",
+      "locale-dependent"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "libc/toupper",
+    "since": "C89",
+    "summary": "Converts a lower-case letter to the corresponding upper-case letter in the current locale; other characters are returned unchanged.",
+    "params": [
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Character as unsigned char converted to int, or EOF."
+      }
+    ],
+    "returns": {
+      "desc": "The converted lower/upper-case character (as an int representable as unsigned char) or c unchanged if no conversion applies.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/tolower",
+        "libc/islower"
+      ]
+    },
+    "implementation": "Looks up the character in the current locale's LC_CTYPE conversion table (or computes ASCII case conversion in the \"C\" locale) and returns the mapped character or c unchanged. The argument must be representable as unsigned char or EOF; negative char values other than EOF are undefined behavior.",
+    "pitfalls": [
+      "Cast char to unsigned char before calling: tolower((unsigned char)ch)",
+      "Returns int; assign to unsigned char/int, not plain char if EOF might be involved",
+      "Locale-dependent mapping outside the \"C\" locale; may map single bytes based on locale tables",
+      "Does not handle UTF-8 multibyte case folding; use towlower on wide chars for Unicode"
+    ],
+    "example": "char c = 'A';\nchar lower = (char)tolower((unsigned char)c);\nputchar(lower);",
+    "see_also": [
+      "libc/tolower",
+      "libc/islower",
+      "libc/setlocale"
+    ],
+    "tags": [
+      "string",
+      "locale-dependent"
+    ],
+    "reviewed": true
   }
 ]

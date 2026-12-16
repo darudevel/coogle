@@ -32,7 +32,11 @@
       "bounds_checked": false,
       "deprecated": false,
       "dangerous": false,
-      "alternatives": ["curl/curl_multi_strerror", "curl/curl_url_strerror", "curl/curl_share_strerror"]
+      "alternatives": [
+        "curl/curl_multi_strerror",
+        "curl/curl_url_strerror",
+        "curl/curl_share_strerror"
+      ]
     },
     "implementation": "A switch statement over the CURLcode enumeration in libcurl returning constant string literals for each known error code; unrecognized values fall through to an \"Unknown error\" message. The strings are static constants valid for the lifetime of the process, require no cleanup, and do not use mutable buffers or locale data, so concurrent calls are safe. Each libcurl API family has its own error enum and strerror function (CURLcode/easy, CURLMcode/multi, CURLUcode/urlapi, CURLSHcode/share).",
     "pitfalls": [
@@ -42,9 +46,21 @@
       "Call it with the CURLcode actually returned by the failing function; passing an unrelated integer yields \"Unknown error\""
     ],
     "example": "CURLcode rc = curl_easy_perform(h);\nif (rc != CURLE_OK)\n    fprintf(stderr, \"curl error: %s\\n\", curl_easy_strerror(rc));",
-    "see_also": ["curl/curl_easy_perform", "curl/curl_easy_setopt", "curl/curl_multi_strerror", "curl/curl_url_strerror", "curl/curl_share_strerror"],
-    "tags": ["curl", "error-handling", "string", "static-buffer", "thread-safe"],
-    "reviewed": false
+    "see_also": [
+      "curl/curl_easy_perform",
+      "curl/curl_easy_setopt",
+      "curl/curl_multi_strerror",
+      "curl/curl_url_strerror",
+      "curl/curl_share_strerror"
+    ],
+    "tags": [
+      "curl",
+      "error-handling",
+      "string",
+      "static-buffer",
+      "thread-safe"
+    ],
+    "reviewed": true
   },
   {
     "id": "curl/curl_global_init",
@@ -82,7 +98,10 @@
       "bounds_checked": false,
       "deprecated": false,
       "dangerous": false,
-      "alternatives": ["curl/curl_global_init_mem", "curl/curl_global_cleanup"]
+      "alternatives": [
+        "curl/curl_global_init_mem",
+        "curl/curl_global_cleanup"
+      ]
     },
     "implementation": "Initializes libcurl's process-wide subsystems: initializes the selected TLS backend (OpenSSL/GnuTLS/Schannel/Secure Transport/etc.), global memory hooks, IDN/character conversion, random seeding and on older configurations Windows sockets. In curl 8.x the function is reference-counted internally and largely thread-safe on platforms with thread-safe init, but the documented portable pattern is to call it once at program startup (or via pthread_once) before starting threads and before curl_easy_init/curl_multi_init. If an application never calls it, libcurl performs an implicit global init on first use, which is not thread-safe. Must be paired with curl_global_cleanup after all handles are destroyed.",
     "pitfalls": [
@@ -94,9 +113,20 @@
       "This only initializes libcurl, not per-transfer options—you still need curl_easy_init and curl_easy_setopt"
     ],
     "example": "if (curl_global_init(CURL_GLOBAL_DEFAULT) != CURLE_OK)\n    return 1;\nCURL *h = curl_easy_init();\nif (h) {\n    curl_easy_setopt(h, CURLOPT_URL, \"https://example.com/\");\n    curl_easy_perform(h);\n    curl_easy_cleanup(h);\n}\ncurl_global_cleanup();",
-    "see_also": ["curl/curl_global_cleanup", "curl/curl_easy_init", "curl/curl_global_init_mem"],
-    "tags": ["curl", "http", "allocates", "lifetime-pair", "hidden-state", "not-thread-safe"],
-    "reviewed": false
+    "see_also": [
+      "curl/curl_global_cleanup",
+      "curl/curl_easy_init",
+      "curl/curl_global_init_mem"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "allocates",
+      "lifetime-pair",
+      "hidden-state",
+      "not-thread-safe"
+    ],
+    "reviewed": true
   },
   {
     "id": "curl/curl_global_cleanup",
@@ -124,7 +154,10 @@
       "bounds_checked": false,
       "deprecated": false,
       "dangerous": false,
-      "alternatives": ["curl/curl_global_init", "curl/curl_easy_cleanup"]
+      "alternatives": [
+        "curl/curl_global_init",
+        "curl/curl_easy_cleanup"
+      ]
     },
     "implementation": "Performs libcurl's global teardown: releases global caches and shared resolver/TLS state, runs the TLS backend's global cleanup where applicable (for example OpenSSL cleanup/deinit hooks), restores/cleans global memory callbacks and decrements/clears the global initialization state. It must run after all easy, multi and share handles have been cleaned up and no libcurl call is in flight; after cleanup, using libcurl again requires a fresh curl_global_init. In curl 8.x global init/cleanup are reference-counted in the library internals, but portable code should still pair one init with one cleanup.",
     "pitfalls": [
@@ -136,8 +169,2478 @@
       "It does not close OS-level sockets still owned by handles you forgot to clean up"
     ],
     "example": "curl_global_init(CURL_GLOBAL_DEFAULT);\nCURL *h = curl_easy_init();\nif (h) {\n    curl_easy_setopt(h, CURLOPT_URL, \"https://example.com/\");\n    curl_easy_perform(h);\n    curl_easy_cleanup(h);\n}\ncurl_global_cleanup();",
-    "see_also": ["curl/curl_global_init", "curl/curl_easy_cleanup", "curl/curl_easy_init", "curl/curl_multi_cleanup"],
-    "tags": ["curl", "http", "frees", "lifetime-pair", "not-thread-safe"],
-    "reviewed": false
+    "see_also": [
+      "curl/curl_global_init",
+      "curl/curl_easy_cleanup",
+      "curl/curl_easy_init",
+      "curl/curl_multi_cleanup"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "frees",
+      "lifetime-pair",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_strequal",
+    "since": "curl 8.x",
+    "summary": "Compares two strings case-insensitively (ASCII).",
+    "params": [
+      {
+        "name": "s1",
+        "dir": "in",
+        "nullable": true,
+        "desc": "First string to compare, or NULL."
+      },
+      {
+        "name": "s2",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Second string to compare, or NULL."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero if the strings are equal ignoring ASCII letter case, zero otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Compares characters after folding ASCII A-Z to a-z, independent of the current locale. NULL arguments are handled defensively as unequal to any non-NULL string. It is a pure, allocation-free helper used in libcurl for protocol tokens and option names.",
+    "pitfalls": [
+      "Only ASCII case is folded; non-ASCII bytes compare exactly",
+      "Do not pass NULL expecting a meaningful ordering; it is an equality helper, not a collation function"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_strnequal"
+    ],
+    "tags": [
+      "curl",
+      "string",
+      "pure",
+      "thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_strnequal",
+    "since": "curl 8.x",
+    "summary": "Compares up to n characters of two strings case-insensitively (ASCII).",
+    "params": [
+      {
+        "name": "s1",
+        "dir": "in",
+        "nullable": true,
+        "desc": "First string to compare, or NULL."
+      },
+      {
+        "name": "s2",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Second string to compare, or NULL."
+      },
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of bytes to compare."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero if the first n bytes are equal ignoring ASCII letter case, zero otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Walks at most n characters, folding ASCII A-Z to a-z before comparing, and stops at the first difference or either NUL terminator. It does not read past n bytes or past a NUL byte and never allocates.",
+    "pitfalls": [
+      "The comparison is byte-oriented ASCII folding, not locale collation or UTF-8 case folding",
+      "Stops at NUL like strncmp; embedded NUL bytes end the comparison"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_strequal"
+    ],
+    "tags": [
+      "curl",
+      "string",
+      "pure",
+      "thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_mime_init",
+    "since": "curl 8.x",
+    "summary": "Creates a new MIME structure for building a multipart form or POST body.",
+    "params": [
+      {
+        "name": "easy",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Easy handle associated with the MIME structure and used for its memory callbacks."
+      }
+    ],
+    "returns": {
+      "desc": "Newly allocated curl_mime structure, or NULL if allocation failed.",
+      "ownership": "owned",
+      "on_error": "Returns NULL on out-of-memory."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "curl_mime structure and its part list",
+        "free_with": "curl/curl_mime_free"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Allocates a curl_mime container bound to the given easy handle. Parts are added with curl_mime_addpart and configured with curl_mime_name, curl_mime_data or curl_mime_filedata. Pass the structure to CURLOPT_MIMEPOST to send it; the application still owns the structure and must free it with curl_mime_free after the transfer. It is the modern replacement for curl_formadd.",
+    "pitfalls": [
+      "You must call curl_mime_free when done, even after curl_easy_cleanup",
+      "Keep the easy handle alive while the MIME structure is used",
+      "Attach the structure with CURLOPT_MIMEPOST before curl_easy_perform and do not free it during a transfer"
+    ],
+    "example": "curl_mime *form = curl_mime_init(curl);\ncurl_mimepart *part = curl_mime_addpart(form);\ncurl_mime_name(part, \"field\");\ncurl_mime_data(part, \"value\", CURL_ZERO_TERMINATED);\ncurl_easy_setopt(curl, CURLOPT_MIMEPOST, form);\ncurl_easy_perform(curl);\ncurl_mime_free(form);",
+    "see_also": [
+      "curl/curl_mime_free",
+      "curl/curl_mime_addpart",
+      "curl/curl_mime_data",
+      "curl/curl_formadd"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "allocates",
+      "ownership-transfer",
+      "handle",
+      "protocol"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_mime_free",
+    "since": "curl 8.x",
+    "summary": "Frees a MIME structure and all of its parts and owned data.",
+    "params": [
+      {
+        "name": "mime",
+        "dir": "in",
+        "nullable": true,
+        "desc": "MIME structure to free, or NULL."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Recursively releases every mime part, its copied field name/filename/type strings, owned data buffers, subparts (which were transferred with curl_mime_subparts), owned headers slists and invokes part free callbacks registered by curl_mime_data_cb. Passing NULL is a no-op. The easy handle is not affected.",
+    "pitfalls": [
+      "Never use a part pointer after its MIME structure is freed",
+      "Do not free subparts separately after curl_mime_subparts succeeded",
+      "Free the MIME structure after the transfer that uses it has finished"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_mime_init",
+      "curl/curl_mime_addpart",
+      "curl/curl_mime_subparts"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "frees",
+      "handle",
+      "protocol"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_mime_addpart",
+    "since": "curl 8.x",
+    "summary": "Appends a new part to a MIME structure and returns it for configuration.",
+    "params": [
+      {
+        "name": "mime",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "MIME structure to add the part to."
+      }
+    ],
+    "returns": {
+      "desc": "Newly created mime part owned by the MIME structure, or NULL on allocation failure. Valid until curl_mime_free frees the structure.",
+      "ownership": "borrowed",
+      "on_error": "Returns NULL on out-of-memory."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "mime"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Allocates a zero-initialized curl_mimepart, links it at the end of the MIME structure's part list, and returns the pointer. The part has no name or data until configured with curl_mime_name and one of curl_mime_data, curl_mime_filedata or curl_mime_data_cb. Parts are freed only as part of the parent structure.",
+    "pitfalls": [
+      "There is no per-part free; free the whole MIME structure with curl_mime_free",
+      "Configure at least a name and data source before performing the request",
+      "The returned pointer is invalidated if the MIME structure is freed"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_mime_init",
+      "curl/curl_mime_name",
+      "curl/curl_mime_data",
+      "curl/curl_mime_filedata",
+      "curl/curl_mime_data_cb"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "handle",
+      "protocol",
+      "borrows"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_mime_name",
+    "since": "curl 8.x",
+    "summary": "Sets the form field name of a MIME part.",
+    "params": [
+      {
+        "name": "part",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "MIME part to configure."
+      },
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated field name; libcurl copies it."
+      }
+    ],
+    "returns": {
+      "desc": "CURLE_OK on success or CURLE_OUT_OF_MEMORY when copying the name fails.",
+      "ownership": "none",
+      "on_error": "Returns a CURLcode error; use curl_easy_strerror for text."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "part"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Copies the name string into memory owned by the MIME part, replacing any previous name. libcurl emits this value in the Content-Disposition header (name=\"...\"), quoting and escaping as needed. Without a name the part may still be sent but most servers expect one.",
+    "pitfalls": [
+      "The name is copied; the caller's string can be freed immediately",
+      "Returns a CURLcode; check it for CURLE_OUT_OF_MEMORY",
+      "Passing NULL clears the name in libcurl, but avoid relying on that unless needed"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_mime_addpart",
+      "curl/curl_mime_filename",
+      "curl/curl_mime_type",
+      "curl/curl_mime_data"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "protocol",
+      "error-handling"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_mime_filename",
+    "since": "curl 8.x",
+    "summary": "Sets the remote filename of a MIME part.",
+    "params": [
+      {
+        "name": "part",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "MIME part to configure."
+      },
+      {
+        "name": "filename",
+        "dir": "in",
+        "nullable": true,
+        "desc": "NUL-terminated filename to report to the server, or NULL to omit the filename attribute."
+      }
+    ],
+    "returns": {
+      "desc": "CURLE_OK on success or CURLE_OUT_OF_MEMORY when copying the string fails.",
+      "ownership": "none",
+      "on_error": "Returns a CURLcode error; use curl_easy_strerror for text."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "part"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Stores a copied filename that libcurl places in the Content-Disposition filename attribute. Setting a filename also gives the part a default Content-Type based on the extension unless a type was set explicitly. With NULL the Content-Disposition filename parameter is removed, making the part a regular form field.",
+    "pitfalls": [
+      "The string is copied; free your copy whenever you like",
+      "Setting a filename may change the automatically guessed MIME type",
+      "Only the basename should be sent; do not expose local directory paths"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_mime_name",
+      "curl/curl_mime_filedata",
+      "curl/curl_mime_type"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "protocol",
+      "error-handling"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_mime_type",
+    "since": "curl 8.x",
+    "summary": "Sets the Content-Type of a MIME part.",
+    "params": [
+      {
+        "name": "part",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "MIME part to configure."
+      },
+      {
+        "name": "mimetype",
+        "dir": "in",
+        "nullable": true,
+        "desc": "MIME type string such as text/plain, or NULL to let libcurl choose one."
+      }
+    ],
+    "returns": {
+      "desc": "CURLE_OK on success or CURLE_OUT_OF_MEMORY when copying the string fails.",
+      "ownership": "none",
+      "on_error": "Returns a CURLcode error; use curl_easy_strerror for text."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "part"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Copies the MIME type into the part and sends it as the part's Content-Type header. If not set, libcurl guesses a default: text/plain for plain data, or application/octet-stream for file-backed data. libcurl does not accept a Content-Type containing CR/LF and returns CURLE_BAD_FUNCTION_ARGUMENT for invalid header-like values.",
+    "pitfalls": [
+      "Do not include parameters that libcurl manages itself or CR/LF characters",
+      "The string is copied",
+      "File parts default to application/octet-stream unless a type or filename suffix implies another type"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_mime_name",
+      "curl/curl_mime_filename",
+      "curl/curl_mime_encoder"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "protocol",
+      "error-handling"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_mime_encoder",
+    "since": "curl 8.x",
+    "summary": "Selects the transfer encoding for a MIME part.",
+    "params": [
+      {
+        "name": "part",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "MIME part to configure."
+      },
+      {
+        "name": "encoding",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Encoding name: \"binary\", \"8bit\", \"7bit\", \"base64\" or \"quoted-printable\"; NULL resets to default."
+      }
+    ],
+    "returns": {
+      "desc": "CURLE_OK on success, CURLE_BAD_FUNCTION_ARGUMENT for an unknown encoding, or CURLE_OUT_OF_MEMORY.",
+      "ownership": "none",
+      "on_error": "Returns a CURLcode error; use curl_easy_strerror for text."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "part"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Stores the requested Content-Transfer-Encoding for the part. binary sends bytes untouched, 8bit/7bit add the corresponding header, base64 encodes the data at transfer time, and quoted-printable encodes text. Encoding is applied on the fly by the MIME reader while the request body is generated.",
+    "pitfalls": [
+      "\"7bit\" does not validate that the data is actually 7-bit clean",
+      "Base64/quoted-printable expand the wire size",
+      "Only the listed encoding names are accepted"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_mime_type",
+      "curl/curl_mime_data",
+      "curl/curl_mime_filedata"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "protocol",
+      "encoding",
+      "error-handling"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_mime_data",
+    "since": "curl 8.x",
+    "summary": "Sets in-memory data as the content of a MIME part.",
+    "params": [
+      {
+        "name": "part",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "MIME part to configure."
+      },
+      {
+        "name": "data",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Pointer to the data bytes, or NULL to clear the part data."
+      },
+      {
+        "name": "datasize",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of bytes to use, or CURL_ZERO_TERMINATED to use strlen(data).",
+        "size_param": "data"
+      }
+    ],
+    "returns": {
+      "desc": "CURLE_OK on success or CURLE_OUT_OF_MEMORY when copying the data fails.",
+      "ownership": "none",
+      "on_error": "Returns a CURLcode error; use curl_easy_strerror for text."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "part"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Copies datasize bytes from data into memory owned by the MIME part (or strlen(data) bytes when datasize is CURL_ZERO_TERMINATED). Because libcurl copies the content, the caller may release the source buffer immediately. Embedded NUL bytes are preserved when an explicit size is given. The data is sent when the part is used in a CURLOPT_MIMEPOST request.",
+    "pitfalls": [
+      "Always pass CURL_ZERO_TERMINATED for text strings or an explicit byte count for binary data",
+      "The data is copied, so very large buffers double memory use; use curl_mime_filedata or curl_mime_data_cb for large content",
+      "A NULL data pointer clears the part data; passing a non-NULL pointer with zero size creates an empty part"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_mime_addpart",
+      "curl/curl_mime_filedata",
+      "curl/curl_mime_data_cb",
+      "curl/curl_mime_name"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "protocol",
+      "memory",
+      "error-handling"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_mime_filedata",
+    "since": "curl 8.x",
+    "summary": "Uses the contents of a file as the data of a MIME part.",
+    "params": [
+      {
+        "name": "part",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "MIME part to configure."
+      },
+      {
+        "name": "filename",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Path of the file to read during transfer, or NULL to clear file data."
+      }
+    ],
+    "returns": {
+      "desc": "CURLE_OK on success or CURLE_READ_ERROR when the file cannot be opened/read; also CURLE_OUT_OF_MEMORY for the copied path.",
+      "ownership": "none",
+      "on_error": "Returns a CURLcode error; a missing file is usually reported when the transfer reads the part."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "part"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Copies the path into the part and arranges for the MIME reader to open and stream the file when the request body is generated. libcurl determines the size from the file at transfer time and reports read failures through the transfer's CURLcode. The filename is also used as the default remote filename for the part when curl_mime_filename is not set.",
+    "pitfalls": [
+      "The file is opened when curl_easy_perform/curl_multi_perform sends the request, not necessarily at this call",
+      "The path string is copied, but the file itself must exist at transfer time",
+      "Use curl_mime_filename if you do not want the local path's basename sent to the server"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_mime_filename",
+      "curl/curl_mime_data",
+      "curl/curl_mime_data_cb",
+      "curl/curl_mime_encoder"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "protocol",
+      "file",
+      "error-handling"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_mime_data_cb",
+    "since": "curl 8.x",
+    "summary": "Configures a MIME part whose content is produced by read/seek/free callbacks.",
+    "params": [
+      {
+        "name": "part",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "MIME part to configure."
+      },
+      {
+        "name": "datasize",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Known total size in bytes, or -1 if unknown (for chunked/streaming multipart)."
+      },
+      {
+        "name": "readfunc",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Read callback libcurl calls to pull data into its buffer."
+      },
+      {
+        "name": "seekfunc",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Seek callback used to rewind/reseek the data, or NULL if the source is not seekable."
+      },
+      {
+        "name": "freefunc",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Free callback invoked with arg when the part is freed, or NULL."
+      },
+      {
+        "name": "arg",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Opaque pointer passed to all callbacks."
+      }
+    ],
+    "returns": {
+      "desc": "CURLE_OK on success or an error code if the arguments are invalid or memory is low.",
+      "ownership": "none",
+      "on_error": "Returns a CURLcode error; runtime failures from readfunc surface as CURLE_READ_ERROR during transfer."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "part"
+      ],
+      "hidden_state": "read/seek/free function pointers and user argument stored in the part",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Stores the callbacks and arg without copying the underlying data. During a transfer libcurl repeatedly calls readfunc; when a request must be retried or rewound it calls seekfunc. When the MIME structure is freed, freefunc(arg) is invoked if non-NULL. This allows streaming large payloads without buffering them in memory.",
+    "pitfalls": [
+      "Callbacks execute on whatever thread drives the transfer (curl_easy_perform or the multi event loop)",
+      "The readfunc signature follows curl_read_callback; returning CURL_READFUNC_ABORT aborts, CURL_READFUNC_PAUSE pauses",
+      "If seekfunc is NULL and libcurl needs to rewind the part, the request can fail",
+      "freefunc must free whatever arg references if ownership was transferred"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_mime_data",
+      "curl/curl_mime_filedata",
+      "curl/curl_mime_subparts"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "protocol",
+      "callback",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_mime_subparts",
+    "since": "curl 8.x",
+    "summary": "Makes a MIME structure a subpart of a multipart/mixed MIME part.",
+    "params": [
+      {
+        "name": "part",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "MIME part that will contain the nested parts."
+      },
+      {
+        "name": "subparts",
+        "dir": "in",
+        "nullable": false,
+        "desc": "MIME structure whose parts become the content of part."
+      }
+    ],
+    "returns": {
+      "desc": "CURLE_OK on success or CURLE_BAD_FUNCTION_ARGUMENT if mime contains part or other misuse.",
+      "ownership": "none",
+      "on_error": "Returns a CURLcode error; on success ownership of subparts transfers to the parent MIME structure."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "part"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Attaches the subparts MIME structure as the content of part and switches the part's type to multipart/mixed (or leaves an explicit type). After success the subparts structure must not be freed separately; freeing the parent MIME structure recursively frees it. libcurl rejects cycles such as attaching a MIME structure to one of its own descendants.",
+    "pitfalls": [
+      "Do not call curl_mime_free on subparts after this succeeds",
+      "Do not attach a MIME tree that is already attached elsewhere or contains part (cycle)",
+      "Any previous content of part is replaced/freed"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_mime_init",
+      "curl/curl_mime_addpart",
+      "curl/curl_mime_free"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "protocol",
+      "ownership-transfer",
+      "error-handling"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_mime_headers",
+    "since": "curl 8.x",
+    "summary": "Sets custom headers for an individual MIME part.",
+    "params": [
+      {
+        "name": "part",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "MIME part to configure."
+      },
+      {
+        "name": "headers",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Singly linked list of headers (\"Name: value\"), or NULL to clear."
+      },
+      {
+        "name": "take_ownership",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Non-zero if libcurl should take ownership of headers and free it, zero to copy it."
+      }
+    ],
+    "returns": {
+      "desc": "CURLE_OK on success, CURLE_OUT_OF_MEMORY or CURLE_BAD_FUNCTION_ARGUMENT on invalid header syntax.",
+      "ownership": "none",
+      "on_error": "Returns a CURLcode error; check the code before freeing the list when take_ownership is 1."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "part"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Adds headers to the part's MIME header block. With take_ownership == 0 libcurl duplicates the list; with non-zero it adopts the caller's curl_slist and frees it with curl_slist_free_all when the part is freed or headers are replaced. Headers containing CR/LF or malformed syntax are rejected by libcurl's header parser.",
+    "pitfalls": [
+      "With take_ownership non-zero, do not free or modify the slist yourself after success (double free)",
+      "With take_ownership zero, the caller must keep/free the list",
+      "Do not pass a list containing CR/LF header injection characters"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_slist_append",
+      "curl/curl_slist_free_all",
+      "curl/curl_mime_type"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "protocol",
+      "error-handling"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_formadd",
+    "since": "curl 8.x",
+    "summary": "Adds a section to a legacy multipart/form-data form (deprecated; use curl_mime_*).",
+    "params": [
+      {
+        "name": "httppost",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "Receives the first node of the form list; set to NULL before the first call."
+      },
+      {
+        "name": "last_post",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "Receives the last node so subsequent calls can append; set to NULL before the first call."
+      }
+    ],
+    "returns": {
+      "desc": "CURLFORMcode status: CURL_FORMADD_OK on success, or an error such as CURL_FORMADD_MEMORY, CURL_FORMADD_ILLEGAL_ARRAY, CURL_FORMADD_UNKNOWN_OPTION.",
+      "ownership": "none",
+      "on_error": "Returns a CURLFORMcode error; inspect it instead of assuming success."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "legacy curl_httppost form list",
+        "free_with": "curl/curl_formfree"
+      },
+      "frees": false,
+      "mutates": [
+        "httppost",
+        "last_post"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": true,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Parses the trailing vararg CURLFORM_* option pairs (CURLFORM_COPYNAME, CURLFORM_COPYCONTENTS, CURLFORM_FILE, CURLFORM_CONTENTTYPE, CURLFORM_ARRAY, terminated by CURLFORM_END), allocates curl_httppost nodes and links them between *httppost and *last_post. Duplicated strings are owned by the form; CURLFORM_PTRCONTENTS keeps the caller's pointer. Deprecated since libcurl 7.56.0 in favor of the MIME API.",
+    "pitfalls": [
+      "Deprecated: use curl_mime_init/curl_mime_addpart for new code",
+      "The vararg list must end with CURLFORM_END and every option requires the matching argument type",
+      "Free the chain with curl_formfree, not free()",
+      "On error part of the form may already be allocated; still free the chain if it is non-NULL"
+    ],
+    "example": "struct curl_httppost *form = NULL, *last = NULL;\ncurl_formadd(&form, &last, CURLFORM_COPYNAME, \"field\",\n             CURLFORM_COPYCONTENTS, \"value\", CURLFORM_END);\ncurl_easy_setopt(curl, CURLOPT_HTTPPOST, form);\ncurl_easy_perform(curl);\ncurl_formfree(form);",
+    "see_also": [
+      "curl/curl_formfree",
+      "curl/curl_formget",
+      "curl/curl_mime_init",
+      "curl/curl_mime_addpart"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "allocates",
+      "deprecated",
+      "error-handling",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_formget",
+    "since": "curl 8.x",
+    "summary": "Iterates over a legacy form and feeds its parts to a callback.",
+    "params": [
+      {
+        "name": "form",
+        "dir": "in",
+        "nullable": false,
+        "desc": "The curl_httppost form chain to traverse."
+      },
+      {
+        "name": "arg",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Opaque user argument passed to append."
+      },
+      {
+        "name": "append",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Callback invoked for each chunk of the serialized form."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or the non-zero value returned by the append callback; a negative value indicates a libcurl callback invocation failure.",
+      "ownership": "none",
+      "on_error": "Returns a non-zero callback result (callbacks may return 0 to continue)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": true,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Serializes the multipart form in wire format and invokes append(arg, buffer, length) for each generated chunk. The callback is expected to consume the bytes and return 0; any non-zero return aborts iteration and is returned to the caller. This is mainly useful for debugging or custom request bodies and is part of the deprecated form API.",
+    "pitfalls": [
+      "Callback must not call curl_formget recursively on the same form",
+      "Deprecated together with curl_formadd",
+      "The callback gets short-lived chunks; copy data if you need to keep it"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_formadd",
+      "curl/curl_formfree"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "callback",
+      "deprecated"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_formfree",
+    "since": "curl 8.x",
+    "summary": "Frees a form list built with curl_formadd.",
+    "params": [
+      {
+        "name": "form",
+        "dir": "in",
+        "nullable": true,
+        "desc": "The curl_httppost form chain to free, or NULL."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": true,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Walks the linked curl_httppost chain and frees every node together with the field names, values, filenames and content types that libcurl copied during curl_formadd. Caller-owned pointers supplied with CURLFORM_PTRCONTENTS/CURLFORM_PTRNAME are not freed. NULL is ignored. Deprecated in favor of curl_mime_free.",
+    "pitfalls": [
+      "Passing a list with non-form nodes or calling twice is undefined",
+      "Does not free buffers you supplied via pointer-style CURLFORM_PTR* options",
+      "Use only with forms built by curl_formadd; MIME structures use curl_mime_free"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_formadd",
+      "curl/curl_mime_free"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "frees",
+      "deprecated",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_getenv",
+    "since": "curl 8.x",
+    "summary": "Returns a libcurl-allocated copy of an environment variable's value.",
+    "params": [
+      {
+        "name": "variable",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Name of the environment variable to look up."
+      }
+    ],
+    "returns": {
+      "desc": "Heap-allocated copy of the variable's value, or NULL if the variable is not set or allocation fails.",
+      "ownership": "owned",
+      "on_error": "Returns NULL when the variable is unset or out of memory."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "copy of the environment variable value",
+        "free_with": "curl/curl_free"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Portable wrapper around getenv that duplicates the returned value with libcurl's allocator so a later setenv/putenv cannot invalidate it and Windows' non-standard environment behavior is hidden. The caller owns the copy and releases it with curl_free. It does not distinguish an unset variable from an empty one.",
+    "pitfalls": [
+      "Free the returned string with curl_free, never free()",
+      "Reading the process environment concurrently with setenv/putenv is not thread-safe on all platforms",
+      "Returns NULL both for unset variables and allocation failure; check the environment separately if that matters"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_free",
+      "curl/curl_version"
+    ],
+    "tags": [
+      "curl",
+      "environment",
+      "string",
+      "allocates",
+      "ownership-transfer",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_version",
+    "since": "curl 8.x",
+    "summary": "Returns a human-readable libcurl version and feature string.",
+    "params": [],
+    "returns": {
+      "desc": "Pointer to a NUL-terminated static string such as \"libcurl/8.5.0 OpenSSL/3.1.4 zlib/1.3\".",
+      "ownership": "static",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Builds a static description string lazily from compile-time version macros and the linked TLS, zlib, brotli, zstd, libidn and resolver versions, for example \"libcurl/8.5.0 Schannel zlib/1.3\". The buffer is process-global and reused by later calls; the returned pointer stays valid for the life of the program.",
+    "pitfalls": [
+      "Do not free or modify the pointer",
+      "The first call performs a one-time initialization of the static buffer; copy the string if you need to retain it across calls",
+      "For feature flags, protocols and structured version data use curl_version_info"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_version_info"
+    ],
+    "tags": [
+      "curl",
+      "string",
+      "static-buffer",
+      "thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_easy_escape",
+    "since": "curl 8.x",
+    "summary": "URL-encodes a string on behalf of an easy handle.",
+    "params": [
+      {
+        "name": "curl",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Easy handle used for memory callbacks; may be NULL in current libcurl to use default allocators."
+      },
+      {
+        "name": "string",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Input bytes to percent-encode."
+      },
+      {
+        "name": "length",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Input length in bytes, or 0 to use strlen(string)."
+      }
+    ],
+    "returns": {
+      "desc": "Heap-allocated NUL-terminated percent-encoded string, or NULL if allocation failed.",
+      "ownership": "owned",
+      "on_error": "Returns NULL on out-of-memory."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "percent-encoded string",
+        "free_with": "curl/curl_free"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Percent-encodes every byte except the RFC 3986 unreserved set A-Z a-z 0-9 - _ . ~; spaces become %20 and non-ASCII UTF-8 bytes become uppercase %XX sequences. A length of 0 means strlen(string), so embedded NUL data requires an explicit length. The result is allocated with a curl_free-compatible allocator and must be released by the caller.",
+    "pitfalls": [
+      "Free the result with curl_free, not free()",
+      "length 0 means strlen; pass the explicit byte count for binary data",
+      "Do not pass an already-encoded URL expecting it to be decoded; percent signs get double-encoded"
+    ],
+    "example": "char *q = curl_easy_escape(curl, \"hello world\", 0);\n/* q is \"hello%20world\" */\ncurl_free(q);",
+    "see_also": [
+      "curl/curl_easy_unescape",
+      "curl/curl_free",
+      "curl/curl_escape"
+    ],
+    "tags": [
+      "curl",
+      "url",
+      "encoding",
+      "string",
+      "allocates",
+      "ownership-transfer"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_escape",
+    "since": "curl 8.x",
+    "summary": "URL-encodes a string using libcurl's default allocator (deprecated).",
+    "params": [
+      {
+        "name": "string",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Input bytes to percent-encode."
+      },
+      {
+        "name": "length",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Input length in bytes, or 0 to use strlen(string)."
+      }
+    ],
+    "returns": {
+      "desc": "Heap-allocated percent-encoded string, or NULL on allocation failure.",
+      "ownership": "owned",
+      "on_error": "Returns NULL on out-of-memory."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "percent-encoded string",
+        "free_with": "curl/curl_free"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": true,
+      "dangerous": false,
+      "alternatives": [
+        "curl/curl_easy_escape"
+      ]
+    },
+    "implementation": "Deprecated compatibility wrapper equivalent to curl_easy_escape(NULL, string, length). It percent-encodes all bytes except A-Z a-z 0-9 - _ . ~ and returns memory that must be released with curl_free. New code should call curl_easy_escape with an explicit handle.",
+    "pitfalls": [
+      "Deprecated since libcurl 7.82.0; use curl_easy_escape",
+      "Free with curl_free",
+      "Same double-encoding caveat: input is treated as raw text, not a URL"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_easy_escape",
+      "curl/curl_unescape"
+    ],
+    "tags": [
+      "curl",
+      "url",
+      "encoding",
+      "string",
+      "allocates",
+      "deprecated"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_easy_unescape",
+    "since": "curl 8.x",
+    "summary": "URL-decodes a percent-encoded string on behalf of an easy handle.",
+    "params": [
+      {
+        "name": "curl",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Easy handle used for memory callbacks; may be NULL in current libcurl."
+      },
+      {
+        "name": "string",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Encoded input string."
+      },
+      {
+        "name": "inlength",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Input length in bytes, or 0 to use strlen(string)."
+      },
+      {
+        "name": "outlength",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional pointer receiving the decoded byte length, or NULL."
+      }
+    ],
+    "returns": {
+      "desc": "Heap-allocated NUL-terminated decoded string, or NULL on failure.",
+      "ownership": "owned",
+      "on_error": "Returns NULL on out-of-memory."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "decoded string",
+        "free_with": "curl/curl_free"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Decodes %XX hexadecimal escapes into bytes and returns the result in a newly allocated NUL-terminated buffer; outlength receives the decoded byte length excluding the terminator. '+' is not converted to space (that belongs to application/x-www-form-urlencoded decoding). The caller releases the buffer with curl_free.",
+    "pitfalls": [
+      "Free the result with curl_free",
+      "Does not convert '+' to space; that is form-urlencoded decoding",
+      "Malformed % sequences may be passed through or rejected; validate output if security-sensitive"
+    ],
+    "example": "int len = 0;\nchar *s = curl_easy_unescape(curl, \"hello%20world\", 0, &len);\n/* s = \"hello world\", len = 11 */\ncurl_free(s);",
+    "see_also": [
+      "curl/curl_easy_escape",
+      "curl/curl_unescape",
+      "curl/curl_free"
+    ],
+    "tags": [
+      "curl",
+      "url",
+      "encoding",
+      "string",
+      "allocates",
+      "ownership-transfer"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_unescape",
+    "since": "curl 8.x",
+    "summary": "URL-decodes a string using libcurl's default allocator (deprecated).",
+    "params": [
+      {
+        "name": "string",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Encoded input string."
+      },
+      {
+        "name": "length",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Input length in bytes, or 0 to use strlen(string)."
+      }
+    ],
+    "returns": {
+      "desc": "Heap-allocated decoded string, or NULL on allocation failure.",
+      "ownership": "owned",
+      "on_error": "Returns NULL on out-of-memory."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "decoded string",
+        "free_with": "curl/curl_free"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": true,
+      "dangerous": false,
+      "alternatives": [
+        "curl/curl_easy_unescape"
+      ]
+    },
+    "implementation": "Deprecated compatibility wrapper equivalent to curl_easy_unescape(NULL, string, length, NULL). Percent-encoded bytes are decoded and the result is allocated with libcurl's allocator, requiring curl_free.",
+    "pitfalls": [
+      "Deprecated since libcurl 7.82.0; use curl_easy_unescape",
+      "Free with curl_free",
+      "No decoded length is returned; use curl_easy_unescape if you need it"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_easy_unescape",
+      "curl/curl_escape"
+    ],
+    "tags": [
+      "curl",
+      "url",
+      "encoding",
+      "string",
+      "allocates",
+      "deprecated"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_free",
+    "since": "curl 8.x",
+    "summary": "Releases memory allocated by libcurl functions such as curl_easy_escape or curl_getenv.",
+    "params": [
+      {
+        "name": "p",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Pointer returned by a libcurl allocation function, or NULL."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Frees memory using the same allocator that libcurl used (custom hooks registered with curl_global_init_mem or the default malloc/free). Passing NULL is a no-op. Only use it for pointers explicitly documented as curl_free-compatible; it is not a general free wrapper for your own allocations.",
+    "pitfalls": [
+      "Never pass pointers not allocated by libcurl (for example your own malloc buffers)",
+      "Do not use free() on libcurl-returned strings—allocator mismatch if custom memory callbacks are active",
+      "After freeing, the pointer is invalid; don't double free"
+    ],
+    "example": "char *esc = curl_easy_escape(curl, \"a b\", 0);\n/* ... */\ncurl_free(esc);",
+    "see_also": [
+      "curl/curl_easy_escape",
+      "curl/curl_easy_unescape",
+      "curl/curl_getenv",
+      "curl/curl_global_init_mem"
+    ],
+    "tags": [
+      "curl",
+      "memory",
+      "frees",
+      "thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_global_init_mem",
+    "since": "curl 8.x",
+    "summary": "Initializes libcurl globally with custom memory allocation callbacks.",
+    "params": [
+      {
+        "name": "flags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Bitmask of CURL_GLOBAL_* flags such as CURL_GLOBAL_DEFAULT."
+      },
+      {
+        "name": "m",
+        "dir": "in",
+        "nullable": false,
+        "desc": "malloc-compatible allocation callback."
+      },
+      {
+        "name": "f",
+        "dir": "in",
+        "nullable": false,
+        "desc": "free-compatible deallocation callback."
+      },
+      {
+        "name": "r",
+        "dir": "in",
+        "nullable": false,
+        "desc": "realloc-compatible callback."
+      },
+      {
+        "name": "s",
+        "dir": "in",
+        "nullable": false,
+        "desc": "strdup-compatible callback."
+      },
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "calloc-compatible callback."
+      }
+    ],
+    "returns": {
+      "desc": "CURLE_OK on success or a CURLcode error such as CURLE_FAILED_INIT.",
+      "ownership": "none",
+      "on_error": "Returns a CURLcode error if initialization fails; callbacks must remain valid until curl_global_cleanup."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "process-wide libcurl state and memory hooks",
+        "free_with": "curl/curl_global_cleanup"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "libcurl process-global state and custom memory function table",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "curl/curl_global_init",
+        "curl/curl_global_cleanup"
+      ]
+    },
+    "implementation": "Same global initialization as curl_global_init but records the supplied malloc/free/realloc/strdup/calloc functions for every libcurl allocation. The callbacks must implement C malloc semantics and be thread-safe because libcurl may use them from any thread during transfers. Must be called before creating handles and paired with curl_global_cleanup.",
+    "pitfalls": [
+      "Call before any other libcurl function and before threads start",
+      "All six callbacks must be non-NULL and valid",
+      "The free callback must match the malloc callback used for every allocation, including curl_free",
+      "Do not mix with a prior curl_global_init; use one initialization path"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_global_init",
+      "curl/curl_global_cleanup",
+      "curl/curl_free"
+    ],
+    "tags": [
+      "curl",
+      "memory",
+      "allocates",
+      "hidden-state",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_global_trace",
+    "since": "curl 8.x",
+    "summary": "Sets a global trace configuration string for libcurl's built-in debug tracing.",
+    "params": [
+      {
+        "name": "config",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Comma-separated trace configuration such as \"ids,time,network,ssl\", or NULL to disable."
+      }
+    ],
+    "returns": {
+      "desc": "CURLE_OK on success, CURLE_BAD_FUNCTION_ARGUMENT for an unknown token or CURLE_OUT_OF_MEMORY.",
+      "ownership": "none",
+      "on_error": "Returns a CURLcode error; invalid trace tokens are rejected."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "libcurl global trace configuration",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Parses the configuration string and stores it in libcurl's global state; it is intended to be called before curl_global_init so tracing covers initialization. Supported tokens select what is logged (ids, time, timestamps, network, ssl) and are compiled in only when libcurl was built with tracing support. Unknown tokens fail without changing prior settings.",
+    "pitfalls": [
+      "Best called once at startup before curl_global_init and before threads",
+      "Trace output may include URLs, headers and TLS details; avoid enabling with secrets in production logs",
+      "Requires a libcurl build with tracing enabled"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_global_init"
+    ],
+    "tags": [
+      "curl",
+      "error-handling",
+      "hidden-state",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_global_sslset",
+    "since": "curl 8.x",
+    "summary": "Selects the TLS backend for libcurl before global initialization.",
+    "params": [
+      {
+        "name": "id",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Backend id such as CURL_SSLVERSION_DEFAULT or a specific CURLSSL_BACKEND value; CURLSSLSET_UNKNOWN_BACKEND behavior when zero."
+      },
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional backend name such as \"openssl\", \"schannel\" or \"gnutls\", or NULL."
+      },
+      {
+        "name": "avail",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional pointer receiving a NULL-terminated array of available backend descriptors, or NULL."
+      }
+    ],
+    "returns": {
+      "desc": "CURLsslset status: CURLSSLSET_OK on success, CURLSSLSET_UNKNOWN_BACKEND, CURLSSLSET_TOO_LATE if global init already ran, or CURLSSLSET_NO_BACKENDS.",
+      "ownership": "none",
+      "on_error": "Returns a CURLsslset error; CURLSSLSET_TOO_LATE means another libcurl call already initialized TLS."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "libcurl process-global TLS backend selection",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "curl/curl_global_init"
+      ]
+    },
+    "implementation": "Iterates libcurl's compiled-in TLS backends and matches either the given id or case-insensitive name. It stores the chosen backend globally so subsequent curl_global_init uses it; avail, when non-NULL, receives a pointer to a static array of backend descriptions. If called with id 0 and name NULL it lists/keeps the default. Must run before any function that triggers global init.",
+    "pitfalls": [
+      "Must be called before curl_global_init and before any handle creation or transfer",
+      "Only backends compiled into this libcurl build are available",
+      "CURLSSLSET_TOO_LATE is permanent for the process lifetime",
+      "The avail array is static and must not be freed"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_global_init",
+      "curl/curl_version_info"
+    ],
+    "tags": [
+      "curl",
+      "tls",
+      "hidden-state",
+      "platform",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_slist_append",
+    "since": "curl 8.x",
+    "summary": "Appends a string to a curl_slist linked list.",
+    "params": [
+      {
+        "name": "list",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Existing list head, or NULL to create a new list."
+      },
+      {
+        "name": "data",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated string to copy into the new node."
+      }
+    ],
+    "returns": {
+      "desc": "Head of the list (the new node if list was NULL, otherwise the same list head), or NULL on allocation failure; on failure the original list is unchanged.",
+      "ownership": "owned",
+      "on_error": "Returns NULL on out-of-memory without freeing the original list."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "new curl_slist node and a copy of data",
+        "free_with": "curl/curl_slist_free_all"
+      },
+      "frees": false,
+      "mutates": [
+        "list"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Allocates a node, duplicates data with libcurl's allocator, appends it after the last node by walking the list, and returns the list head (or the new node when list is NULL). Because the head can change only when list is NULL, normally assign the return value back to your list variable. Lists built this way are accepted by curl_slist_free_all and by many CURLOPT_* options such as CURLOPT_HTTPHEADER.",
+    "pitfalls": [
+      "Always assign the result back without overwriting the only pointer to the old list on NULL (would leak it)",
+      "libcurl copies data; pass temporary strings safely",
+      "Many options that take a curl_slist keep a pointer rather than copying—keep the list alive until curl_easy_cleanup or the option changes",
+      "Free with curl_slist_free_all, not free()"
+    ],
+    "example": "struct curl_slist *headers = NULL;\nheaders = curl_slist_append(headers, \"Accept: application/json\");\nheaders = curl_slist_append(headers, \"X-Token: abc\");\ncurl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);\ncurl_easy_perform(curl);\ncurl_slist_free_all(headers);",
+    "see_also": [
+      "curl/curl_slist_free_all",
+      "curl/curl_mime_headers",
+      "curl/curl_easy_setopt"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "handle",
+      "string",
+      "allocates",
+      "ownership-transfer"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_slist_free_all",
+    "since": "curl 8.x",
+    "summary": "Frees an entire curl_slist linked list.",
+    "params": [
+      {
+        "name": "list",
+        "dir": "in",
+        "nullable": true,
+        "desc": "List head returned by curl_slist_append, or NULL."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Walks the singly linked list and frees each node and its duplicated string using libcurl's allocator. Passing NULL is a no-op. After freeing, any easy handle option that still points at the list is dangling; detach the list from the handle or clean up the handle first.",
+    "pitfalls": [
+      "Do not use a freed list from any handle option; reset CURLOPT_HTTPHEADER to NULL or clean up the handle first",
+      "Do not free the list twice",
+      "Do not call free() on list nodes directly"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_slist_append",
+      "curl/curl_mime_headers"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "memory",
+      "frees",
+      "handle"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_getdate",
+    "since": "curl 8.x",
+    "summary": "Parses a human-readable date string into Unix time.",
+    "params": [
+      {
+        "name": "p",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Date string in HTTP, RFC 822/1123, ISO 8601, ANSI C and other formats understood by libcurl."
+      },
+      {
+        "name": "unused",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Legacy unused parameter; must be NULL."
+      }
+    ],
+    "returns": {
+      "desc": "Seconds since the Unix epoch (1970-01-01 00:00:00 UTC), or -1 if the string cannot be parsed.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Pure parser derived from the public-domain getdate implementation: it recognizes many date/time layouts (weekday names, month names, numeric zones, timezone abbreviations) and converts them to UTC epoch seconds with timegm-style normalization. No current timezone or locale state is kept; parsing is independent of the process locale for the supported English formats.",
+    "pitfalls": [
+      "Returns -1 both for unparseable dates and for the epoch minus one second; validate your input",
+      "unused is a legacy parameter and must be NULL",
+      "Timezone abbreviations are interpreted using built-in heuristics, not the OS timezone database"
+    ],
+    "example": "time_t t = curl_getdate(\"Wed, 21 Oct 2015 07:28:00 GMT\", NULL);\nif (t == -1) { /* invalid date */ }",
+    "see_also": [
+      "curl/curl_version_info"
+    ],
+    "tags": [
+      "curl",
+      "time",
+      "parsing",
+      "pure",
+      "thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_share_init",
+    "since": "curl 8.x",
+    "summary": "Creates a handle for sharing DNS cache, cookies, TLS sessions or connections between easy handles.",
+    "params": [],
+    "returns": {
+      "desc": "Newly allocated CURLSH share handle, or NULL on allocation failure.",
+      "ownership": "owned",
+      "on_error": "Returns NULL on out-of-memory."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "curl_share handle and its shared data lists",
+        "free_with": "curl/curl_share_cleanup"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Allocates and zeroes a CURLSH structure with its internal lock pointers. The share handle does not enable sharing until curl_share_setopt(CURLSHOPT_SHARE, CURL_LOCK_DATA_*) is called, and must be attached to easy handles with CURLOPT_SHARE. It stays valid until curl_share_cleanup.",
+    "pitfalls": [
+      "Attach with CURLOPT_SHARE and configure what to share with curl_share_setopt",
+      "Share handles are not thread-safe unless lock/unlock callbacks are installed",
+      "Free with curl_share_cleanup only after all easy handles using it are cleaned up or detached"
+    ],
+    "example": "CURLSH *sh = curl_share_init();\ncurl_share_setopt(sh, CURLSHOPT_SHARE, CURL_LOCK_DATA_DNS);\ncurl_easy_setopt(curl, CURLOPT_SHARE, sh);\n/* use curl ... */\ncurl_easy_setopt(curl, CURLOPT_SHARE, NULL);\ncurl_share_cleanup(sh);",
+    "see_also": [
+      "curl/curl_share_setopt",
+      "curl/curl_share_cleanup",
+      "curl/curl_share_strerror"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "handle",
+      "allocates",
+      "ownership-transfer",
+      "hidden-state"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_share_setopt",
+    "since": "curl 8.x",
+    "summary": "Sets configuration options on a shared-data handle.",
+    "params": [
+      {
+        "name": "sh",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Share handle created by curl_share_init."
+      },
+      {
+        "name": "option",
+        "dir": "in",
+        "nullable": false,
+        "desc": "CURLSHoption constant: CURLSHOPT_SHARE, CURLSHOPT_UNSHARE, CURLSHOPT_LOCKFUNC, CURLSHOPT_UNLOCKFUNC or CURLSHOPT_USERDATA."
+      }
+    ],
+    "returns": {
+      "desc": "CURLSHE_OK on success or a CURLSHcode error such as CURLSHE_BAD_OPTION, CURLSHE_INVALID or CURLSHE_NOMEM.",
+      "ownership": "none",
+      "on_error": "Returns a CURLSHcode error directly; use curl_share_strerror for text."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "sh"
+      ],
+      "hidden_state": "share handle option table and lock callback pointers",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Reads the trailing vararg according to option: CURL_LOCK_DATA_* value for SHARE/UNSHARE, curl_lock_function/curl_unlock_function pointers for lock callbacks, or user data pointer for USERDATA. Options can be changed at any time but are not safe to change while other threads use the share handle without external synchronization. When lock callbacks are not set libcurl uses no-op locking and sharing across threads is unsafe.",
+    "pitfalls": [
+      "The vararg type must match the option exactly (int for SHARE/UNSHARE, function pointer for LOCKFUNC, void* for USERDATA)",
+      "If easy handles on multiple threads share data, install lock/unlock callbacks",
+      "CURL_LOCK_DATA_CONNECT sharing connections is not safe with all protocols/versions without care",
+      "Check the CURLSHcode result"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_share_init",
+      "curl/curl_share_cleanup",
+      "curl/curl_share_strerror"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "handle",
+      "synchronization",
+      "error-handling",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_share_cleanup",
+    "since": "curl 8.x",
+    "summary": "Frees a shared-data handle created by curl_share_init.",
+    "params": [
+      {
+        "name": "sh",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Share handle to free, or NULL."
+      }
+    ],
+    "returns": {
+      "desc": "CURLSHE_OK on success or a CURLSHcode error such as CURLSHE_IN_USE if easy handles still reference it.",
+      "ownership": "none",
+      "on_error": "Returns a CURLSHcode error; detach the handle from all easy handles first."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Releases the data lists owned by the share handle (DNS cache entries, cookies, SSL sessions, connection cache depending on what was shared) and frees the CURLSH structure. If any easy handle still holds CURLOPT_SHARE pointing to it libcurl returns CURLSHE_IN_USE and leaves the structure allocated in some versions; detach it from every easy handle before cleanup.",
+    "pitfalls": [
+      "Detach from every easy handle (CURLOPT_SHARE = NULL) or clean them up first",
+      "Do not use the share handle after cleanup",
+      "Freeing shared connections/cookies drops state all attached handles might otherwise reuse"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_share_init",
+      "curl/curl_share_setopt",
+      "curl/curl_share_strerror"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "handle",
+      "frees",
+      "error-handling"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_version_info",
+    "since": "curl 8.x",
+    "summary": "Returns detailed structured information about the libcurl build and runtime libraries.",
+    "params": [
+      {
+        "name": "stamp",
+        "dir": "in",
+        "nullable": false,
+        "desc": "CURLVERSION_NOW constant asking for the newest structure layout compiled with this header."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to a static curl_version_info_data structure describing version numbers, features, protocols, TLS backend and library versions, or NULL for an unsupported age value.",
+      "ownership": "static",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Lazily fills a single process-global static curl_version_info_data struct on first call (detecting linked TLS/SSH/HTTP2/3/zstd/brotli versions and filling feature bitmasks) and returns a pointer to it. The requested stamp must be CURLVERSION_NOW or lower; libcurl returns NULL if the requested structure age is unknown. The memory lives for the process lifetime.",
+    "pitfalls": [
+      "Do not free or modify the returned structure or its string pointers",
+      "Cache the pointer or copy fields if other threads might trigger first-time initialization concurrently",
+      "Check feature bits and protocol lists rather than assuming a specific TLS backend or protocol support"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_version",
+      "curl/curl_global_sslset"
+    ],
+    "tags": [
+      "curl",
+      "tls",
+      "http",
+      "string",
+      "static-buffer",
+      "thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_share_strerror",
+    "since": "curl 8.x",
+    "summary": "Returns a human-readable description of a CURLSHcode error.",
+    "params": [
+      {
+        "name": "error",
+        "dir": "in",
+        "nullable": false,
+        "desc": "CURLSHcode value returned by a share API function."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to a static English error description such as \"No error\" or \"Unknown error\".",
+      "ownership": "static",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Maps CURLSHcode values (CURLSHE_OK, CURLSHE_BAD_OPTION, CURLSHE_IN_USE, CURLSHE_INVALID, CURLSHE_NOMEM, CURLSHE_NOT_BUILT_IN, CURLSHE_LAST) to constant English strings; unknown values yield \"Unknown error\". The returned string is static and never needs freeing.",
+    "pitfalls": [
+      "Do not free or modify the returned pointer",
+      "The text is English-only and may change between libcurl versions; do not parse it",
+      "Only handles CURLSHcode; use curl_easy_strerror, curl_multi_strerror or curl_url_strerror for other enums"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_share_init",
+      "curl/curl_easy_strerror",
+      "curl/curl_multi_strerror",
+      "curl/curl_url_strerror"
+    ],
+    "tags": [
+      "curl",
+      "error-handling",
+      "string",
+      "static-buffer",
+      "thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_easy_pause",
+    "since": "curl 8.x",
+    "summary": "Pauses or resumes reading/writing on an easy handle.",
+    "params": [
+      {
+        "name": "curl",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Easy handle whose transfer should be paused, resumed or individually gated."
+      },
+      {
+        "name": "action",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Bitmask of CURLPAUSE_* flags: CURLPAUSE_RECV, CURLPAUSE_SEND, CURLPAUSE_ALL or CURLPAUSE_CONT to resume."
+      }
+    ],
+    "returns": {
+      "desc": "CURLE_OK on success or a CURLcode error such as CURLE_BAD_FUNCTION_ARGUMENT.",
+      "ownership": "none",
+      "on_error": "Returns a CURLcode error if the handle is not in a pausable state or the action mask is invalid."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "curl"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Marks the receive and/or send direction of the handle as paused or continued. It is normally called from a write/read/header callback that returned CURL_WRITEFUNC_PAUSE or CURL_READFUNC_PAUSE, but can also be used with the multi interface to control flow. When both directions are paused, curl_multi_perform stops polling the transfer until CURLPAUSE_CONT is set.",
+    "pitfalls": [
+      "With the easy interface pausing blocks inside curl_easy_perform; use the multi interface to keep control while paused",
+      "CURLPAUSE_CONT must be passed to resume; individual directions resume independently",
+      "Do not pause forever without another thread/event source calling curl_easy_pause or a timeout set"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_easy_perform",
+      "curl/curl_multi_perform",
+      "curl/curl_easy_setopt"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "handle",
+      "not-reentrant"
+    ],
+    "reviewed": true,
+    "notes_uncertain": [
+      "libcurl documents specific callback and multi-interface rules for curl_easy_pause; whether it may be called from another thread while a transfer is active is version/backend dependent, so thread_safe is left null."
+    ]
+  },
+  {
+    "id": "curl/curl_easy_ssls_import",
+    "since": "curl 8.x",
+    "summary": "Imports a serialized TLS session into an easy handle's SSL session cache.",
+    "params": [
+      {
+        "name": "curl",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Easy handle whose SSL session cache receives the session."
+      },
+      {
+        "name": "session_key",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Identifier key for the session (host/port/ALPN style key)."
+      },
+      {
+        "name": "shmac",
+        "dir": "in",
+        "nullable": false,
+        "desc": "HMAC of the session data for integrity verification."
+      },
+      {
+        "name": "shmac_len",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Length of shmac in bytes."
+      },
+      {
+        "name": "sdata",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Serialized session data bytes."
+      },
+      {
+        "name": "sdata_len",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Length of sdata in bytes."
+      }
+    ],
+    "returns": {
+      "desc": "CURLE_OK on success, or a CURLcode error such as CURLE_BAD_FUNCTION_ARGUMENT for malformed data or unsupported TLS backend.",
+      "ownership": "none",
+      "on_error": "Returns a CURLcode error if the session format is invalid or not supported by the active TLS backend."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "curl"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Feeds a previously exported SSL session (shmac/sdata pair produced by curl_easy_ssls_export) into the handle's connection cache keyed by session_key. Requires a TLS backend that supports session import/export (OpenSSL, GnuTLS, wolfSSL and compatible builds); with other backends it returns CURLE_NOT_BUILT_IN or a bad argument error. Imported sessions allow TLS session resumption without a full handshake.",
+    "pitfalls": [
+      "Data is opaque and tied to the libcurl TLS backend/version; never hand-craft it",
+      "Importing untrusted session data can weaken TLS security; validate integrity/authenticity in your application",
+      "Not all TLS backends support session export/import"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_easy_ssls_export",
+      "curl/curl_easy_setopt"
+    ],
+    "tags": [
+      "curl",
+      "tls",
+      "handle",
+      "error-handling",
+      "encoding"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_easy_ssls_export",
+    "since": "curl 8.x",
+    "summary": "Exports TLS sessions from an easy handle's SSL session cache through a callback.",
+    "params": [
+      {
+        "name": "curl",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Easy handle whose cached TLS sessions are enumerated."
+      },
+      {
+        "name": "export_fn",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Callback invoked once per exported session with session key, HMAC, data and userptr."
+      },
+      {
+        "name": "userptr",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Opaque user pointer passed to export_fn."
+      }
+    ],
+    "returns": {
+      "desc": "CURLE_OK when all sessions have been passed to the callback, or the error returned by the callback / a CURLcode failure.",
+      "ownership": "none",
+      "on_error": "Returns a CURLcode error; callback non-zero return aborts the export and is propagated."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "curl"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Iterates the easy handle's internal SSL session cache and calls export_fn for each entry, passing the session key, HMAC and serialized session data plus userptr. The callback must not free libcurl-owned memory and must copy anything it wants to persist. Exported records can be re-imported later with curl_easy_ssls_import on another handle.",
+    "pitfalls": [
+      "The callback receives transient pointers owned by libcurl; copy data to keep it",
+      "The session data format is backend-specific and version-specific",
+      "TLS session export requires a supporting TLS backend; otherwise the cache is empty or the call fails accordingly"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_easy_ssls_import",
+      "curl/curl_easy_setopt"
+    ],
+    "tags": [
+      "curl",
+      "tls",
+      "callback",
+      "handle",
+      "error-handling"
+    ],
+    "reviewed": true
   }
 ]

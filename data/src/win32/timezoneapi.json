@@ -1,0 +1,124 @@
+[
+  {
+    "id": "win32/FileTimeToSystemTime",
+    "since": "Win32",
+    "summary": "Converts a UTC FILETIME into a SYSTEMTIME structure.",
+    "params": [
+      {
+        "name": "lpFileTime",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to a FILETIME value (100 ns ticks since 1601-01-01 UTC)."
+      },
+      {
+        "name": "lpSystemTime",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the UTC SYSTEMTIME (year, month, day of week, day, hour, minute, second, milliseconds)."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE if the FILETIME is outside the representable range.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError() (ERROR_INVALID_PARAMETER for out-of-range dates)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpSystemTime"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Splits the 64-bit FILETIME into days since 1601-01-01 and time-of-day with 100 ns ticks, converts the day count to a Gregorian calendar date (year/month/day/day-of-week) and fills SYSTEMTIME fields in UTC.",
+    "pitfalls": [
+      "Does not perform timezone conversion; the result is UTC",
+      "Valid range is roughly years 1601-30827; values outside fail",
+      "Day-of-week in SYSTEMTIME is computed from the date; SystemTimeToFileTime ignores it"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/SystemTimeToFileTime",
+      "win32/GetSystemTime"
+    ],
+    "tags": [
+      "windows",
+      "time",
+      "out-param"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/SystemTimeToFileTime",
+    "since": "Win32",
+    "summary": "Converts a SYSTEMTIME value (interpreted as UTC) to a FILETIME.",
+    "params": [
+      {
+        "name": "lpSystemTime",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to a SYSTEMTIME with valid UTC date/time fields."
+      },
+      {
+        "name": "lpFileTime",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the corresponding FILETIME."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE on success; FALSE if the SYSTEMTIME fields are invalid or out of range.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError() (ERROR_INVALID_PARAMETER for invalid date/time components)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpFileTime"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Validates the SYSTEMTIME date (leap years, month days, hour/min/sec/ms ranges), computes days since 1601-01-01 and combines with time-of-day into 100 ns ticks; the wDayOfWeek field is ignored.",
+    "pitfalls": [
+      "The input is treated as UTC, not local time; convert local SYSTEMTIME using timezone APIs",
+      "Invalid calendar dates (e.g. Feb 30) fail rather than normalize",
+      "wDayOfWeek is ignored; fill it if needed for display"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/FileTimeToSystemTime",
+      "win32/CompareFileTime"
+    ],
+    "tags": [
+      "windows",
+      "time",
+      "out-param"
+    ],
+    "reviewed": true
+  }
+]

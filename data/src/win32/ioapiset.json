@@ -1,0 +1,184 @@
+[
+  {
+    "id": "win32/GetOverlappedResult",
+    "since": "Win32",
+    "summary": "Retrieves the result of an asynchronous (overlapped) I/O operation and optionally waits for completion.",
+    "params": [
+      {
+        "name": "hFile",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the file, pipe, device or event associated with the overlapped operation."
+      },
+      {
+        "name": "lpOverlapped",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "OVERLAPPED structure passed to the original I/O call; its Internal/InternalHigh fields track completion."
+      },
+      {
+        "name": "lpNumberOfBytesTransferred",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the number of bytes transferred by the completed operation."
+      },
+      {
+        "name": "bWait",
+        "dir": "in",
+        "nullable": false,
+        "desc": "TRUE to wait until the operation completes if still pending; FALSE to return immediately."
+      }
+    ],
+    "returns": {
+      "desc": "Returns TRUE if the operation completed successfully; FALSE if it is still pending (when bWait is FALSE) or failed.",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError(). ERROR_IO_INCOMPLETE means pending (bWait FALSE); ERROR_IO_PENDING/other errors reflect operation failure."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpOverlapped",
+        "lpNumberOfBytesTransferred"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Inspects the OVERLAPPED's Internal status and InternalHigh byte count; if the status is STATUS_PENDING and bWait is TRUE it waits on the event in OVERLAPPED.hEvent (or the file handle if hEvent is NULL) and then reads the final status.",
+    "pitfalls": [
+      "lpOverlapped must be the same structure used for the pending I/O",
+      "If bWait is FALSE and the operation is pending, error is ERROR_IO_INCOMPLETE (not a hard failure)",
+      "Do not reuse the OVERLAPPED or buffer until completion is confirmed",
+      "If hEvent is a manual-reset event it stays signaled; reset it before reusing"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/ReadFile",
+      "win32/WriteFile",
+      "win32/DeviceIoControl"
+    ],
+    "tags": [
+      "windows",
+      "io",
+      "handle",
+      "out-param",
+      "blocking"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "win32/DeviceIoControl",
+    "since": "Win32",
+    "summary": "Sends a control code directly to a device driver, passing input and/or output buffers.",
+    "params": [
+      {
+        "name": "hDevice",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the device on which the operation is performed (e.g. volume, file, pipe, device namespace path)."
+      },
+      {
+        "name": "dwIoControlCode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "IOCTL_* control code identifying the device type, function and buffering method."
+      },
+      {
+        "name": "lpInBuffer",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional input buffer containing data/parameters for the driver; NULL if none."
+      },
+      {
+        "name": "nInBufferSize",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of lpInBuffer in bytes."
+      },
+      {
+        "name": "lpOutBuffer",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional output buffer receiving driver data; NULL if none."
+      },
+      {
+        "name": "nOutBufferSize",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of lpOutBuffer in bytes."
+      },
+      {
+        "name": "lpBytesReturned",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Optional pointer receiving the number of bytes written to lpOutBuffer; required for synchronous calls that produce output."
+      },
+      {
+        "name": "lpOverlapped",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "Optional OVERLAPPED structure for asynchronous operation; NULL for synchronous."
+      }
+    ],
+    "returns": {
+      "desc": "Returns nonzero on success; FALSE on failure (or pending for overlapped).",
+      "ownership": "none",
+      "on_error": "Returns FALSE; call GetLastError(). ERROR_IO_PENDING means asynchronous completion later; ERROR_INSUFFICIENT_BUFFER if output buffer too small; ERROR_MORE_DATA for partial output; ERROR_INVALID_FUNCTION/ERROR_NOT_SUPPORTED for unsupported codes."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpOutBuffer",
+        "lpBytesReturned",
+        "lpOverlapped"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": []
+    },
+    "implementation": "Builds an IRP_MJ_DEVICE_CONTROL request through the I/O manager; kernelbase!DeviceIoControl creates the IRP with the buffering method encoded in the control code, probes/copies user buffers and sends it to the driver dispatch routine, waiting synchronously or returning ERROR_IO_PENDING for overlapped I/O.",
+    "pitfalls": [
+      "Control codes are device-specific and untrusted input can crash buggy drivers",
+      "Buffer size parameters must match the IOCTL buffering method and driver expectations",
+      "With overlapped I/O, lpBytesReturned may be NULL and the result is queried via GetOverlappedResult",
+      "Some devices require aligned buffers or specific access rights",
+      "Arbitrary IOCTLs can be dangerous; validate inputs"
+    ],
+    "example": "",
+    "see_also": [
+      "win32/GetOverlappedResult",
+      "win32/CreateFileW"
+    ],
+    "tags": [
+      "windows",
+      "io",
+      "handle",
+      "out-param",
+      "bounds-checked",
+      "dangerous"
+    ],
+    "reviewed": true
+  }
+]

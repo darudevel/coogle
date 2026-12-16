@@ -1,0 +1,1659 @@
+[
+  {
+    "id": "curl/curl_multi_init",
+    "since": "curl 8.x",
+    "summary": "Creates a multi handle for driving multiple easy transfers asynchronously.",
+    "params": [],
+    "returns": {
+      "desc": "Newly allocated CURLM multi handle, or NULL on allocation failure.",
+      "ownership": "owned",
+      "on_error": "Returns NULL on out-of-memory."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "curl_multi handle and its transfer bookkeeping",
+        "free_with": "curl/curl_multi_cleanup"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Allocates and initializes a CURLM structure that tracks attached easy handles, timers, socket callbacks and the message queue. It starts empty; add easy handles with curl_multi_add_handle and drive them with curl_multi_perform or the socket interface. A multi handle is used by one thread at a time, though different multi handles may live in different threads.",
+    "pitfalls": [
+      "Free with curl_multi_cleanup, not free()",
+      "Do not use one multi handle concurrently from multiple threads (except curl_multi_wakeup)",
+      "Easy handles added to a multi are not owned by it; you must clean them up separately after removing them or cleaning up the multi"
+    ],
+    "example": "CURLM *multi = curl_multi_init();\ncurl_multi_add_handle(multi, easy);\nint running = 0;\ncurl_multi_perform(multi, &running);\n/* ... */\ncurl_multi_cleanup(multi);",
+    "see_also": [
+      "curl/curl_multi_cleanup",
+      "curl/curl_multi_add_handle",
+      "curl/curl_multi_perform",
+      "curl/curl_easy_init"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "multi",
+      "handle",
+      "allocates",
+      "ownership-transfer"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_multi_add_handle",
+    "since": "curl 8.x",
+    "summary": "Adds an easy handle to a multi handle so it can be driven asynchronously.",
+    "params": [
+      {
+        "name": "m",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Multi handle to add the easy handle to."
+      },
+      {
+        "name": "curl",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Easy handle to manage; must not already belong to a multi handle."
+      }
+    ],
+    "returns": {
+      "desc": "CURLM_OK on success or a CURLMcode error such as CURLM_BAD_EASY_HANDLE, CURLM_ADDED_ALREADY, CURLM_OUT_OF_MEMORY.",
+      "ownership": "none",
+      "on_error": "Returns a CURLMcode error; the easy handle is not added on failure."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "m",
+        "curl"
+      ],
+      "hidden_state": "multi handle list of attached easy handles",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Links the easy handle into the multi handle's internal list and marks it to be driven by future curl_multi_perform/curl_multi_socket_action calls. The easy handle must have been created with curl_easy_init and must not currently be attached to any multi handle (including this one). Options and callbacks stay on the easy handle; removing it from the multi leaves it valid for standalone curl_easy_perform.",
+    "pitfalls": [
+      "An easy handle can be in at most one multi handle at a time",
+      "The multi handle does not take ownership; clean up easy handles yourself after removal or multi cleanup",
+      "Do not start a transfer with curl_easy_perform while the handle is attached to a multi handle",
+      "Call curl_multi_remove_handle before adding it elsewhere"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_multi_remove_handle",
+      "curl/curl_multi_perform",
+      "curl/curl_multi_cleanup",
+      "curl/curl_multi_init"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "multi",
+      "handle",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_multi_remove_handle",
+    "since": "curl 8.x",
+    "summary": "Removes an easy handle from a multi handle.",
+    "params": [
+      {
+        "name": "m",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Multi handle currently managing the easy handle."
+      },
+      {
+        "name": "curl",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Easy handle to detach."
+      }
+    ],
+    "returns": {
+      "desc": "CURLM_OK on success or a CURLMcode error such as CURLM_BAD_EASY_HANDLE.",
+      "ownership": "none",
+      "on_error": "Returns a CURLMcode error if either handle is invalid or the easy handle is not attached."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "m",
+        "curl"
+      ],
+      "hidden_state": "multi handle list of attached easy handles",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Unlinks the easy handle from the multi handle and stops any in-flight transfer for it. The easy handle remains allocated with its options, connection cache and last transfer results intact; it can be reused with curl_easy_perform or added to another multi handle. Any pending messages for it may still need to be drained from curl_multi_info_read depending on timing.",
+    "pitfalls": [
+      "The easy handle is not freed; call curl_easy_cleanup when you no longer need it",
+      "Removing during a callback for the same handle needs care; don't free it from the callback before libcurl returns",
+      "Do not remove a handle from the wrong multi handle"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_multi_add_handle",
+      "curl/curl_multi_cleanup",
+      "curl/curl_easy_cleanup"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "multi",
+      "handle",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_multi_fdset",
+    "since": "curl 8.x",
+    "summary": "Fills fd_set descriptors for the sockets the multi handle is waiting on (legacy select interface).",
+    "params": [
+      {
+        "name": "m",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Multi handle to query."
+      },
+      {
+        "name": "read_fd_set",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Receives sockets to check for readability; may be NULL."
+      },
+      {
+        "name": "write_fd_set",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Receives sockets to check for writability; may be NULL."
+      },
+      {
+        "name": "exc_fd_set",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Receives sockets to check for exceptional conditions; may be NULL."
+      },
+      {
+        "name": "max_fd",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Receives the highest socket descriptor in the sets, or -1."
+      }
+    ],
+    "returns": {
+      "desc": "CURLM_OK on success or a CURLMcode error such as CURLM_BAD_HANDLE.",
+      "ownership": "none",
+      "on_error": "Returns a CURLMcode error; on failure the descriptor sets are unspecified."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "m",
+        "read_fd_set",
+        "write_fd_set",
+        "exc_fd_set",
+        "max_fd"
+      ],
+      "hidden_state": "multi handle socket and timer state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Walks the sockets managed by all attached easy handles, sets the appropriate bits in the supplied fd_sets (clearing them first? libcurl expects caller-zeroed sets) and writes the maximum descriptor to *max_fd. After calling, the application sleeps in select(max_fd+1, ...) using the timeout from curl_multi_timeout or calls curl_multi_perform first.",
+    "pitfalls": [
+      "Do not exceed FD_SETSIZE sockets with select(); use the poll/waitfds or socket callback interface for many transfers",
+      "Initialize/clear fd_set values before the call and use curl_multi_timeout for the select timeout",
+      "Some platforms ignore max_fd in select itself, so it is informational",
+      "Legacy; the socket callback or curl_multi_wait/poll APIs are preferred for scalability"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_multi_timeout",
+      "curl/curl_multi_perform",
+      "curl/curl_multi_wait",
+      "curl/curl_multi_waitfds"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "multi",
+      "socket",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_multi_wait",
+    "since": "curl 8.x",
+    "summary": "Waits for activity on the multi handle's sockets and optional extra descriptors.",
+    "params": [
+      {
+        "name": "m",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Multi handle to wait on."
+      },
+      {
+        "name": "extra_fds",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional array of extra curl_waitfd structures to include in the wait."
+      },
+      {
+        "name": "extra_nfds",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of entries in extra_fds; 0 when extra_fds is NULL."
+      },
+      {
+        "name": "timeout_ms",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum wait time in milliseconds; 0 returns immediately."
+      },
+      {
+        "name": "ret",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Receives the number of descriptors with activity, or is set to 0 when timed out."
+      }
+    ],
+    "returns": {
+      "desc": "CURLM_OK on success or a CURLMcode error such as CURLM_BAD_HANDLE.",
+      "ownership": "none",
+      "on_error": "Returns a CURLMcode error."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "m"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Builds the set of file descriptors that attached transfers are interested in plus any extra_fds supplied by the application, then waits with poll/select for up to timeout_ms milliseconds. On return *ret reports how many descriptors are ready; the caller should then call curl_multi_perform or curl_multi_socket_action to process transfers. Unlike curl_multi_poll it does not include an internal wakeup descriptor, so curl_multi_wakeup cannot interrupt it reliably.",
+    "pitfalls": [
+      "If no descriptors are active (for example during DNS resolution or a timer wait) libcurl may sleep internally for a short period; avoid busy loops by respecting curl_multi_timeout and the wait",
+      "Use curl_multi_poll if you need curl_multi_wakeup to interrupt the wait",
+      "ret may be NULL; check it before use when needed",
+      "extra_fds must use curl_waitfd entries with events/revents fields initialized"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_multi_poll",
+      "curl/curl_multi_perform",
+      "curl/curl_multi_fdset",
+      "curl/curl_multi_waitfds"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "multi",
+      "socket",
+      "blocking",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_multi_poll",
+    "since": "curl 8.x",
+    "summary": "Waits for multi handle activity with an internal wakeup fd for cross-thread interruption.",
+    "params": [
+      {
+        "name": "m",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Multi handle to wait on."
+      },
+      {
+        "name": "extra_fds",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional array of extra curl_waitfd structures to monitor."
+      },
+      {
+        "name": "extra_nfds",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of entries in extra_fds; 0 when extra_fds is NULL."
+      },
+      {
+        "name": "timeout_ms",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum wait time in milliseconds; 0 returns immediately."
+      },
+      {
+        "name": "ret",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Receives the number of descriptors with activity."
+      }
+    ],
+    "returns": {
+      "desc": "CURLM_OK on success or a CURLMcode error.",
+      "ownership": "none",
+      "on_error": "Returns a CURLMcode error."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "m"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Like curl_multi_wait but also adds libcurl's internal wakeup descriptor to the poll set, allowing another thread to call curl_multi_wakeup to interrupt the sleep. It waits up to timeout_ms and reports the number of ready descriptors in *ret; afterward the application drives transfers with curl_multi_perform or the socket API. Uses poll() where available and emulates it elsewhere.",
+    "pitfalls": [
+      "Before calling curl_multi_poll the application should call curl_multi_timeout and cap timeout_ms accordingly",
+      "When ret is 0 and the timeout elapsed, call curl_multi_perform to let libcurl run timers/timeouts",
+      "extra_fds entries must have events initialized and revents is filled by the call"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_multi_wait",
+      "curl/curl_multi_wakeup",
+      "curl/curl_multi_timeout",
+      "curl/curl_multi_perform"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "multi",
+      "socket",
+      "blocking",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_multi_wakeup",
+    "since": "curl 8.x",
+    "summary": "Wakes up a multi handle blocked in curl_multi_poll from another thread.",
+    "params": [
+      {
+        "name": "m",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Multi handle whose poll/wait should be interrupted."
+      }
+    ],
+    "returns": {
+      "desc": "CURLM_OK on success or a CURLMcode error such as CURLM_BAD_HANDLE.",
+      "ownership": "none",
+      "on_error": "Returns a CURLMcode error if the multi handle is invalid."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "m"
+      ],
+      "hidden_state": "multi handle wakeup socket/event pair",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Signals the wakeup descriptor inside the multi handle so a concurrent curl_multi_poll or curl_multi_wait call returns immediately. It is designed to be called from another thread to notify the event loop that work was added (for example a new easy handle queued) or that the program wants to stop. It does not itself perform transfers or touch easy handles.",
+    "pitfalls": [
+      "Only interrupts curl_multi_poll/wait calls; it does not make the multi handle safe for concurrent use",
+      "Use it from another thread while the owning thread is inside poll/wait, not arbitrarily during multi_perform",
+      "Wait until the owning thread has entered poll to avoid missed wakeups; check for pending work in a loop"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_multi_poll",
+      "curl/curl_multi_wait"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "multi",
+      "synchronization",
+      "thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_multi_perform",
+    "since": "curl 8.x",
+    "summary": "Drives all active transfers on a multi handle without blocking.",
+    "params": [
+      {
+        "name": "m",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Multi handle to drive."
+      },
+      {
+        "name": "running_handles",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the number of easy handles still running after this call."
+      }
+    ],
+    "returns": {
+      "desc": "CURLM_OK on success or a CURLMcode error such as CURLM_BAD_HANDLE or CURLM_OUT_OF_MEMORY.",
+      "ownership": "none",
+      "on_error": "Returns a CURLMcode error; individual transfer failures are reported via CURLMSG_DONE messages from curl_multi_info_read."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "m",
+        "running_handles"
+      ],
+      "hidden_state": "multi handle transfer state, timers and message queue",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Runs libcurl's non-blocking transfer state machine for every easy handle attached to the multi handle: advances connects, handshakes, sends, receives and timers as far as possible without blocking, invoking the easy handles' callbacks on the calling thread. On return running_handles counts transfers still in progress; when it drops to zero (or after any change), read completion results with curl_multi_info_read until it returns NULL. The function returns quickly and should be called again when new network activity or timers demand it.",
+    "pitfalls": [
+      "runs on one thread; do not call the same multi handle from multiple threads",
+      "Must be called repeatedly: after socket activity (select/poll), after curl_multi_wait/poll, and when timeouts expire",
+      "Always read the CURLMSG_DONE messages with curl_multi_info_read to get each transfer's CURLcode",
+      "Don't use curl_easy_perform on handles attached to the multi",
+      "If no sockets/timers are active, check curl_multi_timeout and sleep with curl_multi_poll to avoid busy-looping"
+    ],
+    "example": "int running = 0;\ncurl_multi_perform(multi, &running);\nwhile (running) {\n    curl_multi_poll(multi, NULL, 0, 1000, NULL);\n    curl_multi_perform(multi, &running);\n}\nint left;\nCURLMsg *msg;\nwhile ((msg = curl_multi_info_read(multi, &left)))\n    if (msg->msg == CURLMSG_DONE) { /* msg->data.result */ }",
+    "see_also": [
+      "curl/curl_multi_info_read",
+      "curl/curl_multi_poll",
+      "curl/curl_multi_add_handle",
+      "curl/curl_multi_timeout",
+      "curl/curl_multi_socket_action"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "multi",
+      "network",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_multi_cleanup",
+    "since": "curl 8.x",
+    "summary": "Cleans up and frees a multi handle.",
+    "params": [
+      {
+        "name": "m",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Multi handle to free."
+      }
+    ],
+    "returns": {
+      "desc": "CURLM_OK on success or a CURLMcode error such as CURLM_BAD_HANDLE.",
+      "ownership": "none",
+      "on_error": "Returns a CURLMcode error if the handle is invalid."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Removes all easy handles still attached (without freeing them), closes libcurl's internal wakeup socket pair, frees timers, socket callback structures and the CURLM object. The caller remains responsible for calling curl_easy_cleanup on every easy handle afterwards. After this call the multi pointer is invalid.",
+    "pitfalls": [
+      "Easy handles attached to the multi are detached, not freed; clean them up separately",
+      "Do not use the multi handle after cleanup",
+      "Do not call from inside a libcurl callback that is using the same multi handle"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_multi_init",
+      "curl/curl_multi_remove_handle",
+      "curl/curl_easy_cleanup"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "multi",
+      "handle",
+      "frees",
+      "lifetime-pair",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_multi_info_read",
+    "since": "curl 8.x",
+    "summary": "Returns the next completed-transfer message from a multi handle.",
+    "params": [
+      {
+        "name": "m",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Multi handle to read messages from."
+      },
+      {
+        "name": "msgs_in_queue",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Receives the number of messages still queued, or may be NULL."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to an internal CURLMsg structure (CURLMSG_DONE with easy_handle and result CURLcode), or NULL when no more messages are queued.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "m",
+        "msgs_in_queue"
+      ],
+      "hidden_state": "multi handle queue of transfer completion messages",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Pops one completion message from the multi handle's message queue and returns a pointer to it; *msgs_in_queue reports how many more remain. The returned CURLMsg and its fields are stored inside the multi handle and must be read before the next call to curl_multi_info_read, curl_multi_remove_handle or curl_multi_cleanup. Call in a loop after curl_multi_perform until it returns NULL to observe every finished transfer and its CURLcode.",
+    "pitfalls": [
+      "The returned pointer is invalidated by the next info_read/remove_handle/cleanup",
+      "Each easy handle generates one message per completed transfer; handle removal before reading can drop it",
+      "Don't free the returned pointer",
+      "Check msg->msg == CURLMSG_DONE before reading msg->data.result"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_multi_perform",
+      "curl/curl_multi_remove_handle",
+      "curl/curl_easy_strerror"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "multi",
+      "error-handling",
+      "callback",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_multi_strerror",
+    "since": "curl 8.x",
+    "summary": "Returns a human-readable description of a CURLMcode error.",
+    "params": [
+      {
+        "name": "error",
+        "dir": "in",
+        "nullable": false,
+        "desc": "CURLMcode value returned by a multi API function."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to a static English error string such as \"No error\" or \"Unknown error\".",
+      "ownership": "static",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Maps the CURLMcode enumeration (CURLM_OK, CURLM_BAD_HANDLE, CURLM_BAD_EASY_HANDLE, CURLM_OUT_OF_MEMORY, CURLM_INTERNAL_ERROR, CURLM_BAD_SOCKET, CURLM_UNKNOWN_OPTION, CURLM_ADDED_ALREADY, etc.) to constant text. Unknown values return \"Unknown error\". The string is static and never freed.",
+    "pitfalls": [
+      "Do not free or modify the pointer",
+      "Text is English-only and may vary by libcurl version",
+      "Only accepts CURLMcode; use curl_easy_strerror, curl_url_strerror or curl_share_strerror for other enums"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_multi_perform",
+      "curl/curl_easy_strerror",
+      "curl/curl_url_strerror",
+      "curl/curl_share_strerror"
+    ],
+    "tags": [
+      "curl",
+      "error-handling",
+      "string",
+      "static-buffer",
+      "thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_multi_socket",
+    "since": "curl 8.x",
+    "summary": "Notifies a multi handle about activity on one of its sockets (legacy socket callback API).",
+    "params": [
+      {
+        "name": "m",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Multi handle to drive."
+      },
+      {
+        "name": "s",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Socket descriptor with activity, or CURL_SOCKET_TIMEOUT when a timeout expired."
+      },
+      {
+        "name": "running_handles",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the number of transfers still running."
+      }
+    ],
+    "returns": {
+      "desc": "CURLM_OK on success or a CURLMcode error.",
+      "ownership": "none",
+      "on_error": "Returns a CURLMcode error; transfer errors arrive via completion messages."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "m",
+        "running_handles"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Tells the multi handle that socket s is ready or that its timeout elapsed. It is the older form of curl_multi_socket_action without an event bitmask: libcurl determines the direction itself from internal state and advances the relevant transfers. Applications using the socket callback interface (CURLMOPT_SOCKETFUNCTION) call this from their event loop whenever a registered socket fires or the timeout expires.",
+    "pitfalls": [
+      "Requires the socket callback API setup; do not mix with blocking waits on the same handle carelessly",
+      "Pass CURL_SOCKET_TIMEOUT with any timeout wakeups",
+      "Prefer curl_multi_socket_action which conveys event flags",
+      "Not thread-safe; drive from the multi's owning thread"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_multi_socket_action",
+      "curl/curl_multi_setopt",
+      "curl/curl_multi_socket_all"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "multi",
+      "socket",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_multi_socket_action",
+    "since": "curl 8.x",
+    "summary": "Notifies a multi handle of socket events and drives the affected transfers.",
+    "params": [
+      {
+        "name": "m",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Multi handle to drive."
+      },
+      {
+        "name": "s",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Socket descriptor that had activity, or CURL_SOCKET_TIMEOUT."
+      },
+      {
+        "name": "ev_bitmask",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Bitmask of CURL_CSELECT_IN, CURL_CSELECT_OUT and CURL_CSELECT_ERR describing the event."
+      },
+      {
+        "name": "running_handles",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the number of transfers still running."
+      }
+    ],
+    "returns": {
+      "desc": "CURLM_OK on success or a CURLMcode error such as CURLM_BAD_SOCKET.",
+      "ownership": "none",
+      "on_error": "Returns a CURLMcode error; individual transfer failures appear in completion messages."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "m",
+        "running_handles"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "The core of libcurl's event-driven multi interface. For a socket event, it processes sockets matching s with the given readiness mask (IN readable, OUT writable, ERR error/exception) and advances only the interested transfers; with s = CURL_SOCKET_TIMEOUT and ev_bitmask = 0 it runs expired timers. libcurl invokes the socket callback to add/remove descriptors and timer callback to schedule timeouts as state changes. Completion results are read with curl_multi_info_read.",
+    "pitfalls": [
+      "Must be paired with CURLMOPT_SOCKETFUNCTION and CURLMOPT_TIMERFUNCTION callbacks for the event loop to know what to poll and when",
+      "Pass the exact event flags from your poll/epoll loop; omit flags for sockets that did not fire",
+      "Avoid mixing with curl_multi_perform/curl_multi_poll in the same loop",
+      "Always drain messages after runs and check running_handles"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_multi_setopt",
+      "curl/curl_multi_socket",
+      "curl/curl_multi_info_read",
+      "curl/curl_multi_timeout"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "multi",
+      "socket",
+      "callback",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_multi_socket_all",
+    "since": "curl 8.x",
+    "summary": "Tells a multi handle to drive all its transfers immediately (legacy).",
+    "params": [
+      {
+        "name": "m",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Multi handle to drive."
+      },
+      {
+        "name": "running_handles",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the number of transfers still running."
+      }
+    ],
+    "returns": {
+      "desc": "CURLM_OK on success or a CURLMcode error.",
+      "ownership": "none",
+      "on_error": "Returns a CURLMcode error."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "m",
+        "running_handles"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": true,
+      "dangerous": false,
+      "alternatives": [
+        "curl/curl_multi_socket_action",
+        "curl/curl_multi_perform"
+      ]
+    },
+    "implementation": "Legacy helper that asks libcurl to update the state of all sockets tracked by the multi handle and process any pending timeouts, effectively driving every transfer without per-socket event flags. It is kept for old event loops that cannot track individual descriptors. New code uses curl_multi_socket_action with real events or curl_multi_perform/curl_multi_poll.",
+    "pitfalls": [
+      "Deprecated/legacy; works but scales poorly because it iterates every socket",
+      "New code should use curl_multi_socket_action with socket callbacks",
+      "Not thread-safe"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_multi_socket_action",
+      "curl/curl_multi_socket",
+      "curl/curl_multi_perform"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "multi",
+      "socket",
+      "deprecated",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_multi_timeout",
+    "since": "curl 8.x",
+    "summary": "Asks a multi handle how long the application may wait before driving it again.",
+    "params": [
+      {
+        "name": "m",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Multi handle to query."
+      },
+      {
+        "name": "timeout_ms",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the suggested timeout in milliseconds, or -1 for none."
+      }
+    ],
+    "returns": {
+      "desc": "CURLM_OK on success or a CURLMcode error.",
+      "ownership": "none",
+      "on_error": "Returns a CURLMcode error."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "m",
+        "timeout_ms"
+      ],
+      "hidden_state": "multi handle timer state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Looks at libcurl's internal timer list for attached transfers and stores the number of milliseconds until the nearest timeout in *timeout_ms; -1 means no timer is pending. The application should use this value as the timeout for select/poll/curl_multi_wait/curl_multi_poll before calling curl_multi_perform or socket_action again. A value of 0 means call perform immediately; if libcurl suggests more than 1000 ms it may internally clamp polling to 1 second on some versions.",
+    "pitfalls": [
+      "Must be called often; if it returns 0 call curl_multi_perform/socket_action right away",
+      "If timeout_ms is -1, wait only for socket events (or choose a sanity cap)",
+      "Do not sleep beyond this timeout or timers/timeouts fire late",
+      "With curl_multi_poll, still query timeout and pass min(timeout, 1000) style caps"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_multi_perform",
+      "curl/curl_multi_wait",
+      "curl/curl_multi_poll",
+      "curl/curl_multi_fdset"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "multi",
+      "time",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_multi_setopt",
+    "since": "curl 8.x",
+    "summary": "Sets an option on a multi handle.",
+    "params": [
+      {
+        "name": "m",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Multi handle to configure."
+      },
+      {
+        "name": "option",
+        "dir": "in",
+        "nullable": false,
+        "desc": "CURLMoption constant selecting the option, for example CURLMOPT_SOCKETFUNCTION, CURLMOPT_TIMERFUNCTION, CURLMOPT_MAXCONNECTS, CURLMOPT_MAX_TOTAL_CONNECTIONS, CURLMOPT_PUSHFUNCTION."
+      }
+    ],
+    "returns": {
+      "desc": "CURLM_OK on success or a CURLMcode error such as CURLM_UNKNOWN_OPTION, CURLM_BAD_FUNCTION_ARGUMENT or CURLM_OUT_OF_MEMORY.",
+      "ownership": "none",
+      "on_error": "Returns a CURLMcode error; use curl_multi_strerror for text."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "m"
+      ],
+      "hidden_state": "multi handle option table and callback pointers",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Reads the trailing vararg value according to the CURLMoption and stores it in the multi handle. Function-pointer options (CURLMOPT_SOCKETFUNCTION, TIMERFUNCTION, PUSHFUNCTION) store the callback; data options store opaque pointers passed back to callbacks; numeric options store long values controlling connection limits, pipelining/multiplexing and HTTP/2 server push. Callbacks are invoked on the thread that drives the multi handle.",
+    "pitfalls": [
+      "The vararg type must match the option (long for numeric limits, function pointer or void* for callbacks/data)",
+      "Callbacks set on the multi handle fire during curl_multi_perform/socket_action on the owning thread",
+      "Option names and values differ from CURLOPT_* easy options; check the CURLMOPT_* list",
+      "Check the CURLMcode; unknown options return CURLM_UNKNOWN_OPTION but CURLM_BAD_FUNCTION_ARGUMENT is also possible"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_multi_init",
+      "curl/curl_multi_socket_action",
+      "curl/curl_multi_add_handle",
+      "curl/curl_multi_strerror"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "multi",
+      "handle",
+      "callback",
+      "error-handling",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_multi_assign",
+    "since": "curl 8.x",
+    "summary": "Associates a private pointer with a socket inside a multi handle.",
+    "params": [
+      {
+        "name": "m",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Multi handle owning the socket hash."
+      },
+      {
+        "name": "sockfd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Socket descriptor previously reported by the socket callback."
+      },
+      {
+        "name": "sockp",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Opaque pointer to associate with sockfd, or NULL."
+      }
+    ],
+    "returns": {
+      "desc": "CURLM_OK on success or a CURLMcode error such as CURLM_OUT_OF_MEMORY.",
+      "ownership": "none",
+      "on_error": "Returns a CURLMcode error; on failure the previous association remains."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "m"
+      ],
+      "hidden_state": "multi handle socket-to-user-pointer hash table",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Adds or replaces an entry in the multi handle's socket hash mapping sockfd to sockp. When the socket callback is later invoked for that descriptor, curl_socket_t and the stored pointer are passed as the socketp argument. libcurl never frees or dereferences sockp. This lets event-loop integrations store their own handle (for example an epoll registration) per socket.",
+    "pitfalls": [
+      "Only meaningful with CURLMOPT_SOCKETFUNCTION event-driven workflows",
+      "sockp is a borrowed pointer; libcurl does not free it and you must manage its lifetime",
+      "If you replace a socket's data pointer, clean up the previous object yourself"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_multi_setopt",
+      "curl/curl_multi_socket_action",
+      "curl/curl_multi_init"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "multi",
+      "socket",
+      "handle",
+      "hidden-state",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_multi_get_handles",
+    "since": "curl 8.x",
+    "summary": "Returns a NULL-terminated array of the easy handles attached to a multi handle.",
+    "params": [
+      {
+        "name": "m",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Multi handle to inspect."
+      }
+    ],
+    "returns": {
+      "desc": "Heap-allocated NULL-terminated array of CURL* pointers, or NULL when no handles are attached or allocation fails. Free the array with curl_free when done.",
+      "ownership": "owned",
+      "on_error": "Returns NULL when empty or on allocation failure."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "array of CURL* pointers",
+        "free_with": "curl/curl_free"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "multi handle list of attached easy handles",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Counts the easy handles currently attached to the multi handle, allocates an array of count+1 pointers with libcurl's allocator, fills it with the CURL* values and terminates it with NULL. The easy handles themselves remain owned by the caller and unaffected. Useful for debugging, teardown or inspecting which transfers are registered.",
+    "pitfalls": [
+      "Free only the array with curl_free, not the easy handles it points to",
+      "The list is a snapshot; handles added/removed concurrently or during callbacks are not reflected",
+      "Returns NULL when there are no handles or on OOM; distinguish if necessary by other state"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_multi_add_handle",
+      "curl/curl_multi_remove_handle",
+      "curl/curl_free"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "multi",
+      "handle",
+      "allocates",
+      "ownership-transfer",
+      "out-param",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_multi_get_offt",
+    "since": "curl 8.x",
+    "summary": "Retrieves a 64-bit informational value from a multi handle.",
+    "params": [
+      {
+        "name": "m",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Multi handle to query."
+      },
+      {
+        "name": "info",
+        "dir": "in",
+        "nullable": false,
+        "desc": "CURLMinfo_offt identifier selecting which 64-bit multi statistic to read."
+      },
+      {
+        "name": "pvalue",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the selected curl_off_t value."
+      }
+    ],
+    "returns": {
+      "desc": "CURLM_OK on success or a CURLMcode error such as CURLM_UNKNOWN_OPTION for an unsupported info id.",
+      "ownership": "none",
+      "on_error": "Returns a CURLMcode error if info is not recognized or arguments are invalid."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "m",
+        "pvalue"
+      ],
+      "hidden_state": "multi handle runtime counters",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Looks up the requested CURLMinfo_offt value from the multi handle's bookkeeping and writes it to *pvalue. It complements curl_easy_getinfo for multi-level statistics and totals that are not tied to one easy handle. The set of supported identifiers is defined by the CURLMinfo_offt enum in curl_multi.h.",
+    "pitfalls": [
+      "Only identifiers supported by your libcurl version are valid; unknown ones return an error",
+      "Most statistics are only meaningful after transfers have been added/driven",
+      "Check the returned CURLMcode before using *pvalue"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_easy_getinfo",
+      "curl/curl_multi_info_read",
+      "curl/curl_multi_init"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "multi",
+      "out-param",
+      "error-handling",
+      "not-thread-safe"
+    ],
+    "reviewed": true,
+    "notes_uncertain": [
+      "The stub exposes the generic CURLMinfo_offt parameter; exact enum members depend on the libcurl 8.x headers."
+    ]
+  },
+  {
+    "id": "curl/curl_pushheader_bynum",
+    "since": "curl 8.x",
+    "summary": "Returns the value of one HTTP/2 pushed-request header by index inside a push callback.",
+    "params": [
+      {
+        "name": "h",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Push headers handle passed to the CURLMOPT_PUSHFUNCTION callback."
+      },
+      {
+        "name": "num",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Zero-based header index."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the NUL-terminated header value (without the name), or NULL if num is out of range.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Accesses the list of request headers that the server sent for the pushed HTTP/2 stream. It is only valid inside the push callback for the pushheaders handle provided there; values are owned by libcurl and released when the callback returns. Use curl_pushheader_byname to search by header name.",
+    "pitfalls": [
+      "Only call within the CURLMOPT_PUSHFUNCTION callback with its curl_pushheaders pointer",
+      "The returned pointer is invalid after the callback returns; copy the value if you keep it",
+      "Header names are not included in the returned string; use the byname variant for lookup"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_pushheader_byname",
+      "curl/curl_multi_setopt"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "multi",
+      "callback",
+      "string",
+      "borrows"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_pushheader_byname",
+    "since": "curl 8.x",
+    "summary": "Returns the value of an HTTP/2 pushed-request header by name inside a push callback.",
+    "params": [
+      {
+        "name": "h",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Push headers handle passed to the CURLMOPT_PUSHFUNCTION callback."
+      },
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Header name to look up (case-insensitive)."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the NUL-terminated header value, or NULL when the header is absent.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Searches the pushed request's headers for the given field name and returns its value, omitting the name and colon. Only usable inside the push callback and the returned pointer is owned by libcurl for the duration of that callback. If the same header appears multiple times it returns the first occurrence.",
+    "pitfalls": [
+      "Valid only during the CURLMOPT_PUSHFUNCTION callback",
+      "Copy the value if you need it after returning",
+      "Returns NULL when the header is not present or the handle is invalid"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_pushheader_bynum",
+      "curl/curl_multi_setopt"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "multi",
+      "callback",
+      "string",
+      "borrows"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_multi_waitfds",
+    "since": "curl 8.x",
+    "summary": "Fills an array with the file descriptors the multi handle wants to wait on.",
+    "params": [
+      {
+        "name": "m",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Multi handle to query."
+      },
+      {
+        "name": "ufds",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Array of curl_waitfd entries to fill, or NULL with size 0 to query the required count."
+      },
+      {
+        "name": "size",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of entries available in ufds.",
+        "size_param": "ufds"
+      },
+      {
+        "name": "fd_count",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives the number of descriptors needed or written."
+      }
+    ],
+    "returns": {
+      "desc": "CURLM_OK on success or a CURLMcode error if the array is too small or arguments are invalid.",
+      "ownership": "none",
+      "on_error": "Returns a CURLMcode error; when ufds is too small the needed count is reported through fd_count."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "m",
+        "ufds",
+        "fd_count"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Enumerates the sockets libcurl is currently interested in for active transfers and fills ufds with their descriptors and requested events (CURL_WAIT_POLLIN/POLLOUT/PRI). No internal wakeup descriptor is included. Call it with ufds == NULL and size == 0 to find the required number, then call again with a sufficiently large array. The caller supplies these fds to its own poll/epoll loop and passes events back to curl_multi_wait/poll or socket_action.",
+    "pitfalls": [
+      "size must be at least the count reported earlier; otherwise the call fails and updates fd_count",
+      "The returned fd list is a snapshot and may change after the next perform call",
+      "Does not wait itself; you poll the descriptors and drive the multi handle afterwards",
+      "Remember some transfers can be timer-limited and require curl_multi_timeout"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_multi_wait",
+      "curl/curl_multi_poll",
+      "curl/curl_multi_fdset",
+      "curl/curl_multi_timeout"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "multi",
+      "socket",
+      "out-param",
+      "error-handling",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_multi_notify_disable",
+    "since": "curl 8.x",
+    "summary": "Disables a class of multi-handle notifications.",
+    "params": [
+      {
+        "name": "m",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Multi handle to configure."
+      },
+      {
+        "name": "notification",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Notification identifier or bitmask defined by CURLMNOTIFY_* in curl headers."
+      }
+    ],
+    "returns": {
+      "desc": "CURLM_OK on success or a CURLMcode error for an unknown notification or invalid handle.",
+      "ownership": "none",
+      "on_error": "Returns a CURLMcode error."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "m"
+      ],
+      "hidden_state": "multi handle notification configuration",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Clears the specified notification flag in the multi handle so the corresponding optional multi notifications are not delivered. The exact notification identifiers are defined in the libcurl headers for the 8.x series. It affects only future events on this multi handle and does not disturb in-flight transfers.",
+    "pitfalls": [
+      "Notification identifiers depend on libcurl version; consult CURLMNOTIFY_* in curl_multi.h",
+      "Disabling notifications can hide optional progress/state signals your event loop relies on",
+      "Check the returned CURLMcode"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_multi_notify_enable",
+      "curl/curl_multi_setopt"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "multi",
+      "handle",
+      "error-handling",
+      "not-thread-safe"
+    ],
+    "reviewed": true,
+    "notes_uncertain": [
+      "The stub exposes a generic `unsigned int notification`; exact CURLMNOTIFY_* names and behavior depend on the bundled libcurl 8.x headers."
+    ]
+  },
+  {
+    "id": "curl/curl_multi_notify_enable",
+    "since": "curl 8.x",
+    "summary": "Enables a class of multi-handle notifications.",
+    "params": [
+      {
+        "name": "m",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Multi handle to configure."
+      },
+      {
+        "name": "notification",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Notification identifier or bitmask defined by CURLMNOTIFY_* in curl headers."
+      }
+    ],
+    "returns": {
+      "desc": "CURLM_OK on success or a CURLMcode error for an unknown notification or invalid handle.",
+      "ownership": "none",
+      "on_error": "Returns a CURLMcode error."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "m"
+      ],
+      "hidden_state": "multi handle notification configuration",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Sets the specified notification flag in the multi handle so optional notifications of that class are delivered to the configured multi notification callback. It is the inverse of curl_multi_notify_disable and affects future events only. Exact identifiers are defined by CURLMNOTIFY_* constants in the libcurl headers.",
+    "pitfalls": [
+      "Identifiers are version-specific; check curl_multi.h",
+      "Enabling notifications without installing the matching callback has no useful effect",
+      "Check the returned CURLMcode"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_multi_notify_disable",
+      "curl/curl_multi_setopt"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "multi",
+      "handle",
+      "error-handling",
+      "not-thread-safe"
+    ],
+    "reviewed": true,
+    "notes_uncertain": [
+      "The stub exposes a generic `unsigned int notification`; exact CURLMNOTIFY_* names and behavior depend on the bundled libcurl 8.x headers."
+    ]
+  }
+]

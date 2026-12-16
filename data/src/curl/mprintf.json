@@ -1,0 +1,663 @@
+[
+  {
+    "id": "curl/curl_mprintf",
+    "since": "curl 8.x",
+    "summary": "Formats text with libcurl's portable printf implementation and writes it to stdout.",
+    "params": [
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "printf-style format string using libcurl's supported format specifiers."
+      }
+    ],
+    "returns": {
+      "desc": "Number of characters written, or a negative value if formatting failed.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "libcurl bundles its own printf engine (mprintf) to avoid platform differences in C runtime formatting, especially for 64-bit curl_off_t values. curl_mprintf parses the format and varargs and writes the result to stdout with fwrite. It supports the common printf conversions and libcurl's curl_off_t format macros, independent of the process locale for numeric formatting.",
+    "pitfalls": [
+      "The format string and vararg types must match; mismatches are undefined behavior",
+      "Only the format subset implemented by libcurl mprintf is supported; exotic C99 extensions may not behave identically",
+      "Writing to stdout is not synchronized with other threads' output"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_mfprintf",
+      "curl/curl_msprintf",
+      "curl/curl_msnprintf",
+      "curl/curl_maprintf"
+    ],
+    "tags": [
+      "curl",
+      "formatting",
+      "string",
+      "output",
+      "thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_mfprintf",
+    "since": "curl 8.x",
+    "summary": "Formats text with libcurl's printf implementation and writes it to a FILE stream.",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Destination stdio stream opened for writing."
+      },
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "printf-style format string."
+      }
+    ],
+    "returns": {
+      "desc": "Number of characters written, or a negative value on error.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Runs the bundled libcurl printf engine over the format and varargs, then writes the produced bytes to fd with fwrite. It handles 64-bit curl_off_t arguments portably across compilers. The stream is left open and its error indicator is not checked explicitly beyond the write count.",
+    "pitfalls": [
+      "The format string and argument types must match",
+      "The FILE* stream must be open for writing and remain valid for the call",
+      "Concurrent writes to the same stream require external locking"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_mprintf",
+      "curl/curl_msprintf",
+      "curl/curl_mvfprintf"
+    ],
+    "tags": [
+      "curl",
+      "formatting",
+      "string",
+      "output",
+      "thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_msprintf",
+    "since": "curl 8.x",
+    "summary": "Formats text with libcurl's printf implementation into a caller-provided buffer.",
+    "params": [
+      {
+        "name": "buffer",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Caller-allocated buffer receiving the NUL-terminated formatted string."
+      },
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "printf-style format string."
+      }
+    ],
+    "returns": {
+      "desc": "Number of characters written, excluding the terminating NUL, or a negative value on error.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "buffer"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": []
+    },
+    "implementation": "Uses libcurl's internal printf formatter to write the expanded format directly into buffer and appends a NUL terminator. No size is passed, so the buffer must be large enough for the fully expanded result. It supports libcurl's portable 64-bit formatting.",
+    "pitfalls": [
+      "Unbounded: a long or attacker-controlled format/arguments can overflow buffer",
+      "Prefer curl_msnprintf for bounded output",
+      "Format and argument types must match; mismatches are undefined behavior"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_msnprintf",
+      "curl/curl_mprintf",
+      "curl/curl_mvsprintf"
+    ],
+    "tags": [
+      "curl",
+      "formatting",
+      "string",
+      "memory",
+      "dangerous",
+      "no-bounds-check",
+      "thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_msnprintf",
+    "since": "curl 8.x",
+    "summary": "Formats a size-bounded string with libcurl's printf implementation.",
+    "params": [
+      {
+        "name": "buffer",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Destination buffer of at least maxlength bytes."
+      },
+      {
+        "name": "maxlength",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Total size of buffer in bytes, including space for the NUL terminator.",
+        "size_param": "buffer"
+      },
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "printf-style format string."
+      }
+    ],
+    "returns": {
+      "desc": "Number of characters written excluding the terminating NUL (at most maxlength-1), or a negative value on error.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "buffer"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Formats using libcurl's portable printf engine while never writing more than maxlength-1 characters plus a terminating NUL. When maxlength is greater than zero the buffer is always NUL-terminated even on truncation. The return value reports the number of characters written, excluding the terminator.",
+    "pitfalls": [
+      "maxlength counts the NUL byte; pass sizeof(buffer) not the usable text length",
+      "If maxlength is 0 the buffer is not touched",
+      "Truncation can silently cut numbers/strings; check the return value against maxlength",
+      "Format and argument types must match"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_msprintf",
+      "curl/curl_mvsnprintf",
+      "curl/curl_msprintf"
+    ],
+    "tags": [
+      "curl",
+      "formatting",
+      "string",
+      "bounds-checked",
+      "thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_mvprintf",
+    "since": "curl 8.x",
+    "summary": "Formats text from a va_list and writes it to stdout using libcurl's printf implementation.",
+    "params": [
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "printf-style format string."
+      },
+      {
+        "name": "args",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Prepared va_list argument list; consumed by the call."
+      }
+    ],
+    "returns": {
+      "desc": "Number of characters written, or a negative value on error.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Va_list variant of curl_mprintf: formats the arguments in args with libcurl's portable printf engine and writes the resulting characters to stdout. Useful for implementing wrappers that forward variadic arguments to a formatting function.",
+    "pitfalls": [
+      "args is consumed; the caller must va_end it and should pass a copy if it needs to reuse the list",
+      "Format and argument types must match",
+      "Writing to stdout is not synchronized with other threads"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_mprintf",
+      "curl/curl_mvfprintf",
+      "curl/curl_mvsprintf"
+    ],
+    "tags": [
+      "curl",
+      "formatting",
+      "string",
+      "output",
+      "thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_mvfprintf",
+    "since": "curl 8.x",
+    "summary": "Formats text from a va_list and writes it to a FILE stream.",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Destination stdio stream."
+      },
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "printf-style format string."
+      },
+      {
+        "name": "args",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Prepared va_list argument list."
+      }
+    ],
+    "returns": {
+      "desc": "Number of characters written, or a negative value on error.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Va_list variant of curl_mfprintf using libcurl's internal printf engine, then writing the formatted bytes to fd. It allows error-reporting wrappers to forward variadic arguments to libcurl formatting.",
+    "pitfalls": [
+      "args is consumed by the call",
+      "Format and argument types must match",
+      "The stream must be open for writing"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_mfprintf",
+      "curl/curl_mvprintf",
+      "curl/curl_mvsnprintf"
+    ],
+    "tags": [
+      "curl",
+      "formatting",
+      "string",
+      "output",
+      "thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_mvsprintf",
+    "since": "curl 8.x",
+    "summary": "Formats text from a va_list into a caller-provided buffer.",
+    "params": [
+      {
+        "name": "buffer",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Caller-allocated buffer large enough for the result."
+      },
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "printf-style format string."
+      },
+      {
+        "name": "args",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Prepared va_list argument list."
+      }
+    ],
+    "returns": {
+      "desc": "Number of characters written, excluding the NUL terminator, or negative on error.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "buffer"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": []
+    },
+    "implementation": "Va_list variant of curl_msprintf that writes the formatted output and a terminating NUL into buffer without any size limit. The argument list is consumed.",
+    "pitfalls": [
+      "Unbounded write; use curl_mvsnprintf for safe bounded formatting",
+      "args is consumed by the call",
+      "Format and argument types must match"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_msprintf",
+      "curl/curl_mvsnprintf",
+      "curl/curl_mvprintf"
+    ],
+    "tags": [
+      "curl",
+      "formatting",
+      "string",
+      "dangerous",
+      "no-bounds-check",
+      "thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_mvsnprintf",
+    "since": "curl 8.x",
+    "summary": "Formats a size-bounded string from a va_list with libcurl's printf implementation.",
+    "params": [
+      {
+        "name": "buffer",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Destination buffer."
+      },
+      {
+        "name": "maxlength",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of buffer in bytes including the terminating NUL.",
+        "size_param": "buffer"
+      },
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "printf-style format string."
+      },
+      {
+        "name": "args",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Prepared va_list argument list."
+      }
+    ],
+    "returns": {
+      "desc": "Number of characters written excluding the terminating NUL (at most maxlength-1), or a negative value on error.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "buffer"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Va_list variant of curl_msnprintf. The internal formatter limits output to maxlength-1 characters and always NUL-terminates when maxlength > 0, returning the number of characters actually written. The va_list is consumed.",
+    "pitfalls": [
+      "maxlength includes the NUL terminator",
+      "args is consumed",
+      "Truncation may silently drop trailing text; check the return value",
+      "Format and argument types must match"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_msnprintf",
+      "curl/curl_mvsprintf",
+      "curl/curl_mvfprintf"
+    ],
+    "tags": [
+      "curl",
+      "formatting",
+      "string",
+      "bounds-checked",
+      "thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_maprintf",
+    "since": "curl 8.x",
+    "summary": "Formats a string with libcurl's printf implementation and returns a newly allocated copy.",
+    "params": [
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "printf-style format string."
+      }
+    ],
+    "returns": {
+      "desc": "Heap-allocated NUL-terminated formatted string, or NULL on allocation/formatting failure.",
+      "ownership": "owned",
+      "on_error": "Returns NULL on out-of-memory or formatting error."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "formatted string",
+        "free_with": "curl/curl_free"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Formats the variadic arguments with libcurl's printf engine (including 64-bit curl_off_t forms) and allocates the result using libcurl's allocator. The returned string must be freed with curl_free. It is convenient for building URLs or headers without fixed-size stack buffers.",
+    "pitfalls": [
+      "Free the result with curl_free, not free()",
+      "Format and argument types must match",
+      "Check for NULL"
+    ],
+    "example": "char *url = curl_maprintf(\"https://example.com/api?q=%s&n=%d\", query, 10);\nif (!url) return 1;\n/* ... */\ncurl_free(url);",
+    "see_also": [
+      "curl/curl_mvaprintf",
+      "curl/curl_free",
+      "curl/curl_msnprintf"
+    ],
+    "tags": [
+      "curl",
+      "formatting",
+      "string",
+      "allocates",
+      "ownership-transfer",
+      "thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_mvaprintf",
+    "since": "curl 8.x",
+    "summary": "Formats a string from a va_list and returns a newly allocated copy.",
+    "params": [
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "printf-style format string."
+      },
+      {
+        "name": "args",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Prepared va_list argument list."
+      }
+    ],
+    "returns": {
+      "desc": "Heap-allocated NUL-terminated formatted string, or NULL on failure.",
+      "ownership": "owned",
+      "on_error": "Returns NULL on out-of-memory or formatting error."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "formatted string",
+        "free_with": "curl/curl_free"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Va_list variant of curl_maprintf. It computes the formatted size with libcurl's printf engine, allocates the exact buffer with libcurl's allocator, formats into it and returns the pointer for curl_free. The argument list is consumed.",
+    "pitfalls": [
+      "Free with curl_free",
+      "args is consumed",
+      "Format and argument types must match"
+    ],
+    "example": "",
+    "see_also": [
+      "curl/curl_maprintf",
+      "curl/curl_free"
+    ],
+    "tags": [
+      "curl",
+      "formatting",
+      "string",
+      "allocates",
+      "ownership-transfer",
+      "thread-safe"
+    ],
+    "reviewed": true
+  }
+]

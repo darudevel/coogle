@@ -1,0 +1,262 @@
+[
+  {
+    "id": "posix/duplocale",
+    "since": "POSIX.1-2001",
+    "summary": "Creates an independent copy of a locale object.",
+    "params": [
+      {
+        "name": "locobj",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object to duplicate, or LC_GLOBAL_LOCALE to copy the current global locale."
+      }
+    ],
+    "returns": {
+      "desc": "A new locale_t object that must be released with freelocale(), or (locale_t)0 on failure with errno set.",
+      "ownership": "owned",
+      "on_error": "Returns (locale_t)0 and sets errno ENOMEM or EINVAL on invalid locale object."
+    },
+    "errno": [
+      "ENOMEM",
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": {
+        "what": "duplicated locale object and its category data references",
+        "free_with": "posix/freelocale"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Allocates a new locale_t and copies the category bindings/data references from locobj (or from the thread's current global locale when locobj is LC_GLOBAL_LOCALE). Most implementations use reference-counted shared locale data rather than deep-copying all tables. The returned handle is independent and must be freed with freelocale(). Added in POSIX.1-2008.",
+    "pitfalls": [
+      "Free with freelocale; do not free with free()",
+      "LC_GLOBAL_LOCALE is a special sentinel, never pass it to freelocale",
+      "Do not call freelocale on LC_GLOBAL_LOCALE or on a locale still in use by uselocale in another thread"
+    ],
+    "example": "locale_t copy = duplocale(LC_GLOBAL_LOCALE);\nif (copy != (locale_t)0) {\n    /* ... */\n    freelocale(copy);\n}",
+    "see_also": [
+      "posix/newlocale",
+      "posix/freelocale",
+      "posix/uselocale"
+    ],
+    "tags": [
+      "posix",
+      "locale",
+      "allocates",
+      "ownership-transfer",
+      "handle",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/freelocale",
+    "since": "POSIX.1-2001",
+    "summary": "Destroys a locale object created by newlocale or duplocale.",
+    "params": [
+      {
+        "name": "locobj",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object to free; must not be LC_GLOBAL_LOCALE."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Releases the locale_t object's memory and decrements references to its locale data (glibc/musl free the struct and shared category data when no longer used). After this call the handle is invalid; threads that still have it installed with uselocale have undefined behavior. Added in POSIX.1-2008.",
+    "pitfalls": [
+      "Never free LC_GLOBAL_LOCALE or an already-freed locale_t",
+      "Ensure no thread currently uses the locale via uselocale before freeing",
+      "After success, handles from newlocale/duplocale pointing to the same object become dangling"
+    ],
+    "example": "locale_t loc = newlocale(LC_ALL_MASK, \"C\", (locale_t)0);\nif (loc) freelocale(loc);",
+    "see_also": [
+      "posix/newlocale",
+      "posix/duplocale",
+      "posix/uselocale"
+    ],
+    "tags": [
+      "posix",
+      "locale",
+      "frees",
+      "handle",
+      "lifetime-pair"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/newlocale",
+    "since": "POSIX.1-2001",
+    "summary": "Creates a locale object from a base locale with selected categories changed.",
+    "params": [
+      {
+        "name": "mask",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Bitmask of LC_* category mask macros (LC_NUMERIC_MASK, LC_ALL_MASK, etc.) to replace."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale name string such as \"en_US.UTF-8\", \"C\" or \"\" (empty string selects the locale specified by the environment)."
+      },
+      {
+        "name": "base",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Base locale object to modify/reuse, or (locale_t)0 to allocate a fresh locale."
+      }
+    ],
+    "returns": {
+      "desc": "Locale object handle (possibly base modified in place) for use with uselocale/strcoll_l etc., or (locale_t)0 on error.",
+      "ownership": "owned",
+      "on_error": "Returns (locale_t)0 and sets errno ENOENT, EINVAL, ENOMEM or ENOTSUP for unknown/unavailable locale or bad mask."
+    },
+    "errno": [
+      "ENOENT",
+      "EINVAL",
+      "ENOMEM",
+      "ENOTSUP"
+    ],
+    "memory": {
+      "allocates": {
+        "what": "locale object (fresh allocation when base is null; otherwise base updated in place)",
+        "free_with": "posix/freelocale"
+      },
+      "frees": false,
+      "mutates": [
+        "base"
+      ],
+      "hidden_state": "loaded locale data/category references held by the locale object",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Loads category data for locale and installs it for each category selected in mask: if base is (locale_t)0 a new locale_t is allocated; otherwise base is modified in place for the selected categories and returned (callers should not expect base to remain unchanged after success). Categories not selected in mask keep base's values (or default \"C\" for a fresh object). The returned object is freed with freelocale(). Added in POSIX.1-2008.",
+    "pitfalls": [
+      "When base is non-NULL it may be modified and returned—do not use the old handle separately or free it twice",
+      "mask should use LC_*_MASK constants, not LC_* category numbers",
+      "Returns (locale_t)0 on failure; check errno (ENOENT for unavailable locale)",
+      "Thread safety: use distinct base/locale objects per thread; modifying shared base concurrently is unsafe"
+    ],
+    "example": "locale_t loc = newlocale(LC_NUMERIC_MASK, \"de_DE.UTF-8\", (locale_t)0);\nif (loc == (locale_t)0) perror(\"newlocale\");",
+    "see_also": [
+      "posix/freelocale",
+      "posix/duplocale",
+      "posix/uselocale"
+    ],
+    "tags": [
+      "posix",
+      "locale",
+      "allocates",
+      "ownership-transfer",
+      "handle",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/uselocale",
+    "since": "POSIX.1-2001",
+    "summary": "Sets or queries the calling thread's current locale object.",
+    "params": [
+      {
+        "name": "newloc",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Locale object to install for the thread, LC_GLOBAL_LOCALE to switch back to the global locale, or (locale_t)0 to query without changing."
+      }
+    ],
+    "returns": {
+      "desc": "The calling thread's previous locale handle (a locale_t returned by newlocale/duplocale or the special LC_GLOBAL_LOCALE), or (locale_t)0 on error. The returned handle is borrowed and must not be freed.",
+      "ownership": "borrowed",
+      "on_error": "Returns (locale_t)0 and sets errno EINVAL if newloc is not a valid locale object."
+    },
+    "errno": [
+      "EINVAL"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "per-thread current locale handle (thread-local storage)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Stores newloc as the calling thread's current locale (thread-local) and returns the previous one. Passing LC_GLOBAL_LOCALE selects the process-global locale; passing (locale_t)0 leaves the locale unchanged and returns the current one. Functions that use the implicit locale (strftime? strcoll, ctype, strtod, etc.) use this thread-local locale instead of the global one after this call. Added in POSIX.1-2008.",
+    "pitfalls": [
+      "The returned locale handle is not owned by the caller; do not freelocale it",
+      "Each thread has its own locale state; installing LC_GLOBAL_LOCALE restores shared behavior",
+      "Do not free a locale_t while any thread still has it installed via uselocale",
+      "Changes made by setlocale() to the global locale are visible only to threads using LC_GLOBAL_LOCALE or after switching back"
+    ],
+    "example": "locale_t loc = newlocale(LC_ALL_MASK, \"fr_FR.UTF-8\", (locale_t)0);\nif (loc) {\n    locale_t old = uselocale(loc);\n    /* use locale-aware functions */\n    uselocale(old);\n    freelocale(loc);\n}",
+    "see_also": [
+      "posix/newlocale",
+      "posix/freelocale",
+      "posix/duplocale",
+      "libc/setlocale"
+    ],
+    "tags": [
+      "posix",
+      "locale",
+      "thread-safe",
+      "reentrant",
+      "hidden-state",
+      "handle"
+    ],
+    "reviewed": true
+  }
+]

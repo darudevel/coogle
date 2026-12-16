@@ -1,0 +1,1573 @@
+[
+  {
+    "id": "sdl/SDL_BroadcastCondition",
+    "since": "SDL3",
+    "summary": "Restart all threads that are waiting on the condition variable.",
+    "params": [
+      {
+        "name": "cond",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the condition variable to signal."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Restart all threads that are waiting on the condition variable.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_SignalCondition",
+      "sdl/SDL_WaitCondition",
+      "sdl/SDL_WaitConditionTimeout"
+    ],
+    "tags": [
+      "sdl",
+      "sync",
+      "synchronization",
+      "thread",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_CreateCondition",
+    "since": "SDL3",
+    "summary": "Create a condition variable.",
+    "params": [],
+    "returns": {
+      "desc": "a new condition variable or NULL on failure; call SDL_GetError() for more information.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "a new condition variable or NULL on failure; call SDL_GetError() for more information.",
+        "free_with": "sdl/SDL_DestroyCondition"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Create a condition variable.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_BroadcastCondition",
+      "sdl/SDL_SignalCondition",
+      "sdl/SDL_WaitCondition",
+      "sdl/SDL_WaitConditionTimeout",
+      "sdl/SDL_DestroyCondition"
+    ],
+    "tags": [
+      "sdl",
+      "sync",
+      "synchronization",
+      "thread",
+      "ownership-transfer",
+      "allocates",
+      "lifetime-pair"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_CreateMutex",
+    "since": "SDL3",
+    "summary": "Create a new mutex.",
+    "params": [],
+    "returns": {
+      "desc": "the initialized and unlocked mutex or NULL on failure; call SDL_GetError() for more information.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "the initialized and unlocked mutex or NULL on failure; call SDL_GetError() for more information.",
+        "free_with": "sdl/SDL_DestroyMutex"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Create a new mutex. All newly-created mutexes begin in the _unlocked_ state. Calls to SDL_LockMutex() will not return while the mutex is locked by another thread. See SDL_TryLockMutex() to attempt to lock without blocking. SDL mutexes are reentrant.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_DestroyMutex",
+      "sdl/SDL_LockMutex",
+      "sdl/SDL_TryLockMutex",
+      "sdl/SDL_UnlockMutex"
+    ],
+    "tags": [
+      "sdl",
+      "sync",
+      "synchronization",
+      "thread",
+      "ownership-transfer",
+      "allocates",
+      "lifetime-pair"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_CreateRWLock",
+    "since": "SDL3",
+    "summary": "Create a new read/write lock.",
+    "params": [],
+    "returns": {
+      "desc": "the initialized and unlocked read/write lock or NULL on failure; call SDL_GetError() for more information.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "the initialized and unlocked read/write lock or NULL on failure; call SDL_GetError() for more information.",
+        "free_with": "sdl/SDL_DestroyRWLock"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Create a new read/write lock. A read/write lock is useful for situations where you have multiple threads trying to access a resource that is rarely updated. All threads requesting a read-only lock will be allowed to run in parallel; if a thread requests a write lock, it will be provided exclusive access. This makes it safe for multiple threads to use a resource at the same time if they promise not to change it, and when it has to be changed, the rwlock will serve as a gateway to make sure those changes can be made safely. In the right situation, a rwlock can be more efficient than a mutex, which only lets a single thread proceed at a time, even if it won't be modifying the data. All newly-created read/write locks begin in the _unlocked_ state. Calls to SDL_LockRWLockForReading() and SDL_LockRWLockForWriting will not return while the rwlock is locked _for writing_ by another thread. See SDL_TryLockRWLockForReading() and SDL_TryLockRWLockForWriting() to attempt to lock without blocking. SDL read/write locks are only recursive for read-only locks! They are not guaranteed to be fair, or provide access in a FIFO manner! They are not guaranteed to favor writers. You may not lock a rwlock for both read-only and write access at the same time from the same thread (so you can't promote your read-only lock to a write lock without unlocking first).",
+    "pitfalls": [
+      "You may not lock a rwlock for both read-only and write access at the same time from the same thread (so you can't promote your read-only lock to a write lock without unlocking first)."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_DestroyRWLock",
+      "sdl/SDL_LockRWLockForReading",
+      "sdl/SDL_LockRWLockForWriting",
+      "sdl/SDL_TryLockRWLockForReading",
+      "sdl/SDL_TryLockRWLockForWriting",
+      "sdl/SDL_UnlockRWLock"
+    ],
+    "tags": [
+      "sdl",
+      "sync",
+      "synchronization",
+      "thread",
+      "ownership-transfer",
+      "allocates",
+      "lifetime-pair"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_CreateSemaphore",
+    "since": "SDL3",
+    "summary": "Create a semaphore.",
+    "params": [
+      {
+        "name": "initial_value",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the starting value of the semaphore."
+      }
+    ],
+    "returns": {
+      "desc": "a new semaphore or NULL on failure; call SDL_GetError() for more information.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "a new semaphore or NULL on failure; call SDL_GetError() for more information.",
+        "free_with": "sdl/SDL_DestroySemaphore"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Create a semaphore. This function creates a new semaphore and initializes it with the value initial_value. Each wait operation on the semaphore will atomically decrement the semaphore value and potentially block if the semaphore value is 0. Each post operation will atomically increment the semaphore value and wake waiting threads and allow them to retry the wait operation.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_DestroySemaphore",
+      "sdl/SDL_SignalSemaphore",
+      "sdl/SDL_TryWaitSemaphore",
+      "sdl/SDL_GetSemaphoreValue",
+      "sdl/SDL_WaitSemaphore",
+      "sdl/SDL_WaitSemaphoreTimeout"
+    ],
+    "tags": [
+      "sdl",
+      "sync",
+      "synchronization",
+      "thread",
+      "ownership-transfer",
+      "allocates",
+      "lifetime-pair"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_DestroyCondition",
+    "since": "SDL3",
+    "summary": "Destroy a condition variable.",
+    "params": [
+      {
+        "name": "cond",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the condition variable to destroy."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Destroy a condition variable.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_CreateCondition"
+    ],
+    "tags": [
+      "sdl",
+      "sync",
+      "synchronization",
+      "thread",
+      "frees"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_DestroyMutex",
+    "since": "SDL3",
+    "summary": "Destroy a mutex created with SDL_CreateMutex().",
+    "params": [
+      {
+        "name": "mutex",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the mutex to destroy."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Destroy a mutex created with SDL_CreateMutex(). This function must be called on any mutex that is no longer needed. Failure to destroy a mutex will result in a system memory or resource leak. While it is safe to destroy a mutex that is _unlocked_, it is not safe to attempt to destroy a locked mutex, and may result in undefined behavior depending on the platform.",
+    "pitfalls": [
+      "This function must be called on any mutex that is no longer needed.",
+      "While it is safe to destroy a mutex that is _unlocked_, it is not safe to attempt to destroy a locked mutex, and may result in undefined behavior depending on the platform."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_CreateMutex"
+    ],
+    "tags": [
+      "sdl",
+      "sync",
+      "synchronization",
+      "thread",
+      "frees"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_DestroyRWLock",
+    "since": "SDL3",
+    "summary": "Destroy a read/write lock created with SDL_CreateRWLock().",
+    "params": [
+      {
+        "name": "rwlock",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the rwlock to destroy."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Destroy a read/write lock created with SDL_CreateRWLock(). This function must be called on any read/write lock that is no longer needed. Failure to destroy a rwlock will result in a system memory or resource leak. While it is safe to destroy a rwlock that is _unlocked_, it is not safe to attempt to destroy a locked rwlock, and may result in undefined behavior depending on the platform.",
+    "pitfalls": [
+      "This function must be called on any read/write lock that is no longer needed.",
+      "While it is safe to destroy a rwlock that is _unlocked_, it is not safe to attempt to destroy a locked rwlock, and may result in undefined behavior depending on the platform."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_CreateRWLock"
+    ],
+    "tags": [
+      "sdl",
+      "sync",
+      "synchronization",
+      "thread",
+      "frees"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_DestroySemaphore",
+    "since": "SDL3",
+    "summary": "Destroy a semaphore.",
+    "params": [
+      {
+        "name": "sem",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the semaphore to destroy."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Destroy a semaphore. It is not safe to destroy a semaphore if there are threads currently waiting on it.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_CreateSemaphore"
+    ],
+    "tags": [
+      "sdl",
+      "sync",
+      "synchronization",
+      "thread",
+      "frees"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_GetSemaphoreValue",
+    "since": "SDL3",
+    "summary": "Get the current value of a semaphore.",
+    "params": [
+      {
+        "name": "sem",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the semaphore to query."
+      }
+    ],
+    "returns": {
+      "desc": "the current value of the semaphore.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the current value of a semaphore.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "sync",
+      "synchronization",
+      "thread"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_LockMutex",
+    "since": "SDL3",
+    "summary": "Lock the mutex.",
+    "params": [
+      {
+        "name": "mutex",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the mutex to lock."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Lock the mutex. This will block until the mutex is available, which is to say it is in the unlocked state and the OS has chosen the caller as the next thread to lock it. Of all threads waiting to lock the mutex, only one may do so at a time. It is legal for the owning thread to lock an already-locked mutex. It must unlock it the same number of times before it is actually made available for other threads in the system (this is known as a \"recursive mutex\"). This function does not fail; if mutex is NULL, it will return immediately having locked nothing. If the mutex is valid, this function will always block until it can lock the mutex, and return with it locked.",
+    "pitfalls": [
+      "It must unlock it the same number of times before it is actually made available for other threads in the system (this is known as a \"recursive mutex\")."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_TryLockMutex",
+      "sdl/SDL_UnlockMutex"
+    ],
+    "tags": [
+      "sdl",
+      "sync",
+      "synchronization",
+      "thread"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_LockRWLockForReading",
+    "since": "SDL3",
+    "summary": "Lock the read/write lock for _read only_ operations.",
+    "params": [
+      {
+        "name": "rwlock",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the read/write lock to lock."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Lock the read/write lock for _read only_ operations. This will block until the rwlock is available, which is to say it is not locked for writing by any other thread. Of all threads waiting to lock the rwlock, all may do so at the same time as long as they are requesting read-only access; if a thread wants to lock for writing, only one may do so at a time, and no other threads, read-only or not, may hold the lock at the same time. It is legal for the owning thread to lock an already-locked rwlock for reading. It must unlock it the same number of times before it is actually made available for other threads in the system (this is known as a \"recursive rwlock\"). Note that locking for writing is not recursive (this is only available to read-only locks). It is illegal to request a read-only lock from a thread that already holds the write lock. Doing so results in undefined behavior. Unlock the write lock before requesting a read-only lock. (But, of course, if you have the write lock, you don't need further locks to read in any case.) This function does not fail; if rwlock is NULL, it will return immediately having locked nothing. If the rwlock is valid, this function will always block until it can lock the mutex, and return with it locked.",
+    "pitfalls": [
+      "It must unlock it the same number of times before it is actually made available for other threads in the system (this is known as a \"recursive rwlock\").",
+      "Doing so results in undefined behavior.",
+      "(But, of course, if you have the write lock, you don't need further locks to read in any case.) This function does not fail; if rwlock is NULL, it will return immediately having locked nothing."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_LockRWLockForWriting",
+      "sdl/SDL_TryLockRWLockForReading",
+      "sdl/SDL_UnlockRWLock"
+    ],
+    "tags": [
+      "sdl",
+      "sync",
+      "synchronization",
+      "thread"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_LockRWLockForWriting",
+    "since": "SDL3",
+    "summary": "Lock the read/write lock for _write_ operations.",
+    "params": [
+      {
+        "name": "rwlock",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the read/write lock to lock."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Lock the read/write lock for _write_ operations. This will block until the rwlock is available, which is to say it is not locked for reading or writing by any other thread. Only one thread may hold the lock when it requests write access; all other threads, whether they also want to write or only want read-only access, must wait until the writer thread has released the lock. It is illegal for the owning thread to lock an already-locked rwlock for writing (read-only may be locked recursively, writing can not). Doing so results in undefined behavior. It is illegal to request a write lock from a thread that already holds a read-only lock. Doing so results in undefined behavior. Unlock the read-only lock before requesting a write lock. This function does not fail; if rwlock is NULL, it will return immediately having locked nothing. If the rwlock is valid, this function will always block until it can lock the mutex, and return with it locked.",
+    "pitfalls": [
+      "Only one thread may hold the lock when it requests write access; all other threads, whether they also want to write or only want read-only access, must wait until the writer thread has released the lock.",
+      "Doing so results in undefined behavior."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_LockRWLockForReading",
+      "sdl/SDL_TryLockRWLockForWriting",
+      "sdl/SDL_UnlockRWLock"
+    ],
+    "tags": [
+      "sdl",
+      "sync",
+      "synchronization",
+      "thread"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_SetInitialized",
+    "since": "SDL3",
+    "summary": "Finish an initialization state transition.",
+    "params": [
+      {
+        "name": "state",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the initialization state to check."
+      },
+      {
+        "name": "initialized",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the new initialization state."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Finish an initialization state transition. This function sets the status of the passed in state to SDL_INIT_STATUS_INITIALIZED or SDL_INIT_STATUS_UNINITIALIZED and allows any threads waiting for the status to proceed.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_ShouldInit",
+      "sdl/SDL_ShouldQuit"
+    ],
+    "tags": [
+      "sdl",
+      "sync",
+      "synchronization",
+      "thread",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_ShouldInit",
+    "since": "SDL3",
+    "summary": "Return whether initialization should be done.",
+    "params": [
+      {
+        "name": "state",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the initialization state to check."
+      }
+    ],
+    "returns": {
+      "desc": "true if initialization needs to be done, false otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Return whether initialization should be done. This function checks the passed in state and if initialization should be done, sets the status to SDL_INIT_STATUS_INITIALIZING and returns true. If another thread is already modifying this state, it will wait until that's done before returning. If this function returns true, the calling code must call SDL_SetInitialized() to complete the initialization.",
+    "pitfalls": [
+      "Return whether initialization should be done.",
+      "This function checks the passed in state and if initialization should be done, sets the status to SDL_INIT_STATUS_INITIALIZING and returns true.",
+      "If this function returns true, the calling code must call SDL_SetInitialized() to complete the initialization."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_SetInitialized",
+      "sdl/SDL_ShouldQuit"
+    ],
+    "tags": [
+      "sdl",
+      "sync",
+      "synchronization",
+      "thread",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_ShouldQuit",
+    "since": "SDL3",
+    "summary": "Return whether cleanup should be done.",
+    "params": [
+      {
+        "name": "state",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the initialization state to check."
+      }
+    ],
+    "returns": {
+      "desc": "true if cleanup needs to be done, false otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Return whether cleanup should be done. This function checks the passed in state and if cleanup should be done, sets the status to SDL_INIT_STATUS_UNINITIALIZING and returns true. If this function returns true, the calling code must call SDL_SetInitialized() to complete the cleanup.",
+    "pitfalls": [
+      "Return whether cleanup should be done.",
+      "This function checks the passed in state and if cleanup should be done, sets the status to SDL_INIT_STATUS_UNINITIALIZING and returns true.",
+      "If this function returns true, the calling code must call SDL_SetInitialized() to complete the cleanup."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_SetInitialized",
+      "sdl/SDL_ShouldInit"
+    ],
+    "tags": [
+      "sdl",
+      "sync",
+      "synchronization",
+      "thread",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_SignalCondition",
+    "since": "SDL3",
+    "summary": "Restart one of the threads that are waiting on the condition variable.",
+    "params": [
+      {
+        "name": "cond",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the condition variable to signal."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Restart one of the threads that are waiting on the condition variable.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_BroadcastCondition",
+      "sdl/SDL_WaitCondition",
+      "sdl/SDL_WaitConditionTimeout"
+    ],
+    "tags": [
+      "sdl",
+      "sync",
+      "synchronization",
+      "thread",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_SignalSemaphore",
+    "since": "SDL3",
+    "summary": "Atomically increment a semaphore's value and wake waiting threads.",
+    "params": [
+      {
+        "name": "sem",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the semaphore to increment."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Atomically increment a semaphore's value and wake waiting threads.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_TryWaitSemaphore",
+      "sdl/SDL_WaitSemaphore",
+      "sdl/SDL_WaitSemaphoreTimeout"
+    ],
+    "tags": [
+      "sdl",
+      "sync",
+      "synchronization",
+      "thread"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_TryLockMutex",
+    "since": "SDL3",
+    "summary": "Try to lock a mutex without blocking.",
+    "params": [
+      {
+        "name": "mutex",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the mutex to try to lock."
+      }
+    ],
+    "returns": {
+      "desc": "true on success, false if the mutex would block.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Try to lock a mutex without blocking. This works just like SDL_LockMutex(), but if the mutex is not available, this function returns false immediately. This technique is useful if you need exclusive access to a resource but don't want to wait for it, and will return to it to try again later. This function returns true if passed a NULL mutex.",
+    "pitfalls": [
+      "This technique is useful if you need exclusive access to a resource but don't want to wait for it, and will return to it to try again later."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_LockMutex",
+      "sdl/SDL_UnlockMutex"
+    ],
+    "tags": [
+      "sdl",
+      "sync",
+      "synchronization",
+      "thread"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_TryLockRWLockForReading",
+    "since": "SDL3",
+    "summary": "Try to lock a read/write lock _for reading_ without blocking.",
+    "params": [
+      {
+        "name": "rwlock",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the rwlock to try to lock."
+      }
+    ],
+    "returns": {
+      "desc": "true on success, false if the lock would block.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Try to lock a read/write lock _for reading_ without blocking. This works just like SDL_LockRWLockForReading(), but if the rwlock is not available, then this function returns false immediately. This technique is useful if you need access to a resource but don't want to wait for it, and will return to it to try again later. Trying to lock for read-only access can succeed if other threads are holding read-only locks, as this won't prevent access. This function returns true if passed a NULL rwlock.",
+    "pitfalls": [
+      "This technique is useful if you need access to a resource but don't want to wait for it, and will return to it to try again later."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_LockRWLockForReading",
+      "sdl/SDL_TryLockRWLockForWriting",
+      "sdl/SDL_UnlockRWLock"
+    ],
+    "tags": [
+      "sdl",
+      "sync",
+      "synchronization",
+      "thread"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_TryLockRWLockForWriting",
+    "since": "SDL3",
+    "summary": "Try to lock a read/write lock _for writing_ without blocking.",
+    "params": [
+      {
+        "name": "rwlock",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the rwlock to try to lock."
+      }
+    ],
+    "returns": {
+      "desc": "true on success, false if the lock would block.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Try to lock a read/write lock _for writing_ without blocking. This works just like SDL_LockRWLockForWriting(), but if the rwlock is not available, then this function returns false immediately. This technique is useful if you need exclusive access to a resource but don't want to wait for it, and will return to it to try again later. It is illegal for the owning thread to lock an already-locked rwlock for writing (read-only may be locked recursively, writing can not). Doing so results in undefined behavior. It is illegal to request a write lock from a thread that already holds a read-only lock. Doing so results in undefined behavior. Unlock the read-only lock before requesting a write lock. This function returns true if passed a NULL rwlock.",
+    "pitfalls": [
+      "This technique is useful if you need exclusive access to a resource but don't want to wait for it, and will return to it to try again later.",
+      "Doing so results in undefined behavior."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_LockRWLockForWriting",
+      "sdl/SDL_TryLockRWLockForReading",
+      "sdl/SDL_UnlockRWLock"
+    ],
+    "tags": [
+      "sdl",
+      "sync",
+      "synchronization",
+      "thread"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_TryWaitSemaphore",
+    "since": "SDL3",
+    "summary": "See if a semaphore has a positive value and decrement it if it does.",
+    "params": [
+      {
+        "name": "sem",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the semaphore to wait on."
+      }
+    ],
+    "returns": {
+      "desc": "true if the wait succeeds, false if the wait would block.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "See if a semaphore has a positive value and decrement it if it does. This function checks to see if the semaphore pointed to by sem has a positive value and atomically decrements the semaphore value if it does. If the semaphore doesn't have a positive value, the function immediately returns false.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_SignalSemaphore",
+      "sdl/SDL_WaitSemaphore",
+      "sdl/SDL_WaitSemaphoreTimeout"
+    ],
+    "tags": [
+      "sdl",
+      "sync",
+      "synchronization",
+      "thread"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_UnlockMutex",
+    "since": "SDL3",
+    "summary": "Unlock the mutex.",
+    "params": [
+      {
+        "name": "mutex",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the mutex to unlock."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Unlock the mutex. It is legal for the owning thread to lock an already-locked mutex. It must unlock it the same number of times before it is actually made available for other threads in the system (this is known as a \"recursive mutex\"). It is illegal to unlock a mutex that has not been locked by the current thread, and doing so results in undefined behavior.",
+    "pitfalls": [
+      "It must unlock it the same number of times before it is actually made available for other threads in the system (this is known as a \"recursive mutex\").",
+      "It is illegal to unlock a mutex that has not been locked by the current thread, and doing so results in undefined behavior."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_LockMutex",
+      "sdl/SDL_TryLockMutex"
+    ],
+    "tags": [
+      "sdl",
+      "sync",
+      "synchronization",
+      "thread"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_UnlockRWLock",
+    "since": "SDL3",
+    "summary": "Unlock the read/write lock.",
+    "params": [
+      {
+        "name": "rwlock",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the rwlock to unlock."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Unlock the read/write lock. Use this function to unlock the rwlock, whether it was locked for read-only or write operations. It is legal for the owning thread to lock an already-locked read-only lock. It must unlock it the same number of times before it is actually made available for other threads in the system (this is known as a \"recursive rwlock\"). It is illegal to unlock a rwlock that has not been locked by the current thread, and doing so results in undefined behavior.",
+    "pitfalls": [
+      "It must unlock it the same number of times before it is actually made available for other threads in the system (this is known as a \"recursive rwlock\").",
+      "It is illegal to unlock a rwlock that has not been locked by the current thread, and doing so results in undefined behavior."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_LockRWLockForReading",
+      "sdl/SDL_LockRWLockForWriting",
+      "sdl/SDL_TryLockRWLockForReading",
+      "sdl/SDL_TryLockRWLockForWriting"
+    ],
+    "tags": [
+      "sdl",
+      "sync",
+      "synchronization",
+      "thread"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_WaitCondition",
+    "since": "SDL3",
+    "summary": "Wait until a condition variable is signaled.",
+    "params": [
+      {
+        "name": "cond",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the condition variable to wait on."
+      },
+      {
+        "name": "mutex",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the mutex used to coordinate thread access."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Wait until a condition variable is signaled. This function unlocks the specified mutex and waits for another thread to call SDL_SignalCondition() or SDL_BroadcastCondition() on the condition variable cond. Once the condition variable is signaled, the mutex is re-locked and the function returns. The mutex must be locked before calling this function. Locking the mutex recursively (more than once) is not supported and leads to undefined behavior. This function is the equivalent of calling SDL_WaitConditionTimeout() with a time length of -1.",
+    "pitfalls": [
+      "The mutex must be locked before calling this function.",
+      "Locking the mutex recursively (more than once) is not supported and leads to undefined behavior."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_BroadcastCondition",
+      "sdl/SDL_SignalCondition",
+      "sdl/SDL_WaitConditionTimeout"
+    ],
+    "tags": [
+      "sdl",
+      "sync",
+      "synchronization",
+      "thread",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_WaitConditionTimeout",
+    "since": "SDL3",
+    "summary": "Wait until a condition variable is signaled or a certain time has passed.",
+    "params": [
+      {
+        "name": "cond",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the condition variable to wait on."
+      },
+      {
+        "name": "mutex",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the mutex used to coordinate thread access."
+      },
+      {
+        "name": "timeoutMS",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the maximum time to wait, in milliseconds, or -1 to wait indefinitely."
+      }
+    ],
+    "returns": {
+      "desc": "true if the condition variable is signaled, false if the condition is not signaled in the allotted time.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Wait until a condition variable is signaled or a certain time has passed. This function unlocks the specified mutex and waits for another thread to call SDL_SignalCondition() or SDL_BroadcastCondition() on the condition variable cond, or for the specified time to elapse. Once the condition variable is signaled or the time elapsed, the mutex is re-locked and the function returns. The mutex must be locked before calling this function. Locking the mutex recursively (more than once) is not supported and leads to undefined behavior.",
+    "pitfalls": [
+      "The mutex must be locked before calling this function.",
+      "Locking the mutex recursively (more than once) is not supported and leads to undefined behavior."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_BroadcastCondition",
+      "sdl/SDL_SignalCondition",
+      "sdl/SDL_WaitCondition"
+    ],
+    "tags": [
+      "sdl",
+      "sync",
+      "synchronization",
+      "thread",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_WaitSemaphore",
+    "since": "SDL3",
+    "summary": "Wait until a semaphore has a positive value and then decrements it.",
+    "params": [
+      {
+        "name": "sem",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the semaphore wait on."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Wait until a semaphore has a positive value and then decrements it. This function suspends the calling thread until the semaphore pointed to by sem has a positive value, and then atomically decrement the semaphore value. This function is the equivalent of calling SDL_WaitSemaphoreTimeout() with a time length of -1.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_SignalSemaphore",
+      "sdl/SDL_TryWaitSemaphore",
+      "sdl/SDL_WaitSemaphoreTimeout"
+    ],
+    "tags": [
+      "sdl",
+      "sync",
+      "synchronization",
+      "thread"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  },
+  {
+    "id": "sdl/SDL_WaitSemaphoreTimeout",
+    "since": "SDL3",
+    "summary": "Wait until a semaphore has a positive value and then decrements it.",
+    "params": [
+      {
+        "name": "sem",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the semaphore to wait on."
+      },
+      {
+        "name": "timeoutMS",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the length of the timeout, in milliseconds, or -1 to wait indefinitely."
+      }
+    ],
+    "returns": {
+      "desc": "true if the wait succeeds or false if the wait times out.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Wait until a semaphore has a positive value and then decrements it. This function suspends the calling thread until either the semaphore pointed to by sem has a positive value or the specified time has elapsed. If the call is successful it will atomically decrement the semaphore value.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_SignalSemaphore",
+      "sdl/SDL_TryWaitSemaphore",
+      "sdl/SDL_WaitSemaphore"
+    ],
+    "tags": [
+      "sdl",
+      "sync",
+      "synchronization",
+      "thread"
+    ],
+    "reviewed": false,
+    "notes_uncertain": [
+      "Thread-safety is not specified in the SDL header comment."
+    ]
+  }
+]

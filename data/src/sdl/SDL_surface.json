@@ -1,0 +1,3820 @@
+[
+  {
+    "id": "sdl/SDL_AddSurfaceAlternateImage",
+    "since": "SDL3",
+    "summary": "Add an alternate version of a surface.",
+    "params": [
+      {
+        "name": "surface",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the SDL_Surface structure to update."
+      },
+      {
+        "name": "image",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer to an alternate SDL_Surface to associate with this surface."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Add an alternate version of a surface. This function adds an alternate version of this surface, usually used for content with high DPI representations like cursors or icons. The size, format, and content do not need to match the original surface, and these alternate versions will not be updated when the original surface changes. This function adds a reference to the alternate version, so you should call SDL_DestroySurface() on the image after this call.",
+    "pitfalls": [
+      "The size, format, and content do not need to match the original surface, and these alternate versions will not be updated when the original surface changes.",
+      "This function adds a reference to the alternate version, so you should call SDL_DestroySurface() on the image after this call."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_RemoveSurfaceAlternateImages",
+      "sdl/SDL_GetSurfaceImages",
+      "sdl/SDL_SurfaceHasAlternateImages"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_BlitSurface",
+    "since": "SDL3",
+    "summary": "Performs a fast blit from the source surface to the destination surface with clipping.",
+    "params": [
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_Surface structure to be copied from."
+      },
+      {
+        "name": "srcrect",
+        "dir": "in",
+        "nullable": true,
+        "desc": "the SDL_Rect structure representing the rectangle to be copied, or NULL to copy the entire surface."
+      },
+      {
+        "name": "dst",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_Surface structure that is the blit target."
+      },
+      {
+        "name": "dstrect",
+        "dir": "in",
+        "nullable": true,
+        "desc": "the SDL_Rect structure representing the x and y position in the destination surface, or NULL for (0,0). The width and height are ignored, and are copied from srcrect. If you want a specific width and height, you should use SDL_BlitSurfaceScaled()."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Performs a fast blit from the source surface to the destination surface with clipping. If either srcrect or dstrect are NULL, the entire surface (src or dst) is copied while ensuring clipping to dst->clip_rect. The blit function should not be called on a locked surface. The blit semantics for surfaces with and without blending and colorkey are defined as follows: RGBA->RGB: Source surface blend mode set to SDL_BLENDMODE_BLEND: alpha-blend (using the source alpha-channel and per-surface alpha) SDL_SRCCOLORKEY ignored. Source surface blend mode set to SDL_BLENDMODE_NONE: copy RGB. if SDL_SRCCOLORKEY set, only copy the pixels that do not match the RGB values of the source color key, ignoring alpha in the comparison. RGB->RGBA: Source surface blend mode set to SDL_BLENDMODE_BLEND: alpha-blend (using the source per-surface alpha) Source surface blend mode set to SDL_BLENDMODE_NONE: copy RGB, set destination alpha to source per-surface alpha value. both: if SDL_SRCCOLORKEY set, only copy the pixels that do not match the source color key. RGBA->RGBA: Source surface blend mode set to SDL_BLENDMODE_BLEND: alpha-blend (using the source alpha-channel and per-surface alpha) SDL_SRCCOLORKEY ignored. Source surface blend mode set to SDL_BLENDMODE_NONE: copy all of RGBA to the destination. if SDL_SRCCOLORKEY set, only copy the pixels that do not match the RGB values of the source color key, ignoring alpha in the comparison. RGB->RGB: Source surface blend mode set to SDL_BLENDMODE_BLEND: alpha-blend (using the source per-surface alpha) Source surface blend mode set to SDL_BLENDMODE_NONE: copy RGB. both: if SDL_SRCCOLORKEY set, only copy the pixels that do not match the source color key.",
+    "pitfalls": [
+      "The blit function should not be called on a locked surface.",
+      "if SDL_SRCCOLORKEY set, only copy the pixels that do not match the RGB values of the source color key, ignoring alpha in the comparison.",
+      "both: if SDL_SRCCOLORKEY set, only copy the pixels that do not match the source color key."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_BlitSurfaceScaled"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_BlitSurface9Grid",
+    "since": "SDL3",
+    "summary": "Perform a scaled blit using the 9-grid algorithm to a destination surface, which may be of a different format.",
+    "params": [
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_Surface structure to be copied from."
+      },
+      {
+        "name": "srcrect",
+        "dir": "in",
+        "nullable": true,
+        "desc": "the SDL_Rect structure representing the rectangle to be used for the 9-grid, or NULL to use the entire surface."
+      },
+      {
+        "name": "left_width",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the width, in pixels, of the left corners in srcrect."
+      },
+      {
+        "name": "right_width",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the width, in pixels, of the right corners in srcrect."
+      },
+      {
+        "name": "top_height",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the height, in pixels, of the top corners in srcrect."
+      },
+      {
+        "name": "bottom_height",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the height, in pixels, of the bottom corners in srcrect."
+      },
+      {
+        "name": "scale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the scale used to transform the corner of srcrect into the corner of dstrect, or 0.0f for an unscaled blit."
+      },
+      {
+        "name": "scaleMode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "scale algorithm to be used."
+      },
+      {
+        "name": "dst",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_Surface structure that is the blit target."
+      },
+      {
+        "name": "dstrect",
+        "dir": "in",
+        "nullable": true,
+        "desc": "the SDL_Rect structure representing the target rectangle in the destination surface, or NULL to fill the entire surface."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Perform a scaled blit using the 9-grid algorithm to a destination surface, which may be of a different format. The pixels in the source surface are split into a 3x3 grid, using the different corner sizes for each corner, and the sides and center making up the remaining pixels. The corners are then scaled using scale and fit into the corners of the destination rectangle. The sides and center are then stretched into place to cover the remaining destination rectangle.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_BlitSurface"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_BlitSurfaceScaled",
+    "since": "SDL3",
+    "summary": "Perform a scaled blit to a destination surface, which may be of a different format.",
+    "params": [
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_Surface structure to be copied from."
+      },
+      {
+        "name": "srcrect",
+        "dir": "in",
+        "nullable": true,
+        "desc": "the SDL_Rect structure representing the rectangle to be copied, or NULL to copy the entire surface."
+      },
+      {
+        "name": "dst",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_Surface structure that is the blit target."
+      },
+      {
+        "name": "dstrect",
+        "dir": "in",
+        "nullable": true,
+        "desc": "the SDL_Rect structure representing the target rectangle in the destination surface, or NULL to fill the entire destination surface."
+      },
+      {
+        "name": "scaleMode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_ScaleMode to be used."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Perform a scaled blit to a destination surface, which may be of a different format.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_BlitSurface"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_BlitSurfaceTiled",
+    "since": "SDL3",
+    "summary": "Perform a tiled blit to a destination surface, which may be of a different format.",
+    "params": [
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_Surface structure to be copied from."
+      },
+      {
+        "name": "srcrect",
+        "dir": "in",
+        "nullable": true,
+        "desc": "the SDL_Rect structure representing the rectangle to be copied, or NULL to copy the entire surface."
+      },
+      {
+        "name": "dst",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_Surface structure that is the blit target."
+      },
+      {
+        "name": "dstrect",
+        "dir": "in",
+        "nullable": true,
+        "desc": "the SDL_Rect structure representing the target rectangle in the destination surface, or NULL to fill the entire surface."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Perform a tiled blit to a destination surface, which may be of a different format. The pixels in srcrect will be repeated as many times as needed to completely fill dstrect.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_BlitSurface"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_BlitSurfaceTiledWithScale",
+    "since": "SDL3",
+    "summary": "Perform a scaled and tiled blit to a destination surface, which may be of a different format.",
+    "params": [
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_Surface structure to be copied from."
+      },
+      {
+        "name": "srcrect",
+        "dir": "in",
+        "nullable": true,
+        "desc": "the SDL_Rect structure representing the rectangle to be copied, or NULL to copy the entire surface."
+      },
+      {
+        "name": "scale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the scale used to transform srcrect into the destination rectangle, e.g. a 32x32 texture with a scale of 2 would fill 64x64 tiles."
+      },
+      {
+        "name": "scaleMode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "scale algorithm to be used."
+      },
+      {
+        "name": "dst",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_Surface structure that is the blit target."
+      },
+      {
+        "name": "dstrect",
+        "dir": "in",
+        "nullable": true,
+        "desc": "the SDL_Rect structure representing the target rectangle in the destination surface, or NULL to fill the entire surface."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Perform a scaled and tiled blit to a destination surface, which may be of a different format. The pixels in srcrect will be scaled and repeated as many times as needed to completely fill dstrect.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_BlitSurface"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_BlitSurfaceUnchecked",
+    "since": "SDL3",
+    "summary": "Perform low-level surface blitting only.",
+    "params": [
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_Surface structure to be copied from."
+      },
+      {
+        "name": "srcrect",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_Rect structure representing the rectangle to be copied, may not be NULL."
+      },
+      {
+        "name": "dst",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_Surface structure that is the blit target."
+      },
+      {
+        "name": "dstrect",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_Rect structure representing the target rectangle in the destination surface, may not be NULL."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Perform low-level surface blitting only. This is a semi-private blit function and it performs low-level surface blitting, assuming the input rectangles have already been clipped.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_BlitSurface"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_BlitSurfaceUncheckedScaled",
+    "since": "SDL3",
+    "summary": "Perform low-level surface scaled blitting only.",
+    "params": [
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_Surface structure to be copied from."
+      },
+      {
+        "name": "srcrect",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_Rect structure representing the rectangle to be copied, may not be NULL."
+      },
+      {
+        "name": "dst",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_Surface structure that is the blit target."
+      },
+      {
+        "name": "dstrect",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_Rect structure representing the target rectangle in the destination surface, may not be NULL."
+      },
+      {
+        "name": "scaleMode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_ScaleMode to be used."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Perform low-level surface scaled blitting only. This is a semi-private function and it performs low-level surface blitting, assuming the input rectangles have already been clipped.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_BlitSurfaceScaled"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_ClearSurface",
+    "since": "SDL3",
+    "summary": "Clear a surface with a specific color, with floating point precision.",
+    "params": [
+      {
+        "name": "surface",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the SDL_Surface to clear."
+      },
+      {
+        "name": "r",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the red component of the pixel, normally in the range 0-1."
+      },
+      {
+        "name": "g",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the green component of the pixel, normally in the range 0-1."
+      },
+      {
+        "name": "b",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the blue component of the pixel, normally in the range 0-1."
+      },
+      {
+        "name": "a",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the alpha component of the pixel, normally in the range 0-1."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Clear a surface with a specific color, with floating point precision. This function handles all surface formats, and ignores any clip rectangle. If the surface is YUV, the color is assumed to be in the sRGB colorspace, otherwise the color is assumed to be in the colorspace of the suface.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_ConvertPixels",
+    "since": "SDL3",
+    "summary": "Copy a block of pixels of one format to another format.",
+    "params": [
+      {
+        "name": "width",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the width of the block to copy, in pixels."
+      },
+      {
+        "name": "height",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the height of the block to copy, in pixels."
+      },
+      {
+        "name": "src_format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an SDL_PixelFormat value of the src pixels format."
+      },
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer to the source pixels."
+      },
+      {
+        "name": "src_pitch",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the pitch of the source pixels, in bytes."
+      },
+      {
+        "name": "dst_format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an SDL_PixelFormat value of the dst pixels format."
+      },
+      {
+        "name": "dst",
+        "dir": "out",
+        "nullable": null,
+        "desc": "a pointer to be filled in with new pixel data."
+      },
+      {
+        "name": "dst_pitch",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the pitch of the destination pixels, in bytes."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "dst"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Copy a block of pixels of one format to another format.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_ConvertPixelsAndColorspace"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "mutates-input",
+      "out-param"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_ConvertPixelsAndColorspace",
+    "since": "SDL3",
+    "summary": "Copy a block of pixels of one format and colorspace to another format and colorspace.",
+    "params": [
+      {
+        "name": "width",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the width of the block to copy, in pixels."
+      },
+      {
+        "name": "height",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the height of the block to copy, in pixels."
+      },
+      {
+        "name": "src_format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an SDL_PixelFormat value of the src pixels format."
+      },
+      {
+        "name": "src_colorspace",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an SDL_Colorspace value describing the colorspace of the src pixels."
+      },
+      {
+        "name": "src_properties",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an SDL_PropertiesID with additional source color properties, or 0."
+      },
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer to the source pixels."
+      },
+      {
+        "name": "src_pitch",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the pitch of the source pixels, in bytes."
+      },
+      {
+        "name": "dst_format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an SDL_PixelFormat value of the dst pixels format."
+      },
+      {
+        "name": "dst_colorspace",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an SDL_Colorspace value describing the colorspace of the dst pixels."
+      },
+      {
+        "name": "dst_properties",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an SDL_PropertiesID with additional destination color properties, or 0."
+      },
+      {
+        "name": "dst",
+        "dir": "out",
+        "nullable": null,
+        "desc": "a pointer to be filled in with new pixel data."
+      },
+      {
+        "name": "dst_pitch",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the pitch of the destination pixels, in bytes."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "dst"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Copy a block of pixels of one format and colorspace to another format and colorspace.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_ConvertPixels"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "mutates-input",
+      "out-param"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_ConvertSurface",
+    "since": "SDL3",
+    "summary": "Copy an existing surface to a new surface of the specified format.",
+    "params": [
+      {
+        "name": "surface",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the existing SDL_Surface structure to convert."
+      },
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the new pixel format."
+      }
+    ],
+    "returns": {
+      "desc": "the new SDL_Surface structure that is created or NULL on failure; call SDL_GetError() for more information.",
+      "ownership": "borrowed",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "sdl/SDL_ConvertSurfaceAndColorspace"
+      ]
+    },
+    "implementation": "Copy an existing surface to a new surface of the specified format. This function is used to optimize images for faster *repeat* blitting. This is accomplished by converting the original and storing the result as a new surface. The new, optimized surface can then be used as the source for future blits, making them faster. If you are converting to an indexed surface and want to map colors to a palette, you can use SDL_ConvertSurfaceAndColorspace() instead. If the original surface has alternate images, the new surface will have a reference to them as well.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_ConvertSurfaceAndColorspace",
+      "sdl/SDL_DestroySurface"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_ConvertSurfaceAndColorspace",
+    "since": "SDL3",
+    "summary": "Copy an existing surface to a new surface of the specified format and colorspace.",
+    "params": [
+      {
+        "name": "surface",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the existing SDL_Surface structure to convert."
+      },
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the new pixel format."
+      },
+      {
+        "name": "palette",
+        "dir": "in",
+        "nullable": true,
+        "desc": "an optional palette to use for indexed formats, may be NULL."
+      },
+      {
+        "name": "colorspace",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the new colorspace."
+      },
+      {
+        "name": "props",
+        "dir": "in",
+        "nullable": null,
+        "desc": "an SDL_PropertiesID with additional color properties, or 0."
+      }
+    ],
+    "returns": {
+      "desc": "the new SDL_Surface structure that is created or NULL on failure; call SDL_GetError() for more information.",
+      "ownership": "borrowed",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Copy an existing surface to a new surface of the specified format and colorspace. This function converts an existing surface to a new format and colorspace and returns the new surface. This will perform any pixel format and colorspace conversion needed. If the original surface has alternate images, the new surface will have a reference to them as well.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_ConvertSurface",
+      "sdl/SDL_DestroySurface"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_CreateSurface",
+    "since": "SDL3",
+    "summary": "Allocate a new surface with a specific pixel format.",
+    "params": [
+      {
+        "name": "width",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the width of the surface."
+      },
+      {
+        "name": "height",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the height of the surface."
+      },
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_PixelFormat for the new surface's pixel format."
+      }
+    ],
+    "returns": {
+      "desc": "the new SDL_Surface structure that is created or NULL on failure; call SDL_GetError() for more information.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "the new SDL_Surface structure that is created or NULL on failure; call SDL_GetError() for more information.",
+        "free_with": "sdl/SDL_DestroySurface"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Allocate a new surface with a specific pixel format. The pixels of the new surface are initialized to zero.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_CreateSurfaceFrom",
+      "sdl/SDL_DestroySurface"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "ownership-transfer",
+      "allocates",
+      "thread-safe",
+      "lifetime-pair"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_CreateSurfaceFrom",
+    "since": "SDL3",
+    "summary": "Allocate a new surface with a specific pixel format and existing pixel data.",
+    "params": [
+      {
+        "name": "width",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the width of the surface."
+      },
+      {
+        "name": "height",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the height of the surface."
+      },
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_PixelFormat for the new surface's pixel format."
+      },
+      {
+        "name": "pixels",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer to existing pixel data."
+      },
+      {
+        "name": "pitch",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the number of bytes between each row, including padding."
+      }
+    ],
+    "returns": {
+      "desc": "the new SDL_Surface structure that is created or NULL on failure; call SDL_GetError() for more information.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "the new SDL_Surface structure that is created or NULL on failure; call SDL_GetError() for more information.",
+        "free_with": "sdl/SDL_DestroySurface"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Allocate a new surface with a specific pixel format and existing pixel data. No copy is made of the pixel data. Pixel data is not managed automatically; you must free the surface before you free the pixel data. Pitch is the offset in bytes from one row of pixels to the next, e.g. width*4 for SDL_PIXELFORMAT_RGBA8888. You may pass NULL for pixels and 0 for pitch to create a surface that you will fill in with valid values later.",
+    "pitfalls": [
+      "Pixel data is not managed automatically; you must free the surface before you free the pixel data."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_CreateSurface",
+      "sdl/SDL_DestroySurface"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "ownership-transfer",
+      "allocates",
+      "thread-safe",
+      "lifetime-pair"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_CreateSurfacePalette",
+    "since": "SDL3",
+    "summary": "Create a palette and associate it with a surface.",
+    "params": [
+      {
+        "name": "surface",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the SDL_Surface structure to update."
+      }
+    ],
+    "returns": {
+      "desc": "a new SDL_Palette structure on success or NULL on failure (e.g. if the surface didn't have an index format); call SDL_GetError() for more information.",
+      "ownership": "borrowed",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Create a palette and associate it with a surface. This function creates a palette compatible with the provided surface. The palette is then returned for you to modify, and the surface will automatically use the new palette in future operations. You do not need to destroy the returned palette, it will be freed when the reference count reaches 0, usually when the surface is destroyed. Bitmap surfaces (with format SDL_PIXELFORMAT_INDEX1LSB or SDL_PIXELFORMAT_INDEX1MSB) will have the palette initialized with 0 as white and 1 as black. Other surfaces will get a palette initialized with white in every entry. If this function is called for a surface that already has a palette, a new palette will be created to replace it.",
+    "pitfalls": [
+      "You do not need to destroy the returned palette, it will be freed when the reference count reaches 0, usually when the surface is destroyed."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_SetPaletteColors"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_DestroySurface",
+    "since": "SDL3",
+    "summary": "Free a surface.",
+    "params": [
+      {
+        "name": "surface",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the SDL_Surface to free."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Free a surface. It is safe to pass NULL to this function.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_CreateSurface",
+      "sdl/SDL_CreateSurfaceFrom"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "frees"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_DuplicateSurface",
+    "since": "SDL3",
+    "summary": "Creates a new surface identical to the existing surface.",
+    "params": [
+      {
+        "name": "surface",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the surface to duplicate."
+      }
+    ],
+    "returns": {
+      "desc": "a copy of the surface or NULL on failure; call SDL_GetError() for more information.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "a copy of the surface or NULL on failure; call SDL_GetError() for more information.",
+        "free_with": "sdl/SDL_DestroySurface"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Creates a new surface identical to the existing surface. If the original surface has alternate images, the new surface will have a reference to them as well. The returned surface should be freed with SDL_DestroySurface().",
+    "pitfalls": [
+      "The returned surface should be freed with SDL_DestroySurface()."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_DestroySurface"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "ownership-transfer",
+      "allocates",
+      "not-thread-safe",
+      "lifetime-pair"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_FillSurfaceRect",
+    "since": "SDL3",
+    "summary": "Perform a fast fill of a rectangle with a specific color.",
+    "params": [
+      {
+        "name": "dst",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_Surface structure that is the drawing target."
+      },
+      {
+        "name": "rect",
+        "dir": "in",
+        "nullable": true,
+        "desc": "the SDL_Rect structure representing the rectangle to fill, or NULL to fill the entire surface."
+      },
+      {
+        "name": "color",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the color to fill with."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Perform a fast fill of a rectangle with a specific color. color should be a pixel of the format used by the surface, and can be generated by SDL_MapRGB() or SDL_MapRGBA(). If the color value contains an alpha component then the destination is simply filled with that alpha information, no blending takes place. If there is a clip rectangle set on the destination (set via SDL_SetSurfaceClipRect()), then this function will fill based on the intersection of the clip rectangle and rect.",
+    "pitfalls": [
+      "color should be a pixel of the format used by the surface, and can be generated by SDL_MapRGB() or SDL_MapRGBA()."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_FillSurfaceRects"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_FillSurfaceRects",
+    "since": "SDL3",
+    "summary": "Perform a fast fill of a set of rectangles with a specific color.",
+    "params": [
+      {
+        "name": "dst",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_Surface structure that is the drawing target."
+      },
+      {
+        "name": "rects",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an array of SDL_Rects representing the rectangles to fill."
+      },
+      {
+        "name": "count",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the number of rectangles in the array."
+      },
+      {
+        "name": "color",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the color to fill with."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Perform a fast fill of a set of rectangles with a specific color. color should be a pixel of the format used by the surface, and can be generated by SDL_MapRGB() or SDL_MapRGBA(). If the color value contains an alpha component then the destination is simply filled with that alpha information, no blending takes place. If there is a clip rectangle set on the destination (set via SDL_SetSurfaceClipRect()), then this function will fill based on the intersection of the clip rectangle and rect.",
+    "pitfalls": [
+      "color should be a pixel of the format used by the surface, and can be generated by SDL_MapRGB() or SDL_MapRGBA()."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_FillSurfaceRect"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_FlipSurface",
+    "since": "SDL3",
+    "summary": "Flip a surface vertically or horizontally.",
+    "params": [
+      {
+        "name": "surface",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the surface to flip."
+      },
+      {
+        "name": "flip",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the direction to flip."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Flip a surface vertically or horizontally.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_GetSurfaceAlphaMod",
+    "since": "SDL3",
+    "summary": "Get the additional alpha value used in blit operations.",
+    "params": [
+      {
+        "name": "surface",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the SDL_Surface structure to query."
+      },
+      {
+        "name": "alpha",
+        "dir": "out",
+        "nullable": null,
+        "desc": "a pointer filled in with the current alpha value."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "alpha"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the additional alpha value used in blit operations.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetSurfaceColorMod",
+      "sdl/SDL_SetSurfaceAlphaMod"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "mutates-input",
+      "out-param",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_GetSurfaceBlendMode",
+    "since": "SDL3",
+    "summary": "Get the blend mode used for blit operations.",
+    "params": [
+      {
+        "name": "surface",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the SDL_Surface structure to query."
+      },
+      {
+        "name": "blendMode",
+        "dir": "out",
+        "nullable": null,
+        "desc": "a pointer filled in with the current SDL_BlendMode."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "blendMode"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the blend mode used for blit operations.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_SetSurfaceBlendMode"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "mutates-input",
+      "out-param",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_GetSurfaceClipRect",
+    "since": "SDL3",
+    "summary": "Get the clipping rectangle for a surface.",
+    "params": [
+      {
+        "name": "surface",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the SDL_Surface structure representing the surface to be clipped."
+      },
+      {
+        "name": "rect",
+        "dir": "out",
+        "nullable": false,
+        "desc": "an SDL_Rect structure filled in with the clipping rectangle for the surface."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "rect"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the clipping rectangle for a surface. When surface is the destination of a blit, only the area within the clip rectangle is drawn into.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_SetSurfaceClipRect"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "mutates-input",
+      "out-param",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_GetSurfaceColorKey",
+    "since": "SDL3",
+    "summary": "Get the color key (transparent pixel) for a surface.",
+    "params": [
+      {
+        "name": "surface",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the SDL_Surface structure to query."
+      },
+      {
+        "name": "key",
+        "dir": "out",
+        "nullable": null,
+        "desc": "a pointer filled in with the transparent pixel."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "key"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the color key (transparent pixel) for a surface. The color key is a pixel of the format used by the surface, as generated by SDL_MapRGB(). If the surface doesn't have color key enabled this function returns false.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_SetSurfaceColorKey",
+      "sdl/SDL_SurfaceHasColorKey"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "mutates-input",
+      "out-param",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_GetSurfaceColorMod",
+    "since": "SDL3",
+    "summary": "Get the additional color value multiplied into blit operations.",
+    "params": [
+      {
+        "name": "surface",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the SDL_Surface structure to query."
+      },
+      {
+        "name": "r",
+        "dir": "out",
+        "nullable": null,
+        "desc": "a pointer filled in with the current red color value."
+      },
+      {
+        "name": "g",
+        "dir": "out",
+        "nullable": null,
+        "desc": "a pointer filled in with the current green color value."
+      },
+      {
+        "name": "b",
+        "dir": "out",
+        "nullable": null,
+        "desc": "a pointer filled in with the current blue color value."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "r",
+        "g",
+        "b"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the additional color value multiplied into blit operations.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetSurfaceAlphaMod",
+      "sdl/SDL_SetSurfaceColorMod"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "mutates-input",
+      "out-param",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_GetSurfaceColorspace",
+    "since": "SDL3",
+    "summary": "Get the colorspace used by a surface.",
+    "params": [
+      {
+        "name": "surface",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the SDL_Surface structure to query."
+      }
+    ],
+    "returns": {
+      "desc": "the colorspace used by the surface, or SDL_COLORSPACE_UNKNOWN if the surface is NULL.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the colorspace used by a surface. The colorspace defaults to SDL_COLORSPACE_SRGB_LINEAR for floating point formats, SDL_COLORSPACE_HDR10 for 10-bit formats, SDL_COLORSPACE_SRGB for other RGB surfaces and SDL_COLORSPACE_BT709_FULL for YUV textures.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_SetSurfaceColorspace"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_GetSurfaceImages",
+    "since": "SDL3",
+    "summary": "Get an array including all versions of a surface.",
+    "params": [
+      {
+        "name": "surface",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the SDL_Surface structure to query."
+      },
+      {
+        "name": "count",
+        "dir": "out",
+        "nullable": true,
+        "desc": "a pointer filled in with the number of surface pointers returned, may be NULL."
+      }
+    ],
+    "returns": {
+      "desc": "a NULL terminated array of SDL_Surface pointers or NULL on failure; call SDL_GetError() for more information. This should be freed with SDL_free() when it is no longer needed.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "a NULL terminated array of SDL_Surface pointers or NULL on failure; call SDL_GetError() for more information. This should be freed with SDL_free() when it is no longer needed.",
+        "free_with": "sdl/SDL_free"
+      },
+      "frees": false,
+      "mutates": [
+        "count"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get an array including all versions of a surface. This returns all versions of a surface, with the surface being queried as the first element in the returned array. Freeing the array of surfaces does not affect the surfaces in the array. They are still referenced by the surface being queried and will be cleaned up normally.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_AddSurfaceAlternateImage",
+      "sdl/SDL_RemoveSurfaceAlternateImages",
+      "sdl/SDL_SurfaceHasAlternateImages",
+      "sdl/SDL_free"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "ownership-transfer",
+      "allocates",
+      "mutates-input",
+      "out-param",
+      "not-thread-safe",
+      "lifetime-pair"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_GetSurfacePalette",
+    "since": "SDL3",
+    "summary": "Get the palette used by a surface.",
+    "params": [
+      {
+        "name": "surface",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the SDL_Surface structure to query."
+      }
+    ],
+    "returns": {
+      "desc": "a pointer to the palette used by the surface, or NULL if there is no palette used.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the palette used by a surface.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_SetSurfacePalette"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_GetSurfaceProperties",
+    "since": "SDL3",
+    "summary": "Get the properties associated with a surface.",
+    "params": [
+      {
+        "name": "surface",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the SDL_Surface structure to query."
+      }
+    ],
+    "returns": {
+      "desc": "a valid property ID on success or 0 on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the properties associated with a surface. The following properties are understood by SDL: - SDL_PROP_SURFACE_SDR_WHITE_POINT_FLOAT: for HDR10 and floating point surfaces, this defines the value of 100% diffuse white, with higher values being displayed in the High Dynamic Range headroom. This defaults to 203 for HDR10 surfaces and 1.0 for floating point surfaces. - SDL_PROP_SURFACE_HDR_HEADROOM_FLOAT: for HDR10 and floating point surfaces, this defines the maximum dynamic range used by the content, in terms of the SDR white point. This defaults to 0.0, which disables tone mapping. - SDL_PROP_SURFACE_TONEMAP_OPERATOR_STRING: the tone mapping operator used when compressing from a surface with high dynamic range to another with lower dynamic range. Currently this supports \"chrome\", which uses the same tone mapping that Chrome uses for HDR content, the form \"*=N\", where N is a floating point scale factor applied in linear space, and \"none\", which disables tone mapping. This defaults to \"chrome\". - SDL_PROP_SURFACE_HOTSPOT_X_NUMBER: the hotspot pixel offset from the left edge of the image, if this surface is being used as a cursor. - SDL_PROP_SURFACE_HOTSPOT_Y_NUMBER: the hotspot pixel offset from the top edge of the image, if this surface is being used as a cursor.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_LoadBMP",
+    "since": "SDL3",
+    "summary": "Load a BMP image from a file.",
+    "params": [
+      {
+        "name": "file",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the BMP file to load."
+      }
+    ],
+    "returns": {
+      "desc": "a pointer to a new SDL_Surface structure or NULL on failure; call SDL_GetError() for more information.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "a pointer to a new SDL_Surface structure or NULL on failure; call SDL_GetError() for more information.",
+        "free_with": "sdl/SDL_DestroySurface"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Load a BMP image from a file. The new surface should be freed with SDL_DestroySurface(). Not doing so will result in a memory leak.",
+    "pitfalls": [
+      "The new surface should be freed with SDL_DestroySurface()."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_DestroySurface",
+      "sdl/SDL_LoadBMP_IO",
+      "sdl/SDL_SaveBMP"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "ownership-transfer",
+      "allocates",
+      "thread-safe",
+      "lifetime-pair"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_LoadBMP_IO",
+    "since": "SDL3",
+    "summary": "Load a BMP image from a seekable SDL data stream.",
+    "params": [
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the data stream for the surface."
+      },
+      {
+        "name": "closeio",
+        "dir": "in",
+        "nullable": false,
+        "desc": "if true, calls SDL_CloseIO() on src before returning, even in the case of an error."
+      }
+    ],
+    "returns": {
+      "desc": "a pointer to a new SDL_Surface structure or NULL on failure; call SDL_GetError() for more information.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "a pointer to a new SDL_Surface structure or NULL on failure; call SDL_GetError() for more information.",
+        "free_with": "sdl/SDL_CloseIO"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Load a BMP image from a seekable SDL data stream. The new surface should be freed with SDL_DestroySurface(). Not doing so will result in a memory leak.",
+    "pitfalls": [
+      "The new surface should be freed with SDL_DestroySurface()."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_DestroySurface",
+      "sdl/SDL_LoadBMP",
+      "sdl/SDL_SaveBMP_IO",
+      "sdl/SDL_CloseIO"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "ownership-transfer",
+      "allocates",
+      "thread-safe",
+      "lifetime-pair"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_LockSurface",
+    "since": "SDL3",
+    "summary": "Set up a surface for directly accessing the pixels.",
+    "params": [
+      {
+        "name": "surface",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the SDL_Surface structure to be locked."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set up a surface for directly accessing the pixels. Between calls to SDL_LockSurface() / SDL_UnlockSurface(), you can write to and read from surface->pixels, using the pixel format stored in surface->format. Once you are done accessing the surface, you should use SDL_UnlockSurface() to release it. Not all surfaces require locking. If SDL_MUSTLOCK(surface) evaluates to 0, then you can read and write to the surface at any time, and the pixel format of the surface will not change.",
+    "pitfalls": [
+      "Once you are done accessing the surface, you should use SDL_UnlockSurface() to release it."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_UnlockSurface"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_MapSurfaceRGB",
+    "since": "SDL3",
+    "summary": "Map an RGB triple to an opaque pixel value for a surface.",
+    "params": [
+      {
+        "name": "surface",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the surface to use for the pixel format and palette."
+      },
+      {
+        "name": "r",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the red component of the pixel in the range 0-255."
+      },
+      {
+        "name": "g",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the green component of the pixel in the range 0-255."
+      },
+      {
+        "name": "b",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the blue component of the pixel in the range 0-255."
+      }
+    ],
+    "returns": {
+      "desc": "a pixel value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Map an RGB triple to an opaque pixel value for a surface. This function maps the RGB color value to the specified pixel format and returns the pixel value best approximating the given RGB color value for the given pixel format. If the surface has a palette, the index of the closest matching color in the palette will be returned. If the surface pixel format has an alpha component it will be returned as all 1 bits (fully opaque). If the pixel format bpp (color depth) is less than 32-bpp then the unused upper bits of the return value can safely be ignored (e.g., with a 16-bpp format the return value can be assigned to a Uint16, and similarly a Uint8 for an 8-bpp format).",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_MapSurfaceRGBA"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_MapSurfaceRGBA",
+    "since": "SDL3",
+    "summary": "Map an RGBA quadruple to a pixel value for a surface.",
+    "params": [
+      {
+        "name": "surface",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the surface to use for the pixel format and palette."
+      },
+      {
+        "name": "r",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the red component of the pixel in the range 0-255."
+      },
+      {
+        "name": "g",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the green component of the pixel in the range 0-255."
+      },
+      {
+        "name": "b",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the blue component of the pixel in the range 0-255."
+      },
+      {
+        "name": "a",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the alpha component of the pixel in the range 0-255."
+      }
+    ],
+    "returns": {
+      "desc": "a pixel value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Map an RGBA quadruple to a pixel value for a surface. This function maps the RGBA color value to the specified pixel format and returns the pixel value best approximating the given RGBA color value for the given pixel format. If the surface pixel format has no alpha component the alpha value will be ignored (as it will be in formats with a palette). If the surface has a palette, the index of the closest matching color in the palette will be returned. If the pixel format bpp (color depth) is less than 32-bpp then the unused upper bits of the return value can safely be ignored (e.g., with a 16-bpp format the return value can be assigned to a Uint16, and similarly a Uint8 for an 8-bpp format).",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_MapSurfaceRGB"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_PremultiplyAlpha",
+    "since": "SDL3",
+    "summary": "Premultiply the alpha on a block of pixels.",
+    "params": [
+      {
+        "name": "width",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the width of the block to convert, in pixels."
+      },
+      {
+        "name": "height",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the height of the block to convert, in pixels."
+      },
+      {
+        "name": "src_format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an SDL_PixelFormat value of the src pixels format."
+      },
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer to the source pixels."
+      },
+      {
+        "name": "src_pitch",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the pitch of the source pixels, in bytes."
+      },
+      {
+        "name": "dst_format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an SDL_PixelFormat value of the dst pixels format."
+      },
+      {
+        "name": "dst",
+        "dir": "out",
+        "nullable": null,
+        "desc": "a pointer to be filled in with premultiplied pixel data."
+      },
+      {
+        "name": "dst_pitch",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the pitch of the destination pixels, in bytes."
+      },
+      {
+        "name": "linear",
+        "dir": "in",
+        "nullable": false,
+        "desc": "true to convert from sRGB to linear space for the alpha multiplication, false to do multiplication in sRGB space."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "dst"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Premultiply the alpha on a block of pixels. This is safe to use with src == dst, but not for other overlapping areas.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "mutates-input",
+      "out-param"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_PremultiplySurfaceAlpha",
+    "since": "SDL3",
+    "summary": "Premultiply the alpha in a surface.",
+    "params": [
+      {
+        "name": "surface",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the surface to modify."
+      },
+      {
+        "name": "linear",
+        "dir": "in",
+        "nullable": false,
+        "desc": "true to convert from sRGB to linear space for the alpha multiplication, false to do multiplication in sRGB space."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Premultiply the alpha in a surface. This is safe to use with src == dst, but not for other overlapping areas.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_ReadSurfacePixel",
+    "since": "SDL3",
+    "summary": "Retrieves a single pixel from a surface.",
+    "params": [
+      {
+        "name": "surface",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the surface to read."
+      },
+      {
+        "name": "x",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the horizontal coordinate, 0 <= x < width."
+      },
+      {
+        "name": "y",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the vertical coordinate, 0 <= y < height."
+      },
+      {
+        "name": "r",
+        "dir": "out",
+        "nullable": true,
+        "desc": "a pointer filled in with the red channel, 0-255, or NULL to ignore this channel."
+      },
+      {
+        "name": "g",
+        "dir": "out",
+        "nullable": true,
+        "desc": "a pointer filled in with the green channel, 0-255, or NULL to ignore this channel."
+      },
+      {
+        "name": "b",
+        "dir": "out",
+        "nullable": true,
+        "desc": "a pointer filled in with the blue channel, 0-255, or NULL to ignore this channel."
+      },
+      {
+        "name": "a",
+        "dir": "out",
+        "nullable": true,
+        "desc": "a pointer filled in with the alpha channel, 0-255, or NULL to ignore this channel."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "r",
+        "g",
+        "b",
+        "a"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Retrieves a single pixel from a surface. This function prioritizes correctness over speed: it is suitable for unit tests, but is not intended for use in a game engine. Like SDL_GetRGBA, this uses the entire 0..255 range when converting color components from pixel formats with less than 8 bits per RGB component.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "mutates-input",
+      "out-param",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_ReadSurfacePixelFloat",
+    "since": "SDL3",
+    "summary": "Retrieves a single pixel from a surface.",
+    "params": [
+      {
+        "name": "surface",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the surface to read."
+      },
+      {
+        "name": "x",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the horizontal coordinate, 0 <= x < width."
+      },
+      {
+        "name": "y",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the vertical coordinate, 0 <= y < height."
+      },
+      {
+        "name": "r",
+        "dir": "out",
+        "nullable": true,
+        "desc": "a pointer filled in with the red channel, normally in the range 0-1, or NULL to ignore this channel."
+      },
+      {
+        "name": "g",
+        "dir": "out",
+        "nullable": true,
+        "desc": "a pointer filled in with the green channel, normally in the range 0-1, or NULL to ignore this channel."
+      },
+      {
+        "name": "b",
+        "dir": "out",
+        "nullable": true,
+        "desc": "a pointer filled in with the blue channel, normally in the range 0-1, or NULL to ignore this channel."
+      },
+      {
+        "name": "a",
+        "dir": "out",
+        "nullable": true,
+        "desc": "a pointer filled in with the alpha channel, normally in the range 0-1, or NULL to ignore this channel."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "r",
+        "g",
+        "b",
+        "a"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Retrieves a single pixel from a surface. This function prioritizes correctness over speed: it is suitable for unit tests, but is not intended for use in a game engine.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "mutates-input",
+      "out-param",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_RemoveSurfaceAlternateImages",
+    "since": "SDL3",
+    "summary": "Remove all alternate versions of a surface.",
+    "params": [
+      {
+        "name": "surface",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the SDL_Surface structure to update."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Remove all alternate versions of a surface. This function removes a reference from all the alternative versions, destroying them if this is the last reference to them.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_AddSurfaceAlternateImage",
+      "sdl/SDL_GetSurfaceImages",
+      "sdl/SDL_SurfaceHasAlternateImages"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_SaveBMP",
+    "since": "SDL3",
+    "summary": "Save a surface to a file.",
+    "params": [
+      {
+        "name": "surface",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the SDL_Surface structure containing the image to be saved."
+      },
+      {
+        "name": "file",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a file to save to."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Save a surface to a file. Surfaces with a 24-bit, 32-bit and paletted 8-bit format get saved in the BMP directly. Other RGB formats with 8-bit or higher get converted to a 24-bit surface or, if they have an alpha mask or a colorkey, to a 32-bit surface before they are saved. YUV and paletted 1-bit and 4-bit formats are not supported.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_LoadBMP",
+      "sdl/SDL_SaveBMP_IO"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_SaveBMP_IO",
+    "since": "SDL3",
+    "summary": "Save a surface to a seekable SDL data stream in BMP format.",
+    "params": [
+      {
+        "name": "surface",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the SDL_Surface structure containing the image to be saved."
+      },
+      {
+        "name": "dst",
+        "dir": "in",
+        "nullable": false,
+        "desc": "a data stream to save to."
+      },
+      {
+        "name": "closeio",
+        "dir": "in",
+        "nullable": false,
+        "desc": "if true, calls SDL_CloseIO() on dst before returning, even in the case of an error."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Save a surface to a seekable SDL data stream in BMP format. Surfaces with a 24-bit, 32-bit and paletted 8-bit format get saved in the BMP directly. Other RGB formats with 8-bit or higher get converted to a 24-bit surface or, if they have an alpha mask or a colorkey, to a 32-bit surface before they are saved. YUV and paletted 1-bit and 4-bit formats are not supported.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_LoadBMP_IO",
+      "sdl/SDL_SaveBMP"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_ScaleSurface",
+    "since": "SDL3",
+    "summary": "Creates a new surface identical to the existing surface, scaled to the desired size.",
+    "params": [
+      {
+        "name": "surface",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the surface to duplicate and scale."
+      },
+      {
+        "name": "width",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the width of the new surface."
+      },
+      {
+        "name": "height",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the height of the new surface."
+      },
+      {
+        "name": "scaleMode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_ScaleMode to be used."
+      }
+    ],
+    "returns": {
+      "desc": "a copy of the surface or NULL on failure; call SDL_GetError() for more information.",
+      "ownership": "owned",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "a copy of the surface or NULL on failure; call SDL_GetError() for more information.",
+        "free_with": "sdl/SDL_DestroySurface"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Creates a new surface identical to the existing surface, scaled to the desired size. The returned surface should be freed with SDL_DestroySurface().",
+    "pitfalls": [
+      "The returned surface should be freed with SDL_DestroySurface()."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_DestroySurface"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "ownership-transfer",
+      "allocates",
+      "not-thread-safe",
+      "lifetime-pair"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_SetSurfaceAlphaMod",
+    "since": "SDL3",
+    "summary": "Set an additional alpha value used in blit operations.",
+    "params": [
+      {
+        "name": "surface",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the SDL_Surface structure to update."
+      },
+      {
+        "name": "alpha",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the alpha value multiplied into blit operations."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set an additional alpha value used in blit operations. When this surface is blitted, during the blit operation the source alpha value is modulated by this alpha value according to the following formula: srcA = srcA * (alpha / 255)",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetSurfaceAlphaMod",
+      "sdl/SDL_SetSurfaceColorMod"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_SetSurfaceBlendMode",
+    "since": "SDL3",
+    "summary": "Set the blend mode used for blit operations.",
+    "params": [
+      {
+        "name": "surface",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the SDL_Surface structure to update."
+      },
+      {
+        "name": "blendMode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_BlendMode to use for blit blending."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set the blend mode used for blit operations. To copy a surface to another surface (or texture) without blending with the existing data, the blendmode of the SOURCE surface should be set to SDL_BLENDMODE_NONE.",
+    "pitfalls": [
+      "To copy a surface to another surface (or texture) without blending with the existing data, the blendmode of the SOURCE surface should be set to SDL_BLENDMODE_NONE."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetSurfaceBlendMode"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_SetSurfaceClipRect",
+    "since": "SDL3",
+    "summary": "Set the clipping rectangle for a surface.",
+    "params": [
+      {
+        "name": "surface",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the SDL_Surface structure to be clipped."
+      },
+      {
+        "name": "rect",
+        "dir": "in",
+        "nullable": true,
+        "desc": "the SDL_Rect structure representing the clipping rectangle, or NULL to disable clipping."
+      }
+    ],
+    "returns": {
+      "desc": "true if the rectangle intersects the surface, otherwise false and blits will be completely clipped.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set the clipping rectangle for a surface. When surface is the destination of a blit, only the area within the clip rectangle is drawn into. Note that blits are automatically clipped to the edges of the source and destination surfaces.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetSurfaceClipRect"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_SetSurfaceColorKey",
+    "since": "SDL3",
+    "summary": "Set the color key (transparent pixel) in a surface.",
+    "params": [
+      {
+        "name": "surface",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the SDL_Surface structure to update."
+      },
+      {
+        "name": "enabled",
+        "dir": "in",
+        "nullable": false,
+        "desc": "true to enable color key, false to disable color key."
+      },
+      {
+        "name": "key",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the transparent pixel."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set the color key (transparent pixel) in a surface. The color key defines a pixel value that will be treated as transparent in a blit. For example, one can use this to specify that cyan pixels should be considered transparent, and therefore not rendered. It is a pixel of the format used by the surface, as generated by SDL_MapRGB().",
+    "pitfalls": [
+      "For example, one can use this to specify that cyan pixels should be considered transparent, and therefore not rendered."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetSurfaceColorKey",
+      "sdl/SDL_SetSurfaceRLE",
+      "sdl/SDL_SurfaceHasColorKey"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_SetSurfaceColorMod",
+    "since": "SDL3",
+    "summary": "Set an additional color value multiplied into blit operations.",
+    "params": [
+      {
+        "name": "surface",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the SDL_Surface structure to update."
+      },
+      {
+        "name": "r",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the red color value multiplied into blit operations."
+      },
+      {
+        "name": "g",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the green color value multiplied into blit operations."
+      },
+      {
+        "name": "b",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the blue color value multiplied into blit operations."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set an additional color value multiplied into blit operations. When this surface is blitted, during the blit operation each source color channel is modulated by the appropriate color value according to the following formula: srcC = srcC * (color / 255)",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetSurfaceColorMod",
+      "sdl/SDL_SetSurfaceAlphaMod"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_SetSurfaceColorspace",
+    "since": "SDL3",
+    "summary": "Set the colorspace used by a surface.",
+    "params": [
+      {
+        "name": "surface",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the SDL_Surface structure to update."
+      },
+      {
+        "name": "colorspace",
+        "dir": "in",
+        "nullable": false,
+        "desc": "an SDL_Colorspace value describing the surface colorspace."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set the colorspace used by a surface. Setting the colorspace doesn't change the pixels, only how they are interpreted in color operations.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetSurfaceColorspace"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_SetSurfacePalette",
+    "since": "SDL3",
+    "summary": "Set the palette used by a surface.",
+    "params": [
+      {
+        "name": "surface",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the SDL_Surface structure to update."
+      },
+      {
+        "name": "palette",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_Palette structure to use."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set the palette used by a surface. A single palette can be shared with many surfaces.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_CreatePalette",
+      "sdl/SDL_GetSurfacePalette"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_SetSurfaceRLE",
+    "since": "SDL3",
+    "summary": "Set the RLE acceleration hint for a surface.",
+    "params": [
+      {
+        "name": "surface",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the SDL_Surface structure to optimize."
+      },
+      {
+        "name": "enabled",
+        "dir": "in",
+        "nullable": false,
+        "desc": "true to enable RLE acceleration, false to disable it."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set the RLE acceleration hint for a surface. If RLE is enabled, color key and alpha blending blits are much faster, but the surface must be locked before directly accessing the pixels.",
+    "pitfalls": [
+      "If RLE is enabled, color key and alpha blending blits are much faster, but the surface must be locked before directly accessing the pixels."
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_BlitSurface",
+      "sdl/SDL_LockSurface",
+      "sdl/SDL_UnlockSurface"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_StretchSurface",
+    "since": "SDL3",
+    "summary": "Perform a stretched pixel copy from one surface to another.",
+    "params": [
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_Surface structure to be copied from."
+      },
+      {
+        "name": "srcrect",
+        "dir": "in",
+        "nullable": true,
+        "desc": "the SDL_Rect structure representing the rectangle to be copied, or NULL to copy the entire surface."
+      },
+      {
+        "name": "dst",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_Surface structure that is the blit target."
+      },
+      {
+        "name": "dstrect",
+        "dir": "in",
+        "nullable": true,
+        "desc": "the SDL_Rect structure representing the target rectangle in the destination surface, or NULL to fill the entire destination surface."
+      },
+      {
+        "name": "scaleMode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the SDL_ScaleMode to be used."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Perform a stretched pixel copy from one surface to another.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_BlitSurfaceScaled"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_SurfaceHasAlternateImages",
+    "since": "SDL3",
+    "summary": "Return whether a surface has alternate versions available.",
+    "params": [
+      {
+        "name": "surface",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the SDL_Surface structure to query."
+      }
+    ],
+    "returns": {
+      "desc": "true if alternate versions are available or false otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Return whether a surface has alternate versions available.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_AddSurfaceAlternateImage",
+      "sdl/SDL_RemoveSurfaceAlternateImages",
+      "sdl/SDL_GetSurfaceImages"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_SurfaceHasColorKey",
+    "since": "SDL3",
+    "summary": "Returns whether the surface has a color key.",
+    "params": [
+      {
+        "name": "surface",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the SDL_Surface structure to query."
+      }
+    ],
+    "returns": {
+      "desc": "true if the surface has a color key, false otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Returns whether the surface has a color key. It is safe to pass a NULL surface here; it will return false.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_SetSurfaceColorKey",
+      "sdl/SDL_GetSurfaceColorKey"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_SurfaceHasRLE",
+    "since": "SDL3",
+    "summary": "Returns whether the surface is RLE enabled.",
+    "params": [
+      {
+        "name": "surface",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the SDL_Surface structure to query."
+      }
+    ],
+    "returns": {
+      "desc": "true if the surface is RLE enabled, false otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Returns whether the surface is RLE enabled. It is safe to pass a NULL surface here; it will return false.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_SetSurfaceRLE"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_UnlockSurface",
+    "since": "SDL3",
+    "summary": "Release a surface after directly accessing the pixels.",
+    "params": [
+      {
+        "name": "surface",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the SDL_Surface structure to be unlocked."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Release a surface after directly accessing the pixels.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_LockSurface"
+    ],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_WriteSurfacePixel",
+    "since": "SDL3",
+    "summary": "Writes a single pixel to a surface.",
+    "params": [
+      {
+        "name": "surface",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the surface to write."
+      },
+      {
+        "name": "x",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the horizontal coordinate, 0 <= x < width."
+      },
+      {
+        "name": "y",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the vertical coordinate, 0 <= y < height."
+      },
+      {
+        "name": "r",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the red channel value, 0-255."
+      },
+      {
+        "name": "g",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the green channel value, 0-255."
+      },
+      {
+        "name": "b",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the blue channel value, 0-255."
+      },
+      {
+        "name": "a",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the alpha channel value, 0-255."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Writes a single pixel to a surface. This function prioritizes correctness over speed: it is suitable for unit tests, but is not intended for use in a game engine. Like SDL_MapRGBA, this uses the entire 0..255 range when converting color components from pixel formats with less than 8 bits per RGB component.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_WriteSurfacePixelFloat",
+    "since": "SDL3",
+    "summary": "Writes a single pixel to a surface.",
+    "params": [
+      {
+        "name": "surface",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the surface to write."
+      },
+      {
+        "name": "x",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the horizontal coordinate, 0 <= x < width."
+      },
+      {
+        "name": "y",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the vertical coordinate, 0 <= y < height."
+      },
+      {
+        "name": "r",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the red channel value, normally in the range 0-1."
+      },
+      {
+        "name": "g",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the green channel value, normally in the range 0-1."
+      },
+      {
+        "name": "b",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the blue channel value, normally in the range 0-1."
+      },
+      {
+        "name": "a",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the alpha channel value, normally in the range 0-1."
+      }
+    ],
+    "returns": {
+      "desc": "true on success or false on failure; call SDL_GetError() for more information.",
+      "ownership": "none",
+      "on_error": "Call SDL_GetError() for the error message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Writes a single pixel to a surface. This function prioritizes correctness over speed: it is suitable for unit tests, but is not intended for use in a game engine.",
+    "pitfalls": [],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "graphics",
+      "memory",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  }
+]

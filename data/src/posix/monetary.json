@@ -1,0 +1,163 @@
+[
+  {
+    "id": "posix/strfmon",
+    "since": "POSIX.1-2001",
+    "summary": "Formats a monetary value as a string according to the current locale's LC_MONETARY rules.",
+    "params": [
+      {
+        "name": "s",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Destination buffer receiving the formatted monetary string and NUL terminator.",
+        "size_param": "maxsize"
+      },
+      {
+        "name": "maxsize",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of s in bytes including space for the terminating NUL."
+      },
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Format string containing normal characters and %n (double monetary amount), %i (long double?/double? POSIX monetary conversion), flags, field width and precision."
+      }
+    ],
+    "returns": {
+      "desc": "Number of bytes written to s excluding the terminating NUL, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno E2BIG when the formatted output exceeds maxsize (or EILSEQ on invalid multibyte output)."
+    },
+    "errno": [
+      "E2BIG",
+      "EILSEQ"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "s"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Parses format and formats vararg monetary values using the current locale's LC_MONETARY data (localeconv fields: currency_symbol, int_curr_symbol, frac_digits, p_cs_precedes, grouping, positive/negative sign positions, mon_decimal_point, mon_thousands_sep). Supports %n and %i monetary conversions with flags, field widths and precision. Writes at most maxsize-1 bytes plus NUL to s. POSIX.1-2001; glibc/musl provide it, Windows CRT does not.",
+    "pitfalls": [
+      "Buffer must be large enough; check for -1 and E2BIG",
+      "Behavior depends heavily on current locale; use strfmon_l for explicit locale",
+      "Vararg types must match format conversions (%n double, etc.)",
+      "Output encoding/locale must be valid; not async-signal-safe"
+    ],
+    "example": "char buf[64];\nsetlocale(LC_ALL, \"en_US.UTF-8\");\nssize_t n = strfmon(buf, sizeof buf, \"%n\", 1234.56);\nif (n >= 0) puts(buf);",
+    "see_also": [
+      "posix/strfmon_l",
+      "libc/localeconv",
+      "libc/setlocale"
+    ],
+    "tags": [
+      "posix",
+      "formatting",
+      "locale-dependent",
+      "bounds-checked",
+      "string",
+      "output",
+      "errno"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/strfmon_l",
+    "since": "POSIX.1-2001",
+    "summary": "Formats a monetary value according to an explicit locale's LC_MONETARY rules.",
+    "params": [
+      {
+        "name": "s",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Destination buffer for the formatted monetary string.",
+        "size_param": "maxsize"
+      },
+      {
+        "name": "maxsize",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of s in bytes including the NUL terminator."
+      },
+      {
+        "name": "locale",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Locale object supplying LC_MONETARY data."
+      },
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Format string with %n/%i monetary conversions and flags/width/precision."
+      }
+    ],
+    "returns": {
+      "desc": "Number of bytes written excluding the NUL terminator, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno E2BIG if the result does not fit or EILSEQ for invalid encoding output."
+    },
+    "errno": [
+      "E2BIG",
+      "EILSEQ"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "s"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Parses format and formats vararg monetary values using the current locale's LC_MONETARY data (localeconv fields: currency_symbol, int_curr_symbol, frac_digits, p_cs_precedes, grouping, positive/negative sign positions, mon_decimal_point, mon_thousands_sep). Supports %n and %i monetary conversions with flags, field widths and precision. Writes at most maxsize-1 bytes plus NUL to s. POSIX.1-2001; glibc/musl provide it, Windows CRT does not.",
+    "pitfalls": [
+      "maxsize includes the NUL byte; check return -1/E2BIG",
+      "Locale object must be valid and not freed during the call",
+      "Vararg count/types must match the format string",
+      "Not async-signal-safe"
+    ],
+    "example": "locale_t loc = newlocale(LC_MONETARY_MASK, \"de_DE.UTF-8\", (locale_t)0);\nchar buf[64];\nif (loc) { if (strfmon_l(buf, sizeof buf, loc, \"%n\", 1234.56) >= 0) puts(buf); freelocale(loc); }",
+    "see_also": [
+      "posix/strfmon",
+      "posix/newlocale"
+    ],
+    "tags": [
+      "posix",
+      "formatting",
+      "locale-dependent",
+      "bounds-checked",
+      "string",
+      "output",
+      "thread-safe",
+      "reentrant",
+      "errno"
+    ],
+    "reviewed": true
+  }
+]

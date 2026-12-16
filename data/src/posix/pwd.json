@@ -1,0 +1,482 @@
+[
+  {
+    "id": "posix/getpwent",
+    "since": "POSIX.1-2001",
+    "summary": "Returns the next entry from the user account database.",
+    "params": [],
+    "returns": {
+      "desc": "Pointer to a struct passwd in static storage describing the next user entry, or NULL at end-of-file or on error.",
+      "ownership": "static",
+      "on_error": "Returns NULL at end of database or on error; errno may be set on error, so set errno = 0 before checking."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "static struct passwd buffer and passwd database stream position",
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/getpwuid_r",
+        "posix/getpwnam_r"
+      ]
+    },
+    "implementation": "Sequentially reads the user database (/etc/passwd, plus NSS modules on glibc) via a library-managed stream and static storage for struct passwd and its strings. setpwent rewinds/opens, endpwent closes. Password field is usually \"x\" or \"*\" (shadow placeholder), not a real secret.",
+    "pitfalls": [
+      "Returned struct and strings are static and overwritten by later calls",
+      "Not thread-safe; use getpwuid_r/getpwnam_r for a specific user in multithreaded code",
+      "NULL means EOF or error; clear errno before the call",
+      "pw_passwd rarely contains a usable password; never rely on it for authentication"
+    ],
+    "example": "setpwent();\nstruct passwd *pw;\nwhile ((pw = getpwent()) != NULL)\n    printf(\"%s %u %u\\n\", pw->pw_name, pw->pw_uid, pw->pw_gid);\nendpwent();",
+    "see_also": [
+      "posix/setpwent",
+      "posix/endpwent",
+      "posix/getpwuid",
+      "posix/getpwnam",
+      "posix/getpwuid_r",
+      "posix/getpwnam_r"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "file",
+      "hidden-state",
+      "static-buffer",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/setpwent",
+    "since": "POSIX.1-2001",
+    "summary": "Rewinds the user account database enumeration to the beginning.",
+    "params": [],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "passwd database enumeration stream position",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/getpwuid_r",
+        "posix/getpwnam_r"
+      ]
+    },
+    "implementation": "Opens the user database stream if needed and seeks back to the first entry so the next getpwent returns the first account. glibc uses NSS enumeration setup; musl resets its passwd file stream. endpwent later closes the stream.",
+    "pitfalls": [
+      "Modifies process-global enumeration state; not thread-safe",
+      "Always end the enumeration with endpwent to close files",
+      "Does not report errors directly; getpwent returns NULL on failure"
+    ],
+    "example": "setpwent();\nstruct passwd *pw = getpwent();\nif (pw) puts(pw->pw_name);\nendpwent();",
+    "see_also": [
+      "posix/getpwent",
+      "posix/endpwent",
+      "posix/getpwuid",
+      "posix/getpwnam"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "hidden-state",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "posix/endpwent",
+    "since": "POSIX.1-2001",
+    "summary": "Closes the user account database stream used by getpwent/setpwent.",
+    "params": [],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": "passwd database stream and internal enumeration buffers",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/getpwuid_r",
+        "posix/getpwnam_r"
+      ]
+    },
+    "implementation": "Closes the passwd database stream opened by setpwent/getpwent and releases library enumeration state and buffers. Safe to call if no enumeration is open. Static result storage is managed by the library.",
+    "pitfalls": [
+      "Global state—not thread-safe",
+      "Call on all paths to avoid leaking a file descriptor",
+      "Pointers returned by getpwent become invalid after the next passwd lookup/end",
+      "Does not change the process credentials"
+    ],
+    "example": "setpwent();\nwhile (getpwent()) { /* ... */ }\nendpwent();",
+    "see_also": [
+      "posix/getpwent",
+      "posix/setpwent",
+      "posix/getpwuid",
+      "posix/getpwnam"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "frees",
+      "not-thread-safe"
+    ],
+    "reviewed": true
+  },
+  {
+    "reviewed": true,
+    "id": "posix/getpwuid",
+    "since": "POSIX.1-2001",
+    "summary": "Looks up a user database entry by user ID.",
+    "params": [
+      {
+        "name": "uid",
+        "dir": "in",
+        "nullable": false,
+        "desc": "User ID to look up."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to a struct passwd in static storage describing the matching user, or NULL if no entry was found or an error occurred.",
+      "ownership": "static",
+      "on_error": "Returns NULL if no matching entry exists (errno is not changed) or on error (errno is set, for example EIO, EINTR, EMFILE or ENFILE). Set errno = 0 before the call to distinguish a missing user (errno stays 0) from an error."
+    },
+    "errno": [
+      "EIO",
+      "EINTR",
+      "EMFILE",
+      "ENFILE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "static struct passwd buffer and strings, shared and overwritten by later getpw* calls",
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/getpwuid_r"
+      ]
+    },
+    "implementation": "Searches the system user database for an entry whose pw_uid equals uid. glibc goes through NSS modules (files, systemd, LDAP, ...); musl scans /etc/passwd. The struct passwd and all strings it points to (pw_name, pw_passwd, pw_dir, pw_shell, pw_gecos) live in library-owned static storage that is reused by later getpw*/getgr* calls and invalidated when the calling thread exits. pw_passwd is normally a placeholder such as \"x\" or \"*\" pointing at shadow storage.",
+    "pitfalls": [
+      "Returned struct and strings are static: overwritten by later getpw*/getgr* calls and invalidated if the calling thread exits",
+      "Not thread-safe; use getpwuid_r in multithreaded code",
+      "NULL means \"not found\" or error: clear errno first and check it after NULL",
+      "pw_passwd rarely contains a real password; never use it for authentication",
+      "Returns the entry for the given numeric uid, not the effective or real uid unless you pass geteuid()/getuid() yourself"
+    ],
+    "example": "struct passwd *pw = getpwuid(getuid());\nif (pw != NULL)\n    printf(\"user: %s (%u)\\n\", pw->pw_name, (unsigned)pw->pw_uid);",
+    "see_also": [
+      "posix/getpwnam",
+      "posix/getpwuid_r",
+      "posix/getpwnam_r",
+      "posix/getpwent",
+      "posix/getuid"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "hidden-state",
+      "static-buffer",
+      "not-thread-safe",
+      "errno"
+    ]
+  },
+  {
+    "reviewed": true,
+    "id": "posix/getpwnam",
+    "since": "POSIX.1-2001",
+    "summary": "Looks up a user database entry by login name.",
+    "params": [
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Login name to look up (NUL-terminated string)."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to a struct passwd in static storage describing the matching user, or NULL if no entry was found or an error occurred.",
+      "ownership": "static",
+      "on_error": "Returns NULL if no matching entry exists (errno is not changed) or on error (errno is set, for example EIO, EINTR, EMFILE or ENFILE). Set errno = 0 before the call to distinguish a missing user (errno stays 0) from an error."
+    },
+    "errno": [
+      "EIO",
+      "EINTR",
+      "EMFILE",
+      "ENFILE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "static struct passwd buffer and strings, shared and overwritten by later getpw* calls",
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/getpwnam_r"
+      ]
+    },
+    "implementation": "Searches the system user database for an entry whose pw_name matches name (an exact login-name match). glibc uses NSS modules; musl scans /etc/passwd. The result and its strings are stored in library-owned static storage overwritten by subsequent getpw*/getgr* calls. pw_passwd is typically \"x\" or \"*\" rather than a usable password.",
+    "pitfalls": [
+      "Returned struct and strings are static: overwritten by later getpw*/getgr* calls and invalidated if the calling thread exits",
+      "Not thread-safe; use getpwnam_r in multithreaded code",
+      "NULL means not found or error: clear errno and check it after NULL",
+      "Lookup is by login name, not by numeric uid or alias; names are matched exactly",
+      "pw_passwd is a shadow placeholder, not the real password hash on modern systems"
+    ],
+    "example": "struct passwd *pw = getpwnam(\"root\");\nif (pw != NULL)\n    printf(\"uid=%u gid=%u home=%s\\n\", (unsigned)pw->pw_uid, (unsigned)pw->pw_gid, pw->pw_dir);",
+    "see_also": [
+      "posix/getpwuid",
+      "posix/getpwnam_r",
+      "posix/getpwuid_r",
+      "posix/getpwent",
+      "posix/getlogin_r"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "hidden-state",
+      "static-buffer",
+      "not-thread-safe",
+      "errno"
+    ]
+  },
+  {
+    "reviewed": true,
+    "id": "posix/getpwuid_r",
+    "since": "POSIX.1-2001",
+    "summary": "Reentrant, thread-safe lookup of a user database entry by user ID into caller-supplied storage.",
+    "params": [
+      {
+        "name": "uid",
+        "dir": "in",
+        "nullable": false,
+        "desc": "User ID to look up."
+      },
+      {
+        "name": "pwd",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Caller-provided struct passwd that receives the matching entry; the string pointers inside it point into buf."
+      },
+      {
+        "name": "buf",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Caller-provided buffer (buflen bytes) used to hold the strings and pointer arrays referenced by the returned struct passwd.",
+        "size_param": "buflen"
+      },
+      {
+        "name": "buflen",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of buf in bytes; if it is too small the call fails with ERANGE."
+      },
+      {
+        "name": "result",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives a pointer to pwd on success, or NULL if the entry was not found or an error occurred."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success or when no matching entry exists (with *result set to NULL); otherwise an error number.",
+      "ownership": "none",
+      "on_error": "Returns an error number directly (errno is not set): ERANGE if buf is too small (grow the buffer and retry, sizing it with sysconf(_SC_GETPW_R_SIZE_MAX)); other failures may return EIO, EINTR, ENOMEM or EMFILE/ENFILE from the underlying lookup. A missing user is not an error: 0 is returned and *result is NULL."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "pwd",
+        "buf",
+        "result"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Thread-safe user lookup: finds the passwd entry for uid, fills *pwd with pointers to strings copied into buf (pw_name, pw_passwd, pw_dir, pw_shell, pw_gecos), and stores pwd in *result (or NULL when no entry matches). Because all result storage is supplied by the caller, concurrent calls using separate struct/buffer pairs are safe. glibc implements it via NSS modules (which may allocate temporary memory internally); musl scans /etc/passwd. sysconf(_SC_GETPW_R_SIZE_MAX) returns a suggested initial buffer size (or -1 without changing errno if there is no fixed limit).",
+    "pitfalls": [
+      "If buf is too small it returns ERANGE; grow the buffer (doubling) and retry, starting from sysconf(_SC_GETPW_R_SIZE_MAX) or a reasonable default when that returns -1",
+      "The return value is an error number (not -1 with errno): test rc != 0 and do not inspect errno for the error",
+      "Not finding the user returns 0 with *result == NULL; always check *result after a 0 return",
+      "All strings in pwd point into buf and become invalid when buf is freed or reused",
+      "pwd, buf and result are overwritten; do not share them across threads concurrently",
+      "Not async-signal-safe; copy needed fields before releasing the buffer"
+    ],
+    "example": "struct passwd pwd, *res = NULL;\nchar buf[1024];\nint rc = getpwuid_r(getuid(), &pwd, buf, sizeof buf, &res);\nif (rc != 0) {\n    fprintf(stderr, \"getpwuid_r: %s\\n\", strerror(rc));\n} else if (res == NULL) {\n    puts(\"no such user\");\n} else {\n    printf(\"user: %s\\n\", res->pw_name);\n}",
+    "see_also": [
+      "posix/getpwnam_r",
+      "posix/getpwuid",
+      "posix/getpwnam",
+      "posix/getpwent",
+      "posix/sysconf"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "thread-safe",
+      "caller-allocates",
+      "bounds-checked",
+      "out-param"
+    ]
+  },
+  {
+    "reviewed": true,
+    "id": "posix/getpwnam_r",
+    "since": "POSIX.1-2001",
+    "summary": "Reentrant, thread-safe lookup of a user database entry by login name into caller-supplied storage.",
+    "params": [
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Login name to look up (NUL-terminated string)."
+      },
+      {
+        "name": "pwd",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Caller-provided struct passwd that receives the matching entry; the string pointers inside it point into buf."
+      },
+      {
+        "name": "buf",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Caller-provided buffer (buflen bytes) used to hold the strings and pointer arrays referenced by the returned struct passwd.",
+        "size_param": "buflen"
+      },
+      {
+        "name": "buflen",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of buf in bytes; if it is too small the call fails with ERANGE."
+      },
+      {
+        "name": "result",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Receives a pointer to pwd on success, or NULL if the entry was not found or an error occurred."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success or when no matching entry exists (with *result set to NULL); otherwise an error number.",
+      "ownership": "none",
+      "on_error": "Returns an error number directly (errno is not set): ERANGE if buf is too small (grow the buffer and retry, sizing it with sysconf(_SC_GETPW_R_SIZE_MAX)); other failures may return EIO, EINTR, ENOMEM or EMFILE/ENFILE from the underlying lookup. A missing user is not an error: 0 is returned and *result is NULL."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "pwd",
+        "buf",
+        "result"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Thread-safe user lookup: finds the passwd entry whose pw_name matches name, fills *pwd with pointers to strings copied into buf, and stores pwd in *result (or NULL when no entry matches). All result storage is supplied by the caller so concurrent calls with separate struct/buffer pairs are safe. glibc uses NSS modules (which may allocate temporary memory internally); musl scans /etc/passwd. sysconf(_SC_GETPW_R_SIZE_MAX) suggests an initial buffer size.",
+    "pitfalls": [
+      "If buf is too small it returns ERANGE; grow the buffer (doubling) and retry, starting from sysconf(_SC_GETPW_R_SIZE_MAX) or a default when that returns -1",
+      "The return value is an error number (not -1 with errno): test rc != 0 and do not inspect errno for the error",
+      "Not finding the user returns 0 with *result == NULL; always check *result after a 0 return",
+      "All strings in pwd point into buf and become invalid when buf is freed or reused",
+      "pwd, buf and result are overwritten; do not share them across threads concurrently",
+      "Not async-signal-safe; copy needed fields before releasing the buffer"
+    ],
+    "example": "struct passwd pwd, *res = NULL;\nchar buf[1024];\nint rc = getpwnam_r(\"root\", &pwd, buf, sizeof buf, &res);\nif (rc != 0) {\n    fprintf(stderr, \"getpwnam_r: %s\\n\", strerror(rc));\n} else if (res != NULL) {\n    printf(\"uid=%u gid=%u\\n\", (unsigned)res->pw_uid, (unsigned)res->pw_gid);\n}",
+    "see_also": [
+      "posix/getpwuid_r",
+      "posix/getpwnam",
+      "posix/getpwuid",
+      "posix/getpwent",
+      "posix/sysconf"
+    ],
+    "tags": [
+      "posix",
+      "filesystem",
+      "thread-safe",
+      "caller-allocates",
+      "bounds-checked",
+      "out-param"
+    ]
+  }
+]

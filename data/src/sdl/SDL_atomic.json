@@ -1,0 +1,832 @@
+[
+  {
+    "id": "sdl/SDL_AddAtomicInt",
+    "since": "SDL3",
+    "summary": "Add to an atomic variable.",
+    "params": [
+      {
+        "name": "a",
+        "dir": "inout",
+        "nullable": null,
+        "desc": "a pointer to an SDL_AtomicInt variable to be modified."
+      },
+      {
+        "name": "v",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the desired value to add."
+      }
+    ],
+    "returns": {
+      "desc": "the previous value of the atomic variable.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "a"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Add to an atomic variable. This function also acts as a full memory barrier. ***Note: If you don't know what this function is for, you shouldn't use it!***",
+    "pitfalls": [
+      "***Note: If you don't know what this function is for, you shouldn't use it!***"
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "sync",
+      "synchronization",
+      "mutates-input",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_CompareAndSwapAtomicInt",
+    "since": "SDL3",
+    "summary": "Set an atomic variable to a new value if it is currently an old value.",
+    "params": [
+      {
+        "name": "a",
+        "dir": "inout",
+        "nullable": null,
+        "desc": "a pointer to an SDL_AtomicInt variable to be modified."
+      },
+      {
+        "name": "oldval",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the old value."
+      },
+      {
+        "name": "newval",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the new value."
+      }
+    ],
+    "returns": {
+      "desc": "true if the atomic variable was set, false otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "a"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set an atomic variable to a new value if it is currently an old value. ***Note: If you don't know what this function is for, you shouldn't use it!***",
+    "pitfalls": [
+      "***Note: If you don't know what this function is for, you shouldn't use it!***"
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetAtomicInt",
+      "sdl/SDL_SetAtomicInt"
+    ],
+    "tags": [
+      "sdl",
+      "sync",
+      "synchronization",
+      "mutates-input",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_CompareAndSwapAtomicPointer",
+    "since": "SDL3",
+    "summary": "Set a pointer to a new value if it is currently an old value.",
+    "params": [
+      {
+        "name": "a",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer to a pointer."
+      },
+      {
+        "name": "oldval",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the old pointer value."
+      },
+      {
+        "name": "newval",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the new pointer value."
+      }
+    ],
+    "returns": {
+      "desc": "true if the pointer was set, false otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set a pointer to a new value if it is currently an old value. ***Note: If you don't know what this function is for, you shouldn't use it!***",
+    "pitfalls": [
+      "***Note: If you don't know what this function is for, you shouldn't use it!***"
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_CompareAndSwapAtomicInt",
+      "sdl/SDL_GetAtomicPointer",
+      "sdl/SDL_SetAtomicPointer"
+    ],
+    "tags": [
+      "sdl",
+      "sync",
+      "synchronization",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_CompareAndSwapAtomicU32",
+    "since": "SDL3",
+    "summary": "Set an atomic variable to a new value if it is currently an old value.",
+    "params": [
+      {
+        "name": "a",
+        "dir": "inout",
+        "nullable": null,
+        "desc": "a pointer to an SDL_AtomicU32 variable to be modified."
+      },
+      {
+        "name": "oldval",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the old value."
+      },
+      {
+        "name": "newval",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the new value."
+      }
+    ],
+    "returns": {
+      "desc": "true if the atomic variable was set, false otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "a"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set an atomic variable to a new value if it is currently an old value. ***Note: If you don't know what this function is for, you shouldn't use it!***",
+    "pitfalls": [
+      "***Note: If you don't know what this function is for, you shouldn't use it!***"
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetAtomicU32",
+      "sdl/SDL_SetAtomicU32"
+    ],
+    "tags": [
+      "sdl",
+      "sync",
+      "synchronization",
+      "mutates-input",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_GetAtomicInt",
+    "since": "SDL3",
+    "summary": "Get the value of an atomic variable.",
+    "params": [
+      {
+        "name": "a",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer to an SDL_AtomicInt variable."
+      }
+    ],
+    "returns": {
+      "desc": "the current value of an atomic variable.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the value of an atomic variable. ***Note: If you don't know what this function is for, you shouldn't use it!***",
+    "pitfalls": [
+      "***Note: If you don't know what this function is for, you shouldn't use it!***"
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_SetAtomicInt"
+    ],
+    "tags": [
+      "sdl",
+      "sync",
+      "synchronization",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_GetAtomicPointer",
+    "since": "SDL3",
+    "summary": "Get the value of a pointer atomically.",
+    "params": [
+      {
+        "name": "a",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer to a pointer."
+      }
+    ],
+    "returns": {
+      "desc": "the current value of a pointer.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the value of a pointer atomically. ***Note: If you don't know what this function is for, you shouldn't use it!***",
+    "pitfalls": [
+      "***Note: If you don't know what this function is for, you shouldn't use it!***"
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_CompareAndSwapAtomicPointer",
+      "sdl/SDL_SetAtomicPointer"
+    ],
+    "tags": [
+      "sdl",
+      "sync",
+      "synchronization",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_GetAtomicU32",
+    "since": "SDL3",
+    "summary": "Get the value of an atomic variable.",
+    "params": [
+      {
+        "name": "a",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer to an SDL_AtomicU32 variable."
+      }
+    ],
+    "returns": {
+      "desc": "the current value of an atomic variable.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Get the value of an atomic variable. ***Note: If you don't know what this function is for, you shouldn't use it!***",
+    "pitfalls": [
+      "***Note: If you don't know what this function is for, you shouldn't use it!***"
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_SetAtomicU32"
+    ],
+    "tags": [
+      "sdl",
+      "sync",
+      "synchronization",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_LockSpinlock",
+    "since": "SDL3",
+    "summary": "Lock a spin lock by setting it to a non-zero value.",
+    "params": [
+      {
+        "name": "lock",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer to a lock variable."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Lock a spin lock by setting it to a non-zero value. ***Please note that spinlocks are dangerous if you don't know what you're doing. Please be careful using any sort of spinlock!***",
+    "pitfalls": [
+      "***Please note that spinlocks are dangerous if you don't know what you're doing.",
+      "Please be careful using any sort of spinlock!***"
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_TryLockSpinlock",
+      "sdl/SDL_UnlockSpinlock"
+    ],
+    "tags": [
+      "sdl",
+      "sync",
+      "synchronization",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_MemoryBarrierAcquireFunction",
+    "since": "SDL3",
+    "summary": "Insert a memory acquire barrier (function version).",
+    "params": [],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Insert a memory acquire barrier (function version). Please refer to SDL_MemoryBarrierRelease for details. This is a function version, which might be useful if you need to use this functionality from a scripting language, etc. Also, some of the macro versions call this function behind the scenes, where more heavy lifting can happen inside of SDL. Generally, though, an app written in C/C++/etc should use the macro version, as it will be more efficient.",
+    "pitfalls": [
+      "Generally, though, an app written in C/C++/etc should use the macro version, as it will be more efficient."
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "sync",
+      "synchronization"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_MemoryBarrierReleaseFunction",
+    "since": "SDL3",
+    "summary": "Insert a memory release barrier (function version).",
+    "params": [],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Insert a memory release barrier (function version). Please refer to SDL_MemoryBarrierRelease for details. This is a function version, which might be useful if you need to use this functionality from a scripting language, etc. Also, some of the macro versions call this function behind the scenes, where more heavy lifting can happen inside of SDL. Generally, though, an app written in C/C++/etc should use the macro version, as it will be more efficient.",
+    "pitfalls": [
+      "Generally, though, an app written in C/C++/etc should use the macro version, as it will be more efficient."
+    ],
+    "example": "",
+    "see_also": [],
+    "tags": [
+      "sdl",
+      "sync",
+      "synchronization"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_SetAtomicInt",
+    "since": "SDL3",
+    "summary": "Set an atomic variable to a value.",
+    "params": [
+      {
+        "name": "a",
+        "dir": "inout",
+        "nullable": null,
+        "desc": "a pointer to an SDL_AtomicInt variable to be modified."
+      },
+      {
+        "name": "v",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the desired value."
+      }
+    ],
+    "returns": {
+      "desc": "the previous value of the atomic variable.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "a"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set an atomic variable to a value. This function also acts as a full memory barrier. ***Note: If you don't know what this function is for, you shouldn't use it!***",
+    "pitfalls": [
+      "***Note: If you don't know what this function is for, you shouldn't use it!***"
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetAtomicInt"
+    ],
+    "tags": [
+      "sdl",
+      "sync",
+      "synchronization",
+      "mutates-input",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_SetAtomicPointer",
+    "since": "SDL3",
+    "summary": "Set a pointer to a value atomically.",
+    "params": [
+      {
+        "name": "a",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer to a pointer."
+      },
+      {
+        "name": "v",
+        "dir": "in",
+        "nullable": null,
+        "desc": "the desired pointer value."
+      }
+    ],
+    "returns": {
+      "desc": "the previous value of the pointer.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set a pointer to a value atomically. ***Note: If you don't know what this function is for, you shouldn't use it!***",
+    "pitfalls": [
+      "***Note: If you don't know what this function is for, you shouldn't use it!***"
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_CompareAndSwapAtomicPointer",
+      "sdl/SDL_GetAtomicPointer"
+    ],
+    "tags": [
+      "sdl",
+      "sync",
+      "synchronization",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_SetAtomicU32",
+    "since": "SDL3",
+    "summary": "Set an atomic variable to a value.",
+    "params": [
+      {
+        "name": "a",
+        "dir": "inout",
+        "nullable": null,
+        "desc": "a pointer to an SDL_AtomicU32 variable to be modified."
+      },
+      {
+        "name": "v",
+        "dir": "in",
+        "nullable": false,
+        "desc": "the desired value."
+      }
+    ],
+    "returns": {
+      "desc": "the previous value of the atomic variable.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "a"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Set an atomic variable to a value. This function also acts as a full memory barrier. ***Note: If you don't know what this function is for, you shouldn't use it!***",
+    "pitfalls": [
+      "***Note: If you don't know what this function is for, you shouldn't use it!***"
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_GetAtomicU32"
+    ],
+    "tags": [
+      "sdl",
+      "sync",
+      "synchronization",
+      "mutates-input",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_TryLockSpinlock",
+    "since": "SDL3",
+    "summary": "Try to lock a spin lock by setting it to a non-zero value.",
+    "params": [
+      {
+        "name": "lock",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer to a lock variable."
+      }
+    ],
+    "returns": {
+      "desc": "true if the lock succeeded, false if the lock is already held.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Try to lock a spin lock by setting it to a non-zero value. ***Please note that spinlocks are dangerous if you don't know what you're doing. Please be careful using any sort of spinlock!***",
+    "pitfalls": [
+      "***Please note that spinlocks are dangerous if you don't know what you're doing.",
+      "Please be careful using any sort of spinlock!***"
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_LockSpinlock",
+      "sdl/SDL_UnlockSpinlock"
+    ],
+    "tags": [
+      "sdl",
+      "sync",
+      "synchronization",
+      "thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_UnlockSpinlock",
+    "since": "SDL3",
+    "summary": "Unlock a spin lock by setting it to 0.",
+    "params": [
+      {
+        "name": "lock",
+        "dir": "in",
+        "nullable": null,
+        "desc": "a pointer to a lock variable."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": null,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Unlock a spin lock by setting it to 0. Always returns immediately. ***Please note that spinlocks are dangerous if you don't know what you're doing. Please be careful using any sort of spinlock!***",
+    "pitfalls": [
+      "***Please note that spinlocks are dangerous if you don't know what you're doing.",
+      "Please be careful using any sort of spinlock!***"
+    ],
+    "example": "",
+    "see_also": [
+      "sdl/SDL_LockSpinlock",
+      "sdl/SDL_TryLockSpinlock"
+    ],
+    "tags": [
+      "sdl",
+      "sync",
+      "synchronization",
+      "thread-safe"
+    ],
+    "reviewed": false
+  }
+]

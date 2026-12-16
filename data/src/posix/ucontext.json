@@ -1,0 +1,284 @@
+[
+  {
+    "reviewed": true,
+    "id": "posix/getcontext",
+    "since": "POSIX.1-2001",
+    "summary": "Captures the calling thread's current execution context into a ucontext_t structure.",
+    "params": [
+      {
+        "name": "ucp",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Caller-allocated ucontext_t structure that receives the current context: machine registers, signal mask, stack description and (on some ports) FPU state."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on failure (no errors are defined by POSIX.1-2001).",
+      "ownership": "none",
+      "on_error": "Returns -1 on failure; no errors are defined and errno is not set for this call."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "ucp"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": null,
+      "bounds_checked": false,
+      "deprecated": true,
+      "dangerous": false,
+      "alternatives": [
+        "posix/pthread_create"
+      ]
+    },
+    "implementation": "Fills the caller-supplied ucontext_t with a snapshot of the calling thread's user context: general-purpose and floating-point registers, signal mask, and the current stack pointer/stack bounds (glibc getcontext is a small assembly wrapper saving registers into uc_mcontext and calling sigprocmask to read the mask; musl does the same in arch-specific assembly). The structure can later be modified (for example uc_stack and uc_link plus makecontext) and resumed with setcontext or swapcontext.",
+    "pitfalls": [
+      "ucontext.h is XSI/obsolescent in POSIX.1-2001 and was removed from POSIX.1-2008; availability and exact struct layout are platform-specific",
+      "Do not inspect or modify the machine-specific uc_mcontext member portably; only uc_stack, uc_link, uc_sigmask and makecontext are portable",
+      "Contexts are tied to the calling thread: resuming a saved context on another thread is undefined",
+      "The saved context does not include process-wide static data such as errno; save/restore those explicitly across switches",
+      "Use POSIX threads instead for new portable code"
+    ],
+    "example": "ucontext_t ctx;\nif (getcontext(&ctx) != 0) {\n    perror(\"getcontext\");\n    return 1;\n}\n/* ctx now holds the current context; ctx.uc_stack and ctx.uc_link may be set before makecontext */",
+    "see_also": [
+      "posix/setcontext",
+      "posix/swapcontext",
+      "posix/makecontext",
+      "posix/pthread_create"
+    ],
+    "tags": [
+      "posix",
+      "thread",
+      "deprecated"
+    ],
+    "notes_uncertain": [
+      "POSIX.1-2001 (Issue 6) marks getcontext/makecontext/setcontext/swapcontext obsolescent, and POSIX.1-2008 removed the ucontext interfaces. Implementations (glibc, musl) still provide them. POSIX no longer specifies thread-safety, reentrancy or async-signal-safety; async_signal_safe is left null and thread safety is noted as implementation-defined (glibc treats them as MT-Safe for distinct ucontext_t objects)."
+    ]
+  },
+  {
+    "reviewed": true,
+    "id": "posix/makecontext",
+    "since": "POSIX.1-2001",
+    "summary": "Modifies a context obtained from getcontext so that resuming it calls a function with integer arguments.",
+    "params": [
+      {
+        "name": "ucp",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Context previously initialized by getcontext; the application must already have set ucp->uc_stack (ss_sp/ss_size) and ucp->uc_link before calling makecontext."
+      },
+      {
+        "name": "func",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Entry function to invoke when the context is resumed via setcontext or swapcontext; receives the int arguments supplied after argc."
+      },
+      {
+        "name": "argc",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of int arguments passed after argc; must match the number of int parameters of func or the behavior is undefined."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "ucp"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": null,
+      "bounds_checked": false,
+      "deprecated": true,
+      "dangerous": true,
+      "alternatives": [
+        "posix/pthread_create"
+      ]
+    },
+    "implementation": "Rewrites the machine context stored in ucp (originally captured by getcontext) so that when setcontext/swapcontext activates it, execution begins at func with the integer arguments following argc. glibc/musl patch the saved instruction and stack pointers to point at a small trampoline/entry stub and push argc/argv words onto the stack described by ucp->uc_stack (ss_sp, ss_size); when func returns, the trampoline resumes the context in ucp->uc_link (or exits the thread if uc_link is NULL). The function prototype with empty parentheses is itself an obsolescent C feature.",
+    "pitfalls": [
+      "uc_stack.ss_sp and uc_stack.ss_size must be set to a valid, live stack before makecontext; the stack must outlive the context",
+      "argc must equal the number of int arguments passed to func; all variadic arguments are promoted to int, so pointers/64-bit values are not portable through makecontext",
+      "uc_link must be initialized before makecontext: it decides where control goes when func returns (NULL exits the thread)",
+      "Calling makecontext on a context not initialized by getcontext is undefined",
+      "ucontext functions are obsolescent/removed from POSIX.1-2008; use POSIX threads (or explicit stackful coroutine libraries) for portable code",
+      "Context switching skips normal call/return cleanup assumptions; switching is not async-signal-safe by POSIX guarantee (null) and contexts must stay on the creating thread"
+    ],
+    "example": "static ucontext_t main_ctx, work_ctx;\nstatic char stack[64 * 1024];\nstatic void worker(int id) {\n    printf(\"worker %d\\n\", id);\n}\n/* ... */\ngetcontext(&work_ctx);\nwork_ctx.uc_stack.ss_sp = stack;\nwork_ctx.uc_stack.ss_size = sizeof stack;\nwork_ctx.uc_link = &main_ctx;\nmakecontext(&work_ctx, (void (*)(void))worker, 1, 7);\nswapcontext(&main_ctx, &work_ctx);",
+    "see_also": [
+      "posix/getcontext",
+      "posix/setcontext",
+      "posix/swapcontext",
+      "posix/pthread_create"
+    ],
+    "tags": [
+      "posix",
+      "thread",
+      "deprecated",
+      "dangerous",
+      "callback"
+    ],
+    "notes_uncertain": [
+      "POSIX.1-2001 (Issue 6) marks getcontext/makecontext/setcontext/swapcontext obsolescent, and POSIX.1-2008 removed the ucontext interfaces. Implementations (glibc, musl) still provide them. POSIX no longer specifies thread-safety, reentrancy or async-signal-safety; async_signal_safe is left null and thread safety is noted as implementation-defined (glibc treats them as MT-Safe for distinct ucontext_t objects)."
+    ]
+  },
+  {
+    "reviewed": true,
+    "id": "posix/setcontext",
+    "since": "POSIX.1-2001",
+    "summary": "Restores a user context, transferring control without returning on success.",
+    "params": [
+      {
+        "name": "ucp",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Context created by getcontext, makecontext, or received by a signal handler; its saved registers, signal mask and stack are restored."
+      }
+    ],
+    "returns": {
+      "desc": "Does not return on success; on failure returns -1 (no errors are defined by POSIX.1-2001).",
+      "ownership": "none",
+      "on_error": "Returns -1 on failure; no errors are defined and errno is not set for this call."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "restores the saved register state, signal mask and stack pointer of the calling thread",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": null,
+      "bounds_checked": false,
+      "deprecated": true,
+      "dangerous": true,
+      "alternatives": [
+        "posix/pthread_create"
+      ]
+    },
+    "implementation": "Restores the machine context described by ucp: registers, stack pointer and signal mask (via rt_sigprocmask/sigprocmask where needed), so execution continues as if the corresponding getcontext call had just returned, or enters the function registered with makecontext. If that function returns and uc_link is NULL the thread exits; otherwise execution continues in uc_link. glibc and musl implement setcontext in architecture-specific assembly; passing a context from any other source is unspecified.",
+    "pitfalls": [
+      "Does not return on success; it is a non-local transfer similar to longjmp, so cleanup between the two points is skipped",
+      "ucp must come from getcontext/makecontext or from a signal handler context; arbitrary or hand-modified contexts cause crashes",
+      "Contexts are per-thread: activating another thread's context is undefined",
+      "Signal mask changes take effect atomically; errno and other thread-local/library state are not part of the context",
+      "ucontext is obsolescent in POSIX.1-2001 and removed in POSIX.1-2008; prefer pthreads for portable code",
+      "Async-signal-safety is not specified by current POSIX (null); do not rely on it from signal handlers"
+    ],
+    "example": "ucontext_t ctx, saved;\ngetcontext(&ctx);\nif (getcontext(&saved) == 0) {\n    /* ... first time through ... */\n    setcontext(&ctx);\n}\n/* resumed by setcontext(ctx) */",
+    "see_also": [
+      "posix/getcontext",
+      "posix/swapcontext",
+      "posix/makecontext",
+      "posix/pthread_create"
+    ],
+    "tags": [
+      "posix",
+      "thread",
+      "deprecated",
+      "dangerous"
+    ],
+    "notes_uncertain": [
+      "POSIX.1-2001 (Issue 6) marks getcontext/makecontext/setcontext/swapcontext obsolescent, and POSIX.1-2008 removed the ucontext interfaces. Implementations (glibc, musl) still provide them. POSIX no longer specifies thread-safety, reentrancy or async-signal-safety; async_signal_safe is left null and thread safety is noted as implementation-defined (glibc treats them as MT-Safe for distinct ucontext_t objects)."
+    ]
+  },
+  {
+    "reviewed": true,
+    "id": "posix/swapcontext",
+    "since": "POSIX.1-2001",
+    "summary": "Saves the current context and activates another context.",
+    "params": [
+      {
+        "name": "oucp",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Caller-allocated ucontext_t that receives the calling thread's current context before switching."
+      },
+      {
+        "name": "ucp",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Context to activate (from getcontext/makecontext or a signal handler); execution continues there, and swapcontext returns 0 here if oucp is later resumed."
+      }
+    ],
+    "returns": {
+      "desc": "0 when the calling context is resumed later (or fails to switch); -1 on failure with errno set.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno to ENOMEM if ucp does not have enough stack left to complete the operation."
+    },
+    "errno": [
+      "ENOMEM"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "oucp"
+      ],
+      "hidden_state": "saves and restores the calling thread's register state, signal mask and stack pointer",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": null,
+      "bounds_checked": false,
+      "deprecated": true,
+      "dangerous": true,
+      "alternatives": [
+        "posix/pthread_create"
+      ]
+    },
+    "implementation": "Atomically saves the current thread's context into *oucp and activates *ucp, analogous to getcontext(oucp) followed by setcontext(ucp) without returning in between. If ucp was prepared by makecontext, execution begins at its entry function; otherwise it resumes after the getcontext(ucp) call. When the switched-away context is later resumed via swapcontext/setcontext, the original swapcontext call returns 0. glibc and musl implement it in architecture-specific assembly that saves/restores registers and the signal mask.",
+    "pitfalls": [
+      "Each context's stack (uc_stack) must be allocated and stay valid for the whole lifetime of the context",
+      "Contexts must only be resumed on the thread that saved them; switching a context between threads is undefined",
+      "errno and other thread-local state are not saved/restored by the context switch; manage them explicitly",
+      "Skipped call frames do not run cleanup code; coroutines must manage resources manually",
+      "ucontext is obsolescent/removed from POSIX.1-2008; async-signal-safety is not specified by current POSIX (null)",
+      "ENOMEM is reported if the target context lacks stack space for the switch"
+    ],
+    "example": "static ucontext_t main_ctx, work_ctx;\nstatic char stack[64 * 1024];\nstatic void worker(void) {\n    puts(\"in worker\");\n    swapcontext(&work_ctx, &main_ctx);\n    puts(\"worker resumed\");\n}\n/* ... set up work_ctx with getcontext/makecontext ... */\nswapcontext(&main_ctx, &work_ctx);\nswapcontext(&main_ctx, &work_ctx); /* resume worker */",
+    "see_also": [
+      "posix/getcontext",
+      "posix/setcontext",
+      "posix/makecontext",
+      "posix/pthread_create"
+    ],
+    "tags": [
+      "posix",
+      "thread",
+      "deprecated",
+      "dangerous",
+      "errno"
+    ],
+    "notes_uncertain": [
+      "POSIX.1-2001 (Issue 6) marks getcontext/makecontext/setcontext/swapcontext obsolescent, and POSIX.1-2008 removed the ucontext interfaces. Implementations (glibc, musl) still provide them. POSIX no longer specifies thread-safety, reentrancy or async-signal-safety; async_signal_safe is left null and thread safety is noted as implementation-defined (glibc treats them as MT-Safe for distinct ucontext_t objects)."
+    ]
+  }
+]
