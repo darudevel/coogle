@@ -1,0 +1,51 @@
+[
+  {
+    "id": "win32/CloseHandle",
+    "since": "Win32",
+    "summary": "Closes an open object handle and releases the process's reference to the underlying kernel object.",
+    "params": [
+      {
+        "name": "hObject",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Valid open handle to a file, pipe, process, thread, event, mutex, semaphore, timer, file mapping or other kernel object (not a pseudo-handle or INVALID_HANDLE_VALUE)."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero on success, or zero on failure.",
+      "ownership": "none",
+      "on_error": "Returns 0 on failure; call GetLastError() (ERROR_INVALID_HANDLE if the handle is invalid or already closed). Under a debugger, closing an invalid handle raises an exception by default."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": "process handle table",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["posix/close", "win32/FindClose", "win32/RegCloseKey"]
+    },
+    "implementation": "Calls ntdll!NtClose through kernelbase, which looks up the handle in the process handle table, drops the handle entry and decrements the referenced object's pointer count. When the count reaches zero the object manager runs the object type's delete procedure (for a file, closing the file object; for a process/thread, releasing the reference; etc.). Handles are process-local and may be inherited only if created inheritable. Closing a handle does not necessarily destroy the underlying object if other handles or kernel references (such as open handles in other processes) still refer to it.",
+    "pitfalls": [
+      "Never pass NULL, INVALID_HANDLE_VALUE or pseudo-handles (GetCurrentProcess/GetCurrentThread) to CloseHandle",
+      "Double-closing a handle can fail harmlessly or, due to handle value reuse, close a different object opened by another thread",
+      "Closing a process or thread handle does not terminate the process/thread—it only releases your reference",
+      "Use the matching closer for special handle types: sockets use closesocket, registry keys RegCloseKey, find handles FindClose",
+      "Leaked handles keep files locked and objects alive and can exhaust the process handle table",
+      "Check the return value when debugging; do not call GetLastError after successful cleanup calls that may reset it"
+    ],
+    "example": "HANDLE h = CreateFileW(L\"data.txt\", GENERIC_READ, FILE_SHARE_READ, NULL,\n                       OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);\nif (h != INVALID_HANDLE_VALUE) {\n    /* use h with ReadFile ... */\n    CloseHandle(h);\n}",
+    "see_also": ["win32/CreateFileW", "win32/CreateFileA", "win32/ReadFile", "win32/WriteFile", "win32/GetLastError", "win32/FindClose", "win32/RegCloseKey"],
+    "tags": ["windows", "handle", "frees", "io", "lifetime-pair"],
+    "reviewed": false
+  }
+]

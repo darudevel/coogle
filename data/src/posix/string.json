@@ -1,0 +1,63 @@
+[
+  {
+    "id": "posix/strtok_r",
+    "since": "POSIX.1-2001",
+    "summary": "Splits a string into tokens using a caller-provided save pointer, making tokenization reentrant and thread-safe.",
+    "params": [
+      {
+        "name": "str",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "String to tokenize on the first call, or NULL to continue from where the previous call with the same saveptr stopped. MODIFIED IN PLACE: delimiters are overwritten with '\\0'."
+      },
+      {
+        "name": "delim",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated set of delimiter characters; may differ between calls."
+      },
+      {
+        "name": "saveptr",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to a caller-owned char* variable holding tokenization state between calls; must be a distinct variable per concurrent tokenization."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the next token inside str, or NULL when no more tokens remain.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": ["str", "saveptr"],
+      "hidden_state": null,
+      "returns_ptr_into": "str",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["libc/strtok"]
+    },
+    "implementation": "On a non-NULL str it stores str in *saveptr; then skips leading delimiters by scanning *saveptr, and if it reached the terminating NUL it returns NULL. Otherwise it records the token start, scans until a delimiter or NUL, overwrites the delimiter with '\\0' and stores the position after it in *saveptr (pointing at the NUL if this is the last token). No static or thread-local storage is used; all state lives in the caller's saveptr variable. glibc and musl implement the same scanning logic; Windows provides a different C11 Annex K strtok_s with a context parameter.",
+    "pitfalls": [
+      "Modifies the input string in place: never pass string literals or read-only buffers",
+      "saveptr must be a valid live char* variable; on the first call with str == NULL an uninitialized *saveptr is undefined behavior",
+      "Empty tokens between consecutive delimiters are skipped, matching strtok semantics",
+      "The returned token points into the original buffer and remains valid only as long as that buffer is alive and unmodified",
+      "Each concurrent tokenization needs its own saveptr variable and buffer",
+      "Like strtok, it is not async-signal-safe"
+    ],
+    "example": "char buf[] = \"a,b,,c\";\nchar *save = NULL;\nfor (char *t = strtok_r(buf, \",\", &save); t; t = strtok_r(NULL, \",\", &save))\n    puts(t);",
+    "see_also": ["libc/strtok", "libc/strspn", "libc/strcspn", "libc/strchr"],
+    "tags": ["string", "posix", "mutates-input", "reentrant", "thread-safe", "returns-pointer-into"],
+    "reviewed": false
+  }
+]

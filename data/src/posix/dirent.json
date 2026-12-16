@@ -1,0 +1,103 @@
+[
+  {
+    "id": "posix/opendir",
+    "since": "POSIX.1-2001",
+    "summary": "Opens a directory stream for reading its entries with readdir.",
+    "params": [
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path of the directory to open."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to a DIR directory stream, or NULL on failure.",
+      "ownership": "owned",
+      "on_error": "Returns NULL and sets errno: ENOENT (no such directory), EACCES (permission denied), ENOTDIR (not a directory), EMFILE/ENFILE (descriptor limits), ENOMEM, ELOOP or ENAMETOOLONG."
+    },
+    "errno": ["EACCES", "ELOOP", "EMFILE", "ENAMETOOLONG", "ENFILE", "ENOENT", "ENOMEM", "ENOTDIR"],
+    "memory": {
+      "allocates": {
+        "what": "DIR stream structure, internal read buffer and underlying directory file descriptor",
+        "free_with": "posix/closedir"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["win32/FindFirstFileW"]
+    },
+    "implementation": "Opens the directory with open() using O_RDONLY|O_DIRECTORY (glibc adds O_CLOEXEC; musl uses openat with O_CLOEXEC and O_DIRECTORY when available), allocates a DIR structure and buffer, and returns it. readdir then issues getdents64/read on the descriptor to fill the buffer. On Windows, POSIX emulation layers implement opendir with FindFirstFileW/A and readdir with FindNextFile; the UCRT itself does not provide POSIX opendir. The stream holds a file descriptor that counts against RLIMIT_NOFILE until closedir.",
+    "pitfalls": [
+      "Always check for NULL and call closedir() on every path to avoid leaking a file descriptor and memory",
+      "Entries from readdir are overwritten by the next call; copy d_name if you need it later",
+      "The directory can change while being read; snapshot semantics are not guaranteed",
+      "Each DIR* should be used by one thread at a time (separate streams are independent)",
+      "readdir returns \".\" and \"..\" on most systems; filter them if unwanted",
+      "Path encoding on Windows POSIX layers is often ANSI or UTF-8 depending on the library—wide APIs like FindFirstFileW handle Unicode"
+    ],
+    "example": "DIR *d = opendir(\".\");\nif (!d) {\n    perror(\"opendir\");\n    return 1;\n}\nstruct dirent *e;\nwhile ((e = readdir(d)) != NULL)\n    puts(e->d_name);\nclosedir(d);",
+    "see_also": ["posix/readdir", "posix/closedir", "posix/open", "win32/FindFirstFileW"],
+    "tags": ["filesystem", "io", "posix", "allocates", "ownership-transfer", "lifetime-pair", "handle"],
+    "reviewed": false
+  },
+  {
+    "id": "posix/readdir",
+    "since": "POSIX.1-2001",
+    "summary": "Returns the next directory entry from a directory stream.",
+    "params": [
+      {
+        "name": "dirp",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Directory stream previously returned by opendir; its read position and buffer are advanced."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to a struct dirent describing the next entry, or NULL when the end of the directory is reached or an error occurs.",
+      "ownership": "borrowed",
+      "on_error": "Returns NULL at end-of-directory or on error; POSIX does not require errno to be set on end-of-directory, so set errno = 0 before the call and check it on NULL to distinguish errors (such as EBADF, EOVERFLOW, EIO)."
+    },
+    "errno": ["EBADF", "EIO", "EOVERFLOW"],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": ["dirp"],
+      "hidden_state": "DIR stream's internal buffer and directory read position",
+      "returns_ptr_into": "dirp",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["posix/readdir_r", "win32/FindNextFileW"]
+    },
+    "implementation": "On Linux/Unix, readdir returns the next record from the DIR stream's internal buffer (filled with getdents64 or read(2)); when the buffer is exhausted it performs another kernel call and translates/returns the native struct dirent in place. Each call overwrites the previous entry (same storage inside the DIR stream) and returns NULL at end-of-directory. On Windows POSIX compatibility layers it wraps FindNextFileA/W. The d_name field is a NUL-terminated filename; d_type is available on some systems, otherwise use stat to determine the file type. readdir_r exists on older POSIX but is deprecated/removed in POSIX.1-2024.",
+    "pitfalls": [
+      "The returned pointer is valid only until the next readdir/closedir call on the same DIR*; copy d_name immediately if needed",
+      "NULL is returned both at end-of-directory and on error; set errno = 0 before the call and check it afterward",
+      "Concurrent calls on the same DIR* are not thread-safe; use a separate DIR* per thread or external locking",
+      "d_type may be DT_UNKNOWN on some filesystems; use stat when the type matters",
+      "\".\" and \"..\" are typically returned; filter them if needed",
+      "Do not closedir the stream while loop still uses it; prefer closedir only after NULL is reached"
+    ],
+    "example": "DIR *d = opendir(\".\");\nif (!d) return 1;\nstruct dirent *e;\nwhile ((e = readdir(d)) != NULL) {\n    if (strcmp(e->d_name, \".\") && strcmp(e->d_name, \"..\"))\n        puts(e->d_name);\n}\nclosedir(d);",
+    "see_also": ["posix/opendir", "posix/closedir", "libc/strcmp", "win32/FindNextFileW"],
+    "tags": ["filesystem", "posix", "hidden-state", "borrows", "io", "not-thread-safe"],
+    "reviewed": false
+  }
+]

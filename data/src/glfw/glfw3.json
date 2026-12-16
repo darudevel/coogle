@@ -1,0 +1,449 @@
+[
+  {
+    "id": "glfw/glfwCreateWindow",
+    "since": "GLFW 3.4",
+    "summary": "Creates a window, its OpenGL or OpenGL ES context, and makes it current on the calling thread.",
+    "params": [
+      {
+        "name": "width",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Desired window width in screen coordinates; must be greater than zero."
+      },
+      {
+        "name": "height",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Desired window height in screen coordinates; must be greater than zero."
+      },
+      {
+        "name": "title",
+        "dir": "in",
+        "nullable": true,
+        "desc": "UTF-8 encoded window title, or NULL for an empty title."
+      },
+      {
+        "name": "monitor",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Monitor to make the window full screen on, or NULL for windowed mode (use glfwSetWindowMonitor later to switch between them)."
+      },
+      {
+        "name": "share",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Window whose OpenGL context resources (textures, buffers, shaders) should be shared with the new context, or NULL for no sharing."
+      }
+    ],
+    "returns": {
+      "desc": "The created window and context, or NULL if creation failed. Call glfwGetError() for the error code and description.",
+      "ownership": "owned",
+      "on_error": "Returns NULL; call glfwGetError(&description) for GLFW_NOT_INITIALIZED, GLFW_INVALID_VALUE, GLFW_API_UNAVAILABLE, GLFW_VERSION_UNAVAILABLE, GLFW_FORMAT_UNAVAILABLE, GLFW_PLATFORM_ERROR and others."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "GLFWwindow, native window and associated graphics context",
+        "free_with": "glfw/glfwDestroyWindow"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": "glfw/glfwDestroyWindow"
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Requires glfwInit() to have succeeded and selects a platform backend (Win32, Cocoa, X11, Wayland, Null). Validates width/height > 0 and the monitor argument (a non-NULL monitor implies fullscreen on that monitor). Creates the native window using window creation hints (GLFW_RESIZABLE, GLFW_DECORATED, GLFW_FLOATING, GLFW_FOCUSED, GLFW_MAXIMIZED, GLFW_VISIBLE, GLFW_TRANSPARENT_FRAMEBUFFER, GLFW_SCALE_TO_MONITOR, ...), then creates the client API context according to GLFW_CLIENT_API (OpenGL, OpenGL ES, or GLFW_NO_API), GLFW_CONTEXT_VERSION_MAJOR/MINOR, GLFW_OPENGL_PROFILE, GLFW_OPENGL_FORWARD_COMPAT and GLFW_CONTEXT_CREATION_API (WGL, GLX, EGL, OSMesa). On success the new context is made current on the calling thread (unless GLFW_NO_API) and the window is registered with the platform's event queue. Window contents are not drawn until swap buffers is called; a default 24-bit depth / 8-bit stencil / 8-8-8 color framebuffer is requested through window hints.",
+    "pitfalls": [
+      "Call glfwInit() first; glfwCreateWindow fails with GLFW_NOT_INITIALIZED otherwise",
+      "Must be called from the main thread; GLFW window and event functions are not thread-safe",
+      "Check for NULL and query glfwGetError(&desc) to get both code and message",
+      "Destroy with glfwDestroyWindow before calling glfwTerminate; never free() a GLFWwindow",
+      "width and height must be greater than zero (GLFW_INVALID_VALUE otherwise)",
+      "Context creation depends on window hints set beforehand via glfwWindowHint; wrong version/profile causes GLFW_VERSION_UNAVAILABLE or GLFW_API_UNAVAILABLE",
+      "share must be a window on the same platform with a compatible context, or NULL",
+      "The OpenGL context is current on the calling thread immediately after creation; use glfwMakeContextCurrent when switching between threads/windows",
+      "Poll events with glfwPollEvents/glfwWaitEvents to keep the window responsive"
+    ],
+    "example": "if (!glfwInit()) return 1;\nglfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);\nglfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);\nglfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);\nGLFWwindow *win = glfwCreateWindow(800, 600, \"Coogle\", NULL, NULL);\nif (!win) {\n    const char *desc;\n    int code = glfwGetError(&desc);\n    fprintf(stderr, \"glfw: %d %s\\n\", code, desc ? desc : \"\");\n    glfwTerminate();\n    return 1;\n}\nglfwMakeContextCurrent(win);\nwhile (!glfwWindowShouldClose(win)) {\n    glClear(GL_COLOR_BUFFER_BIT);\n    glfwSwapBuffers(win);\n    glfwPollEvents();\n}\nglfwDestroyWindow(win);\nglfwTerminate();",
+    "see_also": ["glfw/glfwDestroyWindow", "glfw/glfwInit", "glfw/glfwWindowHint", "glfw/glfwMakeContextCurrent", "glfw/glfwGetError", "glfw/glfwPollEvents", "glfw/glfwSwapBuffers", "glfw/glfwTerminate"],
+    "tags": ["glfw", "window", "graphics", "handle", "allocates", "ownership-transfer", "lifetime-pair", "callback"],
+    "reviewed": true
+  },
+  {
+    "id": "glfw/glfwDestroyWindow",
+    "since": "GLFW 3.4",
+    "summary": "Destroys a window and its context, releasing all associated resources.",
+    "params": [
+      {
+        "name": "window",
+        "dir": "in",
+        "nullable": false,
+        "desc": "The window to destroy."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": "glfw/glfwCreateWindow"
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "If the window's context is current on the calling thread, GLFW first makes another window's context current (or none if no other window exists). Then it destroys the GLFW context (wglDeleteContext / glXDestroyContext / NSOpenGLContext release), destroys the native window, removes the window from the platform's window list, releases its callbacks and input state, and frees the GLFWwindow struct. The library stays initialized; other windows are unaffected. This function may be called from a window close callback, but not for a window that is already destroyed.",
+    "pitfalls": [
+      "Must be called from the main thread",
+      "The window pointer is invalid after the call; do not use it or destroy it twice",
+      "Destroying a window resets the current context if it was current; call glfwMakeContextCurrent on another window if needed",
+      "Destroy all windows before glfwTerminate(); terminating first or letting windows leak triggers cleanup errors",
+      "Do not call it for a window during glfwTerminate (GLFW destroys remaining windows itself)",
+      "Callbacks registered for the window stop firing after destruction"
+    ],
+    "example": "glfwMakeContextCurrent(other);\nglfwDestroyWindow(win);",
+    "see_also": ["glfw/glfwCreateWindow", "glfw/glfwTerminate", "glfw/glfwMakeContextCurrent", "glfw/glfwPollEvents"],
+    "tags": ["glfw", "window", "frees", "lifetime-pair"],
+    "reviewed": true
+  },
+  {
+    "id": "glfw/glfwInit",
+    "since": "GLFW 3.4",
+    "summary": "Initializes the GLFW library and selects and connects to a platform backend.",
+    "params": [],
+    "returns": {
+      "desc": "GLFW_TRUE (1) on success, or GLFW_FALSE (0) on failure.",
+      "ownership": "none",
+      "on_error": "Returns GLFW_FALSE on failure; call glfwGetError(&description) for an error code (for example GLFW_PLATFORM_UNAVAILABLE, GLFW_PLATFORM_ERROR) and message."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "GLFW global library state, platform backend connection (Win32/X11/Wayland/Cocoa/Null) and event structures",
+        "free_with": "glfw/glfwTerminate"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "GLFW global library state, window list, error state and event queue",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "sdl/SDL_Init"
+      ]
+    },
+    "implementation": "Selects a platform backend (glfwInitHint/GLFW_PLATFORM can force Win32, Cocoa, X11, Wayland or Null before initialization), opens the platform display/connection (XOpenDisplay, wl_display_connect, Win32 window class/module setup, Cocoa NSApplication initialization), loads platform OpenGL/Vulkan entry points, and initializes timers, input/joystick/gamepad, TLS error state and the global window list. On macOS and most desktop platforms it must be called from the main thread. After success glfwTerminate must be called before program exit; a second glfwInit after a successful init returns without reinitializing (overlapping init fails or is refcounted only in later versions—treat it as initialize once).",
+    "pitfalls": [
+      "Call glfwInit from the main thread before any other GLFW function and check for GLFW_TRUE",
+      "On failure query glfwGetError(&desc) to log both the code and message",
+      "Pair with glfwTerminate; initialize hints (glfwInitHint) and window hints before creating windows",
+      "On X11/Wayland a valid display connection (DISPLAY/WAYLAND_DISPLAY) is required; headless servers fail unless the Null platform is available/selected",
+      "Not thread-safe; do not call concurrently with other GLFW functions",
+      "Creating windows and using OpenGL contexts on macOS requires the main thread"
+    ],
+    "example": "if (!glfwInit()) {\n    const char *desc = NULL;\n    int code = glfwGetError(&desc);\n    fprintf(stderr, \"glfwInit failed: 0x%x %s\\n\", code, desc ? desc : \"\");\n    return 1;\n}\nglfwTerminate();",
+    "see_also": [
+      "glfw/glfwTerminate",
+      "glfw/glfwWindowHint",
+      "glfw/glfwCreateWindow",
+      "glfw/glfwGetError"
+    ],
+    "tags": [
+      "glfw",
+      "window",
+      "graphics",
+      "platform",
+      "allocates",
+      "lifetime-pair",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "glfw/glfwTerminate",
+    "since": "GLFW 3.4",
+    "summary": "Destroys all remaining GLFW windows and releases all resources allocated by glfwInit.",
+    "params": [],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": "GLFW global library state, window list and error state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "glfw/glfwInit",
+        "glfw/glfwDestroyWindow"
+      ]
+    },
+    "implementation": "Destroys every remaining GLFWwindow and its context (as if glfwDestroyWindow were called for each), restores modified monitor gamma ramps/video modes, frees cursors and joystick state, closes the platform backend connection (X11 display, Wayland connection, unloads libraries, tears down platform state), frees global allocations and resets the initialized flag. After it returns, GLFW functions fail with GLFW_NOT_INITIALIZED until glfwInit is called again. Must be called on the main thread.",
+    "pitfalls": [
+      "All remaining windows are destroyed automatically—never use window pointers after glfwTerminate",
+      "Destroy your windows explicitly first if you need cleanup ordering/callbacks; destroy GL resources before windows",
+      "Main thread only; not thread-safe",
+      "After terminate, GLFW must be re-initialized with glfwInit before any further use",
+      "Do not call it twice expecting meaningful results; pair it once with a successful glfwInit",
+      "Does not necessarily call user window-close callbacks for automatically destroyed windows in all cases—call glfwDestroyWindow yourself for deterministic teardown"
+    ],
+    "example": "glfwDestroyWindow(win);\nglfwTerminate();",
+    "see_also": [
+      "glfw/glfwInit",
+      "glfw/glfwDestroyWindow",
+      "glfw/glfwCreateWindow",
+      "glfw/glfwGetError"
+    ],
+    "tags": [
+      "glfw",
+      "window",
+      "graphics",
+      "frees",
+      "lifetime-pair",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "glfw/glfwWindowHint",
+    "since": "GLFW 3.4",
+    "summary": "Sets a hint controlling how the next windows and their OpenGL/OpenGL ES contexts are created.",
+    "params": [
+      {
+        "name": "hint",
+        "dir": "in",
+        "nullable": false,
+        "desc": "GLFW window/context hint constant: GLFW_RESIZABLE, GLFW_VISIBLE, GLFW_DECORATED, GLFW_FOCUSED, GLFW_FLOATING, GLFW_MAXIMIZED, GLFW_CLIENT_API, GLFW_CONTEXT_VERSION_MAJOR/MINOR, GLFW_OPENGL_PROFILE, GLFW_OPENGL_FORWARD_COMPAT, GLFW_SAMPLES, GLFW_SCALE_TO_MONITOR, GLFW_TRANSPARENT_FRAMEBUFFER, GLFW_VISIBLE, GLFW_FOCUS_ON_SHOW, etc."
+      },
+      {
+        "name": "value",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Integer value for the hint: GLFW_TRUE/GLFW_FALSE, version numbers, GLFW_OPENGL_CORE_PROFILE, GLFW_OPENGL_COMPAT_PROFILE, GLFW_OPENGL_ES_API, GLFW_NO_API, or a numeric limit."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": "No return value; invalid hint names or values generate GLFW_INVALID_ENUM/GLFW_INVALID_VALUE errors (delivered to the error callback and retrievable with glfwGetError) and leave the hint unchanged."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "GLFW global window creation hints table (persists across window creations until changed or reset)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "glfw/glfwDefaultWindowHints",
+        "glfw/glfwWindowHintString",
+        "glfw/glfwCreateWindow"
+      ]
+    },
+    "implementation": "Validates the hint enum and checks the value against the hint's allowed range/values, storing the result in GLFW's global hints array (some values are additionally validated against the platform/API at window creation time). glfwCreateWindow reads these hints to choose window styles (decorated, resizable, floating, visible, maximized, focus-on-show, transparent framebuffer, scale-to-monitor), client API (OpenGL, OpenGL ES, no API), context version/profile/forward-compatibility/debug flags, framebuffer format (red/green/blue/alpha/depth/stencil bits, samples, sRGB), and platform-specific attributes. Hints are global and affect all subsequently created windows; glfwDefaultWindowHints resets them and glfwWindowHintString sets UTF-8 string hints such as window class names.",
+    "pitfalls": [
+      "Set hints after glfwInit and before glfwCreateWindow; changes don't affect already-created windows",
+      "Hints are global and persist to later windows—call glfwDefaultWindowHints if you need clean defaults",
+      "Invalid hint/value pairs are ignored and report an error; check glfwGetError during development",
+      "OpenGL core profile requires context version >= 3.2 and GLFW_OPENGL_FORWARD_COMPAT on macOS",
+      "Use GLFW_CLIENT_API = GLFW_NO_API when creating a window without an OpenGL context (for Vulkan/Direct3D/Metal)",
+      "GLFW_VISIBLE = GLFW_FALSE creates a hidden window; call glfwShowWindow later to display it",
+      "Not thread-safe; main thread only"
+    ],
+    "example": "glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);\nglfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);\nglfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);\nglfwWindowHint(GLFW_RESIZABLE, GLFW_FALSE);\nGLFWwindow *w = glfwCreateWindow(800, 600, \"demo\", NULL, NULL);",
+    "see_also": [
+      "glfw/glfwCreateWindow",
+      "glfw/glfwDefaultWindowHints",
+      "glfw/glfwWindowHintString",
+      "glfw/glfwMakeContextCurrent",
+      "glfw/glfwSwapInterval",
+      "glfw/glfwInit"
+    ],
+    "tags": [
+      "glfw",
+      "window",
+      "graphics",
+      "hidden-state",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "glfw/glfwMakeContextCurrent",
+    "since": "GLFW 3.4",
+    "summary": "Makes the OpenGL or OpenGL ES context of a window current on the calling thread, or detaches it when passed NULL.",
+    "params": [
+      {
+        "name": "window",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Window whose context should become current on the calling thread, or NULL to make no context current on the calling thread."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": "No return value; errors (GLFW_NOT_INITIALIZED, GLFW_PLATFORM_ERROR) are reported via the GLFW error callback/glfwGetError, and the previous current context remains if the call fails."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "per-thread current OpenGL context binding tracked by GLFW and the platform GL library",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": null,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "glfw/glfwGetCurrentContext",
+        "glfw/glfwSwapBuffers"
+      ]
+    },
+    "implementation": "Calls the platform context-switching API: wglMakeCurrent(dc, context) or (NULL, NULL) on Win32, glXMakeContextCurrent/glXMakeCurrent on X11, eglMakeCurrent on Wayland/EGL, NSOpenGLContext makeCurrentContext on Cocoa. GLFW also updates its internal per-window/per-thread current-context bookkeeping so glfwGetCurrentContext and window destruction know which context is current where. A context can be current on at most one thread at a time; switching on a thread replaces that thread's previous context.",
+    "pitfalls": [
+      "A context must not be current on two threads at once; attempting to make it current elsewhere fails with GLFW_PLATFORM_ERROR or undefined behavior",
+      "Always make a context current before calling OpenGL functions or loading GL function pointers on a thread",
+      "glfwCreateWindow already makes the new context current on the calling thread if one was created",
+      "Passing NULL detaches the context from the calling thread; destroy a current window safely by switching first or letting glfwDestroyWindow handle it",
+      "Context switching has driver overhead; avoid switching every draw call",
+      "OpenGL calls are only valid on the thread where the context is current"
+    ],
+    "example": "glfwMakeContextCurrent(win);\n/* load GL functions and render ... */\nglfwSwapBuffers(win);\n/* when done on this thread */\nglfwMakeContextCurrent(NULL);",
+    "see_also": [
+      "glfw/glfwSwapBuffers",
+      "glfw/glfwGetCurrentContext",
+      "glfw/glfwCreateWindow",
+      "glfw/glfwPollEvents"
+    ],
+    "tags": [
+      "glfw",
+      "graphics",
+      "window",
+      "gpu",
+      "hidden-state"
+    ],
+    "notes_uncertain": [
+      "GLFW documents that glfwMakeContextCurrent may be called from any thread for that thread's context binding, but GLFW's global state is not generally thread-safe and a window/context must not be used concurrently from multiple threads, so thread_safe is left null."
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "glfw/glfwSwapBuffers",
+    "since": "GLFW 3.4",
+    "summary": "Swaps the front and back buffers of a window's OpenGL or OpenGL ES context.",
+    "params": [
+      {
+        "name": "window",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Window whose buffers are swapped; its OpenGL/OpenGL ES context should be current on the calling thread."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": "No return value; failures (for example GLFW_NO_WINDOW_CONTEXT, GLFW_NOT_INITIALIZED, GLFW_PLATFORM_ERROR) are reported through the GLFW error callback and glfwGetError."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "window back/front buffer contents and swap-interval state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "glfw/glfwSwapInterval",
+        "glfw/glfwPollEvents"
+      ]
+    },
+    "implementation": "Calls the platform buffer-swap primitive: SwapBuffers(dc) on Win32, glXSwapBuffers on X11, eglSwapBuffers on Wayland/EGL, flushBuffer on Cocoa. The OpenGL driver presents the back buffer to the display/compositor and makes the back buffer available for the next frame. The swap interval set with glfwSwapInterval controls whether the swap waits for vertical blank (vsync) and can reduce tearing at the cost of latency. Buffer swaps do not process window events—call glfwPollEvents each frame.",
+    "pitfalls": [
+      "Call it once per frame after all OpenGL drawing is issued, and call glfwPollEvents after it to stay responsive",
+      "The window's context must be current on the calling thread; otherwise swap fails or has no effect",
+      "With vsync on (swap interval 1) the call blocks for the monitor refresh, adding latency; interval 0 can cause tearing and high GPU/CPU usage",
+      "Back-buffer contents are undefined after the swap; do not read them until you draw again",
+      "Swapping a minimized/occluded/zero-sized window may block or fail on some platforms",
+      "Main thread usage is required or strongly recommended on platforms with UI-thread restrictions (macOS/mobile)"
+    ],
+    "example": "glfwMakeContextCurrent(win);\nwhile (!glfwWindowShouldClose(win)) {\n    glClear(GL_COLOR_BUFFER_BIT);\n    glfwSwapBuffers(win);\n    glfwPollEvents();\n}",
+    "see_also": [
+      "glfw/glfwMakeContextCurrent",
+      "glfw/glfwPollEvents",
+      "glfw/glfwSwapInterval",
+      "glfw/glfwWindowShouldClose",
+      "glfw/glfwCreateWindow"
+    ],
+    "tags": [
+      "glfw",
+      "graphics",
+      "window",
+      "gpu"
+    ],
+    "reviewed": false
+  }
+]

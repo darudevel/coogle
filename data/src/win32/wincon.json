@@ -1,0 +1,76 @@
+[
+  {
+    "id": "win32/WriteConsoleW",
+    "since": "Win32",
+    "summary": "Writes UTF-16 characters to a Windows console screen buffer.",
+    "params": [
+      {
+        "name": "hConsoleOutput",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to a console screen buffer opened with GENERIC_WRITE (for example from GetStdHandle(STD_OUTPUT_HANDLE) or CreateFileW(L\"CONOUT$\", ...))."
+      },
+      {
+        "name": "lpBuffer",
+        "dir": "in",
+        "nullable": false,
+        "size_param": "nNumberOfCharsToWrite",
+        "desc": "Pointer to a UTF-16LE character buffer to write (typed const void* in the prototype)."
+      },
+      {
+        "name": "nNumberOfCharsToWrite",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of UTF-16 code units (wchar_t characters, not bytes) to write."
+      },
+      {
+        "name": "lpNumberOfCharsWritten",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Pointer receiving the number of characters actually written."
+      },
+      {
+        "name": "lpReserved",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Reserved; must be NULL."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero on success, or zero on failure.",
+      "ownership": "none",
+      "on_error": "Returns 0 on failure; call GetLastError() (ERROR_INVALID_HANDLE if the handle is not a console—for example when output is redirected to a file or pipe—ERROR_ACCESS_DENIED, ERROR_GEN_FAILURE, ERROR_NOT_ENOUGH_MEMORY)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": ["lpNumberOfCharsWritten"],
+      "hidden_state": "console screen buffer contents, cursor position and text attributes",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["win32/WriteFile", "win32/WriteConsoleA"]
+    },
+    "implementation": "Sends the UTF-16 buffer to the console host (conhost or the pseudoconsole/conpty) through the console driver; the host renders glyphs using the selected font and console code page, handles control characters, and interprets Virtual Terminal sequences if ENABLE_VIRTUAL_TERMINAL_PROCESSING is set on the output handle. It works only for handles referring to a real console screen buffer; if standard output has been redirected to a file or pipe, the call fails with ERROR_INVALID_HANDLE and WriteFile should be used instead. Surrogate pairs (non-BMP characters) occupy two UTF-16 code units each.",
+    "pitfalls": [
+      "Does not work on redirected stdout; check GetConsoleMode or fall back to WriteFile when it fails",
+      "The character count is in UTF-16 code units, not bytes; emoji and other non-BMP characters count as 2",
+      "lpReserved must be NULL",
+      "Use WriteConsoleA only for ANSI/code-page text; WriteConsoleW is the reliable way to output Unicode to the console",
+      "The handle must have GENERIC_WRITE access and refer to a console screen buffer, not a pipe or file",
+      "Console writes may be partial or fail on host shutdown; check the written count"
+    ],
+    "example": "HANDLE out = GetStdHandle(STD_OUTPUT_HANDLE);\nconst wchar_t *msg = L\"Hello, console!\\n\";\nDWORD n = 0;\nif (out != INVALID_HANDLE_VALUE && out != NULL)\n    WriteConsoleW(out, msg, (DWORD)wcslen(msg), &n, NULL);",
+    "see_also": ["win32/GetStdHandle", "win32/WriteFile", "win32/CreateFileW", "win32/GetLastError"],
+    "tags": ["windows", "console", "output", "unicode", "wide-char", "handle"],
+    "reviewed": false
+  }
+]

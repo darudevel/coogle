@@ -1,0 +1,250 @@
+[
+  {
+    "id": "posix/socket",
+    "since": "POSIX.1-2001",
+    "summary": "Creates a network communication endpoint and returns a file descriptor for it.",
+    "params": [
+      {
+        "name": "domain",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Protocol family/address family: AF_INET (IPv4), AF_INET6 (IPv6), AF_UNIX/AF_LOCAL (local), or another supported family."
+      },
+      {
+        "name": "type",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Communication semantics: SOCK_STREAM (reliable byte stream, TCP), SOCK_DGRAM (datagrams, UDP), SOCK_RAW, optionally ORed with SOCK_NONBLOCK and SOCK_CLOEXEC on Linux."
+      },
+      {
+        "name": "protocol",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Protocol number (IPPROTO_TCP, IPPROTO_UDP, ...) or 0 to select the default protocol for the given domain and type."
+      }
+    ],
+    "returns": {
+      "desc": "A new socket file descriptor, or -1 on error.",
+      "ownership": "owned",
+      "on_error": "Returns -1 and sets errno: EAFNOSUPPORT (address family unsupported), EPROTONOSUPPORT or ESOCKTNOSUPPORT or EPROTOTYPE (protocol/type mismatch), EMFILE/ENFILE (descriptor limits), ENOBUFS or ENOMEM (no buffer/memory), EACCES (permission denied for raw sockets)."
+    },
+    "errno": ["EACCES", "EAFNOSUPPORT", "EMFILE", "ENFILE", "ENOBUFS", "ENOMEM", "EPROTONOSUPPORT", "EPROTOTYPE", "ESOCKTNOSUPPORT"],
+    "memory": {
+      "allocates": {
+        "what": "socket file descriptor and kernel socket object",
+        "free_with": "posix/close"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process file descriptor table and kernel socket state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["posix/connect", "posix/bind", "posix/accept"]
+    },
+    "implementation": "Invokes the kernel socket system call, which validates the family/type/protocol triple, creates a kernel socket structure with protocol operations (TCP, UDP, UNIX stream, etc.), allocates a file descriptor and returns it. With protocol 0 the kernel chooses the default (IPPROTO_TCP for SOCK_STREAM/AF_INET, IPPROTO_UDP for SOCK_DGRAM). Linux-specific SOCK_NONBLOCK and SOCK_CLOEXEC avoid a separate fcntl call. On Windows, Winsock uses the separate socket() API returning SOCKET, not a CRT fd, and closes with closesocket().",
+    "pitfalls": [
+      "Check for -1 and errno; close every socket with close() on POSIX (closesocket() on Windows)",
+      "Writing to a closed socket/pipe raises SIGPIPE by default; ignore SIGPIPE or use send() with MSG_NOSIGNAL",
+      "Use getaddrinfo() instead of hardcoding address structures and byte order",
+      "Set SO_REUSEADDR before bind() when restarting a server to avoid EADDRINUSE on TIME_WAIT sockets",
+      "Descriptors share the process limit (EMFILE); close unneeded descriptors and use SOCK_CLOEXEC or fcntl FD_CLOEXEC",
+      "A newly created socket is unbound and unconnected; call bind(), connect()/listen() as appropriate",
+      "On Windows SOCKET is not an int/CRT fd; do not call close() or read()/write() on it"
+    ],
+    "example": "int s = socket(AF_INET, SOCK_STREAM, 0);\nif (s < 0) {\n    perror(\"socket\");\n    return 1;\n}\n/* bind/listen or connect ... */\nclose(s);",
+    "see_also": ["posix/bind", "posix/listen", "posix/accept", "posix/connect", "posix/close", "posix/send", "posix/recv"],
+    "tags": ["network", "socket", "posix", "allocates", "ownership-transfer", "handle", "errno", "async-signal-safe"],
+    "reviewed": false
+  },
+  {
+    "id": "posix/bind",
+    "since": "POSIX.1-2001",
+    "summary": "Assigns a local address (and port for IP sockets) to a socket.",
+    "params": [
+      {
+        "name": "sockfd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Unbound socket file descriptor created with socket()."
+      },
+      {
+        "name": "addr",
+        "dir": "in",
+        "nullable": false,
+        "size_param": "addrlen",
+        "desc": "Pointer to a sockaddr (e.g. struct sockaddr_in or sockaddr_in6 cast to struct sockaddr*) specifying the local address and port."
+      },
+      {
+        "name": "addrlen",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size in bytes of the address structure pointed to by addr (sizeof struct sockaddr_in, etc.)."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EADDRINUSE (address/port already in use), EADDRNOTAVAIL (address not local), EBADF, EINVAL (bad length/family/socket already bound), ENOTSOCK, EACCES (privileged port), EFAULT (invalid address), EAFNOSUPPORT."
+    },
+    "errno": ["EACCES", "EADDRINUSE", "EADDRNOTAVAIL", "EAFNOSUPPORT", "EBADF", "EFAULT", "EINVAL", "ENOTSOCK"],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "socket's kernel local address/port binding",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["posix/socket", "posix/listen", "posix/connect"]
+    },
+    "implementation": "Copies the sockaddr from user space, validates the address family and length, and records the local address/port in the kernel socket. For AF_INET/AF_INET6 a port of 0 asks the kernel to pick an ephemeral port (discover it later with getsockname). SO_REUSEADDR/SO_REUSEPORT settings made before bind affect whether an address in TIME_WAIT or shared port can be bound. Windows Winsock bind takes a SOCKET and int namelen and uses the same sockaddr layouts.",
+    "pitfalls": [
+      "Cast struct sockaddr_in*/sockaddr_in6* to (struct sockaddr *) and pass the correct structure size as addrlen",
+      "Fill sin_family/sin_port with htons() and addresses with htonl()/inet_pton; mixing byte order causes connection failures",
+      "INADDR_ANY (0.0.0.0) binds all interfaces; use a specific address to limit exposure",
+      "Ports below 1024 require elevated privilege on POSIX (EACCES); browsers/servers should use high ports or capabilities",
+      "Binding port 0 lets the OS choose; call getsockname() to learn the assigned port",
+      "A socket can only be bound once (rebinding returns EINVAL); for AF_UNIX remove a stale socket path first",
+      "Usually unnecessary for client sockets: connect() selects an ephemeral local address automatically"
+    ],
+    "example": "struct sockaddr_in addr = {0};\naddr.sin_family = AF_INET;\naddr.sin_port = htons(8080);\naddr.sin_addr.s_addr = htonl(INADDR_ANY);\nif (bind(s, (struct sockaddr *)&addr, sizeof addr) < 0)\n    perror(\"bind\");",
+    "see_also": ["posix/socket", "posix/listen", "posix/accept", "posix/connect", "posix/getsockname"],
+    "tags": ["network", "socket", "posix", "errno", "async-signal-safe"],
+    "reviewed": false
+  },
+  {
+    "id": "posix/listen",
+    "since": "POSIX.1-2001",
+    "summary": "Marks a bound stream socket as passive and sets the queue limit for incoming connections.",
+    "params": [
+      {
+        "name": "sockfd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Bound socket file descriptor of type SOCK_STREAM (or SOCK_SEQPACKET)."
+      },
+      {
+        "name": "backlog",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Hint for the maximum length of the queue of pending connections; the system clamps it to its configured maximum (somaxconn)."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF, EINVAL (for example an invalid socket state or unsupported backlog handling), ENOTSOCK, EOPNOTSUPP (socket type does not support listening)."
+    },
+    "errno": ["EBADF", "EINVAL", "ENOTSOCK", "EOPNOTSUPP"],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "socket listening state and kernel connection backlog queues",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["posix/bind", "posix/accept", "posix/connect"]
+    },
+    "implementation": "Switches the kernel socket into listening mode and creates/initializes the accept queue for completed connections (separate from the SYN queue on Linux). For TCP, the kernel completes the three-way handshake for incoming connections and queues them until accept() removes them. The backlog argument is only a hint: Linux caps it at net.core.somaxconn (often 4096 in modern kernels, historically 128) and the kernel rounds/adjusts it. Works analogously for AF_UNIX stream sockets; Windows Winsock listen has the same semantics.",
+    "pitfalls": [
+      "Call bind() first for servers; listening on an unbound socket is implementation-specific",
+      "Backlog is not an exact limit—the kernel may cap it; accept connections promptly or clients can hang/time out",
+      "Only connection-oriented sockets (SOCK_STREAM/SOCK_SEQPACKET) can listen; UDP sockets fail with EOPNOTSUPP",
+      "Calling listen() on a connected socket fails",
+      "The listening socket stays open; accept() returns new connected descriptors that must each be closed",
+      "Use nonblocking sockets or poll/select/epoll to accept without blocking forever"
+    ],
+    "example": "if (listen(s, 128) < 0) {\n    perror(\"listen\");\n    return 1;\n}",
+    "see_also": ["posix/socket", "posix/bind", "posix/accept", "posix/connect"],
+    "tags": ["network", "socket", "posix", "errno", "async-signal-safe"],
+    "reviewed": false
+  },
+  {
+    "id": "posix/accept",
+    "since": "POSIX.1-2001",
+    "summary": "Accepts a pending connection on a listening socket and returns a new connected socket descriptor.",
+    "params": [
+      {
+        "name": "sockfd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Listening socket file descriptor created with socket() and listen()."
+      },
+      {
+        "name": "addr",
+        "dir": "out",
+        "nullable": true,
+        "desc": "If non-NULL, buffer receiving the peer's address; must have room for *addrlen bytes."
+      },
+      {
+        "name": "addrlen",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "If addr is non-NULL, points to the size of the addr buffer on input; updated on return to the actual length of the peer address (truncated if the buffer is too small). May be NULL only when addr is NULL."
+      }
+    ],
+    "returns": {
+      "desc": "File descriptor of the newly accepted connected socket, or -1 on error.",
+      "ownership": "owned",
+      "on_error": "Returns -1 and sets errno: EAGAIN/EWOULDBLOCK if the listening socket is nonblocking and no connection is pending, EINTR if interrupted, ECONNABORTED if the connection was aborted, EBADF, EINVAL (not a listening socket), EMFILE/ENFILE (descriptor limits), ENOTSOCK, EOPNOTSUPP, EFAULT, EPROTO."
+    },
+    "errno": ["EAGAIN", "EBADF", "ECONNABORTED", "EFAULT", "EINTR", "EINVAL", "EMFILE", "ENFILE", "ENOTSOCK", "EOPNOTSUPP", "EPROTO"],
+    "memory": {
+      "allocates": {
+        "what": "new connected socket file descriptor and kernel socket peer",
+        "free_with": "posix/close"
+      },
+      "frees": false,
+      "mutates": ["addr", "addrlen"],
+      "hidden_state": "listening socket's accept queue and kernel connection state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["posix/socket", "posix/bind", "posix/listen", "posix/connect"]
+    },
+    "implementation": "Dequeues the first completed connection from the listening socket's accept queue, creates a new file descriptor referring to a connected socket bound to the same local address, fills the peer address (truncating to the buffer size and updating *addrlen) if requested, and returns the new descriptor. The original listening socket remains open for further accepts. If the socket is blocking and the queue is empty, the calling thread sleeps; if nonblocking, it returns -1 with EAGAIN. On Linux glibc/musl typically call accept4 with SOCK_CLOEXEC; Windows Winsock accept returns a SOCKET and does not inherit the listening socket's nonblocking mode.",
+    "pitfalls": [
+      "Close every accepted descriptor with close(); forgetting leaks descriptors and eventually causes EMFILE",
+      "Initialize *addrlen = sizeof buffer before calling; a too-small buffer truncates the address silently",
+      "Handle EINTR and EAGAIN; use poll/select or nonblocking sockets to avoid blocking forever during shutdown",
+      "Check the return value for -1 and handle temporary errors without treating them as fatal",
+      "The accepted socket does not inherit O_NONBLOCK on Linux; set it explicitly if needed (or use accept4)",
+      "The peer address family may be IPv4 or IPv6; cast based on the listener's family",
+      "On Windows use the Winsock accept()/closesocket() API, not CRT close()"
+    ],
+    "example": "struct sockaddr_in peer;\nsocklen_t len = sizeof peer;\nint c = accept(s, (struct sockaddr *)&peer, &len);\nif (c < 0) {\n    perror(\"accept\");\n} else {\n    /* communicate on c */\n    close(c);\n}",
+    "see_also": ["posix/socket", "posix/bind", "posix/listen", "posix/connect", "posix/close"],
+    "tags": ["network", "socket", "posix", "allocates", "ownership-transfer", "handle", "errno", "async-signal-safe", "blocking"],
+    "reviewed": false
+  }
+]

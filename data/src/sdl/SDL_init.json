@@ -1,0 +1,95 @@
+[
+  {
+    "id": "sdl/SDL_Init",
+    "since": "SDL3",
+    "summary": "Initializes the SDL library and the requested subsystems specified by a bitmask of flags.",
+    "params": [
+      {
+        "name": "flags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Bitwise OR of SDL_InitFlags selecting subsystems (SDL_INIT_AUDIO, SDL_INIT_VIDEO, SDL_INIT_JOYSTICK, SDL_INIT_HAPTIC, SDL_INIT_GAMEPAD, SDL_INIT_EVENTS, SDL_INIT_SENSOR, SDL_INIT_CAMERA); 0 initializes the core library without subsystems."
+      }
+    ],
+    "returns": {
+      "desc": "true on success, false on failure.",
+      "ownership": "none",
+      "on_error": "Returns false on failure; call SDL_GetError() for a human-readable message. If initialization fails partway, call SDL_Quit() to clean up any subsystems that did initialize."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "global SDL library state and platform subsystem resources (drivers, event queue, display/input connections)",
+        "free_with": "sdl/SDL_Quit"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "SDL global library state and per-subsystem initialization flags/reference counts",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["sdl/SDL_InitSubSystem"]
+    },
+    "implementation": "SDL3's unified initialization entry point: for each requested subsystem flag it calls SDL_InitSubSystem, which initializes the subsystem on first use and increments its init reference count. Video initialization selects and loads a video backend/driver (windows, cocoa, x11, wayland, ...; override with SDL_VIDEODRIVER/VIDEO_DRIVER), enumerates displays/modes, and sets up keyboard/mouse/window support; audio loads an audio driver; events sets up the event queue; gamepad/joystick/haptic/sensor/camera initialize their respective device layers. Initialization happens on the calling thread and must be done on the main thread when video/events/windows are involved on most platforms. SDL_Init(0) succeeds and initializes no subsystems.",
+    "pitfalls": [
+      "Check the bool return value and print SDL_GetError() on failure; failure is common on headless machines without a display or audio device",
+      "Call SDL_Quit() at shutdown (and to clean up after a failed SDL_Init)",
+      "Not thread-safe; initialize SDL and all window/video/event APIs on the main thread",
+      "Request only the subsystems you need, but note video/events are commonly needed together for windowed apps",
+      "Repeated SDL_Init/SDL_InitSubSystem calls are reference-counted per subsystem; SDL_Quit shuts down everything regardless",
+      "Destroy your windows, renderers, textures and other objects before SDL_Quit"
+    ],
+    "example": "if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS)) {\n    SDL_Log(\"SDL_Init failed: %s\", SDL_GetError());\n    return 1;\n}\n/* ... create windows/renderers and run event loop ... */\nSDL_Quit();",
+    "see_also": ["sdl/SDL_Quit", "sdl/SDL_InitSubSystem", "sdl/SDL_QuitSubSystem", "sdl/SDL_WasInit", "sdl/SDL_GetError", "sdl/SDL_CreateWindow"],
+    "tags": ["sdl", "platform", "window", "graphics", "allocates", "lifetime-pair", "not-thread-safe"],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_Quit",
+    "since": "SDL3",
+    "summary": "Shuts down all initialized SDL subsystems and releases SDL's global resources.",
+    "params": [],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": "SDL global library state and per-subsystem initialization flags",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["sdl/SDL_QuitSubSystem"]
+    },
+    "implementation": "Shuts down all initialized SDL subsystems (calling SDL_QuitSubSystem for each) and tears down SDL's core state: platform backends and drivers are closed, monitor/display connections released, event queue and timers cleaned up, and global allocations freed. It must run on the main thread. SDL3 recommends destroying application-owned objects such as windows and renderers first; SDL_Quit cleans up remaining subsystem state but cannot free objects still referenced by user code. After SDL_Quit the library may be initialized again with SDL_Init. SDL3 docs advise calling SDL_Quit even if SDL_Init failed, to release anything partially initialized.",
+    "pitfalls": [
+      "Destroy renderers, windows, textures, audio devices and other objects before calling SDL_Quit",
+      "Ignores per-subsystem reference counts and shuts down everything—don't call it while other code still depends on SDL",
+      "Must be called from the main thread",
+      "Using SDL/Window/Renderer objects after SDL_Quit is invalid; re-initialize with SDL_Init before further use",
+      "Pair with SDL_Init and call at shutdown even after a failed initialization to clean up partial state"
+    ],
+    "example": "SDL_Init(SDL_INIT_VIDEO);\n/* create and use windows/renderers ... */\nSDL_Quit();",
+    "see_also": ["sdl/SDL_Init", "sdl/SDL_QuitSubSystem", "sdl/SDL_InitSubSystem", "sdl/SDL_DestroyWindow", "sdl/SDL_DestroyRenderer"],
+    "tags": ["sdl", "platform", "frees", "lifetime-pair", "not-thread-safe"],
+    "reviewed": false
+  }
+]

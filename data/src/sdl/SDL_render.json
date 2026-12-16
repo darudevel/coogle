@@ -1,0 +1,109 @@
+[
+  {
+    "id": "sdl/SDL_CreateRenderer",
+    "since": "SDL3",
+    "summary": "Creates a 2D rendering context for a window.",
+    "params": [
+      {
+        "name": "window",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Window created by SDL_CreateWindow for which the renderer is created; the window must outlive the renderer."
+      },
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Name of the rendering driver to use (for example \"opengl\", \"vulkan\", \"direct3d11\", \"direct3d12\", \"metal\", \"software\"), or NULL to choose the best available driver automatically."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the created SDL_Renderer, or NULL on failure.",
+      "ownership": "owned",
+      "on_error": "Returns NULL on failure; call SDL_GetError() for details (invalid window, unsupported renderer, driver initialization error)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "SDL_Renderer object, graphics/2D backend state and GPU command/swap-chain resources",
+        "free_with": "sdl/SDL_DestroyRenderer"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["sdl/SDL_CreateRendererWithProperties", "sdl/SDL_DestroyRenderer"]
+    },
+    "implementation": "Requires SDL_INIT_VIDEO and a valid window. SDL chooses a rendering driver matching the requested name or the platform default priority (Direct3D 11/12 on Windows, Metal on macOS, OpenGL/OpenGL ES/Vulkan/software on Linux and others), initializes the backend with the window's native handle, queries supported renderer info (accelerated, vsync, target texture support), creates the default blend mode/draw color/scale state and ties the renderer to the window. In SDL3 the renderer's output size follows the window's pixel size and can be changed with logical presentation/viewport settings. Creating GPU-backed renderers requires the window's graphics resources and the main thread.",
+    "pitfalls": [
+      "Destroy the renderer with SDL_DestroyRenderer before destroying its window",
+      "Call SDL_Init(SDL_INIT_VIDEO) and create the window first; check for NULL and SDL_GetError",
+      "Not thread-safe and must be used on the main thread with the window",
+      "Pick a driver name only if you need a specific backend; NULL lets SDL choose the fastest supported one",
+      "Textures created for a renderer must be destroyed or become invalid when the renderer is destroyed",
+      "Rendering calls only take effect after SDL_RenderPresent; choose a software driver explicitly only as a fallback"
+    ],
+    "example": "SDL_Renderer *ren = SDL_CreateRenderer(win, NULL);\nif (!ren) {\n    SDL_Log(\"renderer: %s\", SDL_GetError());\n    return 1;\n}\nSDL_SetRenderDrawColor(ren, 20, 20, 30, 255);\nSDL_RenderClear(ren);\nSDL_RenderPresent(ren);",
+    "see_also": ["sdl/SDL_DestroyRenderer", "sdl/SDL_CreateWindow", "sdl/SDL_RenderPresent", "sdl/SDL_RenderClear", "sdl/SDL_Init", "sdl/SDL_GetError"],
+    "tags": ["sdl", "graphics", "render", "gpu", "allocates", "ownership-transfer", "lifetime-pair", "handle"],
+    "reviewed": false
+  },
+  {
+    "id": "sdl/SDL_DestroyRenderer",
+    "since": "SDL3",
+    "summary": "Destroys a 2D rendering context and frees its GPU and CPU resources.",
+    "params": [
+      {
+        "name": "renderer",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Renderer created by SDL_CreateRenderer to destroy; NULL is ignored."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["sdl/SDL_CreateRenderer", "sdl/SDL_DestroyWindow"]
+    },
+    "implementation": "If renderer is NULL it returns immediately. Otherwise it shuts down the active rendering backend (releasing Direct3D/OpenGL/Vulkan/Metal/software resources, swap chain, command buffers and internal textures owned by the renderer), detaches the renderer from its window and frees the SDL_Renderer structure. Textures created through the renderer become invalid when the renderer is destroyed. Must be called on the main thread; destroying the window before its renderer or using the renderer afterward is invalid.",
+    "pitfalls": [
+      "Destroy all renderers before calling SDL_DestroyWindow on their window",
+      "Do not draw with or query the renderer or its textures after this call",
+      "Double-destroying the same renderer is undefined behavior",
+      "Main thread only, like all SDL rendering/window calls",
+      "The window stays alive after destroying its renderer; destroy it separately with SDL_DestroyWindow",
+      "Passing NULL is safe and does nothing"
+    ],
+    "example": "SDL_DestroyRenderer(ren);\nren = NULL;\nSDL_DestroyWindow(win);\nwin = NULL;",
+    "see_also": ["sdl/SDL_CreateRenderer", "sdl/SDL_DestroyWindow", "sdl/SDL_RenderPresent", "sdl/SDL_CreateWindow", "sdl/SDL_Quit"],
+    "tags": ["sdl", "graphics", "render", "gpu", "frees", "lifetime-pair", "handle"],
+    "reviewed": false
+  }
+]

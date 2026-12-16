@@ -1,0 +1,9 @@
+dist/
+web/db/
+data/stubs/
+build/
+*.o
+*.a
+*.exe
+*.res
+coogle.exe

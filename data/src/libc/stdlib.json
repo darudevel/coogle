@@ -1,0 +1,628 @@
+[
+  {
+    "id": "libc/malloc",
+    "since": "C89",
+    "summary": "Allocates size bytes of uninitialized heap memory.",
+    "params": [
+      {
+        "name": "size",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of bytes to allocate."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the newly allocated block, aligned for any object type, or NULL if size is 0 or the allocation failed.",
+      "ownership": "owned",
+      "on_error": "Returns NULL; errno is set to ENOMEM on allocation failure."
+    },
+    "errno": ["ENOMEM"],
+    "memory": {
+      "allocates": {
+        "what": "uninitialized heap block of size bytes",
+        "free_with": "libc/free"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "allocator arenas and free lists",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["libc/calloc", "libc/aligned_alloc"]
+    },
+    "implementation": "C11 requires malloc to be thread-safe. musl uses a bin-based allocator backed by brk/mmap with per-arena locks; glibc uses ptmalloc2 with per-thread arenas; UCRT forwards to the Windows heap (HeapAlloc). Small requests are carved from larger chunks, so the usable size can exceed the request. The returned memory is not initialized, and the result of malloc(0) is implementation-defined (NULL or a unique freeable pointer).",
+    "pitfalls": [
+      "Memory is uninitialized: read it only after writing or use calloc",
+      "Every successful allocation must be released exactly once with free()",
+      "Check for NULL, but also avoid malloc(n * sizeof(T)) integer overflow (use calloc or check n)",
+      "Do not cast the result in C; do not mix with delete/CoTaskMemFree/HeapFree",
+      "realloc, not malloc, is needed to resize an existing block"
+    ],
+    "example": "int *a = malloc(10 * sizeof *a);\nif (!a) { perror(\"malloc\"); return 1; }\nfor (int i = 0; i < 10; i++) a[i] = i * i;\nfree(a);",
+    "see_also": ["libc/calloc", "libc/realloc", "libc/free", "libc/aligned_alloc"],
+    "tags": ["memory", "allocates", "ownership-transfer", "errno"],
+    "reviewed": true
+  },
+  {
+    "id": "libc/realloc",
+    "since": "C89",
+    "summary": "Resizes a previously allocated heap block, preserving its contents.",
+    "params": [
+      {
+        "name": "ptr",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Block previously returned by malloc/calloc/realloc, or NULL to allocate a new block of size bytes."
+      },
+      {
+        "name": "size",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New size in bytes."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the resized block (possibly moved), or NULL if allocation failed. On failure the original block is unchanged.",
+      "ownership": "owned",
+      "on_error": "Returns NULL and leaves the original block untouched; free it to avoid a leak."
+    },
+    "errno": ["ENOMEM"],
+    "memory": {
+      "allocates": {
+        "what": "resized heap block (the returned pointer replaces the old block)",
+        "free_with": "libc/free"
+      },
+      "frees": true,
+      "mutates": [],
+      "hidden_state": "allocator arenas and free lists",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["libc/malloc", "libc/free"]
+    },
+    "implementation": "If ptr is NULL, realloc(NULL, size) behaves like malloc(size). If size is 0, older standards allow either returning NULL after freeing ptr or returning a unique pointer that can be freed (C23 makes realloc(ptr, 0) undefined behavior). Otherwise the allocator tries to grow or shrink the block in place; if that fails it allocates a new block, copies min(old_size, new_size) bytes, frees the old block and returns the new pointer. Newly exposed bytes are uninitialized.",
+    "pitfalls": [
+      "Never write p = realloc(p, n): on failure the old pointer is lost and leaked",
+      "The returned pointer may differ from the old one; update all aliases to the block",
+      "Additional bytes beyond the old size are not zeroed",
+      "Do not pass a pointer not obtained from malloc/calloc/realloc",
+      "size == 0 is implementation-defined in C17 and undefined in C23"
+    ],
+    "example": "int *a = malloc(4 * sizeof *a);\nif (!a) return 1;\nint *b = realloc(a, 8 * sizeof *a);\nif (!b) { free(a); return 1; }\na = b;\nfree(a);",
+    "see_also": ["libc/malloc", "libc/calloc", "libc/free"],
+    "tags": ["memory", "allocates", "frees", "ownership-transfer", "errno"],
+    "reviewed": true
+  },
+  {
+    "id": "libc/free",
+    "since": "C89",
+    "summary": "Deallocates a block of heap memory previously returned by malloc, calloc or realloc.",
+    "params": [
+      {
+        "name": "ptr",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Pointer to a block returned by malloc/calloc/realloc/aligned_alloc, or NULL (a no-op)."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": "allocator arenas and free lists",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["libc/malloc", "libc/realloc"]
+    },
+    "implementation": "Returns the block to the allocator: musl coalesces it with adjacent free chunks and puts it in a bin; glibc inserts it into a tcache/fastbin/smallbin; UCRT calls HeapFree. Blocks from mmap-backed large allocations are unmapped. free(NULL) is explicitly a no-op. The allocator may reuse the memory immediately for a later allocation.",
+    "pitfalls": [
+      "Freeing a pointer not returned by malloc/calloc/realloc, freeing twice, or freeing a pointer offset from the block start is undefined behavior",
+      "Using a pointer after free is a use-after-free bug",
+      "free does not zero memory; secrets may remain until overwritten",
+      "Every allocated block must be freed, but not every pointer must be freed (e.g. pointers into a block)",
+      "Mismatched allocator (e.g. malloc in a DLL, free in another CRT) corrupts the heap on Windows"
+    ],
+    "example": "char *p = malloc(100);\nif (!p) return 1;\nstrcpy(p, \"temporary\");\nfree(p);\np = NULL;",
+    "see_also": ["libc/malloc", "libc/calloc", "libc/realloc", "libc/aligned_alloc"],
+    "tags": ["memory", "frees"],
+    "reviewed": true
+  },
+  {
+    "id": "libc/qsort",
+    "since": "C89",
+    "summary": "Sorts an array of nmemb elements of size bytes each using a caller-supplied comparator.",
+    "params": [
+      {
+        "name": "base",
+        "dir": "inout",
+        "nullable": false,
+        "size_param": "nmemb",
+        "desc": "Pointer to the first element of the array to sort. The array is reordered in place."
+      },
+      {
+        "name": "nmemb",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of elements in the array."
+      },
+      {
+        "name": "size",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size in bytes of each element."
+      },
+      {
+        "name": "compar",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Comparison function called with pointers to two elements; returns negative, zero or positive when the first is less than, equal to or greater than the second."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": ["base"],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["libc/bsearch"]
+    },
+    "implementation": "The C standard leaves the algorithm unspecified. musl uses an in-place smoothsort that allocates nothing; glibc uses mergesort with a temporary buffer (falling back to in-place quicksort when allocation fails) and introsort for some cases; UCRT uses a quicksort-style algorithm. Comparisons are made through the comparator callback using void pointers into the array. The sort is not stable in general.",
+    "pitfalls": [
+      "The comparator must define a consistent total ordering; subtracting values (return a - b) can overflow int",
+      "The comparator receives pointers to elements, not the elements themselves; cast to const T *",
+      "qsort is not stable: equal elements may change relative order",
+      "The comparator must not modify the array or depend on external state that changes between calls",
+      "base must point to a writable array of at least nmemb * size bytes"
+    ],
+    "example": "int cmp_int(const void *a, const void *b) {\n    int x = *(const int *)a, y = *(const int *)b;\n    return (x > y) - (x < y);\n}\nint v[] = {3, 1, 2};\nqsort(v, 3, sizeof v[0], cmp_int);",
+    "see_also": ["libc/bsearch"],
+    "tags": ["memory", "callback", "mutates-input", "no-bounds-check"],
+    "reviewed": true
+  },
+  {
+    "id": "libc/getenv",
+    "since": "C89",
+    "summary": "Looks up the value of an environment variable by name.",
+    "params": [
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated variable name (case-sensitive on POSIX, case-insensitive on Windows)."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the value string inside the process environment, or NULL if no variable with that name exists.",
+      "ownership": "static",
+      "on_error": "Returns NULL when the variable is not found."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process environment block (the 'environ' array)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Walks the environ (POSIX) or _wenviron-derived environment (Windows) array of \"NAME=value\" strings and returns a pointer just after the '=' of the first match. The returned string is owned by the environment and is not copied. POSIX leaves the effect of modifying the environment concurrently with getenv unspecified; Windows UCRT uses per-thread copies for getenv_s? The plain getenv result can be invalidated by putenv/setenv or by SetEnvironmentVariable.",
+    "pitfalls": [
+      "The returned pointer may be invalidated by a later setenv, unsetenv, putenv or _putenv",
+      "Do not modify or free the returned string",
+      "Not guaranteed thread-safe if another thread mutates the environment",
+      "The variable name must not contain '='",
+      "Missing variables are not errors: check for NULL"
+    ],
+    "example": "const char *home = getenv(\"HOME\");\nif (!home) home = getenv(\"USERPROFILE\");\nif (home) puts(home);",
+    "see_also": ["posix/setenv", "posix/unsetenv", "posix/putenv"],
+    "tags": ["string", "environment", "static-buffer", "hidden-state", "not-thread-safe"],
+    "reviewed": true
+  },
+  {
+    "id": "libc/strtol",
+    "since": "C89",
+    "summary": "Converts a string prefix to a long integer, reporting where parsing stopped.",
+    "params": [
+      {
+        "name": "nptr",
+        "dir": "in",
+        "nullable": false,
+        "desc": "String to parse: optional whitespace, optional sign, then digits in the given base."
+      },
+      {
+        "name": "endptr",
+        "dir": "out",
+        "nullable": true,
+        "desc": "If non-NULL, receives a pointer to the first character after the parsed number (or nptr if no digits were found)."
+      },
+      {
+        "name": "base",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Radix between 2 and 36, or 0 to auto-detect: 0x/0X prefix means hexadecimal, a leading 0 means octal, otherwise decimal."
+      }
+    ],
+    "returns": {
+      "desc": "The converted value as a long. Returns 0 if no conversion could be performed, and LONG_MAX or LONG_MIN (with errno = ERANGE) on overflow.",
+      "ownership": "none",
+      "on_error": "No digits: returns 0 and sets *endptr = nptr. Overflow: returns LONG_MAX or LONG_MIN and sets errno = ERANGE. Unsupported base sets errno = EINVAL (POSIX)."
+    },
+    "errno": ["EINVAL", "ERANGE"],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["libc/strtoul", "libc/strtoll", "libc/strtod"]
+    },
+    "implementation": "Skips leading whitespace (isspace in the current locale), accepts an optional '+' or '-', determines the base (auto-detecting a 0x/0X prefix for base 16 or leading 0 for octal when base == 0), then accumulates ASCII digits 0-9 and a-z/A-Z up to the base. On each digit it checks for overflow before multiplying; if overflow occurs it sets errno = ERANGE and clamps to LONG_MAX/LONG_MIN while still consuming the remaining digits. endptr is set to the first unconsumed character. On Windows long is 32-bit even on x64, while on LP64 Unix it is 64-bit.",
+    "pitfalls": [
+      "Set errno = 0 before calling and check it afterwards; 0 is a valid result",
+      "Always use endptr to verify that the whole string was consumed",
+      "Base 0 treats a leading 0 as octal, so \"010\" is 8, not 10",
+      "long is 32-bit on Windows x64 but 64-bit on Linux/macOS x64; use strtoll for a guaranteed 64-bit type",
+      "A leading '-' is accepted even with base 16 and yields the negated magnitude; avoid with unsigned strtoul",
+      "errno = ERANGE plus clamping does not distinguish positive from negative overflow beyond the sign of the clamp"
+    ],
+    "example": "errno = 0;\nchar *end;\nlong v = strtol(\"  -42xyz\", &end, 10);\nif (end == \"  -42xyz\" || *end != 'x' || errno == ERANGE) { /* bad */ }\nprintf(\"%ld\\n\", v);",
+    "see_also": ["libc/strtoul", "libc/strtoll", "libc/strtod", "libc/atoi"],
+    "tags": ["string", "conversion", "parsing", "errno"],
+    "reviewed": true
+  },
+  {
+    "id": "libc/calloc",
+    "since": "C89",
+    "summary": "Allocates heap memory for an array of elements and initializes every byte to zero.",
+    "params": [
+      {
+        "name": "nmemb",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of elements to allocate."
+      },
+      {
+        "name": "size",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size in bytes of each element."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the zero-initialized block, suitably aligned for any object type, or NULL if the allocation failed (or if the total size is zero, which is implementation-defined).",
+      "ownership": "owned",
+      "on_error": "Returns NULL on allocation failure (errno is set to ENOMEM on POSIX) or when nmemb * size overflows size_t; a request with nmemb or size equal to 0 may return NULL or a unique freeable pointer."
+    },
+    "errno": [
+      "ENOMEM"
+    ],
+    "memory": {
+      "allocates": {
+        "what": "zero-initialized heap block of nmemb * size bytes",
+        "free_with": "libc/free"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "allocator arenas and free lists",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/malloc",
+        "libc/realloc",
+        "libc/aligned_alloc"
+      ]
+    },
+    "implementation": "Multiplies nmemb by size with an overflow check (musl's calloc checks before multiplying and then mallocs and memsets; glibc checks overflow, may use mmap-backed zero pages for large requests so no explicit memset is needed, and otherwise clears the block; the Windows UCRT calls HeapAlloc with HEAP_ZERO_MEMORY). C requires the allocated space to be initialized to all bits zero. The two arguments are separate so callers can write calloc(count, sizeof *ptr) without doing the multiplication themselves.",
+    "pitfalls": [
+      "Always check the result for NULL; calloc's overflow check only protects the multiplication, not the allocation itself",
+      "Still must be released exactly once with free(); do not mix with delete, HeapFree or VirtualFree",
+      "All-bits-zero is a valid representation of integer 0 and null pointers on mainstream platforms, but is not a portable representation of floating-point 0.0 or a null pointer in theory",
+      "Argument order is (count, size), the opposite of fread/fwrite's (ptr, size, count) grouping",
+      "Large zeroed blocks can be slow to touch and commit memory; allocate only what you need",
+      "The block's contents become indeterminate after free()"
+    ],
+    "example": "int *a = calloc(10, sizeof *a);\nif (!a) { perror(\"calloc\"); return 1; }\nprintf(\"%d\\n\", a[0]);\nfree(a);",
+    "see_also": [
+      "libc/malloc",
+      "libc/realloc",
+      "libc/free",
+      "libc/aligned_alloc",
+      "libc/reallocarray"
+    ],
+    "tags": [
+      "memory",
+      "allocates",
+      "ownership-transfer",
+      "errno"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "libc/atoi",
+    "since": "C89",
+    "summary": "Converts the leading decimal integer in a string to an int without error reporting.",
+    "params": [
+      {
+        "name": "nptr",
+        "dir": "in",
+        "nullable": false,
+        "desc": "String whose leading whitespace and optional sign followed by decimal digits are parsed."
+      }
+    ],
+    "returns": {
+      "desc": "The converted int value, or 0 if no conversion could be performed.",
+      "ownership": "none",
+      "on_error": "No error reporting: returns 0 both for non-numeric input and for the string \"0\"; if the value cannot be represented as int the behavior is undefined."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": [
+        "libc/strtol",
+        "libc/strtoul",
+        "libc/strtod"
+      ]
+    },
+    "implementation": "Equivalent to (int)strtol(nptr, NULL, 10): skips leading whitespace (isspace), accepts an optional '+' or '-' sign, consumes decimal digits, and stops at the first non-digit. Because the strtol result is cast to int without a range check, values outside the int range invoke undefined behavior (the C standard imposes no requirement on the result). glibc and musl implement it via strtol; the Windows UCRT has a similar wrapper around its strtol implementation.",
+    "pitfalls": [
+      "Cannot indicate failure: \"abc\" and \"0\" both return 0, and \"12abc\" silently returns 12; use strtol with endptr and errno/range checks",
+      "Overflow (for example atoi(\"99999999999\")) is undefined behavior; it can wrap to a negative value or saturate",
+      "Only decimal is recognized: leading \"0x10\" stops at 'x' and gives 0, and leading 0 is not treated as octal",
+      "Whitespace, sign and extra trailing characters are accepted or ignored without warning",
+      "Uses the \"C\" digit set; locale/group separators are not supported"
+    ],
+    "example": "int n = atoi(\"  -42\");\nprintf(\"%d\\n\", n);",
+    "see_also": [
+      "libc/strtol",
+      "libc/strtoul",
+      "libc/strtoll",
+      "libc/atof",
+      "libc/strtod"
+    ],
+    "tags": [
+      "string",
+      "conversion",
+      "parsing",
+      "dangerous",
+      "undefined-on-error"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "libc/strtod",
+    "since": "C89",
+    "summary": "Parses a floating-point number prefix from a string and reports where parsing stopped.",
+    "params": [
+      {
+        "name": "nptr",
+        "dir": "in",
+        "nullable": false,
+        "desc": "String to parse: optional whitespace, optional sign, then a decimal or hexadecimal float, infinity or NaN."
+      },
+      {
+        "name": "endptr",
+        "dir": "out",
+        "nullable": true,
+        "desc": "If non-NULL, receives a pointer to the first character after the parsed number, or nptr if no conversion was performed."
+      }
+    ],
+    "returns": {
+      "desc": "The converted double value; returns 0 if no conversion could be performed, and ±HUGE_VAL or a subnormal/zero with ERANGE on overflow/underflow.",
+      "ownership": "none",
+      "on_error": "No digits: returns 0 and sets *endptr = nptr. Overflow: returns ±HUGE_VAL and sets errno = ERANGE. Underflow: returns a value with magnitude at most DBL_MIN (possibly 0 or subnormal) and may set errno = ERANGE."
+    },
+    "errno": [
+      "ERANGE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/strtof",
+        "libc/strtold",
+        "libc/atof",
+        "libc/strtol"
+      ]
+    },
+    "implementation": "Skips leading whitespace, accepts an optional sign, then recognizes decimal notation (digits with optional decimal point and e/E exponent), hexadecimal notation (0x/0X with optional p/P binary exponent, C99), INF/INFINITY and NAN/NAN(n-char-sequence), case-insensitively. The decimal point and digit grouping come from the current locale's LC_NUMERIC. glibc and musl use multi-precision parsers for near-correct rounding; the Windows UCRT uses its own parser with some historical differences in hex-float and special-value support. endptr is set to the first unconsumed character.",
+    "pitfalls": [
+      "Set errno = 0 before the call and check both endptr (to detect \"no conversion\") and errno (to detect overflow/underflow)",
+      "The decimal separator is locale-dependent: in a locale using ',' the string \"1.5\" parses as 1 and leaves \".5\" unconsumed",
+      "Accepts leading whitespace, trailing garbage, \"inf\", \"nan\" and hexadecimal floats, which may not be desired for strict input validation",
+      "Result is a binary double; values like 0.1 are not exact, and overflow returns HUGE_VAL while underflow may return 0 or a subnormal",
+      "Changing the locale concurrently with strtod is not thread-safe; use strtod_l/newlocale in multithreaded locale switching",
+      "Check that *endptr is the end of the string (or an expected terminator) if the whole input must be consumed"
+    ],
+    "example": "errno = 0;\nchar *end;\ndouble v = strtod(\"3.14xyz\", &end);\nif (end == \"3.14xyz\") {\n    /* no conversion */\n} else if (*end != '\\0') {\n    /* trailing text: end points at 'x' */\n}\nprintf(\"%f\\n\", v);",
+    "see_also": [
+      "libc/strtof",
+      "libc/strtold",
+      "libc/atof",
+      "libc/strtol",
+      "libc/strtoul"
+    ],
+    "tags": [
+      "string",
+      "conversion",
+      "parsing",
+      "locale-dependent",
+      "errno"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "libc/bsearch",
+    "since": "C89",
+    "summary": "Searches a sorted array for an element equal to key using binary search and a caller-supplied comparator.",
+    "params": [
+      {
+        "name": "key",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to the key value to search for; passed as the first argument to compar."
+      },
+      {
+        "name": "base",
+        "dir": "in",
+        "nullable": false,
+        "size_param": "nmemb",
+        "desc": "Pointer to the first element of a sorted array of nmemb elements; the array is not modified."
+      },
+      {
+        "name": "nmemb",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of elements in base."
+      },
+      {
+        "name": "size",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size in bytes of each array element."
+      },
+      {
+        "name": "compar",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Comparison callback called with key as its first argument and a pointer to an array element as its second; returns negative, zero or positive when key is less than, equal to or greater than the element."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to a matching element inside base, or NULL if no element compares equal to key.",
+      "ownership": "borrowed",
+      "on_error": "Returns NULL when no element matches the key."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": "base",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/qsort"
+      ]
+    },
+    "implementation": "Repeatedly halves the candidate range, calls compar(key, base + mid * size) and moves to the left or right half based on the sign of the result until a match is found or the range is empty; O(log nmemb) comparisons and no allocation. musl and glibc use straightforward iterative loops (glibc's version handles overflow-safe midpoint calculation). The C standard only requires that the array be sorted in ascending order according to compar and that compar define a consistent total ordering; if several elements compare equal, which one bsearch returns is unspecified.",
+    "pitfalls": [
+      "base must be sorted in ascending order using the same comparison logic as compar; an unsorted array gives unpredictable results",
+      "The comparator argument order is (key, element), the reverse of qsort's comparator usage; write a separate comparator or wrap carefully",
+      "A wrong size value makes pointer arithmetic land on wrong addresses; pass sizeof element",
+      "compar must be consistent and must not modify the array or rely on changing state",
+      "Only existence/lookup is provided: duplicates yield an unspecified matching element, and a NULL result can mean \"not found\" but base must still be valid",
+      "nmemb times size must fit the object; size == 0 or nmemb == 0 returns NULL"
+    ],
+    "example": "int cmp_int(const void *a, const void *b) {\n    int x = *(const int *)a, y = *(const int *)b;\n    return (x > y) - (x < y);\n}\nint arr[] = {1, 3, 5, 7};\nint key = 5;\nint *found = bsearch(&key, arr, 4, sizeof arr[0], cmp_int);\nif (found) printf(\"%d\\n\", *found);",
+    "see_also": [
+      "libc/qsort"
+    ],
+    "tags": [
+      "memory",
+      "callback"
+    ],
+    "reviewed": false
+  }
+]

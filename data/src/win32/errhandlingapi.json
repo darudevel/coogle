@@ -1,0 +1,44 @@
+[
+  {
+    "id": "win32/GetLastError",
+    "since": "Win32",
+    "summary": "Returns the calling thread's most recent Win32 error code.",
+    "params": [],
+    "returns": {
+      "desc": "The last-error code recorded for the calling thread (0 if no error has been recorded). Many APIs set it only when they fail.",
+      "ownership": "none",
+      "on_error": "Returns the stored error code regardless of whether the last API call succeeded; successful calls may leave a stale value or set it to 0, so always check the API's return value first."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "per-thread last-error value in the thread environment block (TEB)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["win32/SetLastError"]
+    },
+    "implementation": "Reads the LastErrorValue field of the current thread's TEB (via NtCurrentTeb()); it is a per-thread variable, so errors in other threads do not affect the caller. Win32 APIs set it through SetLastError/RtlSetLastWin32Error on failure (some APIs also clear it on success, most do not). NTSTATUS-based APIs use RtlNtStatusToDosError/SetLastErrorFromNtStatus to map to Win32 codes. The C runtime keeps errno separately (with _doserrno mapping for some functions), so GetLastError and errno are not interchangeable.",
+    "pitfalls": [
+      "Call GetLastError immediately after a failed call: any intervening API call (even a successful one) can overwrite the value",
+      "Check the function's documented failure return value first; GetLastError does not tell you whether the call failed",
+      "Save the error code in a local DWORD before calling cleanup routines such as CloseHandle or free",
+      "The value is per-thread and starts at 0; never rely on it being cleared to 0 by successful calls",
+      "Some APIs return an error code directly (e.g. HRESULT, DWORD, RegOpenKeyEx return LONG) instead of using GetLastError",
+      "Not the same as CRT errno; use _get_errno or map codes when mixing CRT and Win32 calls"
+    ],
+    "example": "HANDLE h = CreateFileW(L\"missing.txt\", GENERIC_READ, 0, NULL,\n                       OPEN_EXISTING, 0, NULL);\nif (h == INVALID_HANDLE_VALUE) {\n    DWORD err = GetLastError();\n    fprintf(stderr, \"CreateFile failed: %lu\\n\", (unsigned long)err);\n}",
+    "see_also": ["win32/SetLastError", "win32/CreateFileA", "win32/CreateFileW", "win32/ReadFile", "win32/WriteFile", "win32/CloseHandle"],
+    "tags": ["windows", "error-handling", "thread-safe"],
+    "reviewed": false
+  }
+]

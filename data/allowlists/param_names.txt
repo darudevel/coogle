@@ -1,0 +1,68 @@
+# Parameter name overrides for coogle-extract (--param-names).
+# Format: funcname: name1, name2, ...
+#
+# musl headers declare C/POSIX prototypes without parameter names. The
+# names below come from data/src (hand-written gold entries, canonical
+# names) and are used for parameters that have no name in the AST. Any
+# other unnamed parameter gets a synthesized argN name by the extractor.
+# curl_easy_cleanup is also overridden here to match data/src/curl/easy.json
+# (the header names that parameter "curl", the gold entry uses "handle").
+
+asctime: timeptr
+CreateFileW: lpFileName, dwDesiredAccess, dwShareMode, lpSecurityAttributes, dwCreationDisposition, dwFlagsAndAttributes, hTemplateFile
+curl_easy_cleanup: handle
+fclose: stream
+fgets: s, n, stream
+fopen: pathname, mode
+free: ptr
+getenv: name
+glfwCreateWindow: width, height, title, monitor, share
+glfwDestroyWindow: window
+LoadTexture: fileName
+malloc: size
+memcpy: dest, src, n
+printf: format
+qsort: base, nmemb, size, compar
+realloc: ptr, size
+SDL_CreateWindow: title, w, h, flags
+SDL_DestroyWindow: window
+strdup: s
+strncpy: dest, src, n
+strtok: str, delim
+strtol: nptr, endptr, base
+UnloadTexture: texture
+
+# Phase 9 documentation batch additions (libc)
+accept: sockfd, addr, addrlen
+atoi: nptr
+bind: sockfd, addr, addrlen
+bsearch: key, base, nmemb, size, compar
+calloc: nmemb, size
+close: fd
+fflush: stream
+fread: ptr, size, nmemb, stream
+fwrite: ptr, size, nmemb, stream
+getline: lineptr, n, stream
+isalpha: c
+isdigit: c
+listen: sockfd, backlog
+memmove: dest, src, n
+open: pathname, flags
+opendir: name
+pthread_create: thread, attr, start_routine, arg
+pthread_join: thread, retval
+pthread_mutex_init: mutex, attr
+pthread_mutex_lock: mutex
+read: fd, buf, count
+readdir: dirp
+setenv: name, value, overwrite
+socket: domain, type, protocol
+strcmp: s1, s2
+strcpy: dest, src
+strerror: errnum
+strftime: s, maxsize, format, timeptr
+strlen: s
+strtok_r: str, delim, saveptr
+strtod: nptr, endptr
+time: timer
+write: fd, buf, count

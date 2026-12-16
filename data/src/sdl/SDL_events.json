@@ -1,0 +1,51 @@
+[
+  {
+    "id": "sdl/SDL_PollEvent",
+    "since": "SDL3",
+    "summary": "Polls for the next pending event and removes it from the event queue.",
+    "params": [
+      {
+        "name": "event",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Pointer to an SDL_Event structure that receives the next event (its type field selects the union member), or NULL to only test whether an event is available."
+      }
+    ],
+    "returns": {
+      "desc": "true if an event was retrieved (or one was available when event is NULL), false if the queue is empty.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": ["event"],
+      "hidden_state": "SDL global event queue and platform event-pump state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["sdl/SDL_WaitEvent", "sdl/SDL_WaitEventTimeout", "sdl/SDL_PumpEvents"]
+    },
+    "implementation": "Calls SDL_PumpEvents to collect pending platform events (window messages on Windows, Cocoa event queue on macOS, X11/Wayland/evdev input on Linux), which may run event filters and update keyboard/mouse/window state, then dequeues the next event from SDL's internal event queue and copies it into *event. Events include SDL_EVENT_QUIT, window events (close requested, resize, focus, expose), keyboard, mouse, text input, touch, gamepad/joystick, drop and user events. SDL_PollEvent returns false when the queue is empty and never blocks.",
+    "pitfalls": [
+      "Drain all pending events in a while loop each frame; handling only one event per frame leaves input lag",
+      "The event queue and windowing/input functions must be used from the main thread on most platforms",
+      "SDL_EVENT_QUIT or window close events do not automatically stop your loop—handle them and set a flag",
+      "Calling SDL_PollEvent is also what pumps the OS event loop; a program that never polls/wait events becomes unresponsive",
+      "The union member must be selected by SDL_Event.type; reading the wrong member is undefined",
+      "Use SDL_WaitEvent/SDL_WaitEventTimeout for idle apps that want to sleep until input arrives"
+    ],
+    "example": "int running = 1;\nSDL_Event e;\nwhile (running) {\n    while (SDL_PollEvent(&e)) {\n        if (e.type == SDL_EVENT_QUIT)\n            running = 0;\n    }\n    /* render frame ... */\n}",
+    "see_also": ["sdl/SDL_WaitEvent", "sdl/SDL_WaitEventTimeout", "sdl/SDL_PumpEvents", "sdl/SDL_CreateWindow", "sdl/SDL_Quit"],
+    "tags": ["sdl", "input", "hidden-state", "not-thread-safe", "window"],
+    "reviewed": false
+  }
+]

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Coogle — C API search</title>
+  <meta name="description" content="Coogle: offline, Hoogle-style search engine for C APIs (libc, POSIX, Win32, SDL3, raylib, libcurl, GLFW).">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="alternate icon" type="image/x-icon" href="assets/favicon.ico">
+  <link rel="stylesheet" href="css/coogle.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Coogle home">
+      <img src="assets/logo.svg" alt="Coogle" width="150" height="38">
+    </a>
+    <form id="search-form" class="search-form" role="search" autocomplete="off" novalidate>
+      <label class="sr-only" for="q">Search C APIs by name or signature</label>
+      <input id="q" name="q" class="search-input" type="search" inputmode="search"
+             placeholder="Search names or signatures, e.g. strtok  or  char * -&gt; char * -&gt; char *"
+             spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off"
+             aria-label="Search query" aria-controls="view">
+      <label class="sr-only" for="lib-select">Library filter</label>
+      <select id="lib-select" class="lib-select" title="Library filter (applies +lib to the search)">
+        <option value="all">set:all</option>
+        <option value="libc">libc</option>
+        <option value="posix">posix</option>
+        <option value="win32">win32</option>
+        <option value="sdl">sdl</option>
+        <option value="raylib">raylib</option>
+        <option value="curl">curl</option>
+        <option value="glfw">glfw</option>
+      </select>
+      <button type="submit" class="btn-search" id="search-btn">Search</button>
+    </form>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="Sidebar">
+      <section class="side-block" aria-labelledby="side-libs">
+        <h2 id="side-libs">Libraries</h2>
+        <ul id="lib-list" class="lib-list">
+          <li class="muted">Loading index…</li>
+        </ul>
+      </section>
+
+      <section class="side-block side-ext" aria-labelledby="side-ext">
+        <h2 id="side-ext">External docs</h2>
+        <ul class="ext-links">
+          <li><a href="https://www.open-std.org/jtc1/sc22/wg14/www/docs/n3096.pdf" target="_blank" rel="noopener noreferrer">C23 draft (N3096)</a></li>
+          <li><a href="https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf" target="_blank" rel="noopener noreferrer">C11 draft (N1570)</a></li>
+          <li><a href="https://pubs.opengroup.org/onlinepubs/9799919799/" target="_blank" rel="noopener noreferrer">POSIX.1-2024</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/windows/win32/api/" target="_blank" rel="noopener noreferrer">Win32 API reference</a></li>
+          <li><a href="https://wiki.libsdl.org/SDL3/" target="_blank" rel="noopener noreferrer">SDL3 wiki</a></li>
+          <li><a href="https://www.raylib.com/cheatsheet/cheatsheet.html" target="_blank" rel="noopener noreferrer">raylib cheatsheet</a></li>
+          <li><a href="https://curl.se/libcurl/c/" target="_blank" rel="noopener noreferrer">libcurl API</a></li>
+          <li><a href="https://www.glfw.org/docs/latest/" target="_blank" rel="noopener noreferrer">GLFW docs</a></li>
+        </ul>
+      </section>
+
+      <section class="side-block side-filters" aria-labelledby="side-filters">
+        <h2 id="side-filters">Filters</h2>
+        <label class="check" for="unreviewed-toggle">
+          <input type="checkbox" id="unreviewed-toggle">
+          <span>unreviewed only</span>
+        </label>
+        <p class="hint">Adds <code>not:reviewed</code> to every search. Use it to find entries that still need a human review.</p>
+        <dl class="cheat">
+          <dt><code>+lib</code> / <code>-lib</code></dt><dd>include / exclude library</dd>
+          <dt><code>h:header</code></dt><dd>header or basename, e.g. <code>h:stdio.h</code></dd>
+          <dt><code>std:&lt;=c99</code></dt><dd>standard version (<code>&lt;=</code>, <code>&lt;</code>, <code>&gt;=</code>, <code>&gt;</code>, <code>=</code>)</dd>
+          <dt><code>is:alloc</code></dt><dd>allocates memory</dd>
+          <dt><code>is:frees</code></dt><dd>frees memory</dd>
+          <dt><code>is:mutates</code></dt><dd>modifies an argument</dd>
+          <dt><code>is:static-buf</code></dt><dd>returns a static buffer</dd>
+          <dt><code>is:threadsafe</code></dt><dd>thread-safe</dd>
+          <dt><code>is:reentrant</code></dt><dd>reentrant</dd>
+          <dt><code>is:deprecated</code></dt><dd>deprecated</dd>
+          <dt><code>is:dangerous</code></dt><dd>dangerous</dd>
+          <dt><code>is:reviewed</code></dt><dd>human-reviewed</dd>
+          <dt><code>not:flag</code></dt><dd>negate any flag above</dd>
+        </dl>
+      </section>
+
+      <section class="side-block side-keys" aria-labelledby="side-keys">
+        <h2 id="side-keys">Keyboard</h2>
+        <dl class="cheat cheat-keys">
+          <dt><kbd>/</kbd></dt><dd>focus search box</dd>
+          <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>move through results</dd>
+          <dt><kbd>Enter</kbd></dt><dd>open selected / first result</dd>
+          <dt><kbd>Esc</kbd></dt><dd>back to results / home</dd>
+        </dl>
+      </section>
+    </aside>
+
+    <main id="main" class="content" tabindex="-1">
+      <div id="view" class="view">
+        <noscript>
+          <div class="notice notice-error"><strong>JavaScript is required.</strong> Coogle runs the search engine in your browser; enable JavaScript to search the offline database.</div>
+        </noscript>
+      </div>
+    </main>
+  </div>
+
+  <footer class="footer">
+    <span>Coogle — offline C API search. Data and docs are generated locally; fonts are SIL OFL (JetBrains Mono, Inter).</span>
+    <span class="footer-links"><a href="test.html">Engine test page</a></span>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Data and classic scripts only: no modules, no fetch/XHR, relative URLs. -->
+  <script src="db/index.js"></script>
+  <script src="js/cdecl.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/highlight.js"></script>
+  <script src="js/router.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+[
+  {
+    "id": "win32/LoadLibraryW",
+    "since": "Win32",
+    "summary": "Loads a DLL or executable module into the calling process and returns a handle to it.",
+    "params": [
+      {
+        "name": "lpLibFileName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Wide (UTF-16) path or module name of the DLL to load. If no path is given the standard DLL search order is used; if no extension is present, .dll is assumed (a trailing dot prevents that)."
+      }
+    ],
+    "returns": {
+      "desc": "Handle (HMODULE) to the loaded module, or NULL on failure. The module stays loaded until the matching FreeLibrary call.",
+      "ownership": "owned",
+      "on_error": "Returns NULL on failure; call GetLastError() (ERROR_MOD_NOT_FOUND, ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND, ERROR_BAD_EXE_FORMAT, ERROR_ACCESS_DENIED, ERROR_DLL_INIT_FAILED, ERROR_INVALID_PARAMETER)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "loaded module mapping and an increment of the process module reference count",
+        "free_with": "win32/FreeLibrary"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process loaded-module list and per-module load reference counts",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["win32/GetProcAddress", "win32/FreeLibrary"]
+    },
+    "implementation": "kernelbase!LoadLibraryW calls ntdll!LdrLoadDll under the loader lock. LdrLoadDll resolves the name through the DLL search order (application directory, system32, Windows directory, current directory, PATH, depending on SafeDllSearchMode and any configured DLL directories), checks whether the module is already loaded and if so increments its reference count, otherwise maps the PE image sections, resolves imports, applies base relocations, initializes TLS, calls TLS callbacks and DllMain(DLL_PROCESS_ATTACH), and registers the module in the PEB loader list. Loading a module can recursively load its dependencies. Use LoadLibraryExW with explicit search flags (or SetDefaultDllDirectories) to avoid search-order hijacking.",
+    "pitfalls": [
+      "Always check NULL and GetLastError; call FreeLibrary once per successful LoadLibrary call",
+      "Never call LoadLibrary/FreeLibrary from DllMain—the loader lock causes deadlocks",
+      "DLL search-order hijacking: load by full path or use LoadLibraryExW with LOAD_LIBRARY_SEARCH_* flags for security",
+      "Do not use function pointers obtained from the module after the reference count drops to zero via FreeLibrary",
+      "The DLL's bitness/architecture must match the process (x86 vs x64 vs ARM64)",
+      "The module's DllMain runs synchronously during LoadLibrary, so slow or buggy DllMain blocks the caller",
+      "LoadLibraryA converts the name from the ANSI code page and can fail or mangle Unicode paths; prefer the W version"
+    ],
+    "example": "HMODULE mod = LoadLibraryW(L\"user32.dll\");\nif (!mod) {\n    DWORD err = GetLastError();\n    return 1;\n}\nFARPROC fn = GetProcAddress(mod, \"MessageBoxW\");\n/* use fn ... */\nFreeLibrary(mod);",
+    "see_also": ["win32/GetProcAddress", "win32/FreeLibrary", "win32/GetLastError"],
+    "tags": ["windows", "dll", "handle", "allocates", "ownership-transfer", "lifetime-pair"],
+    "reviewed": false
+  },
+  {
+    "id": "win32/GetProcAddress",
+    "since": "Win32",
+    "summary": "Retrieves the address of an exported function or variable from a loaded DLL module.",
+    "params": [
+      {
+        "name": "hModule",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to the loaded module (from LoadLibraryW/LoadLibraryA or GetModuleHandleW) whose export table is searched."
+      },
+      {
+        "name": "lpProcName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated export name (case-sensitive), or an ordinal value encoded with MAKEINTRESOURCEA(ordinal) in the low 16 bits."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the exported function or variable, or NULL if the export was not found.",
+      "ownership": "borrowed",
+      "on_error": "Returns NULL if the export does not exist or the module handle is invalid; call GetLastError() (ERROR_PROC_NOT_FOUND, ERROR_MOD_NOT_FOUND, ERROR_INVALID_HANDLE). Clear last error before the call if you rely on it."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "loaded module export directory and forwarder resolution state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["win32/LoadLibraryW", "win32/FreeLibrary"]
+    },
+    "implementation": "Walks the module's PE export directory in memory: binary-searches the sorted AddressOfNames table for a matching name (names are case-sensitive) and indexes AddressOfNameOrdinals to find the function RVA, or uses the ordinal directly when lpProcName is an ordinal. If the export is a forwarder string (\"DLL.Func\"), the loader loads the target DLL and resolves the forwarded export recursively. The returned address points into the mapped image (code or data) and remains valid only while the module stays loaded. GetProcAddress does not trigger any initialization beyond forwarder DLL loading.",
+    "pitfalls": [
+      "Cast the FARPROC result to the exact function pointer type before calling; calling through an incompatible type or calling convention corrupts the stack/registers (especially __stdcall on x86)",
+      "Export names are case-sensitive; use MAKEINTRESOURCEA(ordinal) for ordinal-only exports",
+      "For exported data variables, cast the result to a pointer-to-variable type (e.g. int *), not a function pointer",
+      "Do not FreeLibrary the module while pointers from GetProcAddress are still in use",
+      "Check NULL and GetLastError; last error may be stale if not cleared before the call",
+      "Forwarded exports can cause additional modules to be loaded, affecting the module refcounts",
+      "Not every DLL function is exported; some are only available via headers/import libs or are delay-loaded"
+    ],
+    "example": "HMODULE mod = LoadLibraryW(L\"user32.dll\");\nif (mod) {\n    FARPROC fp = GetProcAddress(mod, \"MessageBoxW\");\n    if (fp) {\n        int (WINAPI *msgbox)(HWND, LPCWSTR, LPCWSTR, UINT) =\n            (int (WINAPI *)(HWND, LPCWSTR, LPCWSTR, UINT))fp;\n        msgbox(NULL, L\"Hi\", L\"Title\", MB_OK);\n    }\n    FreeLibrary(mod);\n}",
+    "see_also": ["win32/LoadLibraryW", "win32/FreeLibrary", "win32/GetLastError", "win32/MessageBoxW"],
+    "tags": ["windows", "dll", "handle", "error-handling"],
+    "reviewed": false
+  },
+  {
+    "id": "win32/FreeLibrary",
+    "since": "Win32",
+    "summary": "Decrements the reference count of a loaded DLL module and unloads it when the count reaches zero.",
+    "params": [
+      {
+        "name": "hLibModule",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to a loaded module returned by LoadLibraryW/LoadLibraryA or LoadLibraryEx (not a handle to the main executable obtained with GetModuleHandle(NULL))."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero on success, or zero on failure.",
+      "ownership": "none",
+      "on_error": "Returns 0 on failure; call GetLastError() (ERROR_MOD_NOT_FOUND, ERROR_INVALID_HANDLE). Pointers obtained from the module become invalid once its reference count reaches zero."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": "process loaded-module list and per-module load reference counts",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["win32/LoadLibraryW", "win32/GetProcAddress"]
+    },
+    "implementation": "kernelbase!FreeLibrary calls ntdll!LdrUnloadDll under the loader lock, decrementing the module's load reference count. If the count is still above zero (for example another LoadLibrary or a forwarder reference exists), the module remains mapped and only the count changes. When the count reaches zero, the loader calls the DLL's DllMain(DLL_PROCESS_DETACH), runs TLS callbacks/destructors, unmaps the image sections and removes it from the process module list. The loader does not unload the primary executable or modules pinned by KnownDLLs/process references.",
+    "pitfalls": [
+      "Every successful LoadLibrary call needs a matching FreeLibrary; unmatched calls leak or unload too early",
+      "Never call FreeLibrary while still calling functions or using data pointers obtained from the module (use-after-unload crash)",
+      "Do not call FreeLibrary from DllMain—it deadlocks on the loader lock",
+      "Do not FreeLibrary the handle of the main executable (GetModuleHandle(NULL))",
+      "A module may stay loaded because of other reference counts or thread-local references; FreeLibrary returning success does not always mean immediate unmapping",
+      "Double-freeing a module handle is undefined and corrupts loader reference counts",
+      "Use FreeLibraryAndExitThread when a thread running inside a DLL wants to unload the DLL and exit safely"
+    ],
+    "example": "HMODULE mod = LoadLibraryW(L\"user32.dll\");\nif (mod) {\n    /* use GetProcAddress and the exported functions ... */\n    FreeLibrary(mod);\n    mod = NULL;\n}",
+    "see_also": ["win32/LoadLibraryW", "win32/GetProcAddress", "win32/GetLastError"],
+    "tags": ["windows", "dll", "frees", "handle", "lifetime-pair"],
+    "reviewed": false
+  }
+]

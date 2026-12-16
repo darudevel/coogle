@@ -1,0 +1,203 @@
+[
+  {
+    "id": "libc/asctime",
+    "since": "C89",
+    "summary": "Formats a broken-down time as an English fixed-format 26-character string in a static buffer.",
+    "params": [
+      {
+        "name": "timeptr",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to a struct tm with fields in their normal ranges (tm_wday 0-6, tm_mon 0-11, tm_mday 1-31, tm_hour 0-23, tm_min 0-59, tm_sec 0-60, tm_year years since 1900)."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to a static NUL-terminated string of the form \"Www Mmm dd hh:mm:ss yyyy\\n\" (26 bytes including NUL), or NULL if a field is out of range.",
+      "ownership": "static",
+      "on_error": "Returns NULL if a struct tm field is out of range (C23/POSIX; older standards left it undefined)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "static 26-byte buffer shared with ctime",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": true,
+      "dangerous": false,
+      "alternatives": ["posix/asctime_r", "libc/strftime", "posix/ctime_r"]
+    },
+    "implementation": "Writes into a static char buffer using the fixed English day and month abbreviations (Sun..Sat, Jan..Dec), always two-digit zero-padded day, hour, minute, second and four-digit year, followed by a newline. The day of week and month come from the struct tm fields you supply (tm_wday, tm_mon); the function does not validate consistency with the calendar or call mktime. glibc, musl and UCRT all use a static buffer (UCRT uses per-thread storage, so it is thread-safe on Windows, but portably it is not). C23 marks asctime and ctime as obsolescent/deprecated; strftime is preferred.",
+    "pitfalls": [
+      "The returned string lives in a static buffer overwritten by the next asctime or ctime call (and not thread-safe)",
+      "The result ends with a newline character",
+      "All struct tm fields must be in normal ranges; tm_year is years since 1900 and tm_mon is 0-11",
+      "Always prints English abbreviations regardless of locale and cannot be customized; use strftime for anything else",
+      "Year formatting beyond 4 digits or negative years is undefined/out of range",
+      "Deprecated in C23; use strftime or asctime_r"
+    ],
+    "example": "time_t now = time(NULL);\nstruct tm *tm = localtime(&now);\nif (tm) fputs(asctime(tm), stdout);",
+    "see_also": ["libc/ctime", "libc/gmtime", "libc/localtime", "libc/mktime", "libc/strftime", "posix/asctime_r", "posix/ctime_r"],
+    "tags": ["time", "formatting", "static-buffer", "hidden-state", "not-thread-safe", "deprecated"],
+    "reviewed": true
+  },
+  {
+    "id": "libc/time",
+    "since": "C89",
+    "summary": "Returns the current calendar time as a time_t value.",
+    "params": [
+      {
+        "name": "timer",
+        "dir": "out",
+        "nullable": true,
+        "desc": "If non-NULL, pointer to a time_t that also receives the current time; NULL when only the return value is needed."
+      }
+    ],
+    "returns": {
+      "desc": "The current calendar time as time_t (seconds since the Unix epoch 1970-01-01 00:00:00 UTC on POSIX/Windows), or (time_t)-1 if the time is not available.",
+      "ownership": "none",
+      "on_error": "Returns (time_t)-1 if the calendar time is not available; because -1 is also a valid time, treat it as an error only when the platform documents errno being set."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "timer"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/timespec_get",
+        "libc/clock",
+        "libc/localtime",
+        "libc/gmtime"
+      ]
+    },
+    "implementation": "On POSIX systems it is typically a wrapper around clock_gettime(CLOCK_REALTIME) or gettimeofday, returning whole seconds since 1970-01-01T00:00:00Z. On Windows the UCRT's _time64 obtains the system time with GetSystemTimeAsFileTime/SystemTimeToFileTime, converts the FILETIME (100 ns intervals since 1601) to seconds since 1970, and returns 64-bit time_t; the legacy 32-bit _time returns 32-bit seconds. If timer is non-NULL the result is also stored through it. The Unix epoch ignores leap seconds, so the value is not strictly a count of elapsed SI seconds, and the system clock can be adjusted by NTP or the user.",
+    "pitfalls": [
+      "(time_t)-1 can be either an error or the valid time one second before the epoch; set/check errno where supported",
+      "Calendar time is wall-clock time and not monotonic: it can jump backward or forward due to NTP/manual clock changes; use clock_gettime(CLOCK_MONOTONIC) for measuring intervals",
+      "Granularity is one second; use timespec_get/clock_gettime/GetSystemTimePreciseAsFileTime for sub-second precision",
+      "On 32-bit time_t platforms the value overflows in January 2038 (Y2038 problem)",
+      "timer must point to a writable time_t if non-NULL; misalignment can fault on strict-alignment targets",
+      "The encoding of time_t is implementation-defined but practically Unix seconds on POSIX and modern Windows"
+    ],
+    "example": "time_t now = time(NULL);\nif (now == (time_t)-1) {\n    perror(\"time\");\n    return 1;\n}\nprintf(\"%lld\\n\", (long long)now);",
+    "see_also": [
+      "libc/localtime",
+      "libc/gmtime",
+      "libc/strftime",
+      "libc/mktime",
+      "libc/clock",
+      "libc/difftime"
+    ],
+    "tags": [
+      "time"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "libc/strftime",
+    "since": "C89",
+    "summary": "Formats a broken-down time according to a format string into a caller-supplied buffer.",
+    "params": [
+      {
+        "name": "s",
+        "dir": "out",
+        "nullable": false,
+        "size_param": "maxsize",
+        "desc": "Output buffer receiving the formatted string, NUL-terminated on success."
+      },
+      {
+        "name": "maxsize",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of bytes to write including the terminating NUL; if 0, s may be NULL and nothing is written."
+      },
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Format string containing literal characters and % conversion specifiers (for example %Y-%m-%d %H:%M:%S)."
+      },
+      {
+        "name": "timeptr",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Broken-down time to format; fields use struct tm conventions (tm_year since 1900, tm_mon 0-11, tm_mday 1-31, tm_wday 0-6, tm_yday 0-365)."
+      }
+    ],
+    "returns": {
+      "desc": "Number of bytes placed in s excluding the terminating NUL, or 0 if the formatted string (plus NUL) would not fit in maxsize, if an error occurred, or if the result is legitimately empty.",
+      "ownership": "none",
+      "on_error": "Returns 0 when the result plus NUL exceeds maxsize or when formatting fails; an empty result also returns 0, so inspect the buffer/format to tell them apart."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "s"
+      ],
+      "hidden_state": "locale data from LC_TIME (names, date/time conventions, alt digits)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/asctime",
+        "libc/ctime"
+      ]
+    },
+    "implementation": "Walks the format string, copying ordinary characters while checking the maxsize budget, and expanding % specifiers into s using the struct tm fields and the current locale's LC_TIME data. Standard specifiers include %Y %y %C %m %d %e %H %I %M %S %a %A %b %B %h %p %P %j %U %W %w %u %g %G %V %z %Z %c %x %X %D %F %T %R %r %n %t %% (the C standard subset plus common POSIX/C99 extensions), and POSIX E/O modifiers select locale alternative representations. glibc and musl compute most fields directly from timeptr; implementations may normalize using tm_yday/tm_wday or call mktime internally for %c/%x/%X. It always NUL-terminates when maxsize > 0 and returns the number of non-NUL bytes written, or 0 if the result would not fit.",
+    "pitfalls": [
+      "A return value of 0 is ambiguous: buffer too small, invalid specifier, error, or empty format string result",
+      "The buffer size maxsize must include space for the terminating NUL",
+      "Output depends on LC_TIME; call setlocale(LC_TIME, ...) or LC_ALL and beware locales whose month/day names exceed your buffer",
+      "struct tm fields must be in valid ranges, and tm_wday/tm_yday are used by some specifiers; call mktime or gmtime/localtime first to normalize",
+      "Some % specifiers (like %z, %Z, %s and %N) are POSIX/GNU extensions not guaranteed on all C libraries or Windows UCRT",
+      "Not async-signal-safe, and changing the locale concurrently from another thread is not safe",
+      "The format string is interpreted; never pass untrusted user text directly as format (embedded % can crash or leak data)"
+    ],
+    "example": "char buf[64];\ntime_t now = time(NULL);\nstruct tm *tm = localtime(&now);\nif (tm && strftime(buf, sizeof buf, \"%Y-%m-%d %H:%M:%S\", tm) > 0)\n    puts(buf);",
+    "see_also": [
+      "libc/time",
+      "libc/localtime",
+      "libc/gmtime",
+      "libc/mktime",
+      "libc/asctime",
+      "libc/ctime"
+    ],
+    "tags": [
+      "time",
+      "formatting",
+      "locale-dependent",
+      "bounds-checked",
+      "mutates-input"
+    ],
+    "reviewed": false
+  }
+]

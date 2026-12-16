@@ -1,0 +1,38 @@
+/* coogle.rc - icon and VERSIONINFO for coogle.exe.
+ * Compiled from the repository root with: windres -I. src/launcher/coogle.rc */
+#include <winver.h>
+
+#define IDI_ICON1 101
+
+LANGUAGE 0x09, 0x01
+
+IDI_ICON1 ICON "web/assets/favicon.ico"
+
+1 VERSIONINFO
+ FILEVERSION 1,0,0,0
+ PRODUCTVERSION 1,0,0,0
+ FILEFLAGSMASK 0x3fL
+ FILEFLAGS 0x0L
+ FILEOS 0x40004L
+ FILETYPE 0x1L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "CompanyName", "Coogle"
+            VALUE "FileDescription", "Coogle - Hoogle-style C API search launcher"
+            VALUE "FileVersion", "1.0.0.0"
+            VALUE "InternalName", "coogle"
+            VALUE "LegalCopyright", "MIT License"
+            VALUE "OriginalFilename", "coogle.exe"
+            VALUE "ProductName", "Coogle"
+            VALUE "ProductVersion", "1.0.0.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END

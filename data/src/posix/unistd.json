@@ -1,0 +1,176 @@
+[
+  {
+    "id": "posix/read",
+    "since": "POSIX.1-2001",
+    "summary": "Reads up to count bytes from a file descriptor into a caller-supplied buffer.",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "File descriptor to read from (regular file, pipe, terminal, socket or device)."
+      },
+      {
+        "name": "buf",
+        "dir": "out",
+        "nullable": false,
+        "size_param": "count",
+        "desc": "Buffer receiving the bytes; must have room for at least count bytes."
+      },
+      {
+        "name": "count",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of bytes to read."
+      }
+    ],
+    "returns": {
+      "desc": "Number of bytes read (0 at end-of-file), or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EAGAIN/EWOULDBLOCK if the descriptor is nonblocking and no data is available, EINTR if interrupted by a signal, EBADF for an invalid descriptor, EFAULT for an invalid buffer, EIO on an I/O error, EINVAL for an unsuitable descriptor or count."
+    },
+    "errno": ["EAGAIN", "EBADF", "EFAULT", "EINTR", "EINVAL", "EIO"],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": ["buf"],
+      "hidden_state": "kernel file offset and file status flags associated with the open file description",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["libc/fread", "posix/recv"]
+    },
+    "implementation": "A thin wrapper around the kernel read system call (on Linux, read(2) via musl's syscall inline; on Windows the UCRT's _read translates a CRT file descriptor to ReadFile on the underlying OS handle). The kernel copies at most count bytes into buf, advances the file offset for regular files/seekable descriptors, and may return fewer bytes than requested for pipes, terminals, sockets, signals, or very large requests (Linux caps a single transfer at about 2 GiB). It never retries after EINTR and does no NUL termination or stdio buffering.",
+    "pitfalls": [
+      "A short read is normal on pipes, terminals and sockets, and even on files with signals; loop until the wanted number of bytes is read or 0 (EOF) is returned",
+      "Handle EINTR by retrying when appropriate",
+      "count must not exceed the size of buf, and reading into an invalid or read-only buffer faults",
+      "A return value of 0 means end-of-file, not an error",
+      "Concurrent reads on the same descriptor race on the shared file offset; use pread or separate file descriptions for parallel reads",
+      "Do not mix read() with buffered stdio calls (fread/fgets) on the same underlying descriptor/stream without synchronization",
+      "On Windows the CRT descriptor must be opened in binary mode (_O_BINARY) to avoid Ctrl-Z EOF and CRLF translation differences for text"
+    ],
+    "example": "char buf[128];\nssize_t n = read(fd, buf, sizeof buf);\nif (n < 0)\n    perror(\"read\");\nelse if (n > 0)\n    write(STDOUT_FILENO, buf, (size_t)n);",
+    "see_also": ["posix/write", "posix/open", "posix/close", "libc/fread", "posix/recv"],
+    "tags": ["io", "input", "posix", "mutates-input", "async-signal-safe", "errno"],
+    "reviewed": false
+  },
+  {
+    "id": "posix/write",
+    "since": "POSIX.1-2001",
+    "summary": "Writes up to count bytes from a buffer to a file descriptor.",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "File descriptor to write to (regular file, pipe, terminal, socket or device)."
+      },
+      {
+        "name": "buf",
+        "dir": "in",
+        "nullable": false,
+        "size_param": "count",
+        "desc": "Buffer containing the bytes to write."
+      },
+      {
+        "name": "count",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of bytes to write."
+      }
+    ],
+    "returns": {
+      "desc": "Number of bytes actually written (which may be less than count), or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EAGAIN/EWOULDBLOCK for a nonblocking descriptor that cannot accept data, EBADF, EFAULT, EFBIG (file size limit), EINTR, EIO, ENOSPC (device full), EPIPE (pipe/socket closed; also raises SIGPIPE unless ignored or suppressed)."
+    },
+    "errno": ["EAGAIN", "EBADF", "EFAULT", "EFBIG", "EINTR", "EIO", "ENOSPC", "EPIPE"],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "kernel file offset and file status flags associated with the open file description",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["libc/fwrite", "posix/send", "libc/fputs"]
+    },
+    "implementation": "A thin wrapper around the kernel write system call (the Windows UCRT's _write translates the CRT descriptor to WriteFile). The kernel copies up to count bytes from buf to the open file description; regular files advance the file offset or append atomically if O_APPEND was set. Writes to pipes, sockets, terminals and nonblocking descriptors can be partial, and writes larger than SSIZE_MAX or platform limits are capped or rejected. On Windows text-mode CRT descriptors, '\\n' is translated to \"\\r\\n\".",
+    "pitfalls": [
+      "Always handle short writes by looping until all bytes are written (or error/EOF for nonblocking)",
+      "Retry on EINTR, and handle SIGPIPE (ignore it or use send with MSG_NOSIGNAL) because writing to a closed pipe kills the process by default",
+      "count larger than buf reads out of bounds",
+      "Data in the kernel page cache is not guaranteed durable on disk until fsync/fdatasync or FlushFileBuffers",
+      "Do not mix write() with stdio output on the same underlying open file without fflush/coordination",
+      "On Windows use _setmode(_fileno(stdout), _O_BINARY) or raw Win32 handles for binary/Unicode output; _write is ANSI byte oriented"
+    ],
+    "example": "const char msg[] = \"hello\\n\";\nssize_t n = write(STDOUT_FILENO, msg, sizeof msg - 1);\nif (n < 0)\n    perror(\"write\");",
+    "see_also": ["posix/read", "posix/open", "posix/close", "libc/fwrite", "posix/send", "posix/fsync"],
+    "tags": ["io", "output", "posix", "async-signal-safe", "errno"],
+    "reviewed": false
+  },
+  {
+    "id": "posix/close",
+    "since": "POSIX.1-2001",
+    "summary": "Closes a file descriptor, releasing the process's reference to the underlying open file description.",
+    "params": [
+      {
+        "name": "fd",
+        "dir": "in",
+        "nullable": false,
+        "desc": "File descriptor to close."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EBADF if fd is not an open descriptor, EINTR if interrupted by a signal, EIO if an I/O error occurred while flushing/closing. On Linux the descriptor is closed even when close reports EINTR, so retrying can close a reused descriptor."
+    },
+    "errno": ["EBADF", "EINTR", "EIO"],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": "process file descriptor table",
+      "returns_ptr_into": null,
+      "pair": "posix/open"
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": true,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["libc/fclose", "win32/CloseHandle"]
+    },
+    "implementation": "The kernel removes the descriptor from the process's file descriptor table and decrements the reference count of the open file description; when the last reference is gone any pending file locks are released and, if the file was unlinked, its data blocks are freed. Buffering is not involved: close() does not flush stdio buffers (call fflush/fclose on FILE streams first), and for sockets it performs a normal close (TCP FIN/lingering close). On Windows the CRT's _close releases the CRT descriptor slot and calls CloseHandle on the OS handle. The descriptor number becomes available for reuse immediately after close returns.",
+    "pitfalls": [
+      "Never close the same descriptor twice: the second close fails with EBADF or, worse, closes a descriptor reused by another thread",
+      "Do not retry close on EINTR on Linux because the descriptor is already closed; POSIX leaves the state unspecified",
+      "Use fclose() for FILE* streams, CloseHandle for Win32 handles, and closesocket for Windows sockets, not close()",
+      "Closing does not flush buffered stdio data or guarantee data is on disk; check errors on slow devices too",
+      "Concurrent close of a descriptor in use by another thread is a race (use shutdown for sockets or synchronize)",
+      "Descriptors 0, 1 and 2 are stdin/stdout/stderr; closing them without redirecting causes later opens to reuse those numbers unexpectedly"
+    ],
+    "example": "int fd = open(\"data.txt\", O_RDONLY);\nif (fd < 0) {\n    perror(\"open\");\n    return 1;\n}\nchar c;\nssize_t n = read(fd, &c, 1);\n(void)n;\nif (close(fd) != 0)\n    perror(\"close\");",
+    "see_also": ["posix/open", "posix/read", "posix/write", "libc/fclose"],
+    "tags": ["io", "file", "posix", "frees", "lifetime-pair", "async-signal-safe", "errno"],
+    "reviewed": false
+  }
+]

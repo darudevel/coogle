@@ -1,0 +1,304 @@
+[
+  {
+    "id": "curl/curl_easy_init",
+    "since": "curl 8.x",
+    "summary": "Starts a libcurl easy session and returns a new easy handle.",
+    "params": [],
+    "returns": {
+      "desc": "A newly allocated CURL easy handle, or NULL if initialization failed (typically out of memory).",
+      "ownership": "owned",
+      "on_error": "Returns NULL on failure."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "CURL easy handle and its associated state",
+        "free_with": "curl/curl_easy_cleanup"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": "curl/curl_easy_cleanup"
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["curl/curl_easy_duphandle"]
+    },
+    "implementation": "Must be called after curl_global_init (libcurl calls it automatically on first use, which is not thread-safe; call it explicitly before starting threads). curl_easy_init allocates a CURL struct with calloc, initializes default options (no URL, follow-location off, no timeouts, default user agent, etc.), sets up internal linked lists and state, and returns the pointer. No network connection is made until curl_easy_perform is called. The handle owns all options set on it. Each easy handle should be used by only one thread at a time; different handles can be used concurrently. libcurl easy handles are never shared between threads simultaneously.",
+    "pitfalls": [
+      "Call curl_global_init(CURL_GLOBAL_DEFAULT) once before creating handles in multithreaded programs, and curl_global_cleanup at exit",
+      "Always match with curl_easy_cleanup(); leaking the handle leaks connections, cookies and memory",
+      "A single easy handle must not be used concurrently from multiple threads",
+      "A new handle has no URL; set CURLOPT_URL before curl_easy_perform or the transfer fails with CURLE_URL_MALFORMAT",
+      "curl_easy_init returns NULL only on allocation failure; network errors appear later from curl_easy_perform",
+      "Reuse a handle for multiple transfers (after resetting options with curl_easy_reset) to keep connections alive in the connection cache"
+    ],
+    "example": "curl_global_init(CURL_GLOBAL_DEFAULT);\nCURL *h = curl_easy_init();\nif (!h) return 1;\ncurl_easy_setopt(h, CURLOPT_URL, \"https://example.com/\");\nCURLcode rc = curl_easy_perform(h);\nif (rc != CURLE_OK) fprintf(stderr, \"%s\\n\", curl_easy_strerror(rc));\ncurl_easy_cleanup(h);\ncurl_global_cleanup();",
+    "see_also": ["curl/curl_easy_cleanup", "curl/curl_easy_setopt", "curl/curl_easy_perform", "curl/curl_easy_duphandle", "curl/curl_easy_reset", "curl/curl_global_init", "curl/curl_global_cleanup"],
+    "tags": ["curl", "http", "allocates", "ownership-transfer", "handle", "lifetime-pair"],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_easy_cleanup",
+    "since": "curl 8.x",
+    "summary": "Ends a libcurl easy session and frees the easy handle.",
+    "params": [
+      {
+        "name": "handle",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Easy handle to free, or NULL (a no-op in current libcurl)."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": "curl/curl_easy_init"
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Closes any live connections owned by the handle (unless they are shared through a share handle), frees all option strings/slists/mime structures set on the handle, destroys the connection cache and cookie data associated with the handle, and frees the CURL struct itself. If handle is NULL, libcurl returns immediately. It does not call curl_global_cleanup; other easy handles are unaffected. Must not be called while a transfer on the same handle is running in another thread.",
+    "pitfalls": [
+      "Using the handle after cleanup is a use-after-free",
+      "Do not clean up a handle that another thread is using in curl_easy_perform",
+      "Strings passed to curl_easy_setopt(CURLOPT_URL, ...) are copied by libcurl, but some options take pointers that must stay alive until cleanup; free them only after curl_easy_cleanup",
+      "curl_easy_cleanup does not free strings returned by curl_easy_escape/curl_easy_unescape; those must be released with curl_free()",
+      "Call curl_global_cleanup only after all easy handles are cleaned up"
+    ],
+    "example": "CURL *h = curl_easy_init();\n/* use h ... */\ncurl_easy_cleanup(h);\nh = NULL;",
+    "see_also": ["curl/curl_easy_init", "curl/curl_easy_reset", "curl/curl_global_cleanup", "curl/curl_easy_duphandle"],
+    "tags": ["curl", "http", "frees", "handle", "lifetime-pair"],
+    "reviewed": true
+  },
+  {
+    "id": "curl/curl_easy_setopt",
+    "since": "curl 8.x",
+    "summary": "Sets an option on a libcurl easy handle.",
+    "params": [
+      {
+        "name": "curl",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Easy handle created by curl_easy_init on which the option is stored."
+      },
+      {
+        "name": "option",
+        "dir": "in",
+        "nullable": false,
+        "desc": "CURLoption constant selecting the option to set (for example CURLOPT_URL, CURLOPT_WRITEFUNCTION, CURLOPT_TIMEOUT, CURLOPT_POSTFIELDS)."
+      }
+    ],
+    "returns": {
+      "desc": "CURLE_OK (0) if the option was accepted, or a CURLcode error such as CURLE_UNKNOWN_OPTION, CURLE_BAD_FUNCTION_ARGUMENT, CURLE_OUT_OF_MEMORY.",
+      "ownership": "none",
+      "on_error": "Returns a CURLcode error directly; errno is not used. Typical failures: CURLE_UNKNOWN_OPTION (option not supported/unknown), CURLE_BAD_FUNCTION_ARGUMENT (invalid type/value), CURLE_OUT_OF_MEMORY."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "curl"
+      ],
+      "hidden_state": "option values (copied strings/slists, numeric flags, callback pointers, opaque pointers) stored inside the easy handle",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "curl/curl_easy_reset",
+        "curl/curl_easy_perform"
+      ]
+    },
+    "implementation": "The variadic third argument is read according to the CURLoption's type bits and stored inside the CURL struct or its option table. String-like options such as CURLOPT_URL, CURLOPT_USERAGENT and CURLOPT_USERPWD are copied into handle-owned memory; slist options are copied/owned by libcurl where documented; numeric options store long/off_t/curl_off_t values; function pointer options store callbacks invoked during transfer; some pointer options (notably CURLOPT_POSTFIELDS without CURLOPT_COPYPOSTFIELDS, CURLOPT_PRIVATE, CURLOPT_READDATA/WRITEDATA user pointers) keep the caller's pointer without copying. Option ordering matters for a few dependent options (for example CURLOPT_POSTFIELDS implies POST and sets the size unless CURLOPT_POSTFIELDSIZE is set, HTTPGET switches back to GET).",
+    "pitfalls": [
+      "The variadic argument type must match the option exactly: char* for string options, long for CURLOPT_TIMEOUT/CURLOPT_FOLLOWLOCATION (pass 1L not 1), curl_off_t for *_LARGE options, function pointers for callbacks; mismatches are undefined behavior on 64-bit varargs",
+      "Check the returned CURLcode; CURLE_UNKNOWN_OPTION means the option id or libcurl build does not support it",
+      "Some options store the pointer without copying (CURLOPT_POSTFIELDS data must stay alive and unmodified until the transfer finishes; CURLOPT_WRITEDATA points to your buffer/struct)",
+      "An easy handle must not be used by two threads at once—each thread needs its own handle (handles are not internally locked)",
+      "Options are not reset between curl_easy_perform calls; call curl_easy_reset or explicitly change options",
+      "Call curl_global_init before creating/using handles in multithreaded programs"
+    ],
+    "example": "CURL *h = curl_easy_init();\nif (!h) return 1;\ncurl_easy_setopt(h, CURLOPT_URL, \"https://example.com/\");\ncurl_easy_setopt(h, CURLOPT_FOLLOWLOCATION, 1L);\ncurl_easy_setopt(h, CURLOPT_TIMEOUT, 5L);\nCURLcode rc = curl_easy_perform(h);\nif (rc != CURLE_OK) fprintf(stderr, \"%s\\n\", curl_easy_strerror(rc));\ncurl_easy_cleanup(h);",
+    "see_also": [
+      "curl/curl_easy_perform",
+      "curl/curl_easy_init",
+      "curl/curl_easy_reset",
+      "curl/curl_easy_cleanup",
+      "curl/curl_easy_strerror"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "handle",
+      "network",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "curl/curl_easy_perform",
+    "since": "curl 8.x",
+    "summary": "Performs a blocking network transfer using the options configured on an easy handle.",
+    "params": [
+      {
+        "name": "curl",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Easy handle with at least a URL or transfer configuration set; its connection cache, cookies and statistics are updated by the transfer."
+      }
+    ],
+    "returns": {
+      "desc": "CURLE_OK on successful completion, or a CURLcode error code describing the failure.",
+      "ownership": "none",
+      "on_error": "Returns a CURLcode error: CURLE_COULDNT_RESOLVE_HOST/PROXY, CURLE_COULDNT_CONNECT, CURLE_OPERATION_TIMEDOUT, CURLE_URL_MALFORMAT, CURLE_SSL_CONNECT_ERROR, CURLE_WRITE_ERROR (your write callback returned an error), CURLE_ABORTED_BY_CALLBACK, CURLE_PARTIAL_FILE, CURLE_OUT_OF_MEMORY. Use curl_easy_strerror for text."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "curl"
+      ],
+      "hidden_state": "connection cache, cookie state, resolved host cache and response info stored in the handle",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "curl/curl_easy_setopt",
+        "curl/curl_easy_getinfo",
+        "curl/curl_multi_perform"
+      ]
+    },
+    "implementation": "Runs libcurl's synchronous easy-interface transfer state machine on the calling thread: resolves the host (threaded or blocking resolver depending on build), establishes a TCP and TLS connection (or reuses a compatible connection from the handle's connection cache), sends the HTTP/FTP/etc. request, reads headers and body, and invokes the configured callbacks (CURLOPT_WRITEFUNCTION, CURLOPT_HEADERFUNCTION, CURLOPT_READFUNCTION, progress/xferinfo, debug) on the same thread. If no write callback is set, the default writes the response body to stdout (fwrite). Redirects, authentication and cookies are handled according to options. The call blocks until the transfer completes, fails or times out, keeping connections alive for reuse on subsequent calls.",
+    "pitfalls": [
+      "It blocks until completion—don't call it on a GUI/event-loop thread without the multi interface or a worker thread",
+      "The default write function prints response bodies to stdout; always set CURLOPT_WRITEFUNCTION/CURLOPT_WRITEDATA for real applications",
+      "No timeout is set by default; configure CURLOPT_CONNECTTIMEOUT/CURLOPT_TIMEOUT or transfers can hang",
+      "Never use the same easy handle from multiple threads concurrently; use one handle per thread or the multi interface",
+      "Check the CURLcode and the byte/return values from your write callback; partial output may already be stored on error",
+      "Request body pointers (CURLOPT_POSTFIELDS, READDATA) must remain valid until the call returns",
+      "Call curl_easy_cleanup after use, and curl_global_init before creating handles in threaded programs"
+    ],
+    "example": "CURL *h = curl_easy_init();\nif (!h) return 1;\ncurl_easy_setopt(h, CURLOPT_URL, \"https://example.com/\");\ncurl_easy_setopt(h, CURLOPT_FOLLOWLOCATION, 1L);\nCURLcode rc = curl_easy_perform(h);\nif (rc != CURLE_OK)\n    fprintf(stderr, \"curl: %s\\n\", curl_easy_strerror(rc));\ncurl_easy_cleanup(h);",
+    "see_also": [
+      "curl/curl_easy_setopt",
+      "curl/curl_easy_init",
+      "curl/curl_easy_cleanup",
+      "curl/curl_easy_strerror",
+      "curl/curl_easy_reset",
+      "curl/curl_multi_perform"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "network",
+      "io",
+      "blocking",
+      "handle",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "curl/curl_easy_reset",
+    "since": "curl 8.x",
+    "summary": "Resets all options of an easy handle back to their default values while keeping live connections.",
+    "params": [
+      {
+        "name": "curl",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Easy handle whose options and session state should be reset."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [
+        "curl"
+      ],
+      "hidden_state": "option table and session state inside the easy handle; the connection cache is preserved",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "curl/curl_easy_cleanup",
+        "curl/curl_easy_init",
+        "curl/curl_easy_setopt"
+      ]
+    },
+    "implementation": "Frees option-owned allocations (copied strings, slists, mime structures, private data referenced by options) and restores every CURLOPT_* to its default value, clears error buffers and transfer state, but deliberately leaves the connection cache, DNS cache, cookies? (session/cookie state behavior: live connections stay open and reusable) and share-handle attachments intact so subsequent transfers can reuse keep-alive connections. The handle remains valid and does not need to be re-created. Compare with curl_easy_cleanup, which destroys the handle entirely, and curl_easy_duphandle, which copies current options to a new handle.",
+    "pitfalls": [
+      "After reset, no URL is set—you must call curl_easy_setopt(CURLOPT_URL, ...) and any other required options again",
+      "Connection reuse means cookies/session state handled by the connection cache may persist; don't use reset as a security boundary for cookies/history",
+      "Do not call it on a handle with a transfer in progress from another thread",
+      "Handles passed by options that were not copied (e.g. a curl_slist or user data) must be released by you if you allocated them separately",
+      "After reset the handle can be reused; do not call curl_easy_cleanup if you intend to keep using it"
+    ],
+    "example": "CURL *h = curl_easy_init();\nif (!h) return 1;\ncurl_easy_setopt(h, CURLOPT_URL, \"https://example.com/\");\ncurl_easy_perform(h);\ncurl_easy_reset(h);\ncurl_easy_setopt(h, CURLOPT_URL, \"https://example.org/\");\ncurl_easy_perform(h);\ncurl_easy_cleanup(h);",
+    "see_also": [
+      "curl/curl_easy_cleanup",
+      "curl/curl_easy_init",
+      "curl/curl_easy_setopt",
+      "curl/curl_easy_duphandle",
+      "curl/curl_easy_perform"
+    ],
+    "tags": [
+      "curl",
+      "http",
+      "handle",
+      "frees",
+      "not-thread-safe"
+    ],
+    "reviewed": false
+  }
+]

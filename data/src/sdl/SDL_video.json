@@ -1,0 +1,123 @@
+[
+  {
+    "id": "sdl/SDL_CreateWindow",
+    "since": "SDL3",
+    "summary": "Creates a new window with the given title, size and flags.",
+    "params": [
+      {
+        "name": "title",
+        "dir": "in",
+        "nullable": true,
+        "desc": "UTF-8 window title; NULL or empty creates an untitled window."
+      },
+      {
+        "name": "w",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Window width in screen coordinates (pixels on most platforms, points on high-DPI displays)."
+      },
+      {
+        "name": "h",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Window height in screen coordinates."
+      },
+      {
+        "name": "flags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Bitwise OR of SDL_WindowFlags (e.g. SDL_WINDOW_RESIZABLE, SDL_WINDOW_FULLSCREEN, SDL_WINDOW_OPENGL, SDL_WINDOW_VULKAN, SDL_WINDOW_HIDDEN, SDL_WINDOW_HIGH_PIXEL_DENSITY), or 0 for the defaults."
+      }
+    ],
+    "returns": {
+      "desc": "The created window, or NULL on failure; call SDL_GetError() for the error message.",
+      "ownership": "owned",
+      "on_error": "Returns NULL; call SDL_GetError() for details."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "SDL_Window object, native window, associated window surface and graphics context",
+        "free_with": "sdl/SDL_DestroyWindow"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": "sdl/SDL_DestroyWindow"
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["sdl/SDL_CreateWindowWithProperties"]
+    },
+    "implementation": "Requires the video subsystem to be initialized with SDL_Init(SDL_INIT_VIDEO). The call allocates an SDL_Window, chooses the active video backend (Windows, Cocoa, X11, Wayland, Android, ...), creates the native window with the requested geometry, style flags (resizable, borderless, always-on-top, popup menu, tooltip, utility, hidden, ...), display placement (fullscreen, maximized, minimized) and high-DPI settings, then creates the window surface and, if requested, an OpenGL/Vulkan/Metal context. SDL validates flag combinations, sets SDL_WINDOW_INPUT_FOCUS/MOUSE_FOCUS state as events arrive, and enforces that window operations happen on the main thread. On most platforms creating a window must occur on the main thread because of the underlying OS event loop and graphics context rules.",
+    "pitfalls": [
+      "Call SDL_Init(SDL_INIT_VIDEO) before creating windows",
+      "Destroy with SDL_DestroyWindow, never free(); destroy renderers first with SDL_DestroyRenderer",
+      "Window functions must be called from the main thread on macOS and mobile platforms, and generally are not thread-safe",
+      "Check for NULL and print SDL_GetError(); failure is common when no display is available or the video driver cannot be loaded",
+      "Size is in screen coordinates, which differ from pixels on high-DPI displays; use SDL_GetWindowSizeInPixels for the drawable size",
+      "Flags are a bitmask: combine with | and only use valid SDL_WindowFlags values",
+      "Call SDL_PollEvents/SDL_WaitEvent regularly or the window becomes unresponsive"
+    ],
+    "example": "if (!SDL_Init(SDL_INIT_VIDEO)) { /* handle error */ }\nSDL_Window *win = SDL_CreateWindow(\"Coogle demo\", 800, 600,\n                                    SDL_WINDOW_RESIZABLE | SDL_WINDOW_OPENGL);\nif (!win) {\n    SDL_Log(\"create window failed: %s\", SDL_GetError());\n    SDL_Quit();\n    return 1;\n}\n/* ... event loop ... */\nSDL_DestroyWindow(win);\nSDL_Quit();",
+    "see_also": ["sdl/SDL_DestroyWindow", "sdl/SDL_Init", "sdl/SDL_ShowWindow", "sdl/SDL_GetError", "sdl/SDL_CreateWindowWithProperties", "sdl/SDL_GetWindowSizeInPixels"],
+    "tags": ["sdl", "graphics", "window", "allocates", "ownership-transfer", "lifetime-pair", "handle"],
+    "reviewed": true
+  },
+  {
+    "id": "sdl/SDL_DestroyWindow",
+    "since": "SDL3",
+    "summary": "Destroys a window and releases its native and SDL resources.",
+    "params": [
+      {
+        "name": "window",
+        "dir": "in",
+        "nullable": true,
+        "desc": "The window to destroy; NULL is ignored (SDL sets an error and returns)."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": "sdl/SDL_CreateWindow"
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "If window is NULL, SDL sets the error \"Invalid window\" and returns immediately. Otherwise it destroys any child windows owned by the window recursively, frees the window's surface/texture and graphics resources, destroys the native window through the video backend (DestroyWindow on Win32, NSWindow release on Cocoa, XDestroyWindow/Wayland surface teardown on Linux), unregisters the window from SDL's internal window list and frees the SDL_Window struct. On some platforms the visible window may remain on screen until the SDL event loop is pumped again, even though the SDL_Window pointer is invalid immediately after this call. Any SDL_Renderer created for the window should be destroyed with SDL_DestroyRenderer before destroying the window.",
+    "pitfalls": [
+      "Must be called on the main thread, like the rest of the window API",
+      "Do not use the window pointer after this call; it is freed",
+      "Destroy all SDL_Renderer objects associated with the window first",
+      "Double-destroying the same pointer is undefined behavior",
+      "Destroying a window recursively destroys any child windows owned by it",
+      "On some platforms the visible window may stay on screen until events are pumped again, even though the SDL_Window is already invalid",
+      "Destroying the last window does not call SDL_Quit(); do that yourself at shutdown"
+    ],
+    "example": "SDL_DestroyWindow(win);\nwin = NULL;\nSDL_Quit();",
+    "see_also": ["sdl/SDL_CreateWindow", "sdl/SDL_DestroyRenderer", "sdl/SDL_Quit", "sdl/SDL_HideWindow"],
+    "tags": ["sdl", "graphics", "window", "frees", "lifetime-pair"],
+    "reviewed": true
+  }
+]

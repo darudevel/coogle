@@ -1,0 +1,67 @@
+[
+  {
+    "id": "posix/setenv",
+    "since": "POSIX.1-2001",
+    "summary": "Adds or changes an environment variable in the process environment.",
+    "params": [
+      {
+        "name": "name",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Variable name; must be non-empty and must not contain '='."
+      },
+      {
+        "name": "value",
+        "dir": "in",
+        "nullable": false,
+        "desc": "New value string for the variable (copied by the library)."
+      },
+      {
+        "name": "overwrite",
+        "dir": "in",
+        "nullable": false,
+        "desc": "If 0, leave an existing variable unchanged; if non-zero, replace its value."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or -1 on error.",
+      "ownership": "none",
+      "on_error": "Returns -1 and sets errno: EINVAL if name is NULL, empty or contains '=', or ENOMEM if memory for the new entry cannot be allocated."
+    },
+    "errno": ["EINVAL", "ENOMEM"],
+    "memory": {
+      "allocates": {
+        "what": "environment entry string and possibly expanded environ array storage owned by the C library",
+        "free_with": "posix/unsetenv"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "process environment (the environ array of \"NAME=value\" strings)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["posix/putenv", "posix/unsetenv", "libc/getenv", "win32/SetEnvironmentVariableW"]
+    },
+    "implementation": "Validates that name is non-empty and contains no '='; searches environ for an entry with that name. If found and overwrite is 0, returns 0. Otherwise allocates a new \"name=value\" string and either replaces/link-edits the existing slot (glibc tracks allocated entries for later free) or grows the environ pointer array by copying/reallocating it (musl uses __putenv with its own allocation and keeps it in environ). The updated environment is seen by later getenv calls and inherited by child processes created with fork/exec or CreateProcess. On Windows, the UCRT's _putenv_s/_putenv updates the CRT environment (and may synchronize with the Win32 environment block); Win32 keys are case-insensitive, POSIX keys case-sensitive.",
+    "pitfalls": [
+      "POSIX says setenv need not be thread-safe; concurrent getenv/putenv calls from other threads can see torn or freed environment state",
+      "Pointers returned earlier by getenv may become invalid after setenv/putenv; copy the value if it must persist",
+      "name must not be empty or contain '=' (EINVAL); value may be empty but not NULL",
+      "With overwrite == 0, an existing variable is not modified—even if its value is empty",
+      "Environment changes are inherited by child processes and visible process-wide; restore variables in tests/libraries",
+      "On Windows the CRT environment and the Win32 environment block are separate copies unless synchronized with _putenv_s/SetEnvironmentVariable",
+      "The allocated entry is managed by the C library; do not free the strings returned through environ/getenv"
+    ],
+    "example": "if (setenv(\"APP_MODE\", \"debug\", 1) != 0)\n    perror(\"setenv\");\nconst char *mode = getenv(\"APP_MODE\");\nif (mode)\n    puts(mode);",
+    "see_also": ["libc/getenv", "posix/unsetenv", "posix/putenv", "win32/SetEnvironmentVariableW"],
+    "tags": ["environment", "posix", "hidden-state", "not-thread-safe", "errno", "allocates"],
+    "reviewed": false
+  }
+]

@@ -1,0 +1,20 @@
+{
+  "size": [
+    "size_t", "rsize_t", "SIZE_T", "unsigned long", "unsigned long long",
+    "Uint64", "DWORD_PTR", "uint64_t", "uintptr_t", "UINT64", "ULONGLONG",
+    "DWORD64", "ULONG_PTR", "uintmax_t", "curl_off_t"
+  ],
+  "char": ["char", "CHAR", "signed char", "int8_t", "INT8", "Sint8"],
+  "uchar": ["unsigned char", "UCHAR", "BYTE", "uint8_t", "UINT8", "Uint8"],
+  "short": ["short", "SHORT", "int16_t", "INT16", "Sint16"],
+  "ushort": ["unsigned short", "USHORT", "WORD", "uint16_t", "UINT16", "Uint16"],
+  "wchar": ["wchar_t", "WCHAR", "OLECHAR"],
+  "int": ["int", "INT", "BOOL", "SDL_bool", "errno_t", "signed int", "int32_t", "INT32", "Sint32"],
+  "u32": ["unsigned int", "uint32_t", "DWORD", "UINT", "Uint32", "UINT32", "DWORD32"],
+  "handle": [
+    "HANDLE", "HWND", "HMODULE", "HINSTANCE", "HDC", "HGLRC", "HKEY",
+    "HMENU", "HICON", "HCURSOR", "HBITMAP", "HFONT", "HBRUSH", "HPEN",
+    "HRGN", "HPALETTE", "HFILE", "SOCKET", "HRSRC", "HGLOBAL", "HLOCAL"
+  ],
+  "string": ["char *", "LPSTR", "LPCSTR", "PSTR", "PCSTR"]
+}

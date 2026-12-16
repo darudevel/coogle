@@ -1,0 +1,127 @@
+[
+  {
+    "id": "libc/isalpha",
+    "since": "C89",
+    "summary": "Tests whether a character is an alphabetic letter (upper- or lower-case) in the current locale.",
+    "params": [
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Character to test, passed as an unsigned char converted to int, or EOF."
+      }
+    ],
+    "returns": {
+      "desc": "A non-zero value if c is alphabetic, or 0 otherwise. The non-zero value is not necessarily 1.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/isalnum",
+        "libc/isupper",
+        "libc/islower",
+        "libc/isdigit"
+      ]
+    },
+    "implementation": "Usually a macro or function that indexes a locale character-classification table (glibc/musl __ctype_b table, UCRT _pctype table) using c, and tests the alpha bit. In the \"C\" locale only A-Z and a-z are alphabetic; other locales installed with setlocale(LC_CTYPE, ...) may classify additional single-byte characters. The argument must be representable as unsigned char or equal EOF; passing a negative char value (other than EOF) indexes before the table and is undefined behavior. The V6/Windows UCRT uses the same category concept through locale-dependent tables.",
+    "pitfalls": [
+      "Always cast plain char to unsigned char: isalpha((unsigned char)ch), because signed char values below 0 (except EOF) are undefined",
+      "The result is an unspecified non-zero value; don't compare it to 1, treat it as a boolean",
+      "Locale-dependent: after setlocale the classification can change; the functions are not suitable for UTF-8 multibyte text (use iswalpha on wide characters after mbrtowc)",
+      "Not async-signal-safe in general; read-only table access is usually safe but not guaranteed if the locale changes",
+      "EOF is accepted and returns 0; arbitrary negative values are not"
+    ],
+    "example": "const char *s = \"Hello123\";\nint letters = 0;\nfor (; *s; s++)\n    if (isalpha((unsigned char)*s))\n        letters++;\nprintf(\"%d\\n\", letters);",
+    "see_also": [
+      "libc/isdigit",
+      "libc/isalnum",
+      "libc/isupper",
+      "libc/islower",
+      "libc/toupper",
+      "libc/tolower"
+    ],
+    "tags": [
+      "string",
+      "locale-dependent"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "libc/isdigit",
+    "since": "C89",
+    "summary": "Tests whether a character is a decimal digit ('0' through '9').",
+    "params": [
+      {
+        "name": "c",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Character to test, passed as an unsigned char converted to int, or EOF."
+      }
+    ],
+    "returns": {
+      "desc": "A non-zero value if c is a decimal digit, or 0 otherwise. The non-zero value is not necessarily 1.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/isxdigit",
+        "libc/isalnum",
+        "libc/isspace",
+        "libc/isalpha"
+      ]
+    },
+    "implementation": "Usually a macro or function testing the digit bit in the C library's character classification table indexed by c. The classification covers the ten ASCII characters '0'-'9' in the C locale (and in practice POSIX restricts isdigit to these); non-ASCII digits are not recognized by the narrow ctype functions. The argument must be an unsigned char value or EOF; negative char arguments other than EOF index below the table and invoke undefined behavior. glibc and musl optimize it as a macro; the Windows UCRT uses its locale table.",
+    "pitfalls": [
+      "Cast char to unsigned char before calling: isdigit((unsigned char)ch); signed negative char values (other than EOF) are undefined",
+      "Tests a single byte, not UTF-8 or Unicode digit characters",
+      "The result may be any non-zero int; treat only zero vs non-zero",
+      "Does not validate numeric strings by itself: use strtol/strtod or explicit checks for overflow",
+      "Locale changes can affect the table pointer; avoid concurrent setlocale"
+    ],
+    "example": "const char *s = \"x42\";\nint digits = 0;\nfor (; *s; s++)\n    if (isdigit((unsigned char)*s))\n        digits++;\nprintf(\"%d\\n\", digits);",
+    "see_also": [
+      "libc/isalpha",
+      "libc/isxdigit",
+      "libc/isalnum",
+      "libc/isspace",
+      "libc/toupper"
+    ],
+    "tags": [
+      "string",
+      "locale-dependent"
+    ],
+    "reviewed": false
+  }
+]

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "sdl/SDL_GetError",
+    "since": "SDL3",
+    "summary": "Returns the last SDL error message set on the calling thread.",
+    "params": [],
+    "returns": {
+      "desc": "Pointer to a NUL-terminated UTF-8 string describing the last error on this thread, or an empty string if no error is set.",
+      "ownership": "static",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "thread-local SDL error message buffer",
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Reads the calling thread's SDL error state (a thread-local message buffer managed by SDL) that failed SDL functions populate through SDL_SetError. It returns an internal const char* pointer that is valid until the next error-setting/clearing operation on the same thread or library teardown; SDL3 stores errors per thread rather than in a single global buffer (unlike SDL2). The string is UTF-8 and localized only if a function explicitly provided a localized message; it is empty when no error has been recorded.",
+    "pitfalls": [
+      "Do not free or modify the returned pointer—SDL owns the storage",
+      "Copy the message if you need it after making further SDL calls, since later calls on the thread can overwrite the buffer",
+      "Errors are per-thread: an error set in another thread is not visible to this call",
+      "Call SDL_GetError immediately after the failing SDL function",
+      "The message text is intended for humans/logs; do not parse it for control flow",
+      "May return an empty string when no error was set; SDL_GetError itself does not indicate failure"
+    ],
+    "example": "if (!SDL_Init(SDL_INIT_VIDEO)) {\n    fprintf(stderr, \"SDL_Init failed: %s\\n\", SDL_GetError());\n    return 1;\n}",
+    "see_also": ["sdl/SDL_SetError", "sdl/SDL_ClearError", "sdl/SDL_Init", "sdl/SDL_CreateRenderer", "sdl/SDL_CreateWindow"],
+    "tags": ["sdl", "error-handling", "static-buffer", "thread-safe"],
+    "reviewed": false
+  }
+]

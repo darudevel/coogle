@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Coogle">
+  <title>Coogle</title>
+  <!-- Dark rounded tile with the pink asterisk glyph from the Coogle logo. -->
+  <rect x="3" y="3" width="58" height="58" rx="13" fill="#232527" stroke="#f39fd0" stroke-width="4"/>
+  <g fill="none" stroke="#f39fd0" stroke-width="7.5" stroke-linecap="round">
+    <path d="M 32 15 L 32 49"/>
+    <path d="M 17.3 23.5 L 46.7 40.5"/>
+    <path d="M 46.7 23.5 L 17.3 40.5"/>
+  </g>
+  <circle cx="48.5" cy="48.5" r="4" fill="#f0703c"/>
+</svg>

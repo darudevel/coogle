@@ -1,0 +1,458 @@
+[
+  {
+    "id": "libc/fopen",
+    "since": "C89",
+    "summary": "Opens a file and returns a stream for reading, writing or both.",
+    "params": [
+      {
+        "name": "pathname",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path of the file to open (narrow multibyte string; on Windows interpreted in the active ANSI code page by fopen, UTF-8 in UCRT if configured)."
+      },
+      {
+        "name": "mode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Mode string: \"r\", \"w\", \"a\" optionally followed by \"+\" (update) and/or \"b\" (binary), plus C11 \"x\" (exclusive create). Example: \"rb\", \"w+\", \"wx\"."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to a FILE stream controlling the opened file, or NULL if the file could not be opened.",
+      "ownership": "owned",
+      "on_error": "Returns NULL and sets errno (e.g. ENOENT, EACCES, EEXIST, EISDIR, EMFILE, ENFILE, ENOMEM, EINVAL)."
+    },
+    "errno": ["ENOENT", "EACCES", "EEXIST", "EISDIR", "EINVAL", "EMFILE", "ENFILE", "ENOMEM"],
+    "memory": {
+      "allocates": {
+        "what": "FILE stream object and stdio buffer",
+        "free_with": "libc/fclose"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": "libc/fclose"
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["posix/open", "libc/freopen", "win32/CreateFileW"]
+    },
+    "implementation": "Validates the mode string (r = O_RDONLY, w = O_WRONLY|O_CREAT|O_TRUNC, a = O_WRONLY|O_CREAT|O_APPEND, '+' adds O_RDWR, 'b' ignored on POSIX and sets binary mode on Windows, 'x' adds O_EXCL). Allocates a FILE object, calls open()/_open() to get a file descriptor, links the FILE into the library's open-stream list and allocates a buffer on first I/O. In musl, fopen allocates the FILE and uses a lazy buffer; in UCRT it uses CreateFileW with sharing flags. The stream locks protect individual I/O operations, so separate streams can be used from multiple threads.",
+    "pitfalls": [
+      "Always check for NULL and inspect errno; always close with fclose()",
+      "Mode \"w\" truncates an existing file immediately; \"wx\" fails if it exists",
+      "On Windows text mode translates \\n <-> \\r\\n and treats Ctrl-Z (0x1A) as EOF; use \"b\" for binary data",
+      "The path is not UTF-8 by default on Windows; use fopen with a UTF-8 manifest or _wfopen for Unicode paths",
+      "Do not return a pointer to a stack buffer as pathname; do not leak the stream on early returns",
+      "Closing stdout/stdin/stderr or double-closing a stream is undefined"
+    ],
+    "example": "FILE *f = fopen(\"data.txt\", \"r\");\nif (!f) { perror(\"data.txt\"); return 1; }\nchar line[128];\nwhile (fgets(line, sizeof line, f)) fputs(line, stdout);\nfclose(f);",
+    "see_also": ["libc/fclose", "libc/fgets", "libc/fread", "libc/fwrite", "libc/freopen", "posix/open", "win32/CreateFileW"],
+    "tags": ["io", "file", "allocates", "ownership-transfer", "errno", "lifetime-pair", "handle"],
+    "reviewed": true
+  },
+  {
+    "id": "libc/fclose",
+    "since": "C89",
+    "summary": "Flushes and closes a stream, releasing its file descriptor and buffers.",
+    "params": [
+      {
+        "name": "stream",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Stream previously opened with fopen, freopen or fdopen."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, EOF on failure.",
+      "ownership": "none",
+      "on_error": "Returns EOF and sets errno if flushing buffered output or closing the underlying descriptor fails."
+    },
+    "errno": ["EBADF", "EIO", "ENOSPC", "EINTR"],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": "libc/fopen"
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["libc/fflush", "posix/close"]
+    },
+    "implementation": "Flushes any unwritten buffered data (fflush semantics), closes the underlying file descriptor with close(), removes the stream from the library's open-stream list and frees the FILE object and its buffer. If flushing or closing fails, fclose still closes the stream and frees it, then returns EOF with errno set. Buffered write errors (for example a full disk) are often only reported by fclose, so its return value matters.",
+    "pitfalls": [
+      "Always check the return value of fclose on output streams: buffered writes may fail only at close time",
+      "Double-closing a stream or using it after fclose is undefined behavior",
+      "fclose(NULL) is undefined and usually crashes",
+      "fclose(stdout) does not terminate the program but breaks later printf calls; use fflush instead",
+      "If fclose fails you cannot safely call fclose again on the same pointer"
+    ],
+    "example": "FILE *f = fopen(\"out.bin\", \"wb\");\nif (!f) return 1;\nfwrite(\"abc\", 1, 3, f);\nif (fclose(f) != 0) perror(\"fclose\");",
+    "see_also": ["libc/fopen", "libc/fflush", "libc/fgets", "libc/fwrite", "posix/close"],
+    "tags": ["io", "file", "frees", "lifetime-pair", "errno"],
+    "reviewed": true
+  },
+  {
+    "id": "libc/fgets",
+    "since": "C89",
+    "summary": "Reads at most n-1 characters of a line from a stream into a buffer, NUL-terminating it.",
+    "params": [
+      {
+        "name": "s",
+        "dir": "out",
+        "nullable": false,
+        "size_param": "n",
+        "desc": "Buffer receiving the line, NUL-terminated. Must have room for at least n characters."
+      },
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of characters to store including the terminating NUL; must be at least 1."
+      },
+      {
+        "name": "stream",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Input stream previously opened for reading."
+      }
+    ],
+    "returns": {
+      "desc": "Returns s on success, or NULL if end-of-file or a read error occurs before any character is read.",
+      "ownership": "borrowed",
+      "on_error": "Returns NULL on immediate EOF or read error; distinguish with feof() and ferror()."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": ["s"],
+      "hidden_state": "stream buffer, file position and error/EOF flags",
+      "returns_ptr_into": "s",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["posix/getline", "libc/fread", "libc/fgetc"]
+    },
+    "implementation": "Locks the stream, then copies bytes from the stdio buffer one at a time (or from the underlying read when the buffer is empty) until n-1 characters have been stored, a '\\n' has been stored, or EOF/error occurs. It always writes a terminating '\\0' after the characters read (unless n <= 0, which is invalid). The newline, if any, is kept in the buffer. If the line is longer than n-1 characters, the remainder stays in the stream for the next call. If EOF is reached before any character is read, s is left unchanged (or may be modified?) and NULL is returned.",
+    "pitfalls": [
+      "Keeps the trailing '\\n' (unlike gets); strip it with strcspn(s, \"\\n\") or compare with the end",
+      "Never pass n <= 0; the buffer must be at least n bytes",
+      "A short buffer splits long lines into multiple fgets calls",
+      "Embedded NUL bytes from binary input make strlen(s) shorter than the bytes read",
+      "NULL does not always mean EOF: check feof()/ferror()",
+      "Not async-signal-safe and uses the stream lock; avoid calling reentrantly from a signal handler"
+    ],
+    "example": "char line[256];\nwhile (fgets(line, sizeof line, stdin)) {\n    line[strcspn(line, \"\\n\")] = '\\0';\n    puts(line);\n}",
+    "see_also": ["libc/fopen", "libc/fread", "libc/fputs", "libc/fgetc", "posix/getline"],
+    "tags": ["io", "string", "input", "mutates-input", "bounds-checked"],
+    "reviewed": true
+  },
+  {
+    "id": "libc/printf",
+    "since": "C89",
+    "summary": "Formats and writes output to stdout according to a format string.",
+    "params": [
+      {
+        "name": "format",
+        "dir": "in",
+        "nullable": false,
+        "desc": "printf-style format string describing the output and the types of the following variadic arguments."
+      }
+    ],
+    "returns": {
+      "desc": "Number of characters written, or a negative value if an output or encoding error occurred.",
+      "ownership": "none",
+      "on_error": "Returns a negative value on error; errno may be set by the underlying stream operation."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stdout stream state (buffer, orientation, error flags, locale)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["libc/fprintf", "libc/snprintf", "libc/sprintf", "libc/vprintf"]
+    },
+    "implementation": "printf formats into an internal buffer (or directly to the stream for large outputs) using the vfprintf engine and then writes the result to stdout. Each call locks stdout, so calls from multiple threads do not interleave inside a single printf, but separate printf calls can interleave. Formatting honors the current C locale for the decimal point, thousands grouping (' flag), and multibyte conversions. The full conversion set includes d i u o x X f F e E g G a A c s p n % and the length modifiers hh h l ll j z t L. musl uses a shared vfprintf core with a FILE sink or a buffer sink; UCRT has a separate implementation with different behavior for %n and invalid formats.",
+    "pitfalls": [
+      "Never pass user-controlled text as the format string: use printf(\"%s\", user) to avoid format-string vulnerabilities",
+      "Every format specifier must match the type and length modifier of its argument (e.g. %zu for size_t, %lld for long long); mismatches are undefined behavior",
+      "%n writes the number of characters printed so far and is a classic exploit target; it is disabled in some hardened builds",
+      "Output is buffered: stdout is line-buffered on a terminal and fully buffered on pipes/files, so call fflush(stdout) before _exit, fork or aborting",
+      "The decimal separator and grouping are locale-dependent; setlocale(LC_ALL, \"C\") gives portable output",
+      "The return value can be negative on encoding errors; snprintf can return the length that would have been written, larger than the buffer"
+    ],
+    "example": "int n = 42;\ndouble pi = 3.14159;\nprintf(\"n = %d, pi = %.2f, hex = %#x\\n\", n, pi, n);",
+    "see_also": ["libc/fprintf", "libc/snprintf", "libc/sprintf", "libc/vprintf", "libc/puts", "libc/fputs"],
+    "tags": ["string", "formatting", "output", "locale-dependent", "io", "vuln-prone"],
+    "reviewed": true
+  },
+  {
+    "id": "libc/fread",
+    "since": "C89",
+    "summary": "Reads up to nmemb elements of size bytes each from a stream into a caller-supplied buffer.",
+    "params": [
+      {
+        "name": "ptr",
+        "dir": "out",
+        "nullable": false,
+        "size_param": "nmemb",
+        "desc": "Buffer receiving the data; must have room for at least size * nmemb bytes."
+      },
+      {
+        "name": "size",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size in bytes of each element to read."
+      },
+      {
+        "name": "nmemb",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of elements to read."
+      },
+      {
+        "name": "stream",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Input stream previously opened for reading."
+      }
+    ],
+    "returns": {
+      "desc": "Number of complete elements successfully read; equal to nmemb unless end-of-file or a read error occurred, in which case it may be smaller (possibly 0).",
+      "ownership": "none",
+      "on_error": "Returns a short count (possibly 0) on EOF or error; distinguish with feof() and ferror(), and inspect errno if the underlying read failed."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "ptr"
+      ],
+      "hidden_state": "stream buffer, file position and error/EOF flags",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/fgets",
+        "posix/read",
+        "libc/fwrite",
+        "libc/fgetc"
+      ]
+    },
+    "implementation": "Locks the stream, then obtains up to size * nmemb bytes from the stdio buffer, refilling it with the underlying read()/_read() when needed. It returns the number of complete elements read; a partial final element at EOF/error is still consumed from the stream but is not counted in the return value. Bytes are copied verbatim with no NUL termination. On Windows text-mode streams, CRLF is translated to LF and Ctrl-Z (0x1A) may be treated as end-of-file; open with \"rb\" for binary data. glibc/musl copy whole blocks with memcpy from the buffer for large reads.",
+    "pitfalls": [
+      "Always check the return value; a short read can mean EOF, error, or (for pipes/terminals) a partial read",
+      "size * nmemb can overflow size_t; validate inputs before calling",
+      "The buffer must hold at least size * nmemb bytes or it overflows; fread never adds a NUL terminator",
+      "On Windows open in binary mode (\"rb\") for arbitrary bytes, otherwise \\r\\n translation and Ctrl-Z EOF corrupt data",
+      "Do not mix fread with fgets/fscanf or raw read() calls without an intervening fseek/rewind/fflush",
+      "feof() only becomes true after a read attempt hits the end, so check the short count first"
+    ],
+    "example": "FILE *f = fopen(\"data.bin\", \"rb\");\nif (!f) return 1;\nunsigned char buf[256];\nsize_t n = fread(buf, 1, sizeof buf, f);\nif (ferror(f)) perror(\"fread\");\nprintf(\"read %zu bytes\\n\", n);\nfclose(f);",
+    "see_also": [
+      "libc/fopen",
+      "libc/fwrite",
+      "libc/fgets",
+      "libc/fclose",
+      "libc/feof",
+      "libc/ferror",
+      "posix/read"
+    ],
+    "tags": [
+      "io",
+      "input",
+      "mutates-input",
+      "hidden-state"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "libc/fwrite",
+    "since": "C89",
+    "summary": "Writes nmemb elements of size bytes each from a buffer to a stream.",
+    "params": [
+      {
+        "name": "ptr",
+        "dir": "in",
+        "nullable": false,
+        "size_param": "nmemb",
+        "desc": "Buffer containing at least size * nmemb bytes of data to write."
+      },
+      {
+        "name": "size",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size in bytes of each element to write."
+      },
+      {
+        "name": "nmemb",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of elements to write."
+      },
+      {
+        "name": "stream",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Output stream previously opened for writing."
+      }
+    ],
+    "returns": {
+      "desc": "Number of complete elements successfully written; a value less than nmemb indicates an output error.",
+      "ownership": "none",
+      "on_error": "Returns a short count (possibly 0) on error and sets the stream's error indicator; check ferror() and errno. Data may already be buffered, so some failures surface only at fflush()/fclose()."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stream buffer, file position and error/EOF flags",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/fputs",
+        "libc/fread",
+        "libc/fflush",
+        "posix/write"
+      ]
+    },
+    "implementation": "Locks the stream and copies the bytes into the stdio buffer, flushing full blocks to the underlying write()/_write() as needed; large writes may bypass the buffer and go directly to the OS. Returns the number of complete elements written. Data may remain buffered in user space after the call returns, so errors such as a full disk can be reported only by a later fflush(), fclose() or exit-time flush. On Windows text-mode streams, '\\n' is translated to \"\\r\\n\"; open with \"wb\" to avoid translation. The source buffer only needs to stay valid for the duration of the call.",
+    "pitfalls": [
+      "Check the return value; buffered writes can fail silently until fflush()/fclose() (whose return value you must also check)",
+      "size * nmemb can overflow; validate before calling",
+      "On Windows, text mode translates newlines and can alter binary data; use \"wb\"",
+      "Switching between reading and writing on an update stream requires fflush()/fseek()/rewind() in between",
+      "Do not mix fwrite on a FILE* with raw write() on its descriptor without fflush()",
+      "A crash or _exit() loses buffered data; call fflush() or fclose() to persist it"
+    ],
+    "example": "FILE *f = fopen(\"out.bin\", \"wb\");\nif (!f) return 1;\nconst char msg[] = \"hello\";\nif (fwrite(msg, 1, sizeof msg - 1, f) != sizeof msg - 1)\n    perror(\"fwrite\");\nfclose(f);",
+    "see_also": [
+      "libc/fopen",
+      "libc/fread",
+      "libc/fflush",
+      "libc/fclose",
+      "libc/fputs",
+      "posix/write"
+    ],
+    "tags": [
+      "io",
+      "output",
+      "hidden-state"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "libc/fflush",
+    "since": "C89",
+    "summary": "Flushes buffered output for a stream, or for all open output streams when stream is NULL.",
+    "params": [
+      {
+        "name": "stream",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Output or update stream to flush, or NULL to flush all open output streams (all streams with unwritten buffered data). Passing an input stream is undefined in C and unspecified in POSIX."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or EOF if writing buffered data failed.",
+      "ownership": "none",
+      "on_error": "Returns EOF and sets errno if the underlying write fails (for example ENOSPC, EIO, EBADF, EPIPE) or the stream's error indicator is already set."
+    },
+    "errno": [
+      "EBADF",
+      "EIO",
+      "ENOSPC",
+      "EPIPE"
+    ],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "stdio stream buffers and file positions",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/fclose"
+      ]
+    },
+    "implementation": "For an output or update stream whose last operation was not input, calls the stream's write routine to deliver unwritten buffered bytes to the OS (write()/_write()); updates the buffer pointers and file offset, and marks the error indicator on failure. fflush(NULL) iterates over all open output streams and flushes each (the standard says all streams with unwritten data; POSIX specifies all open output streams). In glibc and musl this takes stream locks; the Windows UCRT writes its buffer to the OS handle. fflush only pushes data from the C library buffer to the kernel—it does not request physical disk synchronization (use fsync/_commit, or FlushFileBuffers on a Win32 handle, for durability).",
+    "pitfalls": [
+      "Always check the return value on important output; disk-full and broken-pipe errors often appear only here",
+      "fflush(stdout) is needed before fork(), _exit(), abort(), or long-running work if output must not be lost/duplicated",
+      "fflush does not guarantee the data is on disk; it only hands it to the OS cache",
+      "fflush(stdin) is non-portable (undefined in C, not useful in POSIX); use a loop or discard input another way",
+      "fflush(NULL) touches every open output stream and is not async-signal-safe; avoid calling it from signal handlers",
+      "On input streams, the behavior is undefined/unspecified; don't rely on it to reposition"
+    ],
+    "example": "printf(\"working...\");\nfflush(stdout);\nFILE *f = fopen(\"log.txt\", \"a\");\nif (f) {\n    fputs(\"entry\\n\", f);\n    if (fflush(f) != 0) perror(\"fflush\");\n    fclose(f);\n}",
+    "see_also": [
+      "libc/fclose",
+      "libc/fwrite",
+      "libc/fopen",
+      "libc/fprintf",
+      "posix/fsync"
+    ],
+    "tags": [
+      "io",
+      "output",
+      "errno",
+      "hidden-state"
+    ],
+    "reviewed": false
+  }
+]

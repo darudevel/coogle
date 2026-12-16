@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Coogle — JS engine test</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="alternate icon" type="image/x-icon" href="assets/favicon.ico">
+  <link rel="stylesheet" href="css/coogle.css">
+</head>
+<body class="test-page">
+  <header class="test-head">
+    <div>
+      <h1>Coogle JS engine test</h1>
+      <p class="test-sub">Runs <code>window.COOGLE_CASES</code> (from <code>db/cases.js</code>, generated from <code>tests/search_cases.json</code>) against the JavaScript port of the C search engine.</p>
+    </div>
+    <p class="test-back"><a href="index.html">← Back to Coogle</a></p>
+  </header>
+
+  <main class="test-main">
+    <div id="test-summary" class="test-summary" role="status" aria-live="polite">Running test cases…</div>
+    <div id="test-results" class="test-results"></div>
+    <noscript><div class="notice notice-error"><strong>JavaScript is required</strong> to run the engine test page.</div></noscript>
+  </main>
+
+  <script src="db/index.js"></script>
+  <script src="db/cases.js"></script>
+  <script src="js/cdecl.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/testpage.js"></script>
+</body>
+</html>

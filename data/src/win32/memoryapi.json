@@ -1,0 +1,135 @@
+[
+  {
+    "id": "win32/VirtualAlloc",
+    "since": "Win32",
+    "summary": "Reserves and/or commits a region of pages in the calling process's virtual address space.",
+    "params": [
+      {
+        "name": "lpAddress",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Desired starting address of the region (rounded down to the 64 KiB allocation granularity for reservation), or NULL to let the system choose an address."
+      },
+      {
+        "name": "dwSize",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Size of the region in bytes; reservation rounds up to the allocation granularity/page size and committing rounds up to a page boundary."
+      },
+      {
+        "name": "flAllocationType",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Type of allocation: MEM_RESERVE, MEM_COMMIT, MEM_RESERVE | MEM_COMMIT, MEM_RESET, MEM_RESET_UNDO, MEM_LARGE_PAGES, MEM_PHYSICAL, MEM_TOP_DOWN, MEM_WRITE_WATCH."
+      },
+      {
+        "name": "flProtect",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Memory protection for committed pages: PAGE_NOACCESS, PAGE_READONLY, PAGE_READWRITE, PAGE_WRITECOPY, PAGE_EXECUTE, PAGE_EXECUTE_READ, PAGE_EXECUTE_READWRITE, PAGE_EXECUTE_WRITECOPY (optionally with PAGE_GUARD/PAGE_NOCACHE); PAGE_NOACCESS when only reserving."
+      }
+    ],
+    "returns": {
+      "desc": "Base address of the allocated region (aligned to the allocation granularity), or NULL on failure.",
+      "ownership": "owned",
+      "on_error": "Returns NULL on failure; call GetLastError() (ERROR_NOT_ENOUGH_MEMORY, ERROR_INVALID_ADDRESS, ERROR_INVALID_PARAMETER, ERROR_COMMITMENT_LIMIT, ERROR_ACCESS_DENIED)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "virtual memory address range and/or committed pages in the process address space",
+        "free_with": "win32/VirtualFree"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["libc/malloc", "win32/HeapAlloc"]
+    },
+    "implementation": "Calls ntdll!NtAllocateVirtualMemory through kernelbase. MEM_RESERVE allocates a range in the process's virtual address space (creating a VAD entry and consuming address space quota); MEM_COMMIT backs the range with physical memory/pagefile and charges the process commit limit, creating zero-initialized pages on first access. flProtect sets the page protection stored in page table entries/VAD. The system page size is typically 4 KiB and the allocation granularity 64 KiB on x64; MEM_LARGE_PAGES requires SeLockMemoryPrivilege. Memory allocated with VirtualAlloc must be freed with VirtualFree(MEM_RELEASE) at the returned base address; MEM_COMMIT without MEM_RESERVE can commit pages inside an existing reserved range.",
+    "pitfalls": [
+      "Release the region with VirtualFree(ptr, 0, MEM_RELEASE) using the exact base address returned; freeing an interior pointer fails",
+      "Always check for NULL and GetLastError; committing charges commit limit even if pages are never touched",
+      "Newly committed pages are zero-initialized, but reused/reset pages may not be—do not assume contents after MEM_RESET",
+      "Do not mix VirtualAlloc with free()/HeapFree; use the matching deallocator",
+      "Avoid PAGE_EXECUTE_* unless truly needed; writable+executable memory is a common malware/exploit vector",
+      "Reservations are 64 KiB aligned and commit rounds to 4 KiB pages; small allocations belong on the heap (HeapAlloc/malloc)",
+      "Large allocations can fragment the address space (mostly relevant on 32-bit processes)"
+    ],
+    "example": "SIZE_T size = 4096;\nvoid *mem = VirtualAlloc(NULL, size, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);\nif (!mem) {\n    DWORD err = GetLastError();\n    return 1;\n}\nmemset(mem, 0, size);\nVirtualFree(mem, 0, MEM_RELEASE);",
+    "see_also": ["win32/VirtualFree", "win32/HeapAlloc", "win32/HeapFree", "libc/malloc", "libc/free"],
+    "tags": ["windows", "memory", "allocates", "ownership-transfer", "lifetime-pair"],
+    "reviewed": false
+  },
+  {
+    "id": "win32/VirtualFree",
+    "since": "Win32",
+    "summary": "Decommits or releases a region of pages previously allocated with VirtualAlloc.",
+    "params": [
+      {
+        "name": "lpAddress",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Base address of the region to free or decommit. For MEM_RELEASE it must be the exact base address returned by VirtualAlloc; for MEM_DECOMMIT it is rounded down to a page boundary."
+      },
+      {
+        "name": "dwSize",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of bytes to decommit for MEM_DECOMMIT (rounded up to page size); must be 0 for MEM_RELEASE."
+      },
+      {
+        "name": "dwFreeType",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Operation: MEM_DECOMMIT (remove physical backing/commit charge but keep the address range reserved) or MEM_RELEASE (free the entire reserved region and release its address space)."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero on success, or zero on failure.",
+      "ownership": "none",
+      "on_error": "Returns 0 on failure; call GetLastError() (ERROR_INVALID_ADDRESS, ERROR_INVALID_PARAMETER)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["libc/free", "win32/HeapFree", "win32/VirtualAlloc"]
+    },
+    "implementation": "Calls ntdll!NtFreeVirtualMemory through kernelbase. MEM_DECOMMIT removes the physical backing and commit charge for the specified page range while leaving the address range reserved; accessing decommitted pages raises an access violation until they are committed again (recommit returns zero-filled pages on most configurations). MEM_RELEASE removes the VAD/address reservation for the whole region and requires dwSize == 0 and the exact allocation base; the address range becomes available for reuse. Memory is not scrubbed before release, so secrets may remain in physical pages until reused.",
+    "pitfalls": [
+      "MEM_RELEASE requires dwSize == 0 and the exact base pointer from VirtualAlloc; interior pointers fail",
+      "MEM_DECOMMIT requires a nonzero size for the range; decommitted pages remain reserved and cannot be accessed",
+      "Do not use VirtualFree on memory from malloc/HeapAlloc/stack; use the matching deallocator",
+      "Double-free or freeing an already-released address is undefined/corrupting",
+      "Check the return value; failures often indicate a wrong base address/size",
+      "Pages are not zeroed before release; erase secrets first with RtlSecureZeroMemory/ZeroMemory if needed",
+      "After freeing executable code pages, call FlushInstructionCache on architectures with incoherent instruction caches"
+    ],
+    "example": "void *mem = VirtualAlloc(NULL, 65536, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);\nif (!mem) return 1;\n/* use mem */\nif (!VirtualFree(mem, 0, MEM_RELEASE)) {\n    /* GetLastError() */\n}",
+    "see_also": ["win32/VirtualAlloc", "win32/HeapFree", "libc/free", "win32/VirtualProtect"],
+    "tags": ["windows", "memory", "frees", "lifetime-pair"],
+    "reviewed": false
+  }
+]

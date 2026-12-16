@@ -1,0 +1,561 @@
+[
+  {
+    "id": "raylib/LoadTexture",
+    "since": "raylib 5.5",
+    "summary": "Loads an image file from disk and uploads it to the GPU as a texture.",
+    "params": [
+      {
+        "name": "fileName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path to the image file, relative to the working directory (or the configured resources directory). The extension selects the decoder (png, jpg, bmp, tga, gif, qoi, psd, hdr, pic, pnm)."
+      }
+    ],
+    "returns": {
+      "desc": "A Texture2D structure holding the GPU texture id, width, height, mipmap count and pixel format. On failure the returned texture has id == 0.",
+      "ownership": "owned",
+      "on_error": "Returns a zeroed Texture2D (id == 0); raylib logs a warning and you can check IsTextureValid(texture)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "GPU texture object referenced by Texture2D.id",
+        "free_with": "raylib/UnloadTexture"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": "raylib/UnloadTexture"
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["raylib/LoadTextureFromImage"]
+    },
+    "implementation": "Calls LoadImage(fileName) which reads the file and decodes it on the CPU with raylib's bundled stb_image/qoi/etc. decoders into a 32-bit RGBA Image, then uploads it with rlLoadTexture (OpenGL glGenTextures + glTexImage2D, setting filters and wrap modes from the active texture parameters), frees the CPU image with UnloadImage, and returns the Texture2D descriptor. The texture id is an OpenGL texture name (unsigned int). Loading requires an active graphics context (created by InitWindow or explicitly) and must happen on the thread that owns the GL context.",
+    "pitfalls": [
+      "Requires an initialized OpenGL/GPU context (InitWindow or equivalent) before calling",
+      "Check texture.id != 0 (or IsTextureValid) — files can be missing or use unsupported formats",
+      "Always release with UnloadTexture(texture); never free() it",
+      "Do not call from worker threads: OpenGL contexts in raylib are bound to the main thread",
+      "Paths are relative to the process working directory unless raylib was built to use a resources directory; on some platforms assets are loaded through raylib's virtual file system",
+      "raylib 5.x uses Texture2D.id as unsigned int; older 4.x code used Texture2D.id as unsigned int too but some examples compare with 0"
+    ],
+    "example": "InitWindow(800, 600, \"demo\");\nTexture2D tex = LoadTexture(\"assets/player.png\");\nif (tex.id == 0) { /* missing asset */ }\nwhile (!WindowShouldClose()) {\n    BeginDrawing();\n    ClearBackground(RAYWHITE);\n    DrawTexture(tex, 10, 10, WHITE);\n    EndDrawing();\n}\nUnloadTexture(tex);\nCloseWindow();",
+    "see_also": ["raylib/UnloadTexture", "raylib/LoadTextureFromImage", "raylib/LoadImage", "raylib/IsTextureValid", "raylib/DrawTexture", "raylib/InitWindow"],
+    "tags": ["raylib", "graphics", "texture", "gpu", "allocates", "ownership-transfer", "lifetime-pair", "file"],
+    "reviewed": true
+  },
+  {
+    "id": "raylib/UnloadTexture",
+    "since": "raylib 5.5",
+    "summary": "Unloads a GPU texture from video memory.",
+    "params": [
+      {
+        "name": "texture",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Texture2D previously loaded with LoadTexture, LoadTextureFromImage or LoadTextureFromFile."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": "raylib/LoadTexture"
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": []
+    },
+    "implementation": "Calls rlUnloadTexture(texture.id) which issues glDeleteTextures on the OpenGL context bound to the calling thread. If texture.id is 0, raylib logs a warning and does nothing. The CPU-side Texture2D struct is passed by value and becomes stale after the call.",
+    "pitfalls": [
+      "Call only once per loaded texture; double-unload is an OpenGL error or silently ignored",
+      "Needs the same valid GL context that created the texture",
+      "Do not draw with the texture after unloading",
+      "Main thread only, like all raylib GPU calls",
+      "Does not free any CPU Image you may still hold; use UnloadImage for that"
+    ],
+    "example": "Texture2D tex = LoadTexture(\"assets/player.png\");\n/* use tex ... */\nUnloadTexture(tex);",
+    "see_also": ["raylib/LoadTexture", "raylib/LoadTextureFromImage", "raylib/UnloadImage"],
+    "tags": ["raylib", "graphics", "texture", "gpu", "frees", "lifetime-pair"],
+    "reviewed": true
+  },
+  {
+    "id": "raylib/InitWindow",
+    "since": "raylib 5.5",
+    "summary": "Initializes the raylib window, OpenGL context and input/graphics systems.",
+    "params": [
+      {
+        "name": "width",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Window width in pixels (must be greater than zero)."
+      },
+      {
+        "name": "height",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Window height in pixels (must be greater than zero)."
+      },
+      {
+        "name": "title",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated UTF-8 window title string."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": "No return value; failure to create the window or GL context is logged via TraceLog and leaves the window not ready—check IsWindowReady() after calling."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "native window, OpenGL context and raylib global graphics/input/timing state",
+        "free_with": "raylib/CloseWindow"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "raylib global CORE state (window handle, GL context, screen size, timing, input state)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "sdl/SDL_CreateWindow",
+        "glfw/glfwCreateWindow"
+      ]
+    },
+    "implementation": "rcore's InitWindow initializes raylib's global CORE structure and the platform backend (Win32: registers a window class, creates the window with CreateWindowEx and a WGL OpenGL context; Linux: X11/Wayland with GLX/EGL; macOS: Cocoa/NSOpenGL), loads OpenGL function pointers through glad, sets the default framebuffer/viewport state, starts the frame timer, and prepares input and audio-free subsystems. Drawing, textures and models require this context and must run on the thread that created it (the main thread). raylib supports a single window/context per process; calling InitWindow again without CloseWindow is unsupported.",
+    "pitfalls": [
+      "Call InitWindow before any drawing, texture loading or input calls; it must run on the main thread",
+      "Check IsWindowReady() afterward because InitWindow returns void and only logs failures",
+      "Set config flags (SetConfigFlags: FLAG_WINDOW_RESIZABLE, FLAG_MSAA_4X_HINT, FLAG_VSYNC_HINT, ...) BEFORE InitWindow",
+      "Pair every InitWindow with CloseWindow at shutdown",
+      "raylib uses one global window/context; do not try to create multiple windows in parallel",
+      "On headless/CI systems without a display or GL driver, initialization fails—check IsWindowReady"
+    ],
+    "example": "InitWindow(800, 600, \"raylib demo\");\nif (!IsWindowReady()) return 1;\nwhile (!WindowShouldClose()) {\n    BeginDrawing();\n    ClearBackground(RAYWHITE);\n    EndDrawing();\n}\nCloseWindow();",
+    "see_also": [
+      "raylib/CloseWindow",
+      "raylib/WindowShouldClose",
+      "raylib/IsWindowReady",
+      "raylib/BeginDrawing",
+      "raylib/EndDrawing",
+      "raylib/SetConfigFlags"
+    ],
+    "tags": [
+      "raylib",
+      "window",
+      "graphics",
+      "gpu",
+      "allocates",
+      "ownership-transfer",
+      "lifetime-pair"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "raylib/CloseWindow",
+    "since": "raylib 5.5",
+    "summary": "Closes the raylib window, destroys the OpenGL context and releases raylib's graphics state.",
+    "params": [],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": "raylib global CORE state (window handle and GL context)",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "raylib/InitWindow"
+      ]
+    },
+    "implementation": "rcore's CloseWindow tells the platform backend to destroy the OpenGL context, release WGL/GLX/EGL/Cocoa context resources and destroy the native window, unloads raylib-managed default resources (such as the default font texture), and marks the window as no longer ready. User-loaded assets (textures, models, fonts, shaders, render textures) should be unloaded with their Unload* functions before closing; the GL context disappears with the window. Must be called on the main thread, typically after the render loop ends.",
+    "pitfalls": [
+      "Unload your own textures, images, fonts, models and shaders before CloseWindow",
+      "Must be called on the main thread that created the window",
+      "Do not draw or load GPU resources after CloseWindow unless InitWindow is called again",
+      "Calling CloseWindow without a successful InitWindow or calling it twice is not meaningful; guard with IsWindowReady if unsure",
+      "The audio device is separate—call CloseAudioDevice if you initialized audio"
+    ],
+    "example": "InitWindow(320, 240, \"demo\");\n/* render loop ... */\nCloseWindow();",
+    "see_also": [
+      "raylib/InitWindow",
+      "raylib/WindowShouldClose",
+      "raylib/UnloadTexture",
+      "raylib/EndDrawing",
+      "raylib/IsWindowReady"
+    ],
+    "tags": [
+      "raylib",
+      "window",
+      "graphics",
+      "gpu",
+      "frees",
+      "lifetime-pair"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "raylib/WindowShouldClose",
+    "since": "raylib 5.5",
+    "summary": "Reports whether the window close button was pressed, the exit key was hit, or the app should exit.",
+    "params": [],
+    "returns": {
+      "desc": "true if the window should close (close requested, Escape/exit key pressed, or window not ready), false otherwise.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "raylib global window close flag, input polling state and exit key setting",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "glfw/glfwWindowShouldClose"
+      ]
+    },
+    "implementation": "Reads raylib's CORE.Window.shouldClose flag, which the platform window procedure sets on WM_CLOSE/WM_QUIT/SDL_QUIT or equivalent events, and also checks whether the configured exit key (KEY_ESCAPE by default) was pressed. Input events are pumped during raylib's frame/input processing, so calling it once per frame as the render-loop condition works with raylib's polling model. The exit key can be changed or disabled with SetExitKey(KEY_NULL). If the window failed to initialize, the function reports that the loop should not run.",
+    "pitfalls": [
+      "Use it as the while-loop condition and always pair the loop body with BeginDrawing/EndDrawing",
+      "Escape closes the window by default; call SetExitKey(KEY_NULL) if Escape is a game control",
+      "Calling it before InitWindow or after the window is not ready returns true—check IsWindowReady for init errors",
+      "Main thread only; raylib's global state is not thread-safe",
+      "Still call CloseWindow after the loop exits"
+    ],
+    "example": "while (!WindowShouldClose()) {\n    BeginDrawing();\n    ClearBackground(RAYWHITE);\n    EndDrawing();\n}",
+    "see_also": [
+      "raylib/InitWindow",
+      "raylib/CloseWindow",
+      "raylib/BeginDrawing",
+      "raylib/EndDrawing",
+      "raylib/IsWindowReady",
+      "raylib/SetExitKey"
+    ],
+    "tags": [
+      "raylib",
+      "window",
+      "input",
+      "graphics"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "raylib/BeginDrawing",
+    "since": "raylib 5.5",
+    "summary": "Starts a drawing frame on the active render target (the screen or a render texture).",
+    "params": [],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "raylib global render target, transform matrices and draw-batch state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "raylib/EndDrawing"
+      ]
+    },
+    "implementation": "rcore's BeginDrawing prepares the active render target (the window framebuffer or the render texture bound by BeginTextureMode): it resets the OpenGL modelview/projection state for 2D drawing, sets the viewport to the target's dimensions, updates the screen scaling for high-DPI/render size, and begins recording draw calls into raylib's batching system. It does not clear the framebuffer—call ClearBackground after it. All drawing primitives between BeginDrawing and EndDrawing are queued/batched and submitted when the batch fills or EndDrawing flushes it. Must be paired with EndDrawing and cannot be nested.",
+    "pitfalls": [
+      "Every BeginDrawing must have a matching EndDrawing before the next frame",
+      "Call ClearBackground() if you want the previous frame cleared; otherwise old pixels persist",
+      "Do not draw before BeginDrawing or after EndDrawing; those calls are invalid/ignored",
+      "Can be used with BeginTextureMode/EndTextureMode to render offscreen, but keep the pairing well-formed",
+      "Main thread only; requires an initialized GL context from InitWindow",
+      "Cannot nest BeginDrawing calls"
+    ],
+    "example": "BeginDrawing();\nClearBackground(RAYWHITE);\nDrawText(\"Hello\", 10, 10, 20, BLACK);\nEndDrawing();",
+    "see_also": [
+      "raylib/EndDrawing",
+      "raylib/ClearBackground",
+      "raylib/InitWindow",
+      "raylib/DrawTexture",
+      "raylib/DrawRectangle"
+    ],
+    "tags": [
+      "raylib",
+      "graphics",
+      "render",
+      "gpu"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "raylib/EndDrawing",
+    "since": "raylib 5.5",
+    "summary": "Finishes the current frame, flushes draw batches, swaps buffers and handles frame timing.",
+    "params": [],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "raylib global render batch, window back buffer and frame-timing state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "raylib/BeginDrawing"
+      ]
+    },
+    "implementation": "rcore's EndDrawing flushes the accumulated vertex/quad batches to the GPU (rlDrawRenderBatchActive), swaps the window's front/back buffers when drawing to the screen (SwapBuffers/glXSwapBuffers/SDL_GL_SwapWindow depending on platform), polls input events and updates timing/delta-time state, and waits as needed to respect the target FPS set with SetTargetFPS or vsync. It may also capture screenshots or toggle recording if requested. Everything drawn since BeginDrawing becomes visible only after this call.",
+    "pitfalls": [
+      "Must be called exactly once per BeginDrawing; forgetting it means nothing is shown",
+      "May block while waiting for vsync or the SetTargetFPS frame limit",
+      "Main thread only; all raylib GPU calls share the same context",
+      "Do not draw between EndDrawing and the next BeginDrawing",
+      "If a render texture is active, end its mode properly before presenting to the window",
+      "Use GetFrameTime after EndDrawing (next frame) for delta-time calculations"
+    ],
+    "example": "BeginDrawing();\nClearBackground(BLACK);\nEndDrawing();",
+    "see_also": [
+      "raylib/BeginDrawing",
+      "raylib/ClearBackground",
+      "raylib/SetTargetFPS",
+      "raylib/GetFrameTime",
+      "raylib/InitWindow"
+    ],
+    "tags": [
+      "raylib",
+      "graphics",
+      "render",
+      "gpu"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "raylib/DrawTexture",
+    "since": "raylib 5.5",
+    "summary": "Draws a loaded texture at a screen position with a color tint.",
+    "params": [
+      {
+        "name": "texture",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Texture2D loaded with LoadTexture/LoadTextureFromImage, passed by value (its id identifies the GPU texture)."
+      },
+      {
+        "name": "posX",
+        "dir": "in",
+        "nullable": false,
+        "desc": "X coordinate (pixels) of the top-left corner of the texture in the current render target."
+      },
+      {
+        "name": "posY",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Y coordinate (pixels) of the top-left corner of the texture."
+      },
+      {
+        "name": "tint",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Color multiplied component-wise with the texture pixels; WHITE draws the texture unchanged and tint.a controls opacity."
+      }
+    ],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "raylib draw batch state, current texture binding and render target",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "raylib/DrawTextureV",
+        "raylib/DrawTextureEx"
+      ]
+    },
+    "implementation": "rtextures' DrawTexture pushes a textured quad into raylib's rlgl batch: it sets the texture id, submits four vertices at (posX, posY) with the texture's width/height and UV coordinates, applies the tint as vertex color, and relies on the GPU texture filtering/wrap modes configured when the texture was uploaded. Drawing is only valid inside BeginDrawing/EndDrawing (or BeginTextureMode/EndTextureMode); the batch is flushed at the end of the frame. If texture.id is 0 or invalid the draw is a no-op or renders garbage depending on driver state—check IsTextureValid/LoadTexture result first.",
+    "pitfalls": [
+      "Must be called between BeginDrawing and EndDrawing (or texture mode equivalents)",
+      "Requires a valid loaded texture (id != 0) and an active graphics context",
+      "Colors multiply: tint WHITE preserves the image, tint BLACK makes it black, alpha 0 makes it invisible",
+      "Coordinates are in the current render target's pixels with top-left origin (unless a Camera2D changes the transform)",
+      "The texture must remain loaded until after the frame is flushed",
+      "For rotation/scaling/source rectangles use DrawTextureEx/DrawTexturePro/DrawTextureRec instead",
+      "raylib must run all rendering on the main thread"
+    ],
+    "example": "Texture2D tex = LoadTexture(\"assets/player.png\");\nif (tex.id != 0) {\n    while (!WindowShouldClose()) {\n        BeginDrawing();\n        ClearBackground(RAYWHITE);\n        DrawTexture(tex, 100, 80, WHITE);\n        EndDrawing();\n    }\n    UnloadTexture(tex);\n}",
+    "see_also": [
+      "raylib/LoadTexture",
+      "raylib/UnloadTexture",
+      "raylib/DrawTextureV",
+      "raylib/DrawTextureEx",
+      "raylib/BeginDrawing",
+      "raylib/EndDrawing",
+      "raylib/IsTextureValid"
+    ],
+    "tags": [
+      "raylib",
+      "graphics",
+      "texture",
+      "render",
+      "gpu"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "raylib/LoadImage",
+    "since": "raylib 5.5",
+    "summary": "Loads an image file into CPU memory as a 32-bit RGBA Image.",
+    "params": [
+      {
+        "name": "fileName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path to the image file, relative to the working directory (or raylib's resources directory). The extension selects the decoder: png, jpg, bmp, tga, gif, qoi, psd, hdr, pic, pnm."
+      }
+    ],
+    "returns": {
+      "desc": "Image structure containing width, height, mipmaps, pixel format and a pointer to the allocated pixel data; on failure the Image is zeroed (data == NULL, width/height 0).",
+      "ownership": "owned",
+      "on_error": "Returns a zeroed Image (data == NULL) if the file cannot be read or decoded; raylib logs a warning. Check image.data != NULL or IsImageValid(image)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "CPU pixel buffer (width * height * 4 bytes RGBA) referenced by Image.data",
+        "free_with": "raylib/UnloadImage"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "raylib/LoadTexture",
+        "raylib/LoadTextureFromImage",
+        "raylib/UnloadImage"
+      ]
+    },
+    "implementation": "rtextures' LoadImage inspects the file extension and dispatches to raylib's bundled decoders (stb_image for png/jpg/bmp/tga/psd/hdr/pic/pnm, a GIF helper for gif with animation data support, and the qoi decoder), converts the decoded pixels to raylib's 32-bit RGBA format (PIXELFORMAT_UNCOMPRESSED_R8G8B8A8), sets mipmaps=1, and allocates the pixel array on the heap for the caller. It is a CPU-only operation and does not need an OpenGL context, though raylib's file-loading path uses its virtual file system. Upload to the GPU separately with LoadTextureFromImage.",
+    "pitfalls": [
+      "Check image.data != NULL (or IsImageValid) — missing files or unsupported formats return a zeroed Image",
+      "Always free with UnloadImage(image); never free(image.data) directly with the wrong allocator",
+      "The result is always converted to 32-bit RGBA, so memory use is 4 bytes per pixel",
+      "Relative paths depend on the process working directory; use full paths or configure raylib's resource directory",
+      "LoadImage is CPU-only; it does not create a GPU texture—use LoadTexture/LoadTextureFromImage and unload the CPU image afterward",
+      "raylib is not generally thread-safe; load on the main thread"
+    ],
+    "example": "Image img = LoadImage(\"assets/player.png\");\nif (!img.data) return 1;\nTexture2D tex = LoadTextureFromImage(img);\nUnloadImage(img);\nif (tex.id == 0) return 1;\n/* use tex ... */\nUnloadTexture(tex);",
+    "see_also": [
+      "raylib/UnloadImage",
+      "raylib/LoadTexture",
+      "raylib/LoadTextureFromImage",
+      "raylib/IsImageValid",
+      "raylib/IsTextureValid"
+    ],
+    "tags": [
+      "raylib",
+      "graphics",
+      "texture",
+      "allocates",
+      "ownership-transfer",
+      "lifetime-pair",
+      "file",
+      "memory"
+    ],
+    "reviewed": false
+  }
+]

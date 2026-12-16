@@ -1,0 +1,389 @@
+[
+  {
+    "id": "win32/CreateFileW",
+    "since": "Win32",
+    "summary": "Creates, opens or truncates a file, device, pipe or directory and returns a handle to it.",
+    "params": [
+      {
+        "name": "lpFileName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "UTF-16 (wide) path of the file or device to open. Relative paths are resolved against the current directory; use the \\\\?\\ prefix for long or normalized paths."
+      },
+      {
+        "name": "dwDesiredAccess",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Requested access rights: GENERIC_READ, GENERIC_WRITE, both, or 0 to open a file for querying attributes without reading or writing."
+      },
+      {
+        "name": "dwShareMode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "How other handles may share the file while this handle is open: FILE_SHARE_READ, FILE_SHARE_WRITE, FILE_SHARE_DELETE, combinations, or 0 for exclusive access."
+      },
+      {
+        "name": "lpSecurityAttributes",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional SECURITY_ATTRIBUTES: security descriptor for the new object and whether child processes inherit the handle. NULL means default security and no inheritance."
+      },
+      {
+        "name": "dwCreationDisposition",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Action depending on whether the file already exists: CREATE_NEW, CREATE_ALWAYS, OPEN_EXISTING, OPEN_ALWAYS or TRUNCATE_EXISTING."
+      },
+      {
+        "name": "dwFlagsAndAttributes",
+        "dir": "in",
+        "nullable": false,
+        "desc": "File attributes (FILE_ATTRIBUTE_NORMAL, FILE_ATTRIBUTE_HIDDEN, ...) combined with flags such as FILE_FLAG_OVERLAPPED, FILE_FLAG_RANDOM_ACCESS, FILE_FLAG_DELETE_ON_CLOSE, FILE_FLAG_BACKUP_SEMANTICS."
+      },
+      {
+        "name": "hTemplateFile",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional handle to a template file opened with GENERIC_READ from which extended attributes are copied; must be NULL otherwise."
+      }
+    ],
+    "returns": {
+      "desc": "Handle to the opened file or device, or INVALID_HANDLE_VALUE ((HANDLE)-1) on failure. Call GetLastError() for the error code.",
+      "ownership": "owned",
+      "on_error": "Returns INVALID_HANDLE_VALUE (not NULL); call GetLastError() (e.g. ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND, ERROR_ACCESS_DENIED, ERROR_SHARING_VIOLATION, ERROR_FILE_EXISTS for CREATE_NEW)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "kernel file object handle",
+        "free_with": "win32/CloseHandle"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["win32/CreateFileA", "posix/open"]
+    },
+    "implementation": "CreateFileW is the Unicode entry point of the Win32 file API; it validates parameters and transitions to kernelbase!CreateFileW, which builds an OBJECT_ATTRIBUTES + IO_STATUS_BLOCK and calls NtCreateFile in ntdll. The kernel resolves the path through the object manager (DOS device map, reparse points, symlinks), checks sharing against existing file objects, applies the creation disposition, and returns a handle in the process handle table. A handle opened for a directory requires FILE_FLAG_BACKUP_SEMANTICS. Metadata-only handles can be opened with dwDesiredAccess = 0 and FILE_READ_ATTRIBUTES. Failures return INVALID_HANDLE_VALUE rather than NULL, so checking == NULL or != 0 is wrong.",
+    "pitfalls": [
+      "Check for INVALID_HANDLE_VALUE, not NULL, and always call GetLastError() immediately",
+      "Release the handle with CloseHandle(); leaked handles keep files locked and exhaust the handle table",
+      "dwShareMode = 0 locks the file exclusively; other processes (and sometimes your own second handle) get ERROR_SHARING_VIOLATION",
+      "Windows paths longer than MAX_PATH (260) need the \\\\?\\ prefix or long-path opt-in; use forward-slash-normalized Unicode paths",
+      "On failure GetLastError() distinguishes the cause: ERROR_FILE_EXISTS/ERROR_ALREADY_EXISTS for CREATE_NEW, ERROR_FILE_NOT_FOUND/ERROR_PATH_NOT_FOUND for OPEN_EXISTING, ERROR_ACCESS_DENIED, ERROR_SHARING_VIOLATION, ERROR_INVALID_PARAMETER",
+      "The returned handle is not inheritable unless lpSecurityAttributes->bInheritHandle is TRUE",
+      "Using a synchronous handle without FILE_FLAG_OVERLAPPED for asynchronous I/O blocks the calling thread; OVERLAPPED I/O requires offsets and events",
+      "The generic CRT file APIs (fopen) use ANSI or UTF-8 paths depending on the CRT/manifest; use CreateFileW directly for full Unicode"
+    ],
+    "example": "HANDLE h = CreateFileW(L\"data.bin\", GENERIC_READ, FILE_SHARE_READ, NULL,\n                       OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);\nif (h == INVALID_HANDLE_VALUE) {\n    DWORD err = GetLastError();\n    /* handle error */\n} else {\n    BYTE buf[256];\n    DWORD got = 0;\n    ReadFile(h, buf, sizeof buf, &got, NULL);\n    CloseHandle(h);\n}",
+    "see_also": ["win32/CloseHandle", "win32/ReadFile", "win32/WriteFile", "win32/GetLastError", "win32/CreateFileA", "win32/SetFilePointerEx"],
+    "tags": ["windows", "io", "file", "handle", "allocates", "ownership-transfer", "unicode", "error-handling"],
+    "reviewed": true
+  },
+  {
+    "id": "win32/CreateFileA",
+    "since": "Win32",
+    "summary": "Opens or creates a file, device, pipe or directory using an ANSI code-page path and returns a handle.",
+    "params": [
+      {
+        "name": "lpFileName",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Path in the system ANSI code page (or UTF-8 if the process active code page is UTF-8); relative paths resolve against the current directory. Prefer CreateFileW for Unicode paths."
+      },
+      {
+        "name": "dwDesiredAccess",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Requested access rights: GENERIC_READ, GENERIC_WRITE, both, or 0 to query attributes/device information without read/write access."
+      },
+      {
+        "name": "dwShareMode",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Sharing mode for other open handles: FILE_SHARE_READ, FILE_SHARE_WRITE, FILE_SHARE_DELETE (combinations), or 0 for exclusive access."
+      },
+      {
+        "name": "lpSecurityAttributes",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional SECURITY_ATTRIBUTES with security descriptor and inheritance flag; NULL for default security and non-inheritable handle."
+      },
+      {
+        "name": "dwCreationDisposition",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Action for existing/new files: CREATE_NEW, CREATE_ALWAYS, OPEN_EXISTING, OPEN_ALWAYS or TRUNCATE_EXISTING."
+      },
+      {
+        "name": "dwFlagsAndAttributes",
+        "dir": "in",
+        "nullable": false,
+        "desc": "File attributes such as FILE_ATTRIBUTE_NORMAL, FILE_ATTRIBUTE_HIDDEN, combined with flags such as FILE_FLAG_OVERLAPPED, FILE_FLAG_BACKUP_SEMANTICS (needed for directories), FILE_FLAG_DELETE_ON_CLOSE, FILE_FLAG_RANDOM_ACCESS."
+      },
+      {
+        "name": "hTemplateFile",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional template file handle opened with GENERIC_READ from which attributes are copied for a newly created file; NULL if unused."
+      }
+    ],
+    "returns": {
+      "desc": "Handle to the opened file or device, or INVALID_HANDLE_VALUE ((HANDLE)-1) on failure.",
+      "ownership": "owned",
+      "on_error": "Returns INVALID_HANDLE_VALUE, not NULL; call GetLastError immediately (ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND, ERROR_ACCESS_DENIED, ERROR_SHARING_VIOLATION, ERROR_FILE_EXISTS, ERROR_ALREADY_EXISTS, ERROR_INVALID_NAME, ERROR_DIRECTORY, ERROR_TOO_MANY_OPEN_FILES)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "kernel file object handle",
+        "free_with": "win32/CloseHandle"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "win32/CreateFileW",
+        "posix/open",
+        "libc/fopen"
+      ]
+    },
+    "implementation": "CreateFileA converts lpFileName from the system ANSI code page to UTF-16 with MultiByteToWideChar and forwards to CreateFileW; under a UTF-8 active code page (Windows 10 1903+ manifest/app setting) A APIs interpret strings as UTF-8. CreateFileW validates parameters and calls kernelbase!CreateFileW, which builds OBJECT_ATTRIBUTES/IO_STATUS_BLOCK and invokes ntdll's NtCreateFile. The kernel resolves the path via the object manager (drive letters, reparse points, symlinks), applies sharing checks and creation disposition, and returns a handle in the process handle table. ANSI conversion can lose characters not representable in the active code page.",
+    "pitfalls": [
+      "Check for INVALID_HANDLE_VALUE, not NULL, and inspect GetLastError() right away",
+      "Prefer CreateFileW: the ANSI version corrupts or rejects paths with characters outside the active code page",
+      "Paths longer than MAX_PATH need the \\\\?\\ prefix or long-path opt-in; use normalized absolute paths",
+      "Release the handle with CloseHandle; leaked handles lock files and exhaust the handle table",
+      "dwShareMode = 0 excludes other readers/writers; unexpected sharing violations are common",
+      "Open directories with FILE_FLAG_BACKUP_SEMANTICS; opening a pipe/device may require FILE_FLAG_OVERLAPPED",
+      "Text/binary translation is not done by the Win32 API—it operates on raw bytes; use ReadFile/WriteFile accordingly"
+    ],
+    "example": "HANDLE h = CreateFileA(\"data.bin\", GENERIC_READ, FILE_SHARE_READ, NULL,\n                       OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);\nif (h == INVALID_HANDLE_VALUE) {\n    DWORD err = GetLastError();\n    return 1;\n}\nchar buf[64];\nDWORD n = 0;\nReadFile(h, buf, sizeof buf, &n, NULL);\nCloseHandle(h);",
+    "see_also": [
+      "win32/CreateFileW",
+      "win32/ReadFile",
+      "win32/WriteFile",
+      "win32/CloseHandle",
+      "win32/GetLastError",
+      "posix/open"
+    ],
+    "tags": [
+      "windows",
+      "io",
+      "file",
+      "handle",
+      "allocates",
+      "ownership-transfer",
+      "lifetime-pair",
+      "error-handling"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "win32/ReadFile",
+    "since": "Win32",
+    "summary": "Reads data from a file or input device into a buffer, synchronously or with overlapped I/O.",
+    "params": [
+      {
+        "name": "hFile",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to a file, pipe, console input buffer or other device opened with read access (GENERIC_READ)."
+      },
+      {
+        "name": "lpBuffer",
+        "dir": "out",
+        "nullable": false,
+        "size_param": "nNumberOfBytesToRead",
+        "desc": "Buffer receiving the bytes read; must have room for nNumberOfBytesToRead bytes."
+      },
+      {
+        "name": "nNumberOfBytesToRead",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of bytes to read."
+      },
+      {
+        "name": "lpNumberOfBytesRead",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Pointer receiving the number of bytes read; required for synchronous reads and must be NULL when lpOverlapped is non-NULL with an asynchronous handle (use GetOverlappedResult to get the count)."
+      },
+      {
+        "name": "lpOverlapped",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "Pointer to an OVERLAPPED structure for asynchronous/offset reads (contains file offset and event), or NULL for a synchronous read that uses and advances the handle's file pointer."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero on success, or zero on failure. A synchronous read that reaches end-of-file returns non-zero with 0 bytes read (or may fail with ERROR_HANDLE_EOF when an overlapped offset is beyond EOF).",
+      "ownership": "none",
+      "on_error": "Returns 0 on failure; call GetLastError() (ERROR_HANDLE_EOF, ERROR_IO_PENDING for asynchronous operations, ERROR_BROKEN_PIPE, ERROR_ACCESS_DENIED, ERROR_INVALID_HANDLE, ERROR_OPERATION_ABORTED)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpBuffer",
+        "lpNumberOfBytesRead"
+      ],
+      "hidden_state": "handle file pointer and kernel I/O state when lpOverlapped is NULL",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/read",
+        "libc/fread"
+      ]
+    },
+    "implementation": "kernelbase!ReadFile validates parameters and calls ntdll!NtReadFile through an IO_STATUS_BLOCK. For a synchronous handle and lpOverlapped == NULL, the system waits for the driver, updates the handle's current byte offset, and returns the byte count; a DWORD-sized read on a file may return fewer bytes than requested for pipes, devices or at EOF. If the handle has FILE_FLAG_OVERLAPPED and lpOverlapped is provided, the call may complete immediately or return FALSE with ERROR_IO_PENDING; completion is signaled through the OVERLAPPED event/hEvent, an APC or GetOverlappedResult. Console handles read input records rather than raw screen text; pipes block until data or closure.",
+    "pitfalls": [
+      "Check both the return value and bytes read; a successful synchronous call with 0 bytes means end-of-file",
+      "ERROR_IO_PENDING from an overlapped read is not a failure; wait for completion with the event or GetOverlappedResult",
+      "lpNumberOfBytesRead must be a valid pointer for synchronous calls and NULL for asynchronous completion via OVERLAPPED (use GetOverlappedResult)",
+      "The buffer and OVERLAPPED structure must stay alive and valid until an asynchronous read completes",
+      "Do not issue concurrent synchronous reads on the same handle unless synchronized: they race on the shared file pointer; use overlapped offsets",
+      "nNumberOfBytesToRead is a DWORD (max ~4 GiB) and is trusted as the buffer size—pass the real buffer capacity",
+      "Console input uses INPUT_RECORD/console APIs, not plain byte streams unless using ReadConsole/ReadFile with care; redirected stdin behaves differently"
+    ],
+    "example": "HANDLE h = CreateFileW(L\"data.bin\", GENERIC_READ, FILE_SHARE_READ, NULL,\n                       OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);\nif (h == INVALID_HANDLE_VALUE) return 1;\nchar buf[256];\nDWORD n = 0;\nif (!ReadFile(h, buf, sizeof buf, &n, NULL)) {\n    DWORD err = GetLastError();\n    /* handle error */\n}\nCloseHandle(h);",
+    "see_also": [
+      "win32/WriteFile",
+      "win32/CreateFileW",
+      "win32/CreateFileA",
+      "win32/CloseHandle",
+      "win32/GetLastError",
+      "posix/read"
+    ],
+    "tags": [
+      "windows",
+      "io",
+      "input",
+      "handle",
+      "mutates-input",
+      "out-param"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "win32/WriteFile",
+    "since": "Win32",
+    "summary": "Writes data from a buffer to a file or output device, synchronously or with overlapped I/O.",
+    "params": [
+      {
+        "name": "hFile",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to a file, pipe, console output buffer or other device opened with write access (GENERIC_WRITE)."
+      },
+      {
+        "name": "lpBuffer",
+        "dir": "in",
+        "nullable": false,
+        "size_param": "nNumberOfBytesToWrite",
+        "desc": "Buffer containing the bytes to write; must remain valid for the duration of the call (and until completion for overlapped I/O)."
+      },
+      {
+        "name": "nNumberOfBytesToWrite",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of bytes to write."
+      },
+      {
+        "name": "lpNumberOfBytesWritten",
+        "dir": "out",
+        "nullable": true,
+        "desc": "Pointer receiving the number of bytes written; required for synchronous writes and NULL for asynchronous handles using lpOverlapped (use GetOverlappedResult)."
+      },
+      {
+        "name": "lpOverlapped",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "Pointer to an OVERLAPPED structure for asynchronous/offset writes, or NULL for a synchronous write using the handle's current file pointer."
+      }
+    ],
+    "returns": {
+      "desc": "Non-zero on success, or zero on failure. Check the bytes-written value because pipes and devices may accept fewer bytes than requested.",
+      "ownership": "none",
+      "on_error": "Returns 0 on failure; call GetLastError() (ERROR_IO_PENDING for asynchronous operations, ERROR_DISK_FULL/ERROR_HANDLE_DISK_FULL, ERROR_ACCESS_DENIED, ERROR_BROKEN_PIPE, ERROR_NO_DATA, ERROR_INVALID_HANDLE, ERROR_NOT_ENOUGH_MEMORY)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "lpNumberOfBytesWritten"
+      ],
+      "hidden_state": "handle file pointer and kernel I/O state when lpOverlapped is NULL",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/write",
+        "libc/fwrite"
+      ]
+    },
+    "implementation": "kernelbase!WriteFile calls ntdll!NtWriteFile with an IO_STATUS_BLOCK; the I/O manager forwards the request to the file system/device driver. Synchronous calls (lpOverlapped == NULL) use and advance the handle's current byte offset and wait for completion; overlapped handles may return ERROR_IO_PENDING and complete via event/APC/GetOverlappedResult. Writes to files usually go to the system cache and succeed before reaching stable storage; FlushFileBuffers forces data to disk. Console handles expect bytes in the console output code page (WriteConsoleW is needed for Unicode console text); pipes can accept partial writes and fail with ERROR_NO_DATA/ERROR_BROKEN_PIPE when the reader is gone.",
+    "pitfalls": [
+      "Check the return value and the number of bytes written; loop to handle partial writes on pipes/devices",
+      "ERROR_IO_PENDING on an overlapped handle means the write is in progress, not failed",
+      "Keep lpBuffer valid until completion for overlapped writes; for synchronous calls the data is copied/written before return",
+      "lpNumberOfBytesWritten must be non-NULL for synchronous calls and NULL when using OVERLAPPED completion",
+      "Cached file writes may be lost on power failure unless FlushFileBuffers is called (or a write-through flag is used)",
+      "Do not use WriteFile on a console handle for general Unicode text—use WriteConsoleW or configure UTF-8 console mode",
+      "Concurrent synchronous writes on one handle race on the file pointer; synchronize or use OVERLAPPED offsets"
+    ],
+    "example": "HANDLE h = CreateFileW(L\"out.bin\", GENERIC_WRITE, 0, NULL,\n                       CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);\nif (h == INVALID_HANDLE_VALUE) return 1;\nconst char msg[] = \"hello\";\nDWORD written = 0;\nif (!WriteFile(h, msg, sizeof msg - 1, &written, NULL)) {\n    DWORD err = GetLastError();\n    /* handle error */\n}\nCloseHandle(h);",
+    "see_also": [
+      "win32/ReadFile",
+      "win32/CreateFileW",
+      "win32/CreateFileA",
+      "win32/CloseHandle",
+      "win32/FlushFileBuffers",
+      "win32/GetLastError",
+      "posix/write"
+    ],
+    "tags": [
+      "windows",
+      "io",
+      "output",
+      "handle"
+    ],
+    "reviewed": false
+  }
+]

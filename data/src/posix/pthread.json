@@ -1,0 +1,233 @@
+[
+  {
+    "id": "posix/pthread_create",
+    "since": "POSIX.1-2001",
+    "summary": "Creates a new thread that begins by executing start_routine with arg.",
+    "params": [
+      {
+        "name": "thread",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Pointer receiving the thread identifier of the new thread on success."
+      },
+      {
+        "name": "attr",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Thread attributes (detach state, stack size, scheduling, guard size, affinity) or NULL for defaults (joinable, default stack)."
+      },
+      {
+        "name": "start_routine",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Function executed by the new thread; its return value becomes the thread's result retrievable with pthread_join."
+      },
+      {
+        "name": "arg",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Single void pointer passed to start_routine; may be NULL, but any pointed-to data must stay alive until the thread is done with it."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or a positive error number on failure.",
+      "ownership": "none",
+      "on_error": "Returns an error number directly (not -1 and errno is not set): EAGAIN if resources/thread limit reached, EINVAL for an invalid attribute, EPERM if the caller lacks permission for the requested scheduling policy."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "thread stack, thread control block and associated OS thread resources for a joinable thread",
+        "free_with": "posix/pthread_join"
+      },
+      "frees": false,
+      "mutates": ["thread"],
+      "hidden_state": "process thread table and pthread runtime state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["win32/CreateThread"]
+    },
+    "implementation": "Allocates a thread descriptor and stack according to attr (glibc default stack 8 MiB, musl 128 KiB, Windows smaller), sets up TLS and guard pages, and starts an OS thread (clone with CLONE_VM/CLONE_THREAD and related flags on Linux/musl; _beginthreadex/CreateThread in winpthreads). The runtime trampoline calls start_routine(arg), stores the returned void pointer in the descriptor, runs thread-specific data destructors/TLS teardown, and either wakes a joiner (futex) or self-frees for detached threads. The new thread may start running before pthread_create returns.",
+    "pitfalls": [
+      "Check the returned error number directly; pthread functions do not set errno",
+      "Every joinable thread must be joined or detached with pthread_detach, otherwise its stack and descriptor leak",
+      "Passing a pointer to a local variable that goes out of scope is a classic use-after-free: the thread runs asynchronously",
+      "The function must return void* or call pthread_exit; returning a pointer to stack data produces a dangling result",
+      "Default attributes make the thread joinable; use pthread_detach or a detached attribute for fire-and-forget threads",
+      "pthread_t values are opaque/implementation-specific and not portable to compare or print as integers",
+      "Initialize and destroy pthread_attr_t objects after use; invalid attribute values cause EINVAL"
+    ],
+    "example": "void *worker(void *p) {\n    int id = *(int *)p;\n    printf(\"worker %d\\n\", id);\n    return NULL;\n}\nint id = 1;\npthread_t th;\nif (pthread_create(&th, NULL, worker, &id) != 0) {\n    /* handle error */\n    return 1;\n}\npthread_join(th, NULL);",
+    "see_also": ["posix/pthread_join", "posix/pthread_mutex_init", "posix/pthread_mutex_lock", "posix/pthread_self", "win32/CreateThread"],
+    "tags": ["thread", "posix", "allocates", "lifetime-pair", "callback"],
+    "reviewed": false
+  },
+  {
+    "id": "posix/pthread_join",
+    "since": "POSIX.1-2001",
+    "summary": "Waits for a joinable thread to terminate and releases its resources.",
+    "params": [
+      {
+        "name": "thread",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Identifier of a joinable, not yet joined thread created by pthread_create."
+      },
+      {
+        "name": "retval",
+        "dir": "out",
+        "nullable": true,
+        "desc": "If non-NULL, receives the void* value returned by the thread (or passed to pthread_exit); NULL to discard it."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or an error number on failure.",
+      "ownership": "none",
+      "on_error": "Returns an error number directly (errno is not set): ESRCH if no joinable thread with that id exists, EINVAL if the thread is not joinable (for example detached), EDEADLK if joining the calling thread or a deadlock is detected."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": ["retval"],
+      "hidden_state": "thread descriptor and runtime thread state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["win32/WaitForSingleObject"]
+    },
+    "implementation": "Blocks the calling thread until the target thread terminates (implemented with a futex wait on the thread's tid/descriptor in glibc and musl, or WaitForSingleObject on winpthreads), copies the thread's stored return pointer into *retval if retval is non-NULL, then marks the thread detached and frees its stack, TLS and descriptor. The pthread_t identifier becomes invalid and may be reused after the join completes.",
+    "pitfalls": [
+      "Joining a detached thread fails with EINVAL; joining the same thread twice is undefined behavior",
+      "Joining the calling thread (or two threads joining each other) deadlocks or returns EDEADLK",
+      "You must join or detach every joinable thread; forgetting to do so leaks its stack and kernel resources",
+      "The returned pointer is whatever the thread chose to return; if it points to stack-allocated data it is already dangling",
+      "pthread_join is a cancellation point in some implementations",
+      "pthread_t may be reused quickly; don't use it as a unique durable ID after join"
+    ],
+    "example": "pthread_t th;\nif (pthread_create(&th, NULL, worker, &arg) != 0)\n    return 1;\nvoid *result = NULL;\nint rc = pthread_join(th, &result);\nif (rc != 0)\n    fprintf(stderr, \"pthread_join: %d\\n\", rc);",
+    "see_also": ["posix/pthread_create", "posix/pthread_mutex_lock", "posix/pthread_self", "win32/WaitForSingleObject"],
+    "tags": ["thread", "posix", "frees", "synchronization", "lifetime-pair", "blocking"],
+    "reviewed": false
+  },
+  {
+    "id": "posix/pthread_mutex_init",
+    "since": "POSIX.1-2001",
+    "summary": "Initializes a mutex object with optional attributes before first use.",
+    "params": [
+      {
+        "name": "mutex",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Pointer to an uninitialized pthread_mutex_t object to initialize."
+      },
+      {
+        "name": "attr",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Mutex attributes (type such as recursive/error-checking, process-shared, robust, priority inheritance) or NULL for default normal, private mutex."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or an error number on failure.",
+      "ownership": "none",
+      "on_error": "Returns an error number directly (errno is not set): EAGAIN for insufficient resources, EINVAL for an invalid attribute, ENOMEM if memory is insufficient, EPERM if the caller lacks permission."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": ["mutex"],
+      "hidden_state": "mutex lock state stored inside the pthread_mutex_t object and runtime wait queues",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["posix/pthread_mutex_lock", "posix/pthread_mutex_destroy"]
+    },
+    "implementation": "Initializes the fields of pthread_mutex_t in place according to attr (or defaults): lock kind (normal, recursive, error-checking), process-shared flag, robust flag, priority inheritance/protection, and internal counters/pointers. glibc and musl encode these in the mutex struct; on Windows winpthreads maps mutexes to CRITICAL_SECTION or SRWLOCK-like primitives. A statically allocated mutex can use PTHREAD_MUTEX_INITIALIZER instead of calling this function.",
+    "pitfalls": [
+      "Call before any lock/unlock on the mutex; locking an uninitialized mutex is undefined behavior",
+      "Do not zero-initialize a pthread_mutex_t with memset unless your implementation documents it; use PTHREAD_MUTEX_INITIALIZER",
+      "Default mutexes are not recursive: the same thread locking twice deadlocks unless you set PTHREAD_MUTEX_RECURSIVE in attr",
+      "Destroy an initialized mutex with pthread_mutex_destroy before reusing/freeing its storage, and never destroy a locked mutex",
+      "pthread_mutex_t objects must not be copied or relocated after initialization",
+      "For process-shared mutexes, the memory must be in a shared mapping accessible to all processes"
+    ],
+    "example": "pthread_mutex_t mu;\nif (pthread_mutex_init(&mu, NULL) != 0)\n    return 1;\npthread_mutex_lock(&mu);\n/* critical section */\npthread_mutex_unlock(&mu);\npthread_mutex_destroy(&mu);",
+    "see_also": ["posix/pthread_mutex_lock", "posix/pthread_mutex_unlock", "posix/pthread_mutex_destroy", "posix/pthread_create"],
+    "tags": ["thread", "posix", "synchronization", "sync", "mutates-input", "out-param"],
+    "reviewed": false
+  },
+  {
+    "id": "posix/pthread_mutex_lock",
+    "since": "POSIX.1-2001",
+    "summary": "Locks a mutex, blocking the calling thread until the mutex becomes available.",
+    "params": [
+      {
+        "name": "mutex",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Initialized mutex to lock. Ownership is acquired on success and must be released with pthread_mutex_unlock by the same thread (for normal mutexes)."
+      }
+    ],
+    "returns": {
+      "desc": "0 on success, or an error number on failure.",
+      "ownership": "none",
+      "on_error": "Returns an error number directly (errno is not set): EINVAL for an invalid mutex, EDEADLK if the calling thread already owns the mutex (error-checking mutexes or recursive count exceeded), EOWNERDEAD for a robust mutex whose previous owner died."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": ["mutex"],
+      "hidden_state": "mutex lock word, owner/recursion count and kernel wait queue",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["posix/pthread_mutex_unlock", "posix/pthread_mutex_trylock", "posix/pthread_mutex_init"]
+    },
+    "implementation": "Atomically tries to acquire the mutex with a compare-and-swap of its lock word (from unlocked to locked). If it is already held, the thread sets a waiter bit and blocks in a futex wait (Linux glibc/musl) or OS wait primitive (winpthreads); pthread_mutex_unlock wakes waiters. Recursive mutexes increment a recursion counter for the owning thread; error-checking mutexes return EDEADLK on self-relock; robust mutexes return EOWNERDEAD when the previous owner died without unlocking. Wait loops handle spurious wakeups internally; EINTR is not returned to the caller.",
+    "pitfalls": [
+      "Lock ordering mistakes cause deadlocks; establish a global order for multiple mutexes",
+      "Default mutexes deadlock if the same thread locks twice; use a recursive mutex attribute if reentrancy is needed",
+      "Unlocking from a different thread than the locker is undefined for normal mutexes",
+      "Never return from a function while holding a lock; release every acquired lock on all paths",
+      "Keep critical sections short and never call blocking I/O or user callbacks while holding a lock unless intended",
+      "pthread_mutex_lock is not async-signal-safe and cannot be used in a signal handler",
+      "For robust mutexes, returning EOWNERDEAD means you own the mutex but must repair shared state and call pthread_mutex_consistent"
+    ],
+    "example": "pthread_mutex_lock(&mu);\ncounter++;\npthread_mutex_unlock(&mu);",
+    "see_also": ["posix/pthread_mutex_init", "posix/pthread_mutex_unlock", "posix/pthread_mutex_destroy", "posix/pthread_create"],
+    "tags": ["thread", "posix", "synchronization", "sync", "mutates-input", "blocking"],
+    "reviewed": false
+  }
+]

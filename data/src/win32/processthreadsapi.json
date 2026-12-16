@@ -1,0 +1,85 @@
+[
+  {
+    "id": "win32/CreateThread",
+    "since": "Win32",
+    "summary": "Creates a new thread in the calling process that begins executing a start routine.",
+    "params": [
+      {
+        "name": "lpThreadAttributes",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Optional SECURITY_ATTRIBUTES specifying inheritance of the returned handle and security; NULL for a non-inheritable default handle."
+      },
+      {
+        "name": "dwStackSize",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Initial stack size in bytes; 0 uses the default size from the executable header. With STACK_SIZE_PARAM_IS_A_RESERVATION it is the reserved stack size instead of the initially committed size."
+      },
+      {
+        "name": "lpStartAddress",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Pointer to the thread's start routine with signature DWORD WINAPI ThreadProc(LPVOID); it must use the WINAPI (__stdcall) calling convention and return a DWORD exit code."
+      },
+      {
+        "name": "lpParameter",
+        "dir": "in",
+        "nullable": true,
+        "desc": "Single pointer argument passed to the start routine; may be NULL. The pointed-to data must remain valid until the thread is done with it."
+      },
+      {
+        "name": "dwCreationFlags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Creation flags: 0 to start immediately, CREATE_SUSPENDED to create the thread suspended (call ResumeThread to run it), and optionally STACK_SIZE_PARAM_IS_A_RESERVATION to treat dwStackSize as a reservation."
+      },
+      {
+        "name": "lpThreadId",
+        "dir": "out",
+        "nullable": true,
+        "desc": "If non-NULL, receives the system-wide thread identifier (valid while the thread exists); NULL if not needed."
+      }
+    ],
+    "returns": {
+      "desc": "Handle to the new thread with THREAD_ALL_ACCESS (subject to security attributes), or NULL on failure.",
+      "ownership": "owned",
+      "on_error": "Returns NULL on failure; call GetLastError() (ERROR_NOT_ENOUGH_MEMORY, ERROR_INVALID_PARAMETER, ERROR_ACCESS_DENIED, ERROR_THREAD_1_INACTIVE)."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "thread handle, kernel thread object, initial thread stack and thread environment block",
+        "free_with": "win32/CloseHandle"
+      },
+      "frees": false,
+      "mutates": ["lpThreadId"],
+      "hidden_state": "process thread list and kernel thread object state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["posix/pthread_create", "win32/CreateProcessW"]
+    },
+    "implementation": "Calls NtCreateThreadEx via kernelbase: allocates a user-mode stack (default 1 MiB reserve, commit on demand on modern Windows), creates the kernel ETHREAD and TEB, initializes the context to start at RtlUserThreadStart -> BaseThreadInitThunk -> lpStartAddress(lpParameter), and returns a thread handle. The thread runs immediately unless CREATE_SUSPENDED is specified. When the start routine returns, the runtime implicitly calls ExitThread with the return value as the thread's exit code. In code that uses the C runtime, Microsoft recommends _beginthreadex (which wraps CreateThread and initializes CRT per-thread data) before falling back to raw CreateThread.",
+    "pitfalls": [
+      "The start routine must have the WINAPI (__stdcall) calling convention and return DWORD; a mismatch can corrupt the stack on 32-bit Windows",
+      "Close the returned handle with CloseHandle after waiting or when done; closing the handle does not stop the thread, and WaitForSingleObject waits without closing",
+      "Use _beginthreadex for threads that call CRT functions to ensure CRT thread-local state is set up/cleaned up",
+      "Don't pass a pointer to a local variable that goes out of scope before the thread uses it",
+      "Threads inherit handles according to the security attributes and process settings; avoid leaking inheritable handles",
+      "Check for NULL and GetLastError; CREATE_SUSPENDED requires a later ResumeThread",
+      "Exiting the process from the primary thread terminates all other threads abruptly; synchronize them first if needed"
+    ],
+    "example": "DWORD WINAPI worker(LPVOID param) {\n    int v = *(int *)param;\n    printf(\"worker %d\\n\", v);\n    return 0;\n}\nint value = 42;\nDWORD tid = 0;\nHANDLE th = CreateThread(NULL, 0, worker, &value, 0, &tid);\nif (!th) {\n    /* GetLastError() */\n} else {\n    WaitForSingleObject(th, INFINITE);\n    CloseHandle(th);\n}",
+    "see_also": ["win32/WaitForSingleObject", "win32/CloseHandle", "win32/CreateProcessW", "win32/GetLastError", "posix/pthread_create"],
+    "tags": ["windows", "thread", "process", "handle", "allocates", "ownership-transfer", "lifetime-pair", "callback"],
+    "reviewed": false
+  }
+]

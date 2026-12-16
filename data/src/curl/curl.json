@@ -1,0 +1,143 @@
+[
+  {
+    "id": "curl/curl_easy_strerror",
+    "since": "curl 8.x",
+    "summary": "Returns a human-readable English description of a CURLcode error code.",
+    "params": [
+      {
+        "name": "error",
+        "dir": "in",
+        "nullable": false,
+        "desc": "CURLcode value returned by a libcurl easy function (for example CURLE_OK, CURLE_COULDNT_RESOLVE_HOST, CURLE_OPERATION_TIMEDOUT)."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to a static NUL-terminated English string describing the code (for example \"No error\" or \"Couldn't resolve host name\"), or an \"Unknown error\" string for unrecognized values.",
+      "ownership": "static",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["curl/curl_multi_strerror", "curl/curl_url_strerror", "curl/curl_share_strerror"]
+    },
+    "implementation": "A switch statement over the CURLcode enumeration in libcurl returning constant string literals for each known error code; unrecognized values fall through to an \"Unknown error\" message. The strings are static constants valid for the lifetime of the process, require no cleanup, and do not use mutable buffers or locale data, so concurrent calls are safe. Each libcurl API family has its own error enum and strerror function (CURLcode/easy, CURLMcode/multi, CURLUcode/urlapi, CURLSHcode/share).",
+    "pitfalls": [
+      "Do not free() or modify the returned pointer—it is a static string",
+      "The text is English and not localized; error wording may change between libcurl versions—don't parse or match exact strings",
+      "Only handles CURLcode (easy interface errors); use curl_multi_strerror, curl_url_strerror or curl_share_strerror for other error enums",
+      "Call it with the CURLcode actually returned by the failing function; passing an unrelated integer yields \"Unknown error\""
+    ],
+    "example": "CURLcode rc = curl_easy_perform(h);\nif (rc != CURLE_OK)\n    fprintf(stderr, \"curl error: %s\\n\", curl_easy_strerror(rc));",
+    "see_also": ["curl/curl_easy_perform", "curl/curl_easy_setopt", "curl/curl_multi_strerror", "curl/curl_url_strerror", "curl/curl_share_strerror"],
+    "tags": ["curl", "error-handling", "string", "static-buffer", "thread-safe"],
+    "reviewed": false
+  },
+  {
+    "id": "curl/curl_global_init",
+    "since": "curl 8.x",
+    "summary": "Initializes libcurl's global state before any other libcurl function is used.",
+    "params": [
+      {
+        "name": "flags",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Bitmask of CURL_GLOBAL_* flags: CURL_GLOBAL_DEFAULT (recommended; initializes SSL and platform requirements), CURL_GLOBAL_SSL, CURL_GLOBAL_WIN32, CURL_GLOBAL_NOTHING, CURL_GLOBAL_ACK_EINTR."
+      }
+    ],
+    "returns": {
+      "desc": "CURLE_OK on success, or a CURLcode error code on failure.",
+      "ownership": "none",
+      "on_error": "Returns a CURLcode error (for example CURLE_FAILED_INIT or CURLE_OUT_OF_MEMORY) if global initialization fails; check the return value before creating handles."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": {
+        "what": "process-wide libcurl state such as SSL library initialization, global memory hooks, resolver and shared caches",
+        "free_with": "curl/curl_global_cleanup"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "libcurl process-global state and initialization counter",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["curl/curl_global_init_mem", "curl/curl_global_cleanup"]
+    },
+    "implementation": "Initializes libcurl's process-wide subsystems: initializes the selected TLS backend (OpenSSL/GnuTLS/Schannel/Secure Transport/etc.), global memory hooks, IDN/character conversion, random seeding and on older configurations Windows sockets. In curl 8.x the function is reference-counted internally and largely thread-safe on platforms with thread-safe init, but the documented portable pattern is to call it once at program startup (or via pthread_once) before starting threads and before curl_easy_init/curl_multi_init. If an application never calls it, libcurl performs an implicit global init on first use, which is not thread-safe. Must be paired with curl_global_cleanup after all handles are destroyed.",
+    "pitfalls": [
+      "Call it before any threads start (or guard with pthread_once) and before curl_easy_init; implicit lazy initialization races in multithreaded programs",
+      "Check the returned CURLcode; proceed only on CURLE_OK",
+      "Call curl_global_cleanup only after every easy/multi/share handle has been cleaned up",
+      "Do not call from DllMain or a static initializer with loader-lock restrictions on Windows",
+      "CURL_GLOBAL_DEFAULT is the right choice for almost all programs; CURL_GLOBAL_SSL/WIN32 flags are mostly legacy",
+      "This only initializes libcurl, not per-transfer options—you still need curl_easy_init and curl_easy_setopt"
+    ],
+    "example": "if (curl_global_init(CURL_GLOBAL_DEFAULT) != CURLE_OK)\n    return 1;\nCURL *h = curl_easy_init();\nif (h) {\n    curl_easy_setopt(h, CURLOPT_URL, \"https://example.com/\");\n    curl_easy_perform(h);\n    curl_easy_cleanup(h);\n}\ncurl_global_cleanup();",
+    "see_also": ["curl/curl_global_cleanup", "curl/curl_easy_init", "curl/curl_global_init_mem"],
+    "tags": ["curl", "http", "allocates", "lifetime-pair", "hidden-state", "not-thread-safe"],
+    "reviewed": false
+  },
+  {
+    "id": "curl/curl_global_cleanup",
+    "since": "curl 8.x",
+    "summary": "Releases global resources allocated by curl_global_init.",
+    "params": [],
+    "returns": {
+      "desc": "No return value.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": true,
+      "mutates": [],
+      "hidden_state": "libcurl process-global state and initialization counter",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["curl/curl_global_init", "curl/curl_easy_cleanup"]
+    },
+    "implementation": "Performs libcurl's global teardown: releases global caches and shared resolver/TLS state, runs the TLS backend's global cleanup where applicable (for example OpenSSL cleanup/deinit hooks), restores/cleans global memory callbacks and decrements/clears the global initialization state. It must run after all easy, multi and share handles have been cleaned up and no libcurl call is in flight; after cleanup, using libcurl again requires a fresh curl_global_init. In curl 8.x global init/cleanup are reference-counted in the library internals, but portable code should still pair one init with one cleanup.",
+    "pitfalls": [
+      "Clean up every easy, multi and share handle before calling curl_global_cleanup; touching a handle afterward is use-after-free",
+      "Not thread-safe: ensure no other thread is using libcurl during the call",
+      "Using libcurl after cleanup without calling curl_global_init again is undefined",
+      "Calling cleanup without a prior global_init is harmless in modern libcurl but mismatched init/cleanup pairs indicate a bug",
+      "Do not call it at an arbitrary point in a library ('atexit' races with application teardown); the application owns the global lifecycle",
+      "It does not close OS-level sockets still owned by handles you forgot to clean up"
+    ],
+    "example": "curl_global_init(CURL_GLOBAL_DEFAULT);\nCURL *h = curl_easy_init();\nif (h) {\n    curl_easy_setopt(h, CURLOPT_URL, \"https://example.com/\");\n    curl_easy_perform(h);\n    curl_easy_cleanup(h);\n}\ncurl_global_cleanup();",
+    "see_also": ["curl/curl_global_init", "curl/curl_easy_cleanup", "curl/curl_easy_init", "curl/curl_multi_cleanup"],
+    "tags": ["curl", "http", "frees", "lifetime-pair", "not-thread-safe"],
+    "reviewed": false
+  }
+]

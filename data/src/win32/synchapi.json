@@ -1,0 +1,58 @@
+[
+  {
+    "id": "win32/WaitForSingleObject",
+    "since": "Win32",
+    "summary": "Waits until the specified kernel object is signaled or a timeout elapses.",
+    "params": [
+      {
+        "name": "hHandle",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Handle to a waitable object (event, mutex, semaphore, process, thread, waitable timer, console input, ...), opened with SYNCHRONIZE access."
+      },
+      {
+        "name": "dwMilliseconds",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Timeout in milliseconds; 0 tests the object without waiting, INFINITE waits indefinitely."
+      }
+    ],
+    "returns": {
+      "desc": "WAIT_OBJECT_0 (0) if the object became signaled, WAIT_TIMEOUT (258) if the timeout expired, WAIT_ABANDONED (0x80) if a mutex's owner terminated without releasing it, or WAIT_FAILED (0xFFFFFFFF) on error.",
+      "ownership": "none",
+      "on_error": "Returns WAIT_FAILED on failure; call GetLastError() (ERROR_INVALID_HANDLE, ERROR_ACCESS_DENIED). WAIT_TIMEOUT is not a failure and does not set last error. WAIT_ABANDONED means the caller now owns the mutex but its protected state may be inconsistent."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "kernel object signaled state and calling thread wait state",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["posix/pthread_join", "win32/WaitForSingleObjectEx", "win32/WaitForMultipleObjects"]
+    },
+    "implementation": "Calls NtWaitForSingleObject (non-alertable, so APCs are not delivered) with the handle and timeout. The kernel checks the dispatcher object's signaled state: for a process or thread object it is signaled when the process/thread terminates; for a mutex it is signaled when unowned and the wait acquires ownership (returning WAIT_ABANDONED if the previous owner died); for a semaphore it decrements the count; for an event it tests the manual/auto-reset state. If not signaled, the thread is placed on the object's wait list and blocks until signaled, timeout expires, or a kernel wait is satisfied. Timeout resolution is limited by the system timer tick (roughly 10-16 ms unless high-resolution timers are active).",
+    "pitfalls": [
+      "Always check the return value: WAIT_FAILED, WAIT_TIMEOUT and WAIT_ABANDONED must be handled distinctly",
+      "INFINITE can hang a UI thread or deadlock if the waited object depends on the same thread pumping messages",
+      "Waiting does not close the handle—still call CloseHandle on thread/process handles after use",
+      "Timeouts are not exact; 1 ms may sleep for a full timer tick, and 0 is a nonblocking poll",
+      "Waiting on a mutex with WAIT_ABANDONED transfers ownership to you; release it and repair shared state as needed",
+      "A handle must have SYNCHRONIZE access and remain open while waiting",
+      "Waiting on multiple objects or alertable waits requires WaitForMultipleObjects/WaitForSingleObjectEx"
+    ],
+    "example": "DWORD r = WaitForSingleObject(th, 5000);\nif (r == WAIT_OBJECT_0) {\n    CloseHandle(th);\n} else if (r == WAIT_TIMEOUT) {\n    /* thread still running */\n} else {\n    /* WAIT_FAILED: GetLastError() */\n}",
+    "see_also": ["win32/CreateThread", "win32/CloseHandle", "win32/Sleep", "win32/GetLastError", "posix/pthread_join"],
+    "tags": ["windows", "synchronization", "sync", "handle", "blocking"],
+    "reviewed": false
+  }
+]

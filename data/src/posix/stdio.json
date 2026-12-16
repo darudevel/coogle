@@ -1,0 +1,67 @@
+[
+  {
+    "id": "posix/getline",
+    "since": "POSIX.1-2008",
+    "summary": "Reads an entire line from a stream, allocating or growing the caller's buffer as needed.",
+    "params": [
+      {
+        "name": "lineptr",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer to a char* buffer pointer. On entry *lineptr may be NULL (with *n == 0) to let getline allocate, or an existing malloc'ed buffer of capacity *n; on success *lineptr points to the NUL-terminated line and must be freed with free() by the caller."
+      },
+      {
+        "name": "n",
+        "dir": "inout",
+        "nullable": false,
+        "desc": "Pointer holding the buffer capacity in bytes on entry; updated on return to the allocated buffer size."
+      },
+      {
+        "name": "stream",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Input stream previously opened for reading."
+      }
+    ],
+    "returns": {
+      "desc": "Number of bytes read including the newline delimiter (not counting the terminating NUL), or -1 on end-of-file or error.",
+      "ownership": "none",
+      "on_error": "Returns -1 at end-of-file before any byte is read (check feof) or on error (check ferror; errno may be ENOMEM if growing the buffer failed or an I/O error from the stream)."
+    },
+    "errno": ["ENOMEM", "EIO"],
+    "memory": {
+      "allocates": {
+        "what": "line buffer stored in *lineptr, allocated or grown with malloc/realloc",
+        "free_with": "libc/free"
+      },
+      "frees": false,
+      "mutates": ["lineptr", "n"],
+      "hidden_state": "stream buffer, file position and error/EOF flags",
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": true,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["libc/fgets", "libc/fread"]
+    },
+    "implementation": "Implemented by glibc and musl as getdelim(lineptr, n, '\\n', stream): locks the stream and reads characters until the delimiter or EOF, using memchr to scan buffered chunks, and grows *lineptr with realloc (often doubling capacity) when the current line does not fit. The newline is kept in the buffer and a terminating NUL is appended; embedded NUL bytes in the input are preserved and the return value gives the true byte count. The buffer is not freed when -1 is returned, so a successfully allocated buffer still needs free() after the loop. getline was a GNU extension before POSIX.1-2008 standardized it; Microsoft UCRT lacks a POSIX getline (MinGW/winpthreads or custom code provide it).",
+    "pitfalls": [
+      "Initialize *lineptr = NULL and *n = 0 before the first call; otherwise the pointer must be a valid malloc'ed buffer of at least *n bytes",
+      "Always free(*lineptr) when done, including after an EOF or error that occurred after some lines were read",
+      "The returned line keeps the trailing newline; strip it if desired",
+      "The line can contain embedded NUL bytes (from binary input): use the return value, not strlen, to know how many bytes were read",
+      "Assigning a stack array to *lineptr causes free()/realloc() on an invalid pointer when the buffer grows",
+      "Returns -1 at EOF without modifying errno reliably; check feof()/ferror() to distinguish error from end of input",
+      "Not async-signal-safe and locks the stream while reading"
+    ],
+    "example": "char *line = NULL;\nsize_t cap = 0;\nssize_t len;\nwhile ((len = getline(&line, &cap, stdin)) != -1)\n    fwrite(line, 1, (size_t)len, stdout);\nfree(line);",
+    "see_also": ["libc/fgets", "libc/fread", "libc/free", "libc/realloc", "libc/ferror", "libc/feof"],
+    "tags": ["io", "input", "posix", "allocates", "ownership-transfer", "mutates-input", "errno"],
+    "reviewed": false
+  }
+]

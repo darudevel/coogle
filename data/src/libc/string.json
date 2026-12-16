@@ -1,0 +1,565 @@
+[
+  {
+    "id": "libc/strtok",
+    "since": "C89",
+    "summary": "Splits a string into tokens separated by any character in delim.",
+    "params": [
+      {
+        "name": "str",
+        "dir": "inout",
+        "nullable": true,
+        "desc": "String to tokenize on the first call; NULL to continue tokenizing the previous string. MODIFIED IN PLACE: delimiters are overwritten with '\\0'."
+      },
+      {
+        "name": "delim",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Set of delimiter characters (NUL-terminated string). May differ between calls."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the next token inside str, or NULL when no more tokens remain.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": ["str"],
+      "hidden_state": "static pointer to the remaining input",
+      "returns_ptr_into": "str",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["posix/strtok_r"]
+    },
+    "implementation": "Keeps a static 'save' pointer between calls. Skips leading delimiters (strspn), finds the end of the token (strcspn), writes '\\0' there and stores the next position. glibc, musl and UCRT behave the same; UCRT uses per-thread storage, so strtok is thread-safe on Windows, but that is not portable.",
+    "pitfalls": [
+      "Cannot tokenize two strings in parallel (use strtok_r)",
+      "Fails on string literals: writes '\\0' into read-only memory",
+      "The delimiter string may be changed between calls (POSIX treats this as undefined in older standards)",
+      "Not reentrant and not thread-safe on most C libraries"
+    ],
+    "example": "char buf[] = \"a,b,,c\";\nfor (char *t = strtok(buf, \",\"); t; t = strtok(NULL, \",\"))\n    puts(t);",
+    "see_also": ["posix/strtok_r", "libc/strspn", "libc/strcspn", "libc/strchr"],
+    "tags": ["string", "mutates-input", "hidden-state", "not-thread-safe", "no-bounds-check"],
+    "reviewed": true
+  },
+  {
+    "id": "libc/strdup",
+    "since": "C23",
+    "summary": "Allocates a heap copy of a NUL-terminated string.",
+    "params": [
+      {
+        "name": "s",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated string to duplicate."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to the newly allocated copy of s, or NULL if allocation failed.",
+      "ownership": "owned",
+      "on_error": "Returns NULL and sets errno to ENOMEM."
+    },
+    "errno": ["ENOMEM"],
+    "memory": {
+      "allocates": {
+        "what": "returned copy of s (strlen(s) + 1 bytes)",
+        "free_with": "libc/free"
+      },
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["libc/strndup"]
+    },
+    "implementation": "Calls strlen(s), allocates len + 1 bytes with malloc and copies the bytes including the terminating NUL. In POSIX.1-2001 it was a POSIX extension; C23 added it to ISO C. Windows calls it _strdup in MSVC/UCRT. musl implements it directly on top of malloc and memcpy.",
+    "pitfalls": [
+      "The caller owns the result and must free() it",
+      "s must be NUL-terminated and non-NULL",
+      "The copy can be modified independently of the original",
+      "On Windows MSVC the ISO name is _strdup (strdup triggers a deprecation warning)"
+    ],
+    "example": "char *copy = strdup(\"hello\");\nif (!copy) { perror(\"strdup\"); return 1; }\nputs(copy);\nfree(copy);",
+    "see_also": ["libc/strndup", "libc/free", "libc/strlen", "libc/memcpy"],
+    "tags": ["string", "memory", "allocates", "ownership-transfer", "errno"],
+    "reviewed": true
+  },
+  {
+    "id": "libc/strncpy",
+    "since": "C89",
+    "summary": "Copies at most n characters of src into dest and pads dest with NULs.",
+    "params": [
+      {
+        "name": "dest",
+        "dir": "out",
+        "nullable": false,
+        "size_param": "n",
+        "desc": "Destination buffer of at least n bytes."
+      },
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Source string (must be NUL-terminated only if it is shorter than n)."
+      },
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Maximum number of bytes to write to dest."
+      }
+    ],
+    "returns": {
+      "desc": "Returns dest.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": ["dest"],
+      "hidden_state": null,
+      "returns_ptr_into": "dest",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": ["libc/memcpy", "libc/snprintf"]
+    },
+    "implementation": "Copies exactly min(strlen(src), n) bytes from src, then pads the remainder of the n-byte destination with '\\0'. It never reads more than n bytes from src and never writes more than n bytes to dest. If strlen(src) >= n the result is NOT NUL-terminated.",
+    "pitfalls": [
+      "Does not NUL-terminate dest when src has n or more characters",
+      "Always writes all n bytes, which is wasteful for long padded buffers",
+      "dest and src must not overlap (use memmove)",
+      "A common source of missing-terminator bugs: use snprintf or memcpy with explicit length instead"
+    ],
+    "example": "char dst[8];\nstrncpy(dst, \"abcdefghij\", sizeof dst - 1);\ndst[sizeof dst - 1] = '\\0';",
+    "see_also": ["libc/strcpy", "libc/memcpy", "libc/memmove", "libc/snprintf"],
+    "tags": ["string", "mutates-input", "no-bounds-check", "dangerous"],
+    "reviewed": true
+  },
+  {
+    "id": "libc/memcpy",
+    "since": "C89",
+    "summary": "Copies n bytes from one non-overlapping memory area to another.",
+    "params": [
+      {
+        "name": "dest",
+        "dir": "out",
+        "nullable": false,
+        "size_param": "n",
+        "desc": "Destination buffer of at least n bytes."
+      },
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "size_param": "n",
+        "desc": "Source buffer of at least n bytes."
+      },
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of bytes to copy."
+      }
+    ],
+    "returns": {
+      "desc": "Returns dest.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": ["dest"],
+      "hidden_state": null,
+      "returns_ptr_into": "dest",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": ["libc/memmove"]
+    },
+    "implementation": "Copies exactly n bytes; it knows nothing about NUL terminators or object types. Compilers may recognize the call and inline or optimize it, and may emit word- or SIMD-sized loads/stores plus a tail copy. Overlapping regions invoke undefined behavior, so the optimizer is allowed to assume they do not overlap.",
+    "pitfalls": [
+      "Undefined behavior when dest and src overlap (use memmove)",
+      "Does not stop at NUL bytes and does not append a terminator",
+      "If n is larger than dest, the stack or heap is corrupted",
+      "Passing NULL with n == 0 is technically undefined behavior even though most implementations tolerate it"
+    ],
+    "example": "char src[] = \"hello\";\nchar dst[6];\nmemcpy(dst, src, sizeof src);\nputs(dst);",
+    "see_also": ["libc/memmove", "libc/memset", "libc/strcpy", "libc/strncpy", "libc/memcmp"],
+    "tags": ["memory", "string", "mutates-input", "no-bounds-check"],
+    "reviewed": true
+  },
+  {
+    "id": "libc/strcpy",
+    "since": "C89",
+    "summary": "Copies a NUL-terminated string, including its terminator, into a destination buffer.",
+    "params": [
+      {
+        "name": "dest",
+        "dir": "out",
+        "nullable": false,
+        "desc": "Destination buffer that must have room for strlen(src) + 1 bytes."
+      },
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated source string."
+      }
+    ],
+    "returns": {
+      "desc": "Returns dest.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "dest"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": "dest",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": true,
+      "alternatives": [
+        "libc/strncpy",
+        "libc/memcpy",
+        "libc/snprintf"
+      ]
+    },
+    "implementation": "Copies bytes from src to dest one at a time until the terminating NUL has been copied, so exactly strlen(src) + 1 bytes are written. It has no knowledge of the destination size and never checks for overlap or overflow. glibc, musl and the Windows UCRT provide hand-optimized word- or vector-sized loops, and compilers may inline or replace small constant copies; overlapping dest and src is undefined behavior.",
+    "pitfalls": [
+      "No bound is passed or checked: if dest is smaller than strlen(src) + 1 the stack or heap is overwritten",
+      "dest and src must not overlap; use memmove when they might",
+      "src must be NUL-terminated and non-NULL, otherwise it reads past the buffer",
+      "The copy can silently truncate only by corrupting memory; use snprintf(dest, sizeof dest, \"%s\", src) for a bounded copy",
+      "Copying secrets into buffers you later free does not erase the original bytes"
+    ],
+    "example": "char dest[16];\nstrcpy(dest, \"hello\");\nputs(dest);",
+    "see_also": [
+      "libc/strncpy",
+      "libc/memcpy",
+      "libc/memmove",
+      "libc/strlen",
+      "libc/snprintf"
+    ],
+    "tags": [
+      "string",
+      "mutates-input",
+      "no-bounds-check",
+      "dangerous",
+      "vuln-prone"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "libc/strcmp",
+    "since": "C89",
+    "summary": "Compares two NUL-terminated strings lexicographically by unsigned character value.",
+    "params": [
+      {
+        "name": "s1",
+        "dir": "in",
+        "nullable": false,
+        "desc": "First NUL-terminated string to compare."
+      },
+      {
+        "name": "s2",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Second NUL-terminated string to compare."
+      }
+    ],
+    "returns": {
+      "desc": "A negative value if s1 orders before s2, zero if they are equal, or a positive value if s1 orders after s2. Only the sign is specified, not the exact difference.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/strncmp",
+        "libc/strcoll",
+        "libc/memcmp"
+      ]
+    },
+    "implementation": "Walks both strings in parallel comparing each byte as unsigned char until a difference or a terminating NUL is found. glibc and musl often return the difference of the first mismatching unsigned chars, while the C standard only guarantees a negative, zero or positive result. The comparison is byte-wise and locale-independent (unlike strcoll); the Windows UCRT behaves the same for narrow strings. Compilers may optimize strcmp against string literals into constant-time checks.",
+    "pitfalls": [
+      "Do not test the result as a boolean for inequality incorrectly: strcmp(a, b) is false (0) only when equal, and non-zero when different, but comparing against 1 is wrong because the sign/magnitude is unspecified",
+      "Case-sensitive; use a case-insensitive function or tolower on unsigned char for other needs",
+      "Both strings must be NUL-terminated; an unterminated buffer is read out of bounds",
+      "Embedded NUL bytes end the comparison early; use memcmp for binary data",
+      "strcmp is not locale-aware; use strcoll for locale collation order"
+    ],
+    "example": "if (strcmp(argv[1], \"-v\") == 0)\n    puts(\"verbose mode\");",
+    "see_also": [
+      "libc/strncmp",
+      "libc/strcoll",
+      "libc/strlen",
+      "libc/memcmp"
+    ],
+    "tags": [
+      "string",
+      "pure"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "libc/strlen",
+    "since": "C89",
+    "summary": "Returns the number of bytes in a NUL-terminated string, excluding the terminating NUL.",
+    "params": [
+      {
+        "name": "s",
+        "dir": "in",
+        "nullable": false,
+        "desc": "NUL-terminated string whose length is measured."
+      }
+    ],
+    "returns": {
+      "desc": "Number of characters before the first NUL byte, as a size_t.",
+      "ownership": "none",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": null,
+      "returns_ptr_into": null,
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/strnlen",
+        "libc/strchr",
+        "libc/memchr"
+      ]
+    },
+    "implementation": "Scans memory forward until the first zero byte and returns the offset. glibc and musl use aligned word-at-a-time or vectorized loops (SSE2/AVX2/NEON) to test many bytes per iteration, and the Windows UCRT has an optimized assembly/scalar version; compilers frequently fold strlen of literals at compile time or replace it with inline code. It is O(n) and reads every byte up to the terminator.",
+    "pitfalls": [
+      "Requires a NUL terminator; calling strlen on an unterminated buffer reads out of bounds",
+      "Counts bytes, not Unicode characters or display columns; a UTF-8 multibyte character takes several bytes",
+      "Calling strlen in a loop before appending (strcat, snprintf) turns linear work into quadratic work",
+      "Because it returns size_t (unsigned), `strlen(a) - strlen(b) < 0` is always false—cast or compare directly",
+      "Embedded NUL bytes make the result shorter than the actual stored data"
+    ],
+    "example": "const char *s = \"hello\";\nsize_t n = strlen(s);\nprintf(\"%zu\\n\", n);",
+    "see_also": [
+      "libc/strcmp",
+      "libc/strchr",
+      "libc/strcpy",
+      "libc/memchr"
+    ],
+    "tags": [
+      "string",
+      "pure"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "libc/memmove",
+    "since": "C89",
+    "summary": "Copies n bytes between memory regions that may overlap, unlike memcpy.",
+    "params": [
+      {
+        "name": "dest",
+        "dir": "out",
+        "nullable": false,
+        "size_param": "n",
+        "desc": "Destination buffer of at least n bytes."
+      },
+      {
+        "name": "src",
+        "dir": "in",
+        "nullable": false,
+        "size_param": "n",
+        "desc": "Source buffer of at least n bytes; may overlap dest."
+      },
+      {
+        "name": "n",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Number of bytes to copy."
+      }
+    ],
+    "returns": {
+      "desc": "Returns dest.",
+      "ownership": "borrowed",
+      "on_error": null
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [
+        "dest"
+      ],
+      "hidden_state": null,
+      "returns_ptr_into": "dest",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": true,
+      "reentrant": true,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "libc/memcpy"
+      ]
+    },
+    "implementation": "Behaves as if src were first copied into a temporary buffer and then into dest, which defines the result when regions overlap. Implementations avoid the temporary allocation: glibc, musl and the Windows UCRT compare addresses and copy forward when dest is below src or the regions do not overlap, and copy backward (from the end) when dest lies above src. Large copies use vectorized loops or rep movsb; compilers may inline memmove for small constant sizes.",
+    "pitfalls": [
+      "If n exceeds the size of dest (or src) memory is corrupted; the function cannot detect this",
+      "Does not stop at NUL bytes and does not add a terminator",
+      "Passing NULL with n == 0 is technically undefined behavior even if many implementations tolerate it",
+      "Prefer memcpy when the regions are known not to overlap because it can be faster",
+      "The return value is dest, not a newly allocated buffer"
+    ],
+    "example": "char buf[] = \"abcdef\";\nmemmove(buf + 2, buf, 4);\nputs(buf); /* ababcd */",
+    "see_also": [
+      "libc/memcpy",
+      "libc/memset",
+      "libc/strncpy",
+      "libc/strcpy"
+    ],
+    "tags": [
+      "memory",
+      "string",
+      "mutates-input",
+      "no-bounds-check"
+    ],
+    "reviewed": false
+  },
+  {
+    "id": "libc/strerror",
+    "since": "C89",
+    "summary": "Returns a human-readable message describing an error number such as errno.",
+    "params": [
+      {
+        "name": "errnum",
+        "dir": "in",
+        "nullable": false,
+        "desc": "Error number to describe, typically the saved value of errno (for example ENOENT)."
+      }
+    ],
+    "returns": {
+      "desc": "Pointer to a NUL-terminated string describing the error, or an implementation-defined \"unknown error\" message for unrecognized values.",
+      "ownership": "static",
+      "on_error": "Unknown error numbers produce an implementation-specific message such as \"Unknown error N\"; the C standard does not define an error return and POSIX does not guarantee errno is preserved."
+    },
+    "errno": [],
+    "memory": {
+      "allocates": false,
+      "frees": false,
+      "mutates": [],
+      "hidden_state": "implementation-managed message storage (static or thread-local buffer in some libraries for unknown/locale-formatted messages)",
+      "returns_ptr_into": "static",
+      "pair": null
+    },
+    "safety": {
+      "thread_safe": false,
+      "reentrant": false,
+      "async_signal_safe": false,
+      "bounds_checked": false,
+      "deprecated": false,
+      "dangerous": false,
+      "alternatives": [
+        "posix/strerror_r",
+        "posix/strerror_l",
+        "libc/perror"
+      ]
+    },
+    "implementation": "Maps errnum to a message using the C library's error table (glibc's _sys_errlist/strerror_l, musl's table of English strings, or the UCRT's _sys_errlist/FormatMessage integration). On many platforms the returned pointer is a static or thread-local buffer that a later call may overwrite, and the text can depend on the current locale (glibc and UCRT localize messages, musl does not). POSIX allows strerror to modify errno on failure, so save errno first if it matters. Unknown codes are formatted into an implementation-specific message.",
+    "pitfalls": [
+      "The returned pointer may be overwritten by the next strerror or strerror_l call on the same thread (or by another thread on libraries without thread-local storage); copy the text if you must keep it",
+      "Never free() or modify the returned string",
+      "Message wording and language vary by C library, Windows version and locale; don't parse it or compare against fixed strings",
+      "Not async-signal-safe; call it outside signal handlers",
+      "Call strerror immediately with the saved errno value; intervening library calls may reset errno",
+      "On Windows UCRT the message text may be localized by the CRT locale; on POSIX strerror uses the current locale"
+    ],
+    "example": "FILE *f = fopen(\"missing.txt\", \"r\");\nif (!f) {\n    int err = errno;\n    fprintf(stderr, \"fopen: %s\\n\", strerror(err));\n}",
+    "see_also": [
+      "libc/perror",
+      "posix/strerror_r",
+      "posix/strerror_l"
+    ],
+    "tags": [
+      "string",
+      "error-handling",
+      "static-buffer",
+      "hidden-state",
+      "not-thread-safe",
+      "errno",
+      "locale-dependent"
+    ],
+    "reviewed": false
+  }
+]
